@@ -4,6 +4,7 @@ use serde_json::Value;
 
 pub const BUILDER_QUESTION: &str = include_str!("../../../architecture/schemas/builder-question.schema.json");
 pub const BUILD_SPEC: &str = include_str!("../../../architecture/schemas/build-spec.schema.json");
+pub const BUILD_PLAN: &str = include_str!("../../../architecture/schemas/build-plan.schema.json");
 
 /// Campi della specifica che compila Plutonio, non il modello.
 pub const SPEC_FIELDS_BY_PLUTONIO: [&str; 6] = ["schema_version", "id", "session_id", "created_at", "target_runtime", "language"];

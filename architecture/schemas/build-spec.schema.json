@@ -176,6 +176,16 @@
     "created_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "search_terms": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 40
+      },
+      "description": "Parole per cercare nel catalogo componenti già esistenti, anche in inglese (blueprint Fase 4 §4 passo 4)."
     }
   }
 }

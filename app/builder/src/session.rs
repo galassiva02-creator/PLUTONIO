@@ -46,13 +46,14 @@ pub enum Answer {
 pub enum View {
     Question { session_id: String, seq: i64, question: Value, understanding: Value },
     SpecReady { session_id: String, spec_id: String, spec: Value },
+    PlanReady { session_id: String, plan_id: String, plan: Value, candidates: usize },
 }
 
 pub struct Builder<'a> {
-    conn: &'a Connection,
-    provider: &'a dyn ModelProvider,
-    limits: Limits,
-    masker: Masker,
+    pub(crate) conn: &'a Connection,
+    pub(crate) provider: &'a dyn ModelProvider,
+    pub(crate) limits: Limits,
+    pub(crate) masker: Masker,
 }
 
 /// Domande tecniche che il modello non deve fare all'utente (blueprint §4). Elenco iniziale,
@@ -90,7 +91,7 @@ pub fn has_consent(conn: &Connection) -> Result<bool> {
 }
 
 /// Toglie i delimitatori dal testo dell'utente, così non può chiudere il blocco di dati.
-fn fence(text: &str) -> String {
+pub(crate) fn fence(text: &str) -> String {
     text.replace("<dati>", "‹dati›").replace("</dati>", "‹/dati›")
 }
 
@@ -99,7 +100,7 @@ fn sha(text: &str) -> String {
     format!("sha256:{}", d.iter().map(|b| format!("{b:02x}")).collect::<String>())
 }
 
-fn model_error(e: &ModelError) -> AppError {
+pub(crate) fn model_error(e: &ModelError) -> AppError {
     let code = match e.outcome {
         Outcome::NotInstalled | Outcome::TooOld | Outcome::NotLoggedIn | Outcome::ApiKeyAuth => ErrorCode::ModelUnavailable,
         Outcome::LimitReached => ErrorCode::LimitExceeded,
@@ -122,7 +123,7 @@ impl<'a> Builder<'a> {
         Builder { conn, provider, limits, masker: Masker::default() }
     }
 
-    fn mask(&self, text: &str) -> (String, i64) {
+    pub(crate) fn mask(&self, text: &str) -> (String, i64) {
         // Il conteggio è sul testo che parte: comprende i segreti già mascherati al salvataggio.
         let masked = self.masker.mask_text(text);
         let n = masked.matches(REDACTED).count() as i64;
@@ -203,7 +204,7 @@ impl<'a> Builder<'a> {
         rows.collect::<std::result::Result<_, _>>().map_err(AppError::storage)
     }
 
-    fn set_status(&self, session_id: &str, status: &str) -> Result<()> {
+    pub(crate) fn set_status(&self, session_id: &str, status: &str) -> Result<()> {
         let now = now_utc(self.conn)?;
         self.conn
             .execute("UPDATE builder_session SET status = ?1, updated_at = ?2 WHERE id = ?3", params![status, now, session_id])
@@ -211,7 +212,7 @@ impl<'a> Builder<'a> {
         Ok(())
     }
 
-    fn fail(&self, session_id: &str, err: AppError) -> AppError {
+    pub(crate) fn fail(&self, session_id: &str, err: AppError) -> AppError {
         let now = now_utc(self.conn).unwrap_or_default();
         let _ = self.conn.execute(
             "UPDATE builder_session SET status = 'failed', error_json = ?1, updated_at = ?2 WHERE id = ?3",
@@ -254,7 +255,7 @@ impl<'a> Builder<'a> {
 
     /// Una chiamata al modello con controllo dello schema completo; una sola riprova se la
     /// risposta manca o non rispetta lo schema (blueprint §4).
-    fn call_checked(&self, session_id: &str, step: Step, system: &str, prompt: &str, model_schema: Value, full_schema: &str) -> Result<Value> {
+    pub(crate) fn call_checked(&self, session_id: &str, step: Step, system: &str, prompt: &str, model_schema: Value, full_schema: &str) -> Result<Value> {
         let (prompt, masked) = self.mask(prompt);
         let mut last: Option<ModelError> = None;
         for _attempt in 0..2 {

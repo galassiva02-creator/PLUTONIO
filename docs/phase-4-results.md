@@ -130,3 +130,25 @@ Prove in cloud con risposte registrate (la prima domanda è quella vera della pr
 | limite di 5 domande e limite di chiamate | ok |
 
 `cd app && cargo test`: **139/139**. Validatore degli schemi: **105/105**.
+
+## Tappa 4.3 — candidati, piano, licenze, conflitti
+
+Modulo `app/builder/src/plan.rs` (passi 4–6 del blueprint §4).
+
+- **Candidati senza modello**: ricerca testuale nel catalogo con le parole della specifica (campo nuovo e facoltativo `search_terms` nello schema `build-spec`, anche in inglese perché i cataloghi lo sono quasi tutti), solo l'ultima versione di ogni componente non archiviato. Esclusi, con motivo: bloccati dalla verifica, non approvati da Valerio, tipi diversi da skill/agent/comando, con parti che eseguono codice, con licenza ignota o ridistribuzione bloccata, in conflitto con un candidato più pertinente. Al massimo 12 candidati.
+- **Piano con il modello**: il modello vede la specifica e i candidati (nome, tipo, descrizione, limiti scritti da Valerio) come dati, e può citare solo gli identificativi ammessi (elencati nello schema). Plutonio completa il piano con decisione, licenza e limiti presi dal catalogo, aggiunge i limiti di «approva con limiti» e il limite «prova strutturale», e controlla con lo schema completo (coerenza fra modalità e liste).
+- **Conferma**: «Costruisci» registra la conferma una sola volta.
+
+Prove in cloud su un catalogo costruito come farebbe Valerio (importazione, verifica, decisioni) e con risposte del modello scritte a mano:
+
+| Prova | Esito |
+|---|---|
+| P4-07 fra i candidati solo componenti approvati; il limite «Solo per progetti personali» entra nel piano; il modello vede solo gli identificativi ammessi | ok |
+| P4-08 (T-05) delle due skill in conflitto (C-01, «Always commit» / «Never commit without asking») ne resta una; un piano che usa l'altra è rifiutato e non salvato | ok |
+| P4-09 skill senza licenza esclusa con motivo «license»; regola di contesto esclusa come tipo non riusabile; skill non approvata esclusa | ok |
+| piano incoerente (ibrido senza parti da generare) rifiutato; nessun piano prima della specifica | ok |
+| catalogo vuoto → «genera da zero», nessun candidato inventato | ok |
+
+Limite dichiarato: la ricerca è per parole, non per significato (ADR-009); un componente adatto ma descritto con parole diverse può sfuggire. Le parole in inglese chieste al modello riducono il problema, non lo eliminano.
+
+`cd app && cargo test`: **143/143**. Validatore degli schemi: **106/106**.
