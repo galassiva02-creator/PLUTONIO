@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <title>PLUTONIO – prova Electron</title>
+    <style>
+      body { font-family: "Segoe UI", sans-serif; margin: 16px; }
+      input { width: 60%; padding: 6px; }
+      li small { color: #666; }
+      pre { background: #f3f3f3; padding: 8px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1 id="shell">PLUTONIO – prova shell</h1>
+    <input id="q" type="search" placeholder="Cerca nei 2.000 documenti (FTS5)" autofocus />
+    <p id="status"></p>
+    <ul id="hits"></ul>
+    <button id="tools">Esegui git e claude --version</button>
+    <pre id="out"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

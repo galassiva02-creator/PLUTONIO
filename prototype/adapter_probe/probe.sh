@@ -54,7 +54,9 @@ echo '{"hooks":{"NotAnEvent":[{"hooks":[{"type":"command"}]}]}}' > "$W/bad/hooks
 printf -- '---\ndescription: [unclosed\n---\nx\n' > "$W/bad/skills/x/SKILL.md"
 step "validate: evento hook sconosciuto e' solo un avviso (exit 0)" 0 "unknown hook event" -- claude plugin validate "$W/bad"
 step "uninstall" 0 "Successfully uninstalled" -- claude plugin uninstall $P --scope user
-step "list --json vuoto dopo uninstall" 0 "[]" -- claude plugin list --json
+# Non si controlla "[]": alcune versioni di Claude Code (es. 2.1.332 su Windows) elencano anche plugin
+# integrati "@builtin" in un profilo vuoto. Si verifica invece che il plugin di prova non ci sia piu'.
+step "list --json non contiene piu' il plugin dopo uninstall" 0 "ASSENTE" -- bash -c "claude plugin list --json | grep -qF '$P' && echo PRESENTE || echo ASSENTE"
 step "marketplace remove" 0 "Successfully removed marketplace" -- claude plugin marketplace remove plutonio-local
 step "settings.json ripulito" 0 '"enabledPlugins": {}' -- cat "$W/profile/settings.json"
 step "la cache conserva le versioni dopo uninstall (pulizia differita)" 0 "0.2.0" -- ls "$W/profile/plugins/cache/plutonio-local/plutonio-demo"

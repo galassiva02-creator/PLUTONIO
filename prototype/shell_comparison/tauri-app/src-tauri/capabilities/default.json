@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Solo i permessi di base; i comandi dell'app sono definiti in main.rs.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
