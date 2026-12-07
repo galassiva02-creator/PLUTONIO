@@ -75,7 +75,7 @@ pub fn step(id: &str, mode: &str, comps: &[&str], deps: &[&str], paths: &[&str])
 /// Piano approvato con i passi dati; il compito è pronto a partire.
 pub fn approved(s: &Setup, steps: Vec<Value>, limits: Limits) -> (String, Value) {
     let provider = ScriptedProvider::new([Ok(json!({"kind": "plan", "steps": steps}))]);
-    let p = Planner { conn: s.e.store.conn(), provider: &provider, masker: s.e.store.masker(), model: "sonnet".into(), timeout: Duration::from_secs(5), limits };
+    let p = Planner { conn: s.e.store.conn(), provider: &provider, masker: s.e.store.masker(), model: "sonnet".into(), timeout: Duration::from_secs(5), limits, knowledge: vec![] };
     let Proposal::Plan { run_id, plan, .. } = p.propose(&s.pid, "Analizza il progetto e prepara miglioramenti", &[]).unwrap() else { panic!() };
     plan::approve(s.e.store.conn(), s.e.store.masker(), &run_id, plan["plan_hash"].as_str().unwrap(), true).unwrap();
     (run_id, plan)

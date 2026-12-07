@@ -10,6 +10,7 @@ plutonio-core = { path = "../core" }
 plutonio-model = { path = "../model" }
 plutonio-builder = { path = "../builder" }
 plutonio-installer = { path = "../installer" }
+plutonio-brain = { path = "../brain" }
 ulid = "3.0.0"
 rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 serde = { version = "1", features = ["derive"] }

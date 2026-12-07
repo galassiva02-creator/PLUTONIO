@@ -45,6 +45,29 @@
       },
       "maxItems": 20
     },
+    "knowledge_used": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Procedure e lezioni pubblicate del progetto date al pianificatore come dati (Fase 7). Assente o vuoto se l'uso nei compiti non è attivo.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "title"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
     "steps": {
       "type": "array",
       "items": {

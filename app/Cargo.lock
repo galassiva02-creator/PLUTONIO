@@ -3051,6 +3051,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tempfile",
  "ulid",
 ]
@@ -3190,6 +3191,7 @@ name = "plutonio-orchestrator"
 version = "0.6.0"
 dependencies = [
  "jsonschema",
+ "plutonio-brain",
  "plutonio-builder",
  "plutonio-core",
  "plutonio-installer",

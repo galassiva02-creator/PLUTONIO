@@ -181,7 +181,8 @@ impl TaskHost {
                 self.spawn("plan", None, move |w, e, timeout| {
                     let (limits, model) = get_setting(w.conn())?;
                     profile::refresh_all(w.conn())?;
-                    let p = Planner { conn: w.conn(), provider: &*e.model, masker: w.masker(), model, timeout, limits };
+                    let knowledge = plutonio_brain::lessons::for_tasks(w, &pid)?;
+                    let p = Planner { conn: w.conn(), provider: &*e.model, masker: w.masker(), model, timeout, limits, knowledge };
                     Ok(serde_json::to_value(p.propose(&pid, &request, &answers)?).unwrap_or_default())
                 })
             }
