@@ -53,9 +53,9 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | In realizzazione (D-27): ricerca per significato con modello locale | T-16, P7-04, P7-05, P7-12 |
 | FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | In realizzazione (D-25, `specs/phase-6-blueprint.md`) | T-13, T-17, T-18, P6-01…P6-18 |
 | FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | In realizzazione (D-27) | T-24, P7-10, P7-11 |
-| FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | Nel blueprint della Fase 8 (proposto): skill portabili, adapter «cartella di skill» per Gemini CLI e Codex | P8-01…P8-08, P8-14 |
-| FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | Nel blueprint della Fase 8 (proposto): raccolte firmate dal PC; firma del programma fuori | P8-09, P8-15 |
-| FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | Nel blueprint della Fase 8 (proposto): automazioni ad app aperta con tetto di consumo; trigger remoti fuori | P8-10…P8-12, P8-16 |
+| FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | In realizzazione (D-29): skill portabili, adapter «cartella di skill» per Gemini CLI e Codex | P8-01…P8-08, P8-14 |
+| FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | In realizzazione (D-29): raccolte firmate dal PC; firma del programma fuori | P8-09, P8-15 |
+| FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | In realizzazione (D-29): automazioni ad app aperta con tetto di consumo; trigger remoti fuori | P8-10…P8-12, P8-16 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 

@@ -95,3 +95,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 
 ## Fase 8 (dal 7 dicembre 2026)
 - Blueprint della Fase 8 (multi-runtime e marketplace, master §30) scritto in `specs/phase-8-blueprint.md`, partendo dal ramo della Fase 7 (commit 2845a6d). Fonti esterne lette il 7 dicembre 2026 (§13). In attesa dell'approvazione di Valerio e della scelta del secondo programma per la prova vera: nessun codice della Fase 8 prima.
+- D-29: blueprint della Fase 8 approvato da Valerio il 7 dicembre 2026 (21:44 UTC), con Gemini CLI per la prova vera. Prossimo: tappa 8.0.

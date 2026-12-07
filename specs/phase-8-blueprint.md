@@ -1,6 +1,6 @@
 # Blueprint della Fase 8 — Oltre Claude Code: pacchetti portabili, altri programmi, raccolte firmate e automazioni
 
-**Stato:** proposta, in attesa dell'approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-29), con Gemini CLI come secondo programma per la prova vera · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§4.5 «Futuri adapter», §10 Fase 7 «Ecosistema ampliato», §21, §22, §30 «Fase 8 — Multi-runtime e marketplace: adapter aggiuntivi, pacchetti portabili, distribuzione e automazioni», §31 D-010), `docs/requirements-matrix.md` (FR-024, FR-025, FR-026), `specs/mvp-scope.md` §3, `architecture/adapter-contract.md` §1 e §5, `architecture/canonical-data-model.md` (`portability`, `PackageVersion.target_runtimes`), `architecture/audit-rules.md` (regole L sulla ridistribuzione), `docs/phase-7-results.md` (limiti noti), fonti esterne del §13.
 
 Finché questo documento non è approvato non si scrive codice della Fase 8 (invariante 1).
