@@ -11,13 +11,14 @@ use tauri::State;
 
 struct Core(Mutex<Result<App, AppError>>);
 
-/// Cartella dei dati: `%LOCALAPPDATA%\Plutonio`. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
+/// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
+/// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
 fn data_dir() -> Result<PathBuf, AppError> {
     if let Some(dir) = std::env::var_os("PLUTONIO_DATA_DIR") {
         return Ok(PathBuf::from(dir));
     }
     std::env::var_os("LOCALAPPDATA")
-        .map(|base| PathBuf::from(base).join("Plutonio"))
+        .map(|base| PathBuf::from(base).join("dev.plutonio.app").join("data"))
         .ok_or_else(|| AppError::new(ErrorCode::IoDenied, "Non trovo la cartella dei dati dell'utente."))
 }
 

@@ -1,7 +1,7 @@
 # Costruisce e prova Plutonio su Windows (Fase 1, tappa 1.5).
 # Uso, dalla radice del repository:  powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\build_windows.ps1
 # Non installa nulla nel sistema, non usa la rete oltre al download delle dipendenze fissate, e usa una
-# cartella dati temporanea: i dati veri di Plutonio (%LOCALAPPDATA%\Plutonio) non vengono toccati.
+# cartella dati temporanea: i dati veri di Plutonio (%LOCALAPPDATA%\dev.plutonio.app\data) non vengono toccati.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $app = Join-Path $root 'app'
@@ -87,7 +87,7 @@ if (Test-Path $exe) {
         database_created = (Test-Path (Join-Path $data 'plutonio.db'))
         log_created = (Test-Path (Join-Path $data 'logs\plutonio.log'))
         data_dir_entries = @(Get-ChildItem $data -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
-        real_data_dir_touched = (Test-Path (Join-Path $env:LOCALAPPDATA 'Plutonio'))
+        real_data_dir_touched = (Test-Path (Join-Path $env:LOCALAPPDATA 'dev.plutonio.app\data'))
     }
     $ok = $ok -and $report.smoke.window_appeared_all_runs -and $alive -and $report.smoke.database_created
 }

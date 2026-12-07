@@ -20,7 +20,7 @@ Già presenti sul PC di Valerio dal 2026-12-07: Git, Node 26, npm 11, Rust 1.100
 | tauri-build | `npx tauri build` in `app/desktop` | Eseguibile e programma di installazione NSIS per utente |
 | avvio di prova | 5 avvii dell'eseguibile dalla cartella di build, con `PLUTONIO_DATA_DIR` su una cartella temporanea | Finestra comparsa, tempo di comparsa, database e log creati, chiusura forzata e riavvio |
 
-Lo script **non installa** l'app, non tocca `%LOCALAPPDATA%\Plutonio` e non usa credenziali. L'installazione del programma (T-19) è un passo separato che richiede il consenso di Valerio.
+Lo script **non installa** l'app, non tocca `%LOCALAPPDATA%\dev.plutonio.app\data` e non usa credenziali. L'installazione del programma (T-19) è un passo separato che richiede il consenso di Valerio.
 
 ## Limiti noti
 - Il tempo «finestra comparsa» è misurato dall'esterno (comparsa della finestra principale), non dal primo contenuto disegnato.
