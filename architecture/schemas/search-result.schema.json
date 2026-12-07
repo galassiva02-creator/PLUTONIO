@@ -59,6 +59,7 @@
         "required": [
           "chunk_id",
           "item_id",
+          "version_id",
           "title",
           "kind",
           "version",
@@ -141,6 +142,10 @@
           "shared": {
             "type": "boolean",
             "description": "true se la voce è di un altro progetto e condivisa esplicitamente"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
           }
         }
       }

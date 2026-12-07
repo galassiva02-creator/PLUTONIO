@@ -3040,6 +3040,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-brain"
+version = "0.6.0"
+dependencies = [
+ "jsonschema",
+ "plutonio-core",
+ "plutonio-embed",
+ "plutonio-import",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "ulid",
+]
+
+[[package]]
 name = "plutonio-builder"
 version = "0.6.0"
 dependencies = [

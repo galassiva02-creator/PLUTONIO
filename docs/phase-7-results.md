@@ -49,3 +49,12 @@ Lanciata da Valerio dopo un nuovo «sì» (20:39 UTC), con `-Reuse` sui file del
 Le due domande mancate: «quanto costa far partire un lavoro» (4° posto) e «si paga a parte per l'intelligenza artificiale» (10°). Sul PC (i7-13700K) calcolare i vettori costa circa 6 ms per testo breve: un progetto con mille pezzi si indicizza in pochi secondi. Il rapporto del primo tentativo non è stato scritto (lo script si è fermato dopo l'errore), quindi gli host finali degli scaricamenti restano `unknown`; si annoteranno alla P7-17 con lo scaricamento fatto dall'app.
 
 **Tappa 7.0 conclusa.**
+
+## Tappa 7.1 — documenti, versioni, pezzi, ricerca per parole (7 dicembre 2026, in cloud)
+
+- Nuovo crate `app/brain` (`plutonio-brain`), senza rete né processi.
+- `docs.rs`: aggiunta di un documento, di un file o di una cartella (al massimo 2.000 file, senza seguire collegamenti, saltando `.git`, `node_modules`, `target`…). Controlli prima dell'archivio: nome senza `..`, file da segreti rifiutati (`.env`, `.env.*`, `.pem`, `.key`, `id_rsa`, `credentials`…), solo estensioni di testo (Markdown, testo, HTML, JSON, YAML, CSV, codice…), massimo 5 MB, UTF-8 senza byte nulli. Originale nell'archivio per impronta (`<dati>/brain/originals`, stesso archivio della Fase 2); stesso nome e contenuto → nessun cambiamento; contenuto diverso → versione nuova con `supersedes`, la vecchia resta. Un segreto riconosciuto nel testo: voce «in revisione» e pezzi indicizzati già mascherati. Ogni aggiunta va nel registro.
+- `chunk.rs`: pezzi per titolo Markdown (ignorando i blocchi di codice) e per lunghezza (circa 1.200 caratteri, chiusi alle righe vuote), righe esatte; righe lunghissime spezzate.
+- `search.rs`: ricerca per parole su FTS5 con query sempre quotata (gli operatori FTS non passano), frasi fra virgolette, prima tutte le parole poi almeno una; solo pezzi visibili dal progetto (suoi, o di voci condivise e non ritirate), solo l'ultima versione, mai voci archiviate; fusione per posizione (RRF) pronta per la tappa 7.2. «Apri l'originale» rilegge l'archivio con lo stesso controllo di progetto.
+- Prove `brain/tests/docs.rs` 7/7 e unitarie 3/3: P7-01, P7-02, P7-03, T-16 (versione, sezione, righe), parte di P7-05 (T-15 per parole, condivisione e ritiro), parte di P7-14 (segreto mascherato nell'indice e nel registro), risultato conforme allo schema `search-result` (aggiunto `version_id`, validatore 214/214).
+- `cargo test` 246/246 alla fine della tappa 7.1.
