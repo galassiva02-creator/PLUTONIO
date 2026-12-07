@@ -52,8 +52,10 @@
 - Tappa 2.5 fatta: schermate Importa e Sorgenti, scheda e catalogo ampliati; prova nel browser 19/19 con un GitHub finto locale.
 - Tappa 2.6 fatta: corpus di 11 repository reali, 4.356 componenti, differenze col prototipo spiegate; ricerca sotto i 13 ms (`docs/phase-2-results.md`).
 
+- Tappa 2.7 fatta sul PC (consenso scritto «sì, aggiorna»): build riuscita, P2-17 11/11 con GitHub vero (host api.github.com e codeload.github.com), Plutonio 0.2.0 installato, dati passati allo schema 2 con 30 componenti conservati.
+
 ## In corso
-- Tappa 2.7: build sul PC di Valerio e prova vera con GitHub (P2-17). L'aggiornamento dell'app installata richiede il suo sì scritto.
+- In attesa che Valerio provi a importare un repository nell'app e confermi la chiusura della Fase 2.
 
 ## Non fatto, e perché
 - Un marketplace con più plugin nella stessa cartella (`strict: false`) diventa un solo plugin: serve una modifica del modello dati, da proporre per la Fase 3.
@@ -61,4 +63,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Build e prova sul PC (tappa 2.7), poi riepilogo della Fase 2 e richiesta di chiusura a Valerio.
+Conferma di Valerio sulla chiusura della Fase 2; poi blueprint della Fase 3.

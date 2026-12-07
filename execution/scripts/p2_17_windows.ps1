@@ -72,7 +72,7 @@ Push-Location $app
 cargo run -q --locked --release -p plutonio-fetch --example p2_17 -- (Join-Path $out 'imports.json')
 $importsOk = ($LASTEXITCODE -eq 0)
 Pop-Location
-$imports = Get-Content (Join-Path $out 'imports.json') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
+$imports = Get-Content (Join-Path $out 'imports.json') -Raw -Encoding UTF8 -ErrorAction SilentlyContinue | ConvertFrom-Json
 $report.imports = $imports
 Check 'importazioni dal vero: GitHub, cartella, .zip' $importsOk "host contattati: $($imports.hosts -join ', '); richieste a GitHub: $($imports.requests_to_github)"
 

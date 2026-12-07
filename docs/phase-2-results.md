@@ -92,6 +92,44 @@ Corpus della Fase 0: 11 repository pubblici scaricati in sola lettura ai commit 
 - **Qualità delle segnalazioni.** 316 segnalazioni sul corpus. Su un campione di 24 (8 per credenziali, istruzioni all'agente, invio di dati) nessuna è una minaccia reale: sono testi che spiegano la sicurezza, esempi di intestazioni `Authorization` e istruzioni d'installazione con `curl … | bash`. Le segnalazioni restano indizi da rivedere, come previsto dal §17; un affinamento delle regole va proposto e provato sul corpus prima di cambiarle.
 - P2-16 è nella tappa 2.1–2.4.
 
+## Tappa 2.7 — Build e prova dal vero sul PC di Valerio (2026-12-07)
+
+Consenso scritto di Valerio all'aggiornamento: «sì, aggiorna», nel thread, 7 dicembre 2026. Commit `2a5b0c0`. PC Windows 11 Pro, Rust 1.100.1, Node 26.13.1.
+
+**Build** (`execution/scripts/build_windows.ps1`): tutti i passi riusciti.
+- Prove Rust su Windows: 89 su 89. È una in meno che su Linux: P2-04 (collegamenti simbolici) gira solo su Linux, perché su Windows creare un collegamento simbolico richiede permessi speciali. **P2-04 su Windows non è provata.**
+- La build compila anche la libreria TLS (aws-lc) con gli oggetti NASM preassemblati, come previsto.
+- Installer 0.2.0: 5,72 MB, sha256 `db7ec0f68f2e481656736f04bd236c0e1123dc5399cc622e1061e1f757e3db97`. La soglia della Fase 1 era 15 MB.
+- 5 avvii di prova su dati temporanei: la finestra è comparsa ogni volta (374, 77, 46, 47, 46 ms).
+- Due campi del rapporto erano sbagliati per colpa dello script, non dell'app. Lo script prendeva il primo installer trovato, che era ancora quello della 0.1.0. E il campo sui dati veri controllava solo che la cartella esistesse. Corretti dopo la prova: ora lo script sceglie l'installer della versione compilata e confronta l'ora di modifica del database vero prima e dopo. Le correzioni non sono ancora state rieseguite.
+
+**P2-17** (`execution/scripts/p2_17_windows.ps1` e `app/fetch/examples/p2_17.rs`): 11 controlli su 11.
+- GitHub vero, `cloudflare/security-audit-skill`, senza account. Commit esatto `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, lo stesso del corpus della Fase 0. Licenza MIT letta da GitHub, metriche con data e fonte. Importazione in 1,6 secondi, nessuno script eseguito. Controllo aggiornamenti: nessun aggiornamento. Un repository inesistente dà un errore chiaro.
+- **Host contattati: solo `api.github.com` e `codeload.github.com`.** L'ipotesi del blueprint sull'host dell'archivio è confermata. 7 richieste a GitHub in tutto. Il TLS con i certificati webpki funziona su questo PC.
+- Cartella con `install.cmd` e `postinstall` che creerebbero un file sentinella: importata in 0,06 s, nessun file sentinella creato.
+- `.zip`: importato in 0,05 s.
+
+**Aggiornamento dell'app installata.**
+- Prima, in sola lettura: schema 1, 30 componenti, 1 progetto, 2 backup, registro integro.
+- Installazione silenziosa sopra la versione esistente, codice 0. Tra le app installate compare «Plutonio 0.2.0» e l'app si apre.
+- Dopo: schema 2, 30 componenti e 1 progetto conservati, registro integro. È stato fatto un backup automatico prima del passaggio di schema (i backup passano da 2 a 3).
+
+Limiti dichiarati:
+- Le importazioni dal vero sono state fatte dallo strumento di prova, attraverso lo stesso core dell'app ma su dati temporanei. Non sono state fatte cliccando nella finestra installata. La finestra di sistema «Apri» non è stata provata.
+- Nei rapporti scritti sul PC le lettere accentate risultavano storpiate: PowerShell 5.1 leggeva il file come ANSI. Corretto leggendo il file come UTF-8; non riverificato.
+- L'app non è firmata.
+
+## Riepilogo della Fase 2 rispetto al blueprint (§18)
+
+| Punto | Stato |
+|---|---|
+| 1. Prove del §13 eseguite, con esito e limiti | Fatte: T-01, T-02, T-03, T-06, T-13, T-20 e P2-01..P2-17. Limiti: P2-04 solo su Linux; la finestra «Apri» non è provata |
+| 2. Corpus di 11 repository confrontato col prototipo | Fatto, differenze spiegate (tappa 2.6) |
+| 3. Plutonio aggiornato sul PC; Valerio importa un repository a sua scelta | Aggiornamento fatto. **Manca la prova di Valerio** nell'app |
+| 4. Matrice, decisioni, dipendenze, `CLAUDE.md` aggiornati | Fatto |
+| 5. Valerio conferma la chiusura | In attesa |
+
 ## Da fare
 
-- Tappa 2.7: build e prova sul PC (P2-17), aggiornamento dell'app installata con il sì di Valerio.
+- Prova di Valerio nell'app installata e conferma della chiusura della Fase 2.
+- Da proporre per la Fase 3: più plugin nella stessa cartella di un marketplace; affinamento delle regole delle segnalazioni sul corpus.

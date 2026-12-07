@@ -37,7 +37,10 @@ $ok = (Step 'desktop-install' { Set-Location (Join-Path $app 'desktop'); npm ci 
 $ok = (Step 'tauri-build' { Set-Location (Join-Path $app 'desktop'); npx tauri build }) -and $ok
 
 $exe = Join-Path $app 'target\release\plutonio-desktop.exe'
-$installer = Get-ChildItem (Join-Path $app 'target\release\bundle\nsis') -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+# L'installer della versione appena compilata: nella cartella possono restare quelli delle build precedenti.
+$version = (Get-Content (Join-Path $app 'desktop\tauri.conf.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
+$report.version = $version
+$installer = Get-ChildItem (Join-Path $app 'target\release\bundle\nsis') -Filter "*_$($version)_*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($installer) {
     $report.installer = [ordered]@{
         file = $installer.Name
@@ -48,6 +51,9 @@ if ($installer) {
 if (Test-Path $exe) { $report.exe_megabytes = [math]::Round((Get-Item $exe).Length / 1MB, 2) }
 
 # Avvio di prova dalla cartella di build, senza installare, su dati temporanei.
+# Per dimostrare che i dati veri non vengono toccati si confronta l'ora di modifica del loro database prima e dopo.
+$realDb = Join-Path $env:LOCALAPPDATA 'dev.plutonio.app\data\plutonio.db'
+$realDbBefore = $(if (Test-Path $realDb) { (Get-Item $realDb).LastWriteTimeUtc.ToString('o') } else { $null })
 if (Test-Path $exe) {
     $data = Join-Path $out ('data-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     $env:PLUTONIO_DATA_DIR = $data
@@ -87,7 +93,7 @@ if (Test-Path $exe) {
         database_created = (Test-Path (Join-Path $data 'plutonio.db'))
         log_created = (Test-Path (Join-Path $data 'logs\plutonio.log'))
         data_dir_entries = @(Get-ChildItem $data -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
-        real_data_dir_touched = (Test-Path (Join-Path $env:LOCALAPPDATA 'dev.plutonio.app\data'))
+        real_data_db_modified = ($realDbBefore -ne $(if (Test-Path $realDb) { (Get-Item $realDb).LastWriteTimeUtc.ToString('o') } else { $null }))
     }
     $ok = $ok -and $report.smoke.window_appeared_all_runs -and $alive -and $report.smoke.database_created
 }
