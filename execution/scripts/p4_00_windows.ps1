@@ -115,7 +115,7 @@ $c2 = Call 'utf8' @('--json-schema', $s2) "Metti in word esattamente questa paro
 Check 'UTF-8 e --json-schema semplice' ($c2.structured_output.word -eq $word) "$($c2.structured_output.word)"
 
 $s3 = Get-Content (Join-Path $root 'architecture\schemas\builder-question.schema.json') -Raw -Encoding UTF8
-$s3 = ($s3 | ConvertFrom-Json | Select-Object -ExcludeProperty '$schema', '$id' | ConvertTo-Json -Depth 20 -Compress)
+$s3 = ($s3 | ConvertFrom-Json | Select-Object -Property * -ExcludeProperty '$schema', '$id' | ConvertTo-Json -Depth 20 -Compress)
 $c3 = Call 'schema-builder' @('--json-schema', $s3) "<dati>mi serve qualcosa che controlli un progetto e mi dica cosa migliorare</dati>`nCapisci la richiesta e fai la prima domanda funzionale (non tecnica) che serve, con al massimo 4 opzioni."
 Check 'schema builder-question accettato e rispettato' ($c3.structured_output.kind -in @('question', 'ready')) "$($c3.structured_output.kind): $($c3.structured_output.question.text)"
 

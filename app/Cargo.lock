@@ -2736,6 +2736,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-model"
+version = "0.3.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

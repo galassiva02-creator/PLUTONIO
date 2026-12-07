@@ -34,6 +34,38 @@ Pagine ufficiali di Claude Code su manifest dei plugin, skill, subagent, modalit
 - Migrazione `0004_builder.sql`: tabelle `builder_session`, `builder_turn`, `build_spec`, `build_plan`, `generated_package`, `model_call`, `builder_setting`; specifiche e piani immutabili; un pacchetto non verificato non entra nel catalogo; massimo 5 domande per sessione.
 - `cd app && cargo test`: **124/124** (121 precedenti + 3 nuove in `core/tests/builder_store.rs`, fra cui il passaggio dallo schema 3 allo schema 4 con i dati conservati).
 
+### Prova sul PC, primo tentativo (P4-00, 7 dicembre 2026, 14:19 UTC)
+
+Lanciata una volta con il «sì, prova» di Valerio (14:17 UTC), commit a00718b, `execution/scripts/p4_00_windows.ps1`.
+
+| Controllo | Esito |
+|---|---|
+| `claude.exe` trovato in `%USERPROFILE%\.local\bin`, avviabile senza shell | sì |
+| Versione | 2.1.332; i 7 argomenti di ADR-011 compaiono in `claude --help` |
+| Accesso | **nessuno**: `claude auth status` dà `loggedIn: false`, `authMethod: "none"`; ogni chiamata risponde «Not logged in · Please run /login». L'accesso dell'app desktop di Claude non vale per il comando `claude` |
+| `ANTHROPIC_API_KEY` nel profilo utente | assente |
+| Hook nelle impostazioni utente di Claude Code | 0 eventi |
+| Cartella di lavoro dopo le chiamate | vuota |
+| Costo | 0 (nessuna chiamata è arrivata al modello) |
+
+Errore trovato: `--json-schema` rifiuta uno schema che contiene `"$schema": "https://json-schema.org/draft/2020-12/schema"` («no schema with key or ref»). Corretto in due punti: lo script toglieva male `$schema` e `$id` (`Select-Object` senza `-Property *`), e il lanciatore di Plutonio ora li toglie sempre (`model_schema`, prova P4-01).
+
+**Serve da Valerio:** accedere una volta con il comando `claude` (`/login`, account Claude con abbonamento). Poi la prova si rilancia.
+
 ### Ancora da fare nella tappa 4.0
 
 - Prova sul PC con Claude Code e l'abbonamento di Valerio (serve il suo sì scritto): versione installata, `claude auth status`, `claude -p` con gli argomenti di ADR-011 e `--setting-sources ""`, `--json-schema` con gli schemi del Builder, standard input e UTF-8 su Windows; registrazione di alcune risposte vere da usare nelle prove in cloud.
+
+## Tappa 4.1 — avvio di Claude Code (`plutonio-model`)
+
+Crate nuovo `app/model`, l'unico che crea un processo: interfaccia `ModelProvider`, `ClaudeCodeProvider` (argomenti di ADR-011 più `--setting-sources ""`, richiesta dallo standard input, cartella vuota per ogni chiamata poi cancellata, `ANTHROPIC_API_KEY` e `ANTHROPIC_AUTH_TOKEN` tolte, tempo massimo con arresto del processo, `$schema` e `$id` tolti dallo schema), `ScriptedProvider` per le prove. Nessuna dipendenza esterna nuova.
+
+Prove in cloud con un `claude` finto che annota argomenti, ambiente, cartella e input (solo Linux: su Windows il finto non esiste e le prove non girano):
+
+| Prova | Esito |
+|---|---|
+| P4-01 argomenti fissi, testo solo dallo standard input (con accenti, virgolette, `$HOME`, `` `ls` ``), cartella vuota e poi cancellata, chiave a consumo non passata | ok |
+| P4-02 controllo iniziale: assente, troppo vecchio (< 2.1.332), senza accesso, chiave a consumo, accesso di terze parti; l'email di `auth status` non viene letta | ok |
+| P4-03 risposta senza `structured_output`, uscita illeggibile, «Not logged in», tempo scaduto (fermato in meno di 1 s) | ok |
+
+`cd app && cargo test`: **129/129**.
