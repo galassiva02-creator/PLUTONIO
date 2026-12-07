@@ -124,3 +124,28 @@ Prove `orchestrator/tests/planning.rs` (`claude` finto):
 | P6-04 tabella dell'autonomia | prudente chiede sempre; equilibrato solo se modifica; autonomo controllato solo per primo uso o spesa sopra il limite; profilo del progetto rispettato |
 
 `cd app && cargo test`: **207/207**.
+
+## Tappa 6.3 — esecutore, copia di lavoro, guardiano, limiti, «Ferma»
+
+- **Lanciatore** (`plutonio-model`): nuova sessione «passo di compito» (`StepSpec`, `step_args`, `StepRunner`). Argomenti nell'ordine provato alla P6-00: `-p --restricted [--plugin-dir …] --setting-sources "" --strict-mcp-config --permission-mode dontAsk --max-turns --max-budget-usd --no-session-persistence --output-format stream-json --verbose --model --tools <esatti> [--allowedTools Edit Write] --disallowedTools mcp__* [Skill(…)/Agent(…)]`. `--allowedTools Edit Write` serve perché con `dontAsk` le modifiche sarebbero negate (P6-00, sessione «scrittura»). Strumenti fuori da `Read, Grep, Glob, Edit, Write, Skill, Agent` e regole di forma strana sono rifiutati prima di avviare. Richiesta solo nello standard input; `ANTHROPIC_API_KEY` tolta. Le righe di eventi si leggono in un filo separato: tempo massimo, dimensione massima e «Ferma» valgono anche se Claude tace; il guardiano può chiudere la sessione a ogni riga. Chiusura: `kill` del processo (su Windows termina `claude.exe`; senza Bash né MCP non ci sono processi figli da chiudere, da riconfermare alla P6-17).
+- **Copia di lavoro** (`workdir`): copia del progetto nei dati di Plutonio (`tasks/<compito>/work`), senza `.git`, `.env*`, chiavi, credenziali, `node_modules`, `target`, `.venv` e senza seguire i collegamenti, più le esclusioni del progetto; limiti 20.000 file e 200 MB misurati prima di copiare; impronte di ogni file; differenze aggiunto/modificato/cancellato.
+- **Guardiano** (`guard`): all'avvio strumenti esattamente quelli concessi (`Task` = `Agent`), nessun server MCP, modo `dontAsk`, solo i plugin del passo più quelli interni `@builtin`, nessun errore di caricamento, componenti del piano presenti con il nome previsto; durante, ogni uso di strumento, skill o agent fuori piano e ogni percorso fuori dalla copia (assoluto di Windows, relativo o con `..`) ferma il passo; alla fine, confronto delle impronte (sola lettura: nessun cambiamento; modifica: solo i file dichiarati). Un campo mancante o una riga non JSON fermano, non lasciano passare.
+- **Esecutore** (`exec`): parte solo con l'approvazione (che viene consumata) e il consenso del progetto (controllati anche dalla base dati); prepara i plugin dei componenti con l'impacchettamento della Fase 5, per la sola sessione; esegue i passi nell'ordine del grafo (letture fino a `max_parallel_read` insieme, modifiche una alla volta); esclude con `--disallowedTools` le skill e gli agent interni visti alla P6-00 quando il passo ha `Skill` o `Agent`; registra gli eventi mascherati (schema `task-step-event`), costo, turni, durata e resoconto del passo; un passo non riuscito ferma solo chi dipende da lui; spesa totale oltre il limite → i passi restanti non partono; il verificatore decide il «passato» (quello vero è della tappa 6.4). Colonna `output_text` aggiunta a `task_step` (migrazione 0006 mai uscita sul PC).
+- **Eventi veri**: i 4 file `stream-json` della P6-00 sono stati presi dal PC (`orchestrator/tests/fixtures/`) e il guardiano li rilegge.
+
+Prove `orchestrator/tests/execution.rs`:
+
+| ID | Esito |
+|---|---|
+| P6-05 argomenti | elenco esatto per lettura e per modifica con skill; testo mai negli argomenti; Bash, WebFetch, MCP, elenco senza Read, regole strane rifiutati |
+| P6-05 processo vero (`claude` finto, script) | argomenti, cartella, standard input giusti; `ANTHROPIC_API_KEY` non arriva; tempo massimo, risposta troppo lunga, stop del guardiano e «Ferma» chiudono il processo |
+| P6-05 compito di lettura con skill e agent | riuscito; plugin per la sessione con i file del componente; esclusioni delle skill e degli agent interni; risultato del passo 1 passato al passo 2 come dato; copia senza `.env` né `.git`; originale intatto; eventi validi per lo schema; approvazione consumata; non riparte |
+| Eventi veri della P6-00 | sessione «skill»: nessun allarme, eventi `skill_used` e `tool_used notes.txt`; sessione «scrittura»: fermata su `..\fuori.txt` (`path_outside_workdir`) |
+| P6-06 all'avvio | strumento in più, plugin non previsto, server MCP, modo diverso, campo mancante, riga non JSON, componente con nome diverso → passo bloccato prima di qualsiasi lavoro |
+| P6-07 durante | Bash, WebFetch, skill interna, Agent non concesso, file fuori (relativo, assoluto, Glob), campo mancante, Edit in lettura → passo bloccato, chi dipende non parte, compito non riuscito con motivo nel registro |
+| P6-08 alla fine | lettura che cambia un file → bloccato; modifica fuori dai file dichiarati (anche una cancellazione) → bloccato; modifica permessa → riuscito, progetto vero invariato |
+| P6-09 limiti | tempo, dimensione, turni, spesa totale: stop pulito, stato e motivo chiari, passi restanti non partiti |
+| P6-10 grafo e «Ferma» | 3 letture in ~0,9 s (2 insieme), poi la modifica; un passo fallito ferma solo il suo dipendente; verifica «unknown» → non riuscito (e la base dati rifiuta il «passato»); «Ferma» → compito annullato |
+| Copia di lavoro | esclusioni predefinite e del progetto, nessuna sovrascrittura, differenze corrette |
+
+`cd app && cargo test`: **218/218**.

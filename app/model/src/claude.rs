@@ -1,5 +1,6 @@
 //! Avvio di Claude Code (ADR-011). Unico punto di PLUTONIO che crea un processo.
-use crate::{parse_result, ModelError, ModelProvider, ModelReply, ModelRequest, Outcome, RuntimeInfo};
+use crate::{parse_result, Control, ModelError, ModelProvider, ModelReply, ModelRequest, Outcome, RuntimeInfo, StepEnd, StepRun, StepRunner, StepSpec, STEP_TOOLS};
+use std::io::BufRead;
 use std::ffi::{OsStr, OsString};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -437,5 +438,133 @@ impl PluginCli for ClaudeCodeProvider {
         let _ = std::fs::remove_dir_all(&dir);
         let out = out?;
         Ok(CliOutput { code: out.code, stdout: out.stdout, stderr: out.stderr, timed_out: out.timed_out, duration_ms: out.duration_ms })
+    }
+}
+
+/// Argomenti di una sessione di un passo (blueprint Fase 6 §2), nell'ordine provato sul PC alla P6-00
+/// (Claude Code 2.1.332). Nessun testo dell'utente: la richiesta va nello standard input.
+/// Errore se uno strumento non è fra quelli ammessi o una regola di esclusione non ha la forma attesa.
+pub fn step_args(spec: &StepSpec) -> Result<Vec<OsString>, ModelError> {
+    let bad = |d: String| ModelError::new(Outcome::ProcessError, "Plutonio ha preparato un passo non ammesso.", d);
+    if spec.tools.is_empty() || spec.tools.iter().any(|t| !STEP_TOOLS.contains(&t.as_str())) || !spec.tools.iter().any(|t| t == "Read") {
+        return Err(bad(format!("tools={:?}", spec.tools)));
+    }
+    let rule_ok = |r: &str| {
+        let inner = r.strip_prefix("Skill(").or_else(|| r.strip_prefix("Agent(")).and_then(|x| x.strip_suffix(')'));
+        inner.is_some_and(|n| !n.is_empty() && n.len() <= 130 && n.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b':' | b'.')))
+    };
+    if let Some(r) = spec.disallowed.iter().find(|r| !rule_ok(r)) {
+        return Err(bad(format!("disallowed={r}")));
+    }
+    if !(spec.max_turns >= 1 && spec.max_turns <= 100 && spec.max_budget_usd > 0.0 && spec.max_budget_usd <= 20.0) {
+        return Err(bad("limits".into()));
+    }
+    if !spec.model.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_')) || spec.model.is_empty() {
+        return Err(bad("model".into()));
+    }
+    let mut a: Vec<OsString> = ["-p", "--restricted"].iter().map(OsString::from).collect();
+    for d in &spec.plugin_dirs {
+        a.push("--plugin-dir".into());
+        a.push(d.as_os_str().to_owned());
+    }
+    for x in [
+        "--setting-sources", "", "--strict-mcp-config", "--permission-mode", "dontAsk",
+        "--max-turns", &spec.max_turns.to_string(), "--max-budget-usd", &format!("{:.2}", spec.max_budget_usd),
+        "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--model", &spec.model,
+        "--tools", &spec.tools.join(","),
+    ] {
+        a.push(x.into());
+    }
+    // Con `dontAsk` le modifiche vanno consentite esplicitamente (P6-00, sessione «scrittura»).
+    let writes: Vec<&String> = spec.tools.iter().filter(|t| *t == "Edit" || *t == "Write").collect();
+    if !writes.is_empty() {
+        a.push("--allowedTools".into());
+        a.extend(writes.iter().map(|t| OsString::from(t.as_str())));
+    }
+    // Per ultimo, perché accetta più valori: niente MCP, più le esclusioni di skill e agent interni.
+    a.push("--disallowedTools".into());
+    a.push("mcp__*".into());
+    a.extend(spec.disallowed.iter().map(OsString::from));
+    Ok(a)
+}
+
+impl StepRunner for ClaudeCodeProvider {
+    fn run_step(&self, spec: &StepSpec, on_line: &mut dyn FnMut(&str) -> Control) -> Result<StepRun, ModelError> {
+        if !self.exe.is_file() {
+            return Err(ModelError::new(Outcome::NotInstalled, "Claude Code non è installato su questo computer.", self.exe.display().to_string()));
+        }
+        if !spec.cwd.is_dir() {
+            return Err(ModelError::new(Outcome::ProcessError, "La copia di lavoro non esiste.", spec.cwd.display().to_string()));
+        }
+        let args = step_args(spec)?;
+        let mut cmd = Command::new(&self.exe);
+        cmd.args(&args).current_dir(&spec.cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+        for k in REMOVED_ENV {
+            cmd.env_remove(k);
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        let start = Instant::now();
+        let mut child = cmd.spawn().map_err(|e| ModelError::new(Outcome::NotInstalled, "Plutonio non riesce ad avviare Claude Code.", e.to_string()))?;
+        let mut input = child.stdin.take().expect("stdin piped");
+        let data = spec.prompt.clone().into_bytes();
+        std::thread::spawn(move || {
+            let _ = input.write_all(&data);
+        });
+        // Le righe arrivano da un filo separato, così il tempo massimo e «Ferma» valgono anche se Claude tace.
+        let out = child.stdout.take().expect("stdout piped");
+        let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
+        std::thread::spawn(move || {
+            let mut r = std::io::BufReader::new(out);
+            loop {
+                let mut buf = Vec::new();
+                match r.read_until(b'\n', &mut buf) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) => {
+                        if tx.send(buf).is_err() {
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+        let mut bytes: u64 = 0;
+        let mut end = StepEnd::Exited;
+        loop {
+            if self.cancel.load(Ordering::Relaxed) {
+                end = StepEnd::Cancelled;
+                break;
+            }
+            let left = spec.timeout.checked_sub(start.elapsed());
+            let Some(left) = left else {
+                end = StepEnd::TimedOut;
+                break;
+            };
+            match rx.recv_timeout(left.min(Duration::from_millis(100))) {
+                Ok(line) => {
+                    bytes += line.len() as u64;
+                    if bytes > spec.max_output_bytes {
+                        end = StepEnd::OutputTooLarge;
+                        break;
+                    }
+                    let text = String::from_utf8_lossy(&line);
+                    if !text.trim().is_empty() && on_line(text.trim_end()) == Control::Stop {
+                        end = StepEnd::Stopped;
+                        break;
+                    }
+                }
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+        if end != StepEnd::Exited {
+            let _ = child.kill();
+        }
+        let code = child.wait().ok().and_then(|s| s.code());
+        Ok(StepRun { end, code, duration_ms: start.elapsed().as_millis() as u64, output_bytes: bytes })
     }
 }

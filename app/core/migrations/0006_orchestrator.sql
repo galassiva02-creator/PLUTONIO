@@ -195,6 +195,7 @@ CREATE TABLE task_step (
   turns        INTEGER,
   duration_ms  INTEGER,
   error        TEXT,
+  output_text  TEXT,                                             -- risposta finale del passo, mascherata
   PRIMARY KEY (run_id, step_id),
   -- Nessuno strumento che esegue comandi o va in rete (blueprint §2).
   CHECK (tools_json NOT LIKE '%Bash%' AND tools_json NOT LIKE '%PowerShell%' AND tools_json NOT LIKE '%Web%' AND tools_json NOT LIKE '%mcp__%'),

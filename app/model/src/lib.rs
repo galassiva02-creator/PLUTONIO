@@ -9,8 +9,8 @@
 mod claude;
 mod scripted;
 
-pub use claude::{find_claude, model_schema, ClaudeCodeProvider, CliOutput, CliTarget, PluginCli, PluginCommand, Scope, Version, MIN_VERSION};
-pub use scripted::ScriptedProvider;
+pub use claude::{find_claude, model_schema, step_args, ClaudeCodeProvider, CliOutput, CliTarget, PluginCli, PluginCommand, Scope, Version, MIN_VERSION};
+pub use scripted::{ScriptedProvider, ScriptedStep, ScriptedStepRunner};
 
 use serde::Serialize;
 use serde_json::Value;
@@ -123,3 +123,63 @@ pub fn parse_result(stdout: &str, duration_ms: u64) -> Result<ModelReply, ModelE
     };
     Ok(ModelReply { structured, cost_usd_estimate: v["total_cost_usd"].as_f64(), duration_ms })
 }
+
+// ---- Fase 6: sessioni dei passi di un compito (blueprint Fase 6 §2) ----
+
+/// Una sessione `claude -p` per un passo di un compito. Tutto ciò che decide che cosa può fare la sessione è
+/// qui, scritto da Plutonio; il testo della richiesta va solo nello standard input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StepSpec {
+    /// Copia di lavoro del progetto: cartella corrente della sessione e unico posto dove `--restricted` lascia lavorare.
+    pub cwd: std::path::PathBuf,
+    /// Strumenti esatti (`--tools`): solo `Read, Grep, Glob, Edit, Write, Skill, Agent`.
+    pub tools: Vec<String>,
+    /// Regole di esclusione in più oltre a `mcp__*`, per esempio `Skill(simplify)` o `Agent(web-fetch)`.
+    pub disallowed: Vec<String>,
+    /// Cartelle dei plugin di Plutonio caricate solo per questa sessione (`--plugin-dir`).
+    pub plugin_dirs: Vec<std::path::PathBuf>,
+    pub prompt: String,
+    pub model: String,
+    pub max_turns: u32,
+    pub max_budget_usd: f64,
+    pub timeout: Duration,
+    /// Oltre questa quantità di uscita la sessione viene chiusa.
+    pub max_output_bytes: u64,
+}
+
+/// Che cosa fare dopo una riga di eventi: continuare o chiudere subito la sessione (guardiano).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Control {
+    Continue,
+    Stop,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StepEnd {
+    /// Il processo è finito da solo.
+    Exited,
+    /// Chiuso perché il guardiano ha detto `Stop`.
+    Stopped,
+    /// Chiuso da «Ferma».
+    Cancelled,
+    TimedOut,
+    OutputTooLarge,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct StepRun {
+    pub end: StepEnd,
+    pub code: Option<i32>,
+    pub duration_ms: u64,
+    pub output_bytes: u64,
+}
+
+/// Chi avvia le sessioni dei passi: Claude Code vero o, nelle prove, uno finto che rilegge eventi registrati.
+/// `on_line` riceve ogni riga di `stream-json` appena arriva.
+pub trait StepRunner: Sync {
+    fn run_step(&self, spec: &StepSpec, on_line: &mut dyn FnMut(&str) -> Control) -> Result<StepRun, ModelError>;
+}
+
+/// Strumenti che una sessione di un passo può ricevere (blueprint §2): niente comandi, niente rete.
+pub const STEP_TOOLS: [&str; 7] = ["Read", "Grep", "Glob", "Edit", "Write", "Skill", "Agent"];
