@@ -67,4 +67,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Tappa 3.7: versione 0.3.0, poi build e aggiornamento sul PC solo con il sì scritto di Valerio (P3-15); infine proposta di chiusura della Fase 3.
+Fase 3 completa di prove (tappa 3.7 fatta sul PC il 2026-12-07: P3-15 23/23, Plutonio 0.3.0 installato, dati allo schema 3). Proposta a Valerio la chiusura della Fase 3; dopo la sua approvazione: registrare la decisione e preparare il blueprint della Fase 4.

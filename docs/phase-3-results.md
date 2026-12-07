@@ -164,3 +164,18 @@ Scelta: **0,7** (prima 0,8). Le fasce da 0,7 in su erano tutte doppioni veri nel
 `cargo test`: **121 prove su 121**. Prova nel browser: **24 passaggi su 24**. Schemi: 84 casi su 84.
 
 **Da fare sul PC (P3-15), solo con il sì scritto di Valerio.** `execution/scripts/build_windows.ps1` (build e prove su Windows), poi `execution/scripts/p3_15_windows.ps1`: verifica su dati temporanei, installazione di Plutonio 0.3.0 sopra la 0.2.0, un avvio, passaggio dei dati allo schema 3 con backup automatico prima, controllo che componenti, progetti e registro siano rimasti. Lo script non verifica i componenti di Valerio: lo fa lui dall'app, quando vuole.
+
+**Fatto sul PC (P3-15), 2026-12-07, con il consenso scritto di Valerio («sì, aggiorna», ore 14:02 UTC).** Commit `9fe733b`, Windows 11 Pro 10.0.26300, rustc 1.100.1, node 26.13.1.
+
+- `build_windows.ps1`: riuscito. `cargo test` su Windows **120 prove su 120** (in cloud sono 121: una prova sui collegamenti simbolici, `import/tests/inventory.rs`, esiste solo su sistemi Unix). Interfaccia compilata, build Tauri in 35,2 s. Installer `Plutonio_0.3.0_x64-setup.exe`, 5,92 MB, sha256 `c8f334ed68b1012c404a3e8003dbc2b99f01b3707baf1d6590c702f7989e06a6`. Cinque avvii di prova su dati temporanei: finestra comparsa sempre (357, 46, 46, 46, 46 ms).
+- `p3_15_windows.ps1`: **23 controlli su 23**. Verifica della cartella di prova su dati temporanei 12 su 12 (7 componenti in 23 ms, regole `2026-12-07.2`, nessun file creato dagli script importati). Installazione silenziosa sopra la 0.2.0 con codice 0; tra le app installate compare Plutonio 0.3.0; la nuova versione si avvia.
+- Dati di Valerio prima: schema 2, 30 componenti, 1 progetto, 9 eventi nel registro, 5 backup. Dopo: schema 3, 30 componenti, 1 progetto, 10 eventi (registro integro), 6 backup. L'evento e il backup in più sono il passaggio di schema e il backup automatico fatto prima.
+- Sul PC nessun commit, nessun push, nessuna cancellazione. I componenti di Valerio non sono stati verificati: lo decide lui dall'app.
+
+| Prova | Che cosa verifica | Dove | Esito |
+|---|---|---|---|
+| P3-15 | Build e prove su Windows, verifica su dati temporanei, aggiornamento dell'app installata alla 0.3.0 con dati conservati e schema 3 | `execution/scripts/build_windows.ps1`, `execution/scripts/p3_15_windows.ps1` (rapporti in `.tmp/` sul PC) | Superata |
+
+## Riepilogo della Fase 3
+
+Tutte le prove del blueprint (§13) sono superate: T-04, T-05, T-06, T-14, T-26, T-27 e P3-01…P3-15. Limiti dichiarati: due workflow del corpus restano bloccati per errore (tappa 3.6); le etichette del campione sono di Claude, non di una seconda persona; il corpus non contiene componenti malevoli noti, quindi i veri positivi sono provati solo con casi costruiti; i 30 componenti di prova caricati da JSON risultano in gran parte «non verificabili» perché non hanno i file originali.
