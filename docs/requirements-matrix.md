@@ -51,7 +51,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-019 | P1 | Analisi semantica avanzata di conflitti e duplicati | Auditor | post-MVP | Rinviato | T-04, T-05 |
 | FR-020 | P1 | Memoria documentale e full-text con permessi per progetto | Second Brain | 1 (base) → 7 | Proposto (base in MVP) | T-15, T-16 |
 | FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | Rinviato (schema già in Fase 1) | T-16 |
-| FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | Rinviato | T-17 |
+| FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | Nel blueprint della Fase 6 (proposto, `specs/phase-6-blueprint.md`) | T-13, T-17, T-18, P6-01…P6-18 |
 | FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | Rinviato | T-24 |
 | FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | Rinviato | — |
 | FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | Rinviato | — |
