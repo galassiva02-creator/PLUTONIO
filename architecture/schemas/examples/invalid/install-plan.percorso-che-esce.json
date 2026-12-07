@@ -1,0 +1,109 @@
+{
+  "_expect_error": "percorso fuori dal marketplace",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG0000000000000000000001",
+    "action": "install",
+    "target": {
+      "kind": "generated_package",
+      "version_id": "01JG0000000000000000000002",
+      "package_id": "01JG0000000000000000000003"
+    },
+    "plugin": {
+      "name": "plutonio-riassunto-riunioni",
+      "version": "0.1.0",
+      "previous_version": null,
+      "marketplace": "plutonio-local"
+    },
+    "scope": "user",
+    "runtime": {
+      "host": "claude-code",
+      "version": "2.1.332",
+      "config_dir_source": "default"
+    },
+    "operations": [
+      {
+        "seq": 1,
+        "kind": "write_marketplace_files",
+        "compensate": "remove_marketplace_files"
+      },
+      {
+        "seq": 2,
+        "kind": "update_marketplace_index",
+        "compensate": "update_marketplace_index"
+      },
+      {
+        "seq": 3,
+        "kind": "marketplace_add",
+        "args": [
+          "plugin",
+          "marketplace",
+          "add",
+          "<marketplace>",
+          "--scope",
+          "user",
+          "--json"
+        ],
+        "compensate": "marketplace_remove"
+      },
+      {
+        "seq": 3,
+        "kind": "plugin_install",
+        "args": [
+          "plugin",
+          "install",
+          "plutonio-riassunto-riunioni@plutonio-local",
+          "--scope",
+          "local",
+          "--json"
+        ],
+        "compensate": "plugin_uninstall"
+      }
+    ],
+    "settings_changes": [
+      {
+        "file": "user_settings",
+        "key": "extraKnownMarketplaces.plutonio-local",
+        "before": null,
+        "after": {
+          "source": {
+            "source": "directory",
+            "path": "<marketplace>"
+          }
+        }
+      },
+      {
+        "file": "user_settings",
+        "key": "enabledPlugins.plutonio-riassunto-riunioni@plutonio-local",
+        "before": null,
+        "after": true
+      }
+    ],
+    "files": [
+      {
+        "path": "../../.claude/settings.json",
+        "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "path": "plugins/plutonio-riassunto-riunioni/skills/riassunto/SKILL.md",
+        "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "permissions": [
+      {
+        "action": "read",
+        "scope": "file del progetto aperto in Claude Code",
+        "reason": "la skill legge gli appunti della riunione"
+      }
+    ],
+    "required_approvals": [
+      "first_install"
+    ],
+    "warnings": [
+      "Licenza delle parti generate: sconosciuta"
+    ],
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "created_at": "2026-12-07T17:00:00Z",
+    "expires_at": "2026-12-07T17:15:00Z"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "_expect_error": "tipo che esegue codice",
+  "doc": {
+    "plan_id": "01JG0000000000000000000001",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "action": "install",
+    "title": "Installa «plutonio-riassunto-riunioni» in tutto Claude Code",
+    "where": "In tutto Claude Code, per tutti i tuoi progetti",
+    "what_it_does": "Riassume una riunione e prepara l'elenco delle cose da fare.",
+    "adds": [
+      {
+        "kind": "hook",
+        "name": "riassunto",
+        "description": "Riassume gli appunti di una riunione"
+      }
+    ],
+    "settings_changes": [
+      {
+        "file": "Impostazioni utente di Claude Code",
+        "line": "extraKnownMarketplaces: plutonio-local (cartella di Plutonio)"
+      },
+      {
+        "file": "Impostazioni utente di Claude Code",
+        "line": "enabledPlugins: plutonio-riassunto-riunioni@plutonio-local = true"
+      }
+    ],
+    "permissions": [
+      "Legge i file che gli indichi; non modifica nulla e non usa internet"
+    ],
+    "how_to_remove": "Dalla schermata Installati, pulsante Rimuovi: Plutonio lo disinstalla con il comando ufficiale e cancella i suoi file.",
+    "warnings": [
+      "È la prima installazione: Plutonio aggiunge il suo elenco di plugin a Claude Code",
+      "Licenza delle parti generate: sconosciuta (va bene per uso personale)"
+    ],
+    "confirmation": {
+      "needed": true,
+      "reasons": [
+        "first_install"
+      ]
+    },
+    "expires_at": "2026-12-07T17:15:00Z"
+  }
+}

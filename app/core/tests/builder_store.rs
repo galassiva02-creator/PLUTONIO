@@ -24,7 +24,7 @@ fn p4_00_migration_from_v3_keeps_data() {
             "INSERT INTO project (id, name, created_at) VALUES ('01TESTPROJECT0000000000000', 'Progetto A', ?1)", [T]).unwrap();
     }
     let store = Store::open(dir.path()).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 4);
+    assert_eq!(store.schema_version().unwrap(), 5);
     let n: i64 = store.conn().query_row("SELECT count(*) FROM project", [], |r| r.get(0)).unwrap();
     assert_eq!(n, 1);
 }

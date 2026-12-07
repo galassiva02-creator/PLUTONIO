@@ -48,7 +48,7 @@ Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in 
 - `python3 prototype/db_benchmark/bench.py <corpus>` — misure su SQLite.
 - `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
 
-- `cd app && cargo test` — prove del core, dell'importazione, della verifica e del Builder (eseguito il 7 dicembre 2026 su Linux, Rust 1.97, 160/160).
+- `cd app && cargo test` — prove del core, dell'importazione, della verifica e del Builder (eseguito il 7 dicembre 2026 su Linux, Rust 1.97, 164/164 alla tappa 5.0).
 - `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core, con un GitHub finto locale e un `claude` finto per il Builder (eseguito il 7 dicembre 2026 in cloud, 30/30).
 - `cd app && cargo run --release -p plutonio-core --example audit_corpus -- <corpus> <rapporto.json>` — importa e verifica il corpus, senza rete (eseguito il 7 dicembre 2026 in cloud: 4.360 componenti in 3,8 s).
 - `cd app && cargo run --release -p plutonio-core --example p3_15 -- <rapporto.json>` — verifica di una cartella di prova su dati temporanei (eseguito il 7 dicembre 2026 in cloud, 12/12).
@@ -79,6 +79,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `architecture/generation-rules.md` | Regole di generazione dei plugin (Fase 4), con fonti |
 | `docs/phase-4-results.md` | Prove eseguite della Fase 4, tappa per tappa |
 | `specs/phase-5-blueprint.md` | Blueprint della Fase 5, installazione sicura (approvato, D-23) |
+| `docs/phase-5-results.md` | Prove eseguite della Fase 5, tappa per tappa |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
 | `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
 | `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |

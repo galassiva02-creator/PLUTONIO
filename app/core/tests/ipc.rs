@@ -40,7 +40,7 @@ fn every_command_in_the_contract_is_implemented() {
 fn full_session_through_the_single_entry_point() {
     let (dir, mut app) = open();
     let status = call(&mut app, "app_status", json!({}));
-    assert_eq!((status["schema_version"].as_i64(), status["components"].as_i64()), (Some(4), Some(0)));
+    assert_eq!((status["schema_version"].as_i64(), status["components"].as_i64()), (Some(5), Some(0)));
 
     let report = call(&mut app, "catalog_load_fixtures", json!({}));
     assert_eq!(report["accepted"], 30);
