@@ -65,7 +65,7 @@ fn p5_00_migration_from_v4_keeps_data() {
             "INSERT INTO builder_setting (key, value, updated_at) VALUES ('model', 'sonnet', ?1)", [T]).unwrap();
     }
     let store = Store::open(dir.path()).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 5);
+    assert_eq!(store.schema_version().unwrap(), 6);
     let n: i64 = store.conn().query_row("SELECT count(*) FROM project", [], |r| r.get(0)).unwrap();
     assert_eq!(n, 1);
     let m: String = store.conn().query_row("SELECT value FROM builder_setting WHERE key='model'", [], |r| r.get(0)).unwrap();

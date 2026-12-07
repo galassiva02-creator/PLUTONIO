@@ -1,0 +1,41 @@
+{
+  "_expect_error": "succeeded con un passo failed",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG6000000000000000000021",
+    "plan_id": "01JG6000000000000000000010",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "project_id": "01JG6000000000000000000011",
+    "state": "succeeded",
+    "changes_state": "changes_ready",
+    "approval": {
+      "id": "01JG6000000000000000000020",
+      "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "approved_at": "2026-12-07T19:01:00Z",
+      "mode": "explicit"
+    },
+    "steps": [
+      {
+        "step_id": "s1",
+        "state": "passed",
+        "attempts": 1,
+        "session_id": "49b59442-682c-45b5-a939-997839497fcf",
+        "cost_usd": 0.21,
+        "turns": 9,
+        "duration_ms": 64000
+      },
+      {
+        "step_id": "s2",
+        "state": "failed",
+        "attempts": 1,
+        "cost_usd": 0.18,
+        "turns": 6,
+        "duration_ms": 41000
+      }
+    ],
+    "cost_usd_total": 0.39,
+    "created_at": "2026-12-07T19:00:00Z",
+    "started_at": "2026-12-07T19:01:00Z",
+    "finished_at": "2026-12-07T19:03:00Z"
+  }
+}

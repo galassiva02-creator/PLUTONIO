@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/task-plan/0.1.0",
+  "title": "Plutonio Task Plan",
+  "description": "Piano di un compito (master §7.2; blueprint Fase 6 §3, §5). Proposto dal modello, controllato da Plutonio. Gli strumenti sono solo quelli dei passi senza comandi né rete (§2): Bash, PowerShell, WebFetch, WebSearch e MCP non esistono qui. Il grafo senza cicli e i riferimenti fra passi li controlla il codice. L'approvazione vale solo per plan_hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "project_id",
+    "request",
+    "steps",
+    "limits",
+    "writes",
+    "estimated_cost_usd",
+    "required_approvals",
+    "warnings",
+    "plan_hash",
+    "created_at",
+    "expires_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "maxItems": 20
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "goal",
+          "done_when",
+          "mode",
+          "tools",
+          "components",
+          "depends_on",
+          "verify"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^s[0-9]{1,2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "done_when": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "mode": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "Read",
+                "Grep",
+                "Glob",
+                "Edit",
+                "Write",
+                "Skill",
+                "Agent"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "allOf": [
+              {
+                "contains": {
+                  "const": "Read"
+                }
+              }
+            ]
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version_id",
+                "kind",
+                "invoke_as"
+              ],
+              "properties": {
+                "version_id": {
+                  "type": "string",
+                  "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "kind": {
+                  "enum": [
+                    "skill",
+                    "agent",
+                    "command"
+                  ]
+                },
+                "plugin_name": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "maxLength": 64
+                },
+                "invoke_as": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+(:[a-z0-9-]+)?$",
+                  "maxLength": 130
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            },
+            "maxItems": 10
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^s[0-9]{1,2}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 20
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "maxItems": 20
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "maxItems": 20
+          },
+          "write_paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$"
+            },
+            "uniqueItems": true,
+            "maxItems": 50
+          },
+          "verify": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "model",
+                "fixed"
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$comment": "Passo di sola lettura: niente Edit/Write e nessun percorso di scrittura.",
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "read"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "tools": {
+                  "not": {
+                    "contains": {
+                      "enum": [
+                        "Edit",
+                        "Write"
+                      ]
+                    }
+                  }
+                },
+                "write_paths": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "$comment": "Passo che modifica: percorsi di scrittura dichiarati.",
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "write"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "write_paths"
+              ],
+              "properties": {
+                "write_paths": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "$comment": "Una skill o un comando nel piano richiede lo strumento Skill.",
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "components": {
+                      "contains": {
+                        "properties": {
+                          "kind": {
+                            "const": "skill"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "components"
+                  ]
+                },
+                {
+                  "properties": {
+                    "components": {
+                      "contains": {
+                        "properties": {
+                          "kind": {
+                            "const": "command"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "components"
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "properties": {
+                "tools": {
+                  "contains": {
+                    "const": "Skill"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$comment": "Un agent nel piano richiede lo strumento Agent.",
+            "if": {
+              "properties": {
+                "components": {
+                  "contains": {
+                    "properties": {
+                      "kind": {
+                        "const": "agent"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "components"
+              ]
+            },
+            "then": {
+              "properties": {
+                "tools": {
+                  "contains": {
+                    "const": "Agent"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$comment": "Agent senza agent nel piano non è concesso (gli agent interni di Claude Code non si usano).",
+            "if": {
+              "properties": {
+                "tools": {
+                  "contains": {
+                    "const": "Agent"
+                  }
+                }
+              },
+              "required": [
+                "tools"
+              ]
+            },
+            "then": {
+              "properties": {
+                "components": {
+                  "contains": {
+                    "properties": {
+                      "kind": {
+                        "const": "agent"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "components"
+              ]
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_parallel_read",
+        "max_turns_per_step",
+        "max_budget_usd_per_step",
+        "max_budget_usd_total",
+        "timeout_s_per_step",
+        "max_output_bytes"
+      ],
+      "properties": {
+        "max_parallel_read": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "max_turns_per_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_budget_usd_per_step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20
+        },
+        "max_budget_usd_total": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 50
+        },
+        "timeout_s_per_step": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 10485760
+        }
+      }
+    },
+    "writes": {
+      "type": "boolean"
+    },
+    "estimated_cost_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "required_approvals": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "start",
+          "first_project_use",
+          "budget_over_default"
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "plan_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "writes è vero se e solo se c'è un passo che modifica.",
+      "if": {
+        "properties": {
+          "steps": {
+            "contains": {
+              "properties": {
+                "mode": {
+                  "const": "write"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "writes": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "writes": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

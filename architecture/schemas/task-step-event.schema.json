@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/task-step-event/0.1.0",
+  "title": "Plutonio Task Step Event",
+  "description": "Evento registrato durante un passo (blueprint Fase 6 §4, guardiano). I testi sono mascherati prima della registrazione; i percorsi sono relativi alla cartella di lavoro.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "step_id",
+    "seq",
+    "at",
+    "kind"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^s[0-9]{1,2}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "kind": {
+      "enum": [
+        "session_started",
+        "init_checked",
+        "tool_used",
+        "skill_used",
+        "agent_used",
+        "permission_denied",
+        "guard_violation",
+        "limit_reached",
+        "session_ended",
+        "verification"
+      ]
+    },
+    "tool": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 130
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$"
+    },
+    "reason": {
+      "enum": [
+        "tool_not_allowed",
+        "skill_not_in_plan",
+        "agent_not_in_plan",
+        "path_outside_workdir",
+        "unexpected_plugin",
+        "unexpected_mcp_server",
+        "unexpected_tools_at_start",
+        "plugin_load_error",
+        "write_in_read_step",
+        "write_outside_paths",
+        "missing_field",
+        "unknown_event_shape"
+      ]
+    },
+    "limit": {
+      "enum": [
+        "turns",
+        "budget",
+        "timeout",
+        "output_size"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown"
+      ]
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "tool_used"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "tool"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "skill_used",
+              "agent_used"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "permission_denied"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "tool"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "guard_violation"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason",
+          "detail"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "limit_reached"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "limit"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "verification"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "verdict"
+        ]
+      }
+    }
+  ]
+}

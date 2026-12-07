@@ -438,7 +438,7 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
             let plan = json!({"reuse": [{"version_id": version_id, "role": "", "license": license}], "generate": []});
             let reused = builder_pkg::load_reused(conn, store.data_dir(), &plan)?;
             let spec = json!({"title": name, "goal": description});
-            let ids = builder_pkg::BuildIds { session_id: "catalog".into(), spec_id: "catalog".into(), plan_id: version_id.into() };
+            let ids = builder_pkg::BuildIds { session_id: "catalog".into(), spec_id: "catalog".into(), plan_id: version_id.into(), version: builder_pkg::FIRST_VERSION.into() };
             let built = builder_pkg::build_files(&ids, &spec, &plan, &json!({"components": []}), &reused)?;
             ("wrapped_component", built.plugin_name, builder_pkg::FIRST_VERSION.to_string(), built.files.into_iter().map(|f| (f.path, f.bytes)).collect())
         }

@@ -48,13 +48,13 @@ Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in 
 - `python3 prototype/db_benchmark/bench.py <corpus>` — misure su SQLite.
 - `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
 
-- `cd app && cargo test` — prove del core, dell'importazione, della verifica e del Builder (eseguito il 7 dicembre 2026 su Linux, Rust 1.97, 192/192 alla tappa 5.7; 180/180 su Windows).
+- `cd app && cargo test` — prove del core, dell'importazione, della verifica e del Builder (eseguito il 7 dicembre 2026 su Linux, Rust 1.97, 198/198 alla tappa 6.0; 180/180 su Windows alla tappa 5.7).
 - `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core, con un GitHub finto locale e un `claude` finto per il Builder e per l'installatore (eseguito il 7 dicembre 2026 in cloud, 36/36).
 - `cd app && cargo run --release -p plutonio-core --example audit_corpus -- <corpus> <rapporto.json>` — importa e verifica il corpus, senza rete (eseguito il 7 dicembre 2026 in cloud: 4.360 componenti in 3,8 s).
 - `cd app && cargo run --release -p plutonio-core --example p3_15 -- <rapporto.json>` — verifica di una cartella di prova su dati temporanei (eseguito il 7 dicembre 2026 in cloud, 12/12).
 - `python3 execution/scripts/list_dependencies.py` — rigenera `docs/dependencies.md`.
 
-Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`). Prova e aggiornamento della Fase 3 sul PC: `execution/scripts/p3_15_windows.ps1`; della Fase 4: `execution/scripts/p4_18_windows.ps1` (prova vera, usa l'abbonamento) e `execution/scripts/p4_19_windows.ps1` (aggiornamento). Della Fase 5: `execution/scripts/p5_15_windows.ps1` (ciclo in un profilo separato) e `execution/scripts/p5_16_windows.ps1 -Step install|remove` (prima installazione vera nel Claude Code di Valerio); non usano l'abbonamento. Aggiornamento alla 0.5.0: `execution/scripts/p5_17_windows.ps1`. Solo con il sì scritto di Valerio; la modalità automatica di Claude Code sul PC li rifiuta, li lancia Valerio in PowerShell. Sul PC non si fanno commit né push: il codice si carica dal cloud.
+Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`). Prova e aggiornamento della Fase 3 sul PC: `execution/scripts/p3_15_windows.ps1`; della Fase 4: `execution/scripts/p4_18_windows.ps1` (prova vera, usa l'abbonamento) e `execution/scripts/p4_19_windows.ps1` (aggiornamento). Della Fase 5: `execution/scripts/p5_15_windows.ps1` (ciclo in un profilo separato) e `execution/scripts/p5_16_windows.ps1 -Step install|remove` (prima installazione vera nel Claude Code di Valerio); non usano l'abbonamento. Aggiornamento alla 0.5.0: `execution/scripts/p5_17_windows.ps1`. Della Fase 6: `execution/scripts/p6_00_windows.ps1` (prova breve dell'esecutore, usa l'abbonamento). Solo con il sì scritto di Valerio; la modalità automatica di Claude Code sul PC li rifiuta, li lancia Valerio in PowerShell. Sul PC non si fanno commit né push: il codice si carica dal cloud.
 
 ## Mappa dei documenti
 | Documento | Contenuto |
@@ -81,6 +81,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `specs/phase-5-blueprint.md` | Blueprint della Fase 5, installazione sicura (approvato, D-23) |
 | `docs/phase-5-results.md` | Prove eseguite della Fase 5, tappa per tappa, e riepilogo |
 | `specs/phase-6-blueprint.md` | Blueprint della Fase 6, orchestratore (approvato, D-25) |
+| `docs/phase-6-results.md` | Prove eseguite della Fase 6, tappa per tappa |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
 | `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
 | `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |

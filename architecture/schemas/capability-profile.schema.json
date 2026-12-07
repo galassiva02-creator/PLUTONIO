@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/capability-profile/0.1.0",
+  "title": "Plutonio Capability Profile",
+  "description": "Profilo di capacità di un componente (master §7.1; blueprint Fase 6 §3). Campi certi dai file (declared), dedotti dal modello (inferred, con confidenza) o corretti da Valerio (user). Un componente con parti eseguibili, non approvato o bloccato non è mai ammesso nei piani.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version_id",
+    "kind",
+    "provides",
+    "requires",
+    "tools_declared",
+    "executable_surface",
+    "approval",
+    "eligible",
+    "ineligible_reasons",
+    "computed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "version_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "kind": {
+      "enum": [
+        "skill",
+        "agent",
+        "command",
+        "plugin"
+      ]
+    },
+    "invoke_as": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(:[a-z0-9-]+)?$",
+      "maxLength": 130
+    },
+    "provides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "origin"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]*(\\.[a-z][a-z_]*)+$",
+            "maxLength": 80
+          },
+          "origin": {
+            "enum": [
+              "declared",
+              "inferred",
+              "user"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "allOf": [
+          {
+            "$comment": "Una capacità dedotta dal modello porta sempre la confidenza (invariante 7).",
+            "if": {
+              "properties": {
+                "origin": {
+                  "const": "inferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "confidence"
+              ]
+            }
+          }
+        ]
+      },
+      "maxItems": 30
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "origin"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]*(\\.[a-z][a-z_]*)+$",
+            "maxLength": 80
+          },
+          "origin": {
+            "enum": [
+              "declared",
+              "inferred",
+              "user"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "allOf": [
+          {
+            "$comment": "Una capacità dedotta dal modello porta sempre la confidenza (invariante 7).",
+            "if": {
+              "properties": {
+                "origin": {
+                  "const": "inferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "confidence"
+              ]
+            }
+          }
+        ]
+      },
+      "maxItems": 30
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "maxItems": 20
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "maxItems": 20
+    },
+    "when_to_use": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "tools_declared": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "maxItems": 50
+    },
+    "executable_surface": {
+      "type": "boolean"
+    },
+    "approval": {
+      "enum": [
+        "approved",
+        "approved_with_limits",
+        "not_approved",
+        "blocked"
+      ]
+    },
+    "eligible": {
+      "type": "boolean"
+    },
+    "ineligible_reasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "not_approved",
+          "blocked",
+          "executable_surface",
+          "conflict",
+          "unsupported_kind"
+        ]
+      }
+    },
+    "computed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Parti eseguibili o approvazione mancante: mai ammesso.",
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "executable_surface": {
+                "const": true
+              }
+            },
+            "required": [
+              "executable_surface"
+            ]
+          },
+          {
+            "properties": {
+              "approval": {
+                "enum": [
+                  "not_approved",
+                  "blocked"
+                ]
+              }
+            },
+            "required": [
+              "approval"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "eligible": {
+            "const": false
+          },
+          "ineligible_reasons": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eligible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ineligible_reasons": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

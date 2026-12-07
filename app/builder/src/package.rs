@@ -350,7 +350,7 @@ pub fn build_files(ids: &BuildIds, spec: &Value, plan: &Value, set: &Value, reus
 
     // Manifest (G-02) e README (G-09).
     let description = clip(spec["goal"].as_str().unwrap_or("").trim(), 500);
-    let manifest = json!({"name": name, "version": FIRST_VERSION, "description": description, "author": {"name": AUTHOR}});
+    let manifest = json!({"name": name, "version": ids.version, "description": description, "author": {"name": AUTHOR}});
     files.push(PackageFile { path: ".claude-plugin/plugin.json".into(), bytes: pretty(&manifest), provenance: "generated", source: None });
     files.push(PackageFile { path: "README.md".into(), bytes: readme(&name, spec, plan, set, reused, &generated, &notes), provenance: "generated", source: None });
 
@@ -374,7 +374,7 @@ pub fn build_files(ids: &BuildIds, spec: &Value, plan: &Value, set: &Value, reus
     let provenance = json!({
         "schema_version": "0.1",
         "generator": {"name": "plutonio", "version": env!("CARGO_PKG_VERSION"), "generation_rules": G_RULES_VERSION},
-        "plugin": {"name": name, "version": FIRST_VERSION},
+        "plugin": {"name": name, "version": ids.version},
         "session_id": ids.session_id, "spec_id": ids.spec_id, "plan_id": ids.plan_id,
         "files": listing,
     });
@@ -390,6 +390,31 @@ pub struct BuildIds {
     pub session_id: String,
     pub spec_id: String,
     pub plan_id: String,
+    /// Versione del plugin scritta nel manifest (`next_version`, o `FIRST_VERSION` per i componenti impacchettati).
+    pub version: String,
+}
+
+/// Versione del prossimo pacchetto con questo nome: `FIRST_VERSION` la prima volta, poi la minore successiva
+/// alla più alta già generata (0.1.0 → 0.2.0). Così un plugin ricostruito risulta più recente di quello
+/// installato e l'installatore offre «Aggiorna» (proposta rimasta dalla Fase 5, blueprint Fase 6 §3).
+pub fn next_version(conn: &Connection, plugin_name: &str) -> Result<String> {
+    let mut stmt = conn
+        .prepare("SELECT plugin_version FROM generated_package WHERE plugin_name = ?1")
+        .map_err(AppError::storage)?;
+    let versions = stmt
+        .query_map([plugin_name], |r| r.get::<_, String>(0))
+        .map_err(AppError::storage)?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(AppError::storage)?;
+    let parse = |v: &str| -> Option<(u64, u64, u64)> {
+        let mut it = v.split('.').map(|p| p.parse::<u64>().ok());
+        let t = (it.next()??, it.next()??, it.next()??);
+        it.next().is_none().then_some(t)
+    };
+    Ok(match versions.iter().filter_map(|v| parse(v)).max() {
+        None => FIRST_VERSION.to_string(),
+        Some((major, minor, _)) => format!("{major}.{}.0", minor + 1),
+    })
 }
 
 fn pretty(v: &Value) -> Vec<u8> {
@@ -703,7 +728,11 @@ impl Builder<'_> {
             );
             self.call_checked(session_id, Step::Generate, prompts::GENERATE, &prompt, file_set_schema_for_model(&plan), GENERATED_FILE_SET)?
         };
-        let ids = BuildIds { session_id: session_id.to_string(), spec_id, plan_id: plan_id.to_string() };
+        let version = match next_version(self.conn, &plugin_name(spec["title"].as_str().unwrap_or(""))) {
+            Ok(v) => v,
+            Err(e) => return Err(self.fail(session_id, e)),
+        };
+        let ids = BuildIds { session_id: session_id.to_string(), spec_id, plan_id: plan_id.to_string(), version };
         let built = match build_files(&ids, &spec, &plan, &set, &reused) {
             Ok(b) => b,
             Err(e) => return Err(self.fail(session_id, e)),
@@ -748,7 +777,7 @@ impl Builder<'_> {
             .execute(
                 "INSERT INTO generated_package (id, plan_id, plugin_name, plugin_version, staging_path, file_set_json, files_json, content_hash, verify_status, verify_json, created_at)
                  VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
-                params![package_id, plan_id, built.plugin_name, FIRST_VERSION, rel, set.to_string(), Value::Array(files.clone()).to_string(), built.content_hash, status, verify.to_string(), now],
+                params![package_id, plan_id, built.plugin_name, ids.version, rel, set.to_string(), Value::Array(files.clone()).to_string(), built.content_hash, status, verify.to_string(), now],
             )
             .map_err(AppError::storage)?;
         self.set_status(session_id, "done")?;
@@ -759,6 +788,7 @@ impl Builder<'_> {
 struct PackageRow {
     plan_id: String,
     plugin_name: String,
+    plugin_version: String,
     staging_path: String,
     file_set: Value,
     files: Vec<Value>,
@@ -769,7 +799,7 @@ struct PackageRow {
 
 fn package_row(conn: &Connection, package_id: &str) -> Result<PackageRow> {
     conn.query_row(
-        "SELECT plan_id, plugin_name, staging_path, file_set_json, files_json, content_hash, verify_status, version_id FROM generated_package WHERE id = ?1",
+        "SELECT plan_id, plugin_name, staging_path, file_set_json, files_json, content_hash, verify_status, version_id, plugin_version FROM generated_package WHERE id = ?1",
         [package_id],
         |r| {
             Ok(PackageRow {
@@ -781,6 +811,7 @@ fn package_row(conn: &Connection, package_id: &str) -> Result<PackageRow> {
                 content_hash: r.get(5)?,
                 verify_status: r.get(6)?,
                 version_id: r.get(7)?,
+                plugin_version: r.get(8)?,
             })
         },
     )
@@ -815,7 +846,7 @@ pub fn rebuild_hash(conn: &Connection, data_dir: &Path, package_id: &str) -> Res
     let plan: Value = serde_json::from_str(&plan).unwrap_or_default();
     let spec: Value = serde_json::from_str(&spec).unwrap_or_default();
     let reused = load_reused(conn, data_dir, &plan)?;
-    let ids = BuildIds { session_id, spec_id, plan_id: row.plan_id.clone() };
+    let ids = BuildIds { session_id, spec_id, plan_id: row.plan_id.clone(), version: row.plugin_version.clone() };
     Ok(build_files(&ids, &spec, &plan, &row.file_set, &reused)?.content_hash)
 }
 

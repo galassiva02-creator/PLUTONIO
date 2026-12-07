@@ -1,0 +1,44 @@
+{
+  "_expect_error": "capacità dedotta senza confidenza",
+  "doc": {
+    "schema_version": "0.1",
+    "version_id": "01JG6000000000000000000001",
+    "kind": "skill",
+    "invoke_as": "plutonio-analisi:analisi-progetto",
+    "provides": [
+      {
+        "key": "review.project",
+        "origin": "declared",
+        "evidence": "SKILL.md: description"
+      },
+      {
+        "key": "report.improvements",
+        "origin": "inferred"
+      }
+    ],
+    "requires": [
+      {
+        "key": "filesystem.read.workspace",
+        "origin": "declared",
+        "evidence": "allowed-tools: Read, Grep, Glob"
+      }
+    ],
+    "inputs": [
+      "cartella del progetto"
+    ],
+    "outputs": [
+      "elenco di miglioramenti"
+    ],
+    "when_to_use": "Analisi di un progetto software",
+    "tools_declared": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "executable_surface": false,
+    "approval": "approved",
+    "eligible": true,
+    "ineligible_reasons": [],
+    "computed_at": "2026-12-07T19:00:00Z"
+  }
+}

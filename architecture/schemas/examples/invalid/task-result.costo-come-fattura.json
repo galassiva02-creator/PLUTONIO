@@ -1,0 +1,61 @@
+{
+  "_expect_error": "il costo è sempre una stima",
+  "doc": {
+    "schema_version": "0.1",
+    "run_id": "01JG6000000000000000000021",
+    "outcome": "verified",
+    "summary": {
+      "done": [
+        "Analizzato il progetto",
+        "Scritto MIGLIORAMENTI.md (nella copia di lavoro)"
+      ],
+      "used_components": [
+        "plutonio-analisi:analisi-progetto"
+      ],
+      "permissions": [
+        "lettura dei file del progetto",
+        "scrittura di MIGLIORAMENTI.md nella copia"
+      ],
+      "not_verified": [],
+      "remaining": [
+        "Applica o scarta la modifica"
+      ]
+    },
+    "steps": [
+      {
+        "step_id": "s1",
+        "state": "passed",
+        "verdict": "pass",
+        "method": [
+          "model",
+          "fixed"
+        ]
+      },
+      {
+        "step_id": "s2",
+        "state": "passed",
+        "verdict": "pass",
+        "method": [
+          "model",
+          "fixed"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "path": "MIGLIORAMENTI.md",
+        "change": "added",
+        "sha_before": null,
+        "sha_after": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "cost_usd_total": 0.39,
+    "cost_is_estimate": false,
+    "second_brain_proposals": [
+      {
+        "text": "Il progetto usa Rust 2021",
+        "status": "proposed"
+      }
+    ]
+  }
+}

@@ -416,3 +416,35 @@ fn p4_18_prose_about_secrets_is_not_a_leak() {
     assert!(!readme.contains("Le proposte vanno lette"), "i limiti del README del modello non si aggiungono a quelli del piano");
     let _ = &mut e;
 }
+
+/// Tappa 6.0 (proposta rimasta dalla Fase 5): un plugin ricostruito con lo stesso nome ha una versione più alta,
+/// scritta nel manifest, nella provenienza e nel catalogo; la ricostruzione dai dati resta identica (P4-15).
+#[test]
+fn p6_00_rebuilt_plugin_gets_next_version() {
+    let e = env();
+    let data_dir = e.app.store().data_dir().to_path_buf();
+    let conn = e.app.store().conn();
+    assert_eq!(package::next_version(conn, "plutonio-revisione-di-progetto").unwrap(), "0.1.0");
+    let v = Verifier { cli: None, timeout: Duration::from_secs(60) };
+    let mut views = Vec::new();
+    for _ in 0..2 {
+        let p = ScriptedProvider::new([Ok(ready()), Ok(spec_reply()), Ok(plan_reply(&e.review_code)), Ok(file_set(GOOD_BODY))]);
+        let b = Builder::new(conn, &p, Limits::default());
+        let (sid, plan_id) = planned(&b, &e.review_code);
+        views.push(b.generate(&sid, &plan_id, &data_dir, &v).unwrap());
+    }
+    for (view, want) in views.iter().zip(["0.1.0", "0.2.0"]) {
+        let root = data_dir.join(package::staging_rel(&view.package_id, &view.plugin_name));
+        let manifest: Value = serde_json::from_str(&std::fs::read_to_string(root.join(".claude-plugin/plugin.json")).unwrap()).unwrap();
+        assert_eq!(manifest["version"], want);
+        let prov: Value = serde_json::from_str(&std::fs::read_to_string(root.join("plutonio.json")).unwrap()).unwrap();
+        assert_eq!(prov["plugin"]["version"], want);
+        let stored: String = conn.query_row("SELECT plugin_version FROM generated_package WHERE id = ?1", [&view.package_id], |r| r.get(0)).unwrap();
+        assert_eq!(stored, want);
+        assert_eq!(rebuild_hash(conn, &data_dir, &view.package_id).unwrap(), view.content_hash);
+    }
+    assert_ne!(views[0].content_hash, views[1].content_hash);
+    assert_eq!(package::next_version(conn, "plutonio-revisione-di-progetto").unwrap(), "0.3.0");
+    // Un altro nome riparte da 0.1.0.
+    assert_eq!(package::next_version(conn, "plutonio-altro").unwrap(), "0.1.0");
+}

@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/task-run/0.1.0",
+  "title": "Plutonio Task Run",
+  "description": "Stato di un compito (canonical-data-model Run, completato dal blueprint Fase 6 §5). Da running in poi serve l'approvazione con la stessa impronta del piano; succeeded solo con ogni passo passed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "plan_id",
+    "plan_hash",
+    "project_id",
+    "state",
+    "changes_state",
+    "approval",
+    "steps",
+    "cost_usd_total",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "plan_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "planned",
+        "awaiting_approval",
+        "running",
+        "verifying",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "changes_state": {
+      "enum": [
+        "none",
+        "changes_ready",
+        "applied",
+        "discarded",
+        "reverted"
+      ]
+    },
+    "approval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "plan_hash",
+            "approved_at",
+            "mode"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "plan_hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "approved_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "mode": {
+              "enum": [
+                "explicit",
+                "autonomy_profile"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step_id",
+          "state",
+          "attempts"
+        ],
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{1,2}$"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "running",
+              "verifying",
+              "passed",
+              "failed",
+              "blocked_by_guard",
+              "cancelled"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "session_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "cost_usd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "turns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "cost_usd_total": {
+      "type": "number",
+      "minimum": 0
+    },
+    "error": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Da running in poi serve l'approvazione.",
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "running",
+              "verifying",
+              "succeeded"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "succeeded solo con tutti i passi passed.",
+      "if": {
+        "properties": {
+          "state": {
+            "const": "succeeded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "state": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Modifiche pronte o applicate solo a compito concluso.",
+      "if": {
+        "properties": {
+          "changes_state": {
+            "enum": [
+              "changes_ready",
+              "applied",
+              "discarded",
+              "reverted"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

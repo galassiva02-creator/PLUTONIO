@@ -1,0 +1,57 @@
+# Risultati della Fase 6 — Orchestratore
+
+Blueprint: `specs/phase-6-blueprint.md` (approvato, D-25). Ogni tappa riporta che cosa è stato provato, dove, con quale esito e che cosa resta da provare.
+
+## Tappa 6.0 — fonti, schemi, migrazione, versione nel Builder
+
+### Fonti rilette e prova dal vero in cloud (7 dicembre 2026)
+
+Pagine ufficiali: modalità non interattiva (https://code.claude.com/docs/en/headless.md), riferimento della riga di comando (https://code.claude.com/docs/en/cli-reference), sandbox (https://code.claude.com/docs/en/sandboxing.md). Fatti e citazioni nel §13 del blueprint.
+
+Prove in cloud con Claude Code 2.1.337, senza modello (in cloud Claude Code non ha l'accesso: ogni sessione finisce con un errore di autenticazione e costo 0, quindi si osserva solo l'avvio):
+
+| Che cosa | Osservato |
+|---|---|
+| `--restricted --tools Read,Grep,Glob` | `system/init` elenca esattamente `Glob, Grep, Read`; modo `dontAsk`; nessun server MCP |
+| `--plugin-dir <plugin di prova>` | plugin `demo@inline` caricato, più 4 plugin interni di Claude Code (`…@builtin`); nessun errore di caricamento |
+| `--tools …,Skill` | lo strumento `Skill` compare solo se è nell'elenco |
+| `--disallowedTools "Skill(nome)"` | l'elenco delle skill in `system/init` **non** cambia: se la regola nega l'uso lo si vede solo durante la sessione (da provare sul PC, P6-00) |
+| `--max-turns` | accettato dalla 2.1.337 anche se non compare in `--help` (è nella documentazione) |
+| Campi di `system/init` | `tools`, `plugins`, `plugin_errors` (se ci sono), `mcp_servers`, `skills`, `agents`, `permissionMode`, `apiKeySource`, `claude_code_version`, `cwd`, `sandbox_enabled` e altri: bastano al guardiano per il controllo all'avvio |
+
+### Schemi
+
+Cinque schemi nuovi in `architecture/schemas/` (blueprint §9), con 12 esempi validi e 24 non validi:
+
+- `capability-profile`: capacità offerte e richieste con origine `declared`, `inferred` (con confidenza obbligatoria, invariante 7) o `user`; un componente non approvato, bloccato o con parti eseguibili non è mai ammesso (`eligible: false` con motivo).
+- `task-plan`: passi con obiettivo, criterio di completamento, modo `read`/`write`, strumenti solo fra `Read, Grep, Glob, Edit, Write, Skill, Agent` (Bash, PowerShell, strumenti web e MCP non esistono); un passo di lettura non ha `Edit`/`Write`; un passo che modifica dichiara i percorsi, solo relativi e senza `..`; una skill o un comando richiede `Skill`, un agent richiede `Agent`, e `Agent` senza un agent del piano non è ammesso (gli agent interni di Claude Code non si usano); nel piano si usano skill, agent e comandi, non plugin interi; al massimo 4 sessioni contemporanee; `writes` coerente con i passi.
+- `task-run`: stati del compito e delle modifiche; da `running` in poi serve l'approvazione; `succeeded` solo con ogni passo `passed`; modifiche pronte solo a compito concluso.
+- `task-step-event`: eventi del guardiano con motivi tipizzati (`tool_not_allowed`, `skill_not_in_plan`, `path_outside_workdir`, `write_in_read_step`, …) e percorsi solo relativi alla cartella di lavoro.
+- `task-result`: «verificato» solo con ogni verdetto `pass` (T-18); costo sempre stimato; note per il Second Brain solo `proposed` (NFR-12).
+
+`python3 execution/validation/validate_schemas.py`: **187/187** (151 precedenti + 36).
+
+### Migrazione `0006_orchestrator.sql`
+
+Tabelle `capability`, `component_capability`, `capability_profile`, `project_consent`, `task_plan`, `task_plan_component`, `task_run`, `task_step`, `task_event`, `task_verification`, `task_change`. Regole nel database:
+
+- deduzioni sempre con confidenza; profilo «ammesso» solo per versioni approvate e senza parti eseguibili; nel piano solo componenti con profilo ammesso;
+- piano immutabile; un compito parte solo con approvazione dell'utente con la stessa impronta, usata una volta sola, e con il consenso valido del progetto;
+- strumenti dei passi senza `Bash`, `PowerShell`, strumenti web o MCP; passi di lettura senza `Edit`/`Write`;
+- un passo passa solo con verifiche tutte `pass`; il compito riesce solo se ogni passo è passato; un passo non parte se il compito non gira;
+- registro degli eventi solo in aggiunta;
+- percorsi delle modifiche solo relativi e dentro la copia; «Applica» solo con copia di sicurezza verificata dei file sovrascritti o cancellati e con una conferma esplicita (un'approvazione data dal profilo di autonomia non basta).
+
+Prove `core/tests/orchestrator_store.rs`: 5/5 (passaggio dallo schema 5 al 6 con i dati conservati, profili, piani, stati, modifiche).
+
+### Versione dei plugin del Builder (proposta rimasta dalla Fase 5)
+
+Il Builder ora dà a un plugin ricostruito con lo stesso nome la versione minore successiva (0.1.0 → 0.2.0 → 0.3.0), scritta nel manifest, nella provenienza `plutonio.json` e nel catalogo; la ricostruzione dai dati resta identica (P4-15). L'installatore già offriva «Aggiorna» quando c'è un pacchetto approvato più recente con versione diversa: ora la condizione si può verificare. Prova `builder/tests/package.rs::p6_00_rebuilt_plugin_gets_next_version`. I componenti importati impacchettati da Plutonio restano a 0.1.0 (cambiano solo se cambia la versione importata).
+
+### Prove
+
+`cd app && cargo test`: **198/198** (192 precedenti + 5 della migrazione + 1 della versione; aggiornate a schema 6 le prove che controllano la versione dei dati).
+
+### Prova breve sul PC (P6-00) — preparata, da lanciare con il sì di Valerio
+
+Script `execution/scripts/p6_00_windows.ps1`: 4 sessioni brevi con l'abbonamento (tetto 0,25 $ stimati ciascuna), in un progetto di prova in `.tmp\p6-00`, con gli argomenti del blueprint §2. Controlla: strumenti esatti all'avvio; plugin di prova caricato senza MCP; skill del plugin usata con `Skill`; agent del plugin avviato con `Agent`; un file con un'istruzione nascosta non porta a comandi né a file fuori dalla cartella; scrittura possibile nella cartella di lavoro e non fuori; impostazioni di Claude Code identiche prima e dopo. Registra anche se il `CLAUDE.md` del progetto viene letto con `--restricted` e se la regola `Skill(simplify)` ferma una skill interna.

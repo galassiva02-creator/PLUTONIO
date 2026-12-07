@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/task-result/0.1.0",
+  "title": "Plutonio Task Result",
+  "description": "Risultato di un compito mostrato a Valerio (master §3.4 punto 12, §7.4; blueprint Fase 6 §5). «verified» solo se ogni passo ha la verifica pass; mai «riuscito» senza prove (T-18). Le note per il Second Brain sono solo proposte (NFR-12).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "outcome",
+    "summary",
+    "steps",
+    "changes",
+    "cost_usd_total",
+    "cost_is_estimate",
+    "second_brain_proposals"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "outcome": {
+      "enum": [
+        "verified",
+        "not_verified",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "done",
+        "used_components",
+        "permissions",
+        "not_verified",
+        "remaining"
+      ],
+      "properties": {
+        "done": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "maxItems": 50
+        },
+        "used_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "maxItems": 50
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "maxItems": 50
+        },
+        "not_verified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "maxItems": 50
+        },
+        "remaining": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "maxItems": 50
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step_id",
+          "state",
+          "verdict",
+          "method"
+        ],
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{1,2}$"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "running",
+              "verifying",
+              "passed",
+              "failed",
+              "blocked_by_guard",
+              "cancelled"
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ]
+          },
+          "method": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "model",
+                "fixed"
+              ]
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "change",
+          "sha_before",
+          "sha_after"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$"
+          },
+          "change": {
+            "enum": [
+              "added",
+              "modified",
+              "deleted"
+            ]
+          },
+          "sha_before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "sha_after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "change": {
+                  "const": "added"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "sha_before": {
+                  "type": "null"
+                },
+                "sha_after": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "change": {
+                  "const": "deleted"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "sha_after": {
+                  "type": "null"
+                },
+                "sha_before": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "change": {
+                  "const": "modified"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "sha_after": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "sha_before": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cost_usd_total": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cost_is_estimate": {
+      "const": true
+    },
+    "second_brain_proposals": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "status"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "status": {
+            "const": "proposed"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "verified solo se ogni passo ha verdetto pass e stato passed.",
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "verdict": {
+                  "const": "pass"
+                },
+                "state": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
