@@ -1,0 +1,10 @@
+{
+  "id": "01JF3MMMMMMMMMMMMMMMMMMMMM",
+  "type": "contains",
+  "from_version_id": "01JF3NNNNNNNNNNNNNNNNNNNNN",
+  "to_version_id": "01JF3CCCCCCCCCCCCCCCCCCCCC",
+  "origin": "declared",
+  "rule": "import",
+  "explanation": "Il marketplace dichiara la skill nel plugin «document-skills» (strict: false).",
+  "created_at": "2026-12-07T17:00:00Z"
+}

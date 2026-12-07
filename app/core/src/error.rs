@@ -25,6 +25,9 @@ pub enum ErrorCode {
     LimitExceeded,
     SourceUnreadable,
     Cancelled,
+    DecisionBlocked,
+    AuditMissing,
+    AuditStale,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -74,6 +77,8 @@ impl From<rusqlite::Error> for AppError {
             AppError::new(ErrorCode::InvalidTransition, "Passaggio di stato non ammesso.")
         } else if text.contains("approval_required") {
             AppError::new(ErrorCode::ApprovalRequired, "Serve un'approvazione esplicita dell'utente.")
+        } else if text.contains("decision_blocked") {
+            AppError::new(ErrorCode::DecisionBlocked, "La verifica ha bloccato questo componente: non si può approvare.")
         } else if text.contains("append-only") || text.contains("is immutable") {
             AppError::new(ErrorCode::Conflict, "Questo dato non si può modificare né cancellare.")
         } else {

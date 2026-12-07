@@ -1,0 +1,26 @@
+{
+  "id": "01JF3BBBBBBBBBBBBBBBBBBBBB",
+  "scope": {
+    "kind": "all"
+  },
+  "analyzer_version": "0.3.0",
+  "rules_version": "2026-12-07.1",
+  "status": "completed",
+  "phase": "done",
+  "done_units": 4356,
+  "total_units": 4356,
+  "started_at": "2026-12-07T18:00:00Z",
+  "finished_at": "2026-12-07T18:00:41Z",
+  "summary": {
+    "by_outcome": {
+      "compatible": 2100,
+      "compatible_with_conditions": 1500,
+      "redundant": 400,
+      "conflicting": 30,
+      "not_verifiable": 300,
+      "blocked": 26
+    },
+    "duplicates": 410,
+    "conflicts": 30
+  }
+}

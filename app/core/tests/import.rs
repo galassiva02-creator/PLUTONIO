@@ -342,7 +342,7 @@ fn p2_09_network_errors_are_clear() {
     let done = wait(&mut app, &job);
     assert_eq!((done["status"].as_str(), done["error"]["code"].as_str()), (Some("failed"), Some("network_unavailable")));
     assert_eq!(search(&mut app, json!({}))["total"], 0);
-    assert_eq!(call(&mut app, "app_status", json!({}))["schema_version"], 2);
+    assert_eq!(call(&mut app, "app_status", json!({}))["schema_version"], 3);
 }
 
 #[test]

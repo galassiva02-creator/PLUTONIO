@@ -101,3 +101,4 @@ Elencate in `docs/requirements-matrix.md` §5: doppia sezione 3.3, ID delle deci
 - https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/
 - Repository elencati al §2.6, ai commit indicati.
 - Formati di Claude Code e API di GitHub letti il 7 dicembre 2026 per la Fase 2: elenco, con ciò che resta da verificare, in `specs/phase-2-blueprint.md` §16.
+- Fonti della Fase 3, lette il 7 dicembre 2026: https://code.claude.com/docs/en/hooks, `/skills`, `/mcp`, `/sub-agents` e https://www.apache.org/licenses/LICENSE-2.0 §4(d). Che cosa dicono e quali regole ne derivano: `architecture/audit-rules.md`. Correzione al blueprint: il `NOTICE` di Apache-2.0 va riportato se c'è, non «segnalato se manca».

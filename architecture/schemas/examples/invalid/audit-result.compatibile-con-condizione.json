@@ -1,0 +1,83 @@
+{
+  "doc": {
+    "id": "01JF3AAAAAAAAAAAAAAAAAAAAA",
+    "audit_run_id": "01JF3BBBBBBBBBBBBBBBBBBBBB",
+    "version_id": "01JF3CCCCCCCCCCCCCCCCCCCCC",
+    "component_id": "01JF3DDDDDDDDDDDDDDDDDDDDD",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "analyzer_version": "0.3.0",
+    "rules_version": "2026-12-07.1",
+    "outcome": "compatible",
+    "reasons": [
+      {
+        "rule": "D-01",
+        "rule_version": 1,
+        "effect": "condition",
+        "message": "L'hook chiama node: serve Node.js installato.",
+        "evidence": [
+          {
+            "path": "hooks/hooks.json",
+            "line": 7,
+            "excerpt": "\"command\": \"node ${CLAUDE_PLUGIN_ROOT}/scripts/check.js\""
+          }
+        ],
+        "origin": "extracted"
+      },
+      {
+        "rule": "F-04",
+        "rule_version": 1,
+        "effect": "info",
+        "message": "La skill non ha description: Claude usa la prima riga del testo.",
+        "evidence": [
+          {
+            "path": "skills/review/SKILL.md",
+            "line": 1
+          }
+        ],
+        "origin": "extracted"
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "program",
+        "value": "node",
+        "rule": "D-01"
+      }
+    ],
+    "checks_performed": [
+      "F-01",
+      "F-04",
+      "F-06",
+      "F-08",
+      "D-01",
+      "L-01",
+      "S-01",
+      "S-04",
+      "R-01"
+    ],
+    "checks_not_performed": [
+      {
+        "check": "execution_test",
+        "reason": "Plutonio non esegue codice importato (ADR-006, D-19)."
+      },
+      {
+        "check": "semantic_comparison",
+        "reason": "Nessun modello linguistico in questa fase (D-19)."
+      },
+      {
+        "check": "security_guarantee",
+        "reason": "Nessuna analisi statica garantisce la sicurezza (master §3.3)."
+      }
+    ],
+    "redistribution": {
+      "status": "allowed_with_conditions",
+      "reasons": [
+        "Apache-2.0 con NOTICE: riportare le attribuzioni (L-03)."
+      ]
+    },
+    "trust_level": "untrusted",
+    "report_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "stale": false,
+    "created_at": "2026-12-07T18:00:00Z"
+  }
+}

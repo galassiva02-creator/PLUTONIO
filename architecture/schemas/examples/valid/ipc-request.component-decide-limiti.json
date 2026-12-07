@@ -1,0 +1,9 @@
+{
+  "command": "component_decide",
+  "args": {
+    "version_id": "01JF3CCCCCCCCCCCCCCCCCCCCC",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "decision": "restricted",
+    "conditions": "Solo nel progetto di prova; mai con credenziali reali."
+  }
+}

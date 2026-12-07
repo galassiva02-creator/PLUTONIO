@@ -83,3 +83,58 @@ fn structural_invariants() {
     assert!(c.execute("INSERT INTO edge (id, type, from_ref, to_ref, origin, created_at) VALUES ('E1', 'duplicates', 'a', 'b', 'inferred', '2026-12-07T00:00:00.000Z')", []).is_err());
     c.execute("INSERT INTO edge (id, type, from_ref, to_ref, origin, confidence, method, created_at) VALUES ('E1', 'duplicates', 'a', 'b', 'inferred', 0.8, 'test', '2026-12-07T00:00:00.000Z')", []).unwrap();
 }
+
+fn audit_result(store: &Store, id: &str, outcome: &str, hash: &str, at: &str) -> rusqlite::Result<usize> {
+    store.conn().execute(
+        "INSERT OR IGNORE INTO audit_run (id, scope_kind, analyzer_version, rules_version, status, started_at)
+         VALUES ('RUN1', 'all', '0.3.0', '2026-12-07.1', 'running', '2026-12-07T00:00:00.000Z')", [])?;
+    store.conn().execute(
+        "INSERT INTO audit_result (id, audit_run_id, version_id, content_hash, analyzer_version, rules_version,
+           outcome, redistribution, report_json, report_hash, created_at)
+         VALUES (?1, 'RUN1', 'V1', ?2, '0.3.0', '2026-12-07.1', ?3, 'allowed', '{}', ?4, ?5)",
+        [id, hash, outcome, HASH, at])
+}
+
+/// Migrazione 0003: un componente bloccato dalla verifica non si approva; gli esiti sono immutabili.
+#[test]
+fn p3_audit_results_are_enforced_by_the_database() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path()).unwrap();
+    seed(&store, "imported").unwrap();
+    for s in ["parsed", "analyzing", "reviewed"] {
+        set_state(&store, s).unwrap();
+    }
+    // L'esito deve riguardare il contenuto esatto della versione.
+    assert!(audit_result(&store, "AR0", "compatible", "sha256:altro", "2026-12-07T00:00:01.000Z").is_err());
+    audit_result(&store, "AR1", "blocked", HASH, "2026-12-07T00:00:01.000Z").unwrap();
+    // Anche con l'approvazione dell'utente, un componente bloccato non si approva né con limiti.
+    approve(&store, "A1", "approved", "user", HASH).unwrap();
+    approve(&store, "A2", "restricted", "user", HASH).unwrap();
+    assert_eq!(set_state(&store, "approved").unwrap_err().code, ErrorCode::DecisionBlocked);
+    assert_eq!(set_state(&store, "restricted").unwrap_err().code, ErrorCode::DecisionBlocked);
+    // Il rifiuto resta possibile.
+    approve(&store, "A3", "rejected", "user", HASH).unwrap();
+    set_state(&store, "rejected").unwrap();
+    set_state(&store, "reviewed").unwrap();
+    // L'esito non si cambia; «da rifare» si mette ma non si toglie.
+    let c = store.conn();
+    let err: AppError = c.execute("UPDATE audit_result SET outcome = 'compatible' WHERE id = 'AR1'", []).unwrap_err().into();
+    assert_eq!(err.code, ErrorCode::Conflict);
+    c.execute("UPDATE audit_result SET stale = 1 WHERE id = 'AR1'", []).unwrap();
+    assert!(c.execute("UPDATE audit_result SET stale = 0 WHERE id = 'AR1'", []).is_err());
+    // Un esito più recente non bloccato permette l'approvazione.
+    c.execute("INSERT INTO audit_run (id, scope_kind, analyzer_version, rules_version, status, started_at)
+               VALUES ('RUN2', 'component', '0.3.0', '2026-12-07.1', 'running', '2026-12-07T00:00:00.000Z')", []).unwrap_err();
+    c.execute("INSERT INTO audit_run (id, scope_kind, scope_ref, analyzer_version, rules_version, status, started_at)
+               VALUES ('RUN2', 'component', 'C1', '0.3.0', '2026-12-07.1', 'running', '2026-12-07T00:00:00.000Z')", []).unwrap();
+    c.execute("INSERT INTO audit_result (id, audit_run_id, version_id, content_hash, analyzer_version, rules_version,
+                 outcome, redistribution, report_json, report_hash, created_at)
+               VALUES ('AR2', 'RUN2', 'V1', ?1, '0.3.0', '2026-12-07.1', 'compatible', 'allowed', '{}', ?1, '2026-12-07T00:00:02.000Z')", [HASH]).unwrap();
+    set_state(&store, "approved").unwrap();
+    // Una verifica completata ha sempre riepilogo e fine; una relazione dedotta ha confidenza e metodo.
+    assert!(c.execute("UPDATE audit_run SET status = 'completed' WHERE id = 'RUN2'", []).is_err());
+    assert!(c.execute("INSERT INTO edge (id, type, from_ref, to_ref, origin, created_at, rule, score)
+                       VALUES ('E1', 'duplicates', 'V1', 'V2', 'inferred', '2026-12-07T00:00:00.000Z', 'R-02', 0.9)", []).is_err());
+    c.execute("INSERT INTO edge (id, type, from_ref, to_ref, origin, confidence, method, created_at, rule, score, audit_run_id)
+               VALUES ('E1', 'duplicates', 'V1', 'V2', 'inferred', 0.9, 'minhash', '2026-12-07T00:00:00.000Z', 'R-02', 0.9, 'RUN2')", []).unwrap();
+}

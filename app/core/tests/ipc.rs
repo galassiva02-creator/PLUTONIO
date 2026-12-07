@@ -23,20 +23,24 @@ fn every_command_in_the_contract_is_implemented() {
     let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/ipc-request.schema.json")).unwrap();
     let commands: Vec<String> = schema["oneOf"].as_array().unwrap().iter()
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
-    assert_eq!(commands.len(), 31);
+    assert_eq!(commands.len(), 39);
     let source = include_str!("../src/ipc.rs");
-    for c in &commands {
+    // Comandi della Fase 3 già nel contratto (tappa 3.0) e scritti nelle tappe 3.1-3.5.
+    // L'elenco deve svuotarsi prima della chiusura della fase.
+    const PHASE3_PENDING: &[&str] = &["audit_start", "audit_status", "audit_cancel", "audit_get",
+        "audit_summary", "relation_list", "component_decide_preview", "component_decide"];
+    for c in commands.iter().filter(|c| !PHASE3_PENDING.contains(&c.as_str())) {
         assert!(source.contains(&format!("\"{c}\" =>")), "comando senza implementazione: {c}");
     }
     let implemented = source.matches("\" =>").count();
-    assert_eq!(implemented, commands.len(), "comandi implementati ma non nel contratto");
+    assert_eq!(implemented, commands.len() - PHASE3_PENDING.len(), "comandi implementati ma non nel contratto");
 }
 
 #[test]
 fn full_session_through_the_single_entry_point() {
     let (dir, mut app) = open();
     let status = call(&mut app, "app_status", json!({}));
-    assert_eq!((status["schema_version"].as_i64(), status["components"].as_i64()), (Some(2), Some(0)));
+    assert_eq!((status["schema_version"].as_i64(), status["components"].as_i64()), (Some(3), Some(0)));
 
     let report = call(&mut app, "catalog_load_fixtures", json!({}));
     assert_eq!(report["accepted"], 30);

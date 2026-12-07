@@ -1,0 +1,11 @@
+{
+  "code": "decision_blocked",
+  "message": "Il componente è bloccato dalla verifica: non si può approvare.",
+  "details": {
+    "version_id": "01JF3CCCCCCCCCCCCCCCCCCCCC",
+    "rules": [
+      "S-04"
+    ]
+  },
+  "retryable": false
+}

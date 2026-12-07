@@ -37,7 +37,7 @@ Come nelle fasi precedenti, **non viene eseguito nulla** di ciò che si importa.
 - Licenze:
   - licenza ignota: la ridistribuzione è bloccata;
   - licenze diverse fra componente e repository: segnalazione;
-  - obblighi di attribuzione noti: per esempio il file `NOTICE` di Apache-2.0 viene segnalato se manca.
+  - obblighi di attribuzione noti: per esempio, se una sorgente Apache-2.0 contiene il file `NOTICE`, la ridistribuzione deve riportarne le attribuzioni (corretto alla tappa 3.0 dopo la lettura della licenza, §4(d): prima diceva «segnalato se manca»).
 - Controlli di sicurezza statici: le regole della Fase 2 più quelle nuove del §7, compreso il tentativo di un componente di cambiare il proprio stato o le regole di fiducia (T-27).
 - Doppioni e sovrapposizioni senza intelligenza artificiale (§8): contenuto identico, nome uguale, testo molto simile, trigger sovrapposti.
 - Conflitti riconoscibili da regole (§8): stesso evento e stesso filtro per più hook, nomi di comandi o strumenti MCP uguali, istruzioni opposte su azioni comuni.
@@ -99,7 +99,7 @@ Regole tratte dalla documentazione ufficiale di Claude Code (§16). Ogni regola 
 | Server MCP e LSP | `command` o `url` presenti; variabili `${...}` elencate come requisiti; credenziali in chiaro → segnalazione | condizione |
 | Dipendenze | programmi chiamati (`node`, `python`, `npx`, `uvx`, `docker`, `bash`, `git`…), pacchetti con versione non fissata, variabili d'ambiente richieste | **compatibile con condizioni**, con l'elenco |
 | Windows | script solo `sh`/`bash`, percorsi Unix assoluti, comandi non disponibili su Windows | condizione «richiede Git Bash» o simile |
-| Licenza | `unknown` → ridistribuzione bloccata (T-06); licenze diverse fra componente e repository; `NOTICE` di Apache-2.0 mancante | condizione per la ridistribuzione, non per l'uso |
+| Licenza | `unknown` → ridistribuzione bloccata (T-06); licenze diverse fra componente e repository; `NOTICE` di Apache-2.0 presente nella sorgente (da riportare) | condizione per la ridistribuzione, non per l'uso |
 | Documentazione e test | presenza di README, esempi, test, release | solo informazione, mai un blocco |
 
 La validazione ufficiale (`claude plugin validate`) richiederebbe di avviare un programma esterno e resta alla Fase 4 (ADR-008, T-22). Qui si usano solo le regole proprie.
@@ -260,6 +260,8 @@ Dipendenze nuove previste: nessuna. Se ne servisse una, per esempio per MinHash,
 - i formati dei file `settings.json` dove compaiono hook e server;
 - se e come Claude Code risolve due hook uguali o due comandi con lo stesso nome, per scrivere nell'esito la conseguenza reale e non una supposizione;
 - l'obbligo del file `NOTICE` in Apache-2.0, dal testo della licenza.
+
+Tutti i punti qui sopra sono stati verificati il 7 dicembre 2026; esiti e link in `architecture/audit-rules.md`.
 
 ## 17. Rischi e punti aperti
 

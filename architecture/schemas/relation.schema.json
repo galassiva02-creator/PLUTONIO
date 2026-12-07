@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/relation/0.1.0",
+  "title": "Plutonio Relation",
+  "description": "Doppione, conflitto o contenimento tra versioni di componenti (blueprint §8, §10). Salvata nella tabella edge.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "from_version_id",
+    "to_version_id",
+    "origin",
+    "rule",
+    "explanation",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "type": {
+      "enum": [
+        "duplicates",
+        "conflicts_with",
+        "contains"
+      ]
+    },
+    "from_version_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "to_version_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "origin": {
+      "enum": [
+        "extracted",
+        "declared",
+        "inferred"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule": {
+      "type": "string",
+      "pattern": "^([FDWLSRC]-[0-9]{2}|import)$"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "consequence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Che cosa fa davvero Claude Code, dalla fonte."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "audit_run_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "inferred"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "confidence",
+          "method"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "conflicts_with"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "consequence"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "duplicates"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "score"
+        ]
+      }
+    }
+  ]
+}

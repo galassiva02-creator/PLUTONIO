@@ -1,0 +1,9 @@
+{
+  "command": "audit_start",
+  "args": {
+    "scope": {
+      "kind": "source",
+      "ref": "01JF3HHHHHHHHHHHHHHHHHHHHH"
+    }
+  }
+}
