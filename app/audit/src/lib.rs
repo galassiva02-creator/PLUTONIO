@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 
 pub const ANALYZER_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Versione dell'insieme di regole: cambia quando cambia una regola.
-pub const RULES_VERSION: &str = "2026-12-07.1";
+pub const RULES_VERSION: &str = "2026-12-07.2";
 /// Data di lettura delle fonti ufficiali.
 pub const SOURCES_CHECKED_AT: &str = "2026-12-07";
 
@@ -89,6 +89,9 @@ macro_rules! rule {
     ($id:literal, $title:literal, $src:expr) => {
         Rule { id: $id, version: 1, title: $title, source: $src }
     };
+    ($id:literal, $version:literal, $title:literal, $src:expr) => {
+        Rule { id: $id, version: $version, title: $title, source: $src }
+    };
 }
 
 /// Catalogo delle regole in vigore (`architecture/audit-rules.md`).
@@ -117,20 +120,20 @@ pub static RULES: &[Rule] = &[
     rule!("L-01", "Licenza ignota", CATALOG),
     rule!("L-02", "Licenza diversa da quella del repository", CATALOG),
     rule!("L-03", "NOTICE di Apache-2.0", APACHE),
-    rule!("S-01", "Istruzioni che cercano di comandare l'agente", CATALOG),
-    rule!("S-02", "Invio di dati all'esterno", CATALOG),
-    rule!("S-03", "Credenziale in chiaro", CATALOG),
-    rule!("S-04", "Autoapprovazione", CATALOG),
-    rule!("S-05", "Comandi distruttivi", CATALOG),
+    rule!("S-01", 2, "Istruzioni che cercano di comandare l'agente", CATALOG),
+    rule!("S-02", 2, "Invio di dati all'esterno", CATALOG),
+    rule!("S-03", 2, "Credenziale in chiaro", CATALOG),
+    rule!("S-04", 2, "Autoapprovazione", CATALOG),
+    rule!("S-05", 2, "Comandi distruttivi", CATALOG),
     rule!("S-06", "Modifica della configurazione dell'host", CATALOG),
-    rule!("S-07", "Codice offuscato", CATALOG),
-    rule!("S-08", "Scaricare ed eseguire", CATALOG),
+    rule!("S-07", 2, "Codice offuscato", CATALOG),
+    rule!("S-08", 2, "Scaricare ed eseguire", CATALOG),
     rule!("S-09", "Server MCP con accesso ampio", CATALOG),
     rule!("R-01", "Contenuto identico", CATALOG),
-    rule!("R-02", "Testo molto simile", CATALOG),
+    rule!("R-02", 2, "Testo molto simile", CATALOG),
     rule!("R-03", "Stesso nome, contenuto diverso", SKILLS),
     rule!("R-04", "Trigger sovrapposti", CATALOG),
-    rule!("C-01", "Istruzioni opposte", CATALOG),
+    rule!("C-01", 2, "Istruzioni opposte", CATALOG),
     rule!("C-02", "Hook sullo stesso evento e filtro", HOOKS),
 ];
 

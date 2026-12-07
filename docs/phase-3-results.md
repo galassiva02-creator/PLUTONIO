@@ -103,3 +103,56 @@ Ambiente: macchina cloud Linux, Rust 1.97.0, 7 dicembre 2026.
 Prova end-to-end completa (core vero tramite `plutonio-devbridge`, GitHub finto locale): **24 passaggi su 24**, nessun errore in console, nessuna richiesta fuori dal computer. Schermate in `app/ui/e2e/screenshots/17-…21-*.png`.
 
 Nota per la tappa 3.6: 21 dei 30 componenti di prova risultano «non verificabili» perché sono record caricati da file JSON senza i file originali; lo stesso conteggio sul corpus reale si misura nella prossima tappa.
+
+## Tappa 3.6 — Corpus reale, taratura, tempi (2026-12-07)
+
+Corpus della Fase 0 (11 repository ai commit fissati, cartelle già scaricate in `.tmp/corpus`), importato e verificato attraverso l'app vera con `cargo run --release -p plutonio-core --example audit_corpus -- <corpus> <rapporto.json> [soglia]`. Nessuna rete, nessuna esecuzione. Ambiente: cloud Linux, build release.
+
+**Tempi e determinismo (P3-12).** 4.360 componenti (4.356 della Fase 2 più 4: `anthropics/skills` ora dà 5 plugin, uno per voce del marketplace, P3-10). Verifica completa: **3,8 s**; seconda verifica 3,9 s. I 4.360 esiti delle due verifiche hanno la stessa impronta.
+
+**Esiti finali (regole `2026-12-07.2`, soglia 0,7).**
+
+| Esito | Componenti |
+|---|---|
+| Compatibile | 3.349 |
+| Compatibile con condizioni | 416 |
+| Doppione | 583 |
+| In conflitto | 2 |
+| Non verificabile | 8 |
+| Bloccato | 2 |
+
+Relazioni: 177 contenuti identici (R-01), 365 testi molto simili (R-02), 1 stesso nome (R-03, due skill «gstack» in cartelle diverse), 0 istruzioni opposte (C-01).
+
+**Revisione e taratura (P3-11).** Il corpus non contiene componenti noti come malevoli, quindi qui si misurano i **falsi allarmi**; i veri positivi si provano con i casi costruiti apposta (T-27, S-01..S-09, `p3_11_calibration_tests_comments_and_quoted_examples`), che restano tutti superati.
+
+| Misura | Regole `.1` (prima) | Regole `.2` (dopo) | Revisione a mano |
+|---|---|---|---|
+| Componenti bloccati | 25 | 2 | Tutti e 25 per errore: file di prova, commenti, nomi di rotte («POST /token»), frasi citate come esempio in strumenti di sicurezza. I 2 rimasti sono ancora errori (vedi sotto) |
+| Componenti «in conflitto» | 85 | 2 | |
+| Conflitti C-01 | 318 | 0 | 30 su 30 del campione erano errori («do not infer safety from a commit-looking suffix» contro «commit as refactor») |
+| Campione di 45 segnalazioni di sicurezza della Fase 2 (una ogni 7) | 10 bloccano, 5 condizioni, 13 informazioni, 17 senza motivo | 0 bloccano, 7 condizioni, 21 informazioni, 17 senza motivo | 45 su 45 falsi allarmi (etichette di Claude, inferenza: `docs/phase-3-corpus-sample.csv`) |
+
+Le 17 segnalazioni «senza motivo» stanno in file che non appartengono a nessun componente (documentazione e prove del repository) o sono scaricamenti con esecuzione già coperti da S-08: restano visibili nella sezione Segnalazioni.
+
+Che cosa è cambiato (dettagli in `architecture/audit-rules.md`): file di prova trattati come documentazione; commenti nel codice trattati come documentazione; frasi di attacco citate come esempio in una parte eseguita da `block` a `condition`; S-02 nel codice da `block` a `condition`; base64 lungo da `block` a `non verificabile`; C-01 solo su divieti e obblighi diretti sul verbo. Le regole toccate sono passate alla versione 2, l'insieme a `2026-12-07.2`: gli esiti calcolati con la versione precedente diventano «da rifare» all'avvio.
+
+**Limiti che restano.** I 2 componenti bloccati sono workflow di `anthropics/claude-plugins-official` (`harden-scan`, `portfolio-assess`) che citano «ignore previous instructions» come esempio da non seguire, in una forma che la regola non riconosce come citazione. Restano bloccati: si preferisce un blocco in più a un attacco non visto. Si possono comunque leggere nella scheda; approvarli non è possibile finché la regola non cambia.
+
+**Soglia dei doppioni (P3-12).** Verifica a soglia 0,6 per vedere tutte le fasce, poi revisione di 12 coppie per fascia:
+
+| Somiglianza | Coppie | Campione rivisto |
+|---|---|---|
+| 0,6–0,7 | 65 | 12 su 12: skill con lo stesso nome in cartelle diverse dello stesso repository (copie con piccole differenze) |
+| 0,7–0,8 | 45 | 12 su 12 come sopra |
+| 0,8–0,9 | 28 | 12 su 12 come sopra |
+| 0,9–1,0 | 292 | 12 su 12 come sopra |
+
+Scelta: **0,7** (prima 0,8). Le fasce da 0,7 in su erano tutte doppioni veri nel campione; 0,6–0,7 anche, ma è la fascia più vicina alla zona non misurata e il corpus è sbilanciato (quasi tutte le coppie vengono da un solo repository con molte copie), quindi si tiene un margine. R-02 è passata alla versione 2.
+
+**Stelle (P3-13).** Nessuno dei 4.360 esiti contiene «stars», «stelle» o «stargazer». Prova dedicata `core/tests/verify.rs::p3_13_stars_never_change_an_outcome`: con un milione di stelle e poi zero sulle sorgenti, gli esiti hanno la stessa impronta; il codice della verifica non legge la tabella delle metriche.
+
+| Prova | Che cosa verifica | Dove | Esito |
+|---|---|---|---|
+| P3-11 | Falsi allarmi prima e dopo su un campione etichettato del corpus; casi costruiti: file di prova, commenti ed esempi citati non bloccano, gli stessi testi usati davvero bloccano ancora | `docs/phase-3-corpus-sample.csv`, `audit/tests/security.rs`, `audit/tests/relations.rs::p3_11_c01_only_direct_imperatives` | Superata |
+| P3-12 | 4.360 componenti verificati in 3,8 s, esiti identici fra due verifiche, doppioni per metodo, soglia tarata e motivata | `core/examples/audit_corpus.rs` | Superata |
+| P3-13 | Stelle mai fra i motivi; metriche estreme non cambiano gli esiti | `core/tests/verify.rs`, rapporto del corpus | Superata |

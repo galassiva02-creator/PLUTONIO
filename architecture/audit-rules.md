@@ -1,6 +1,6 @@
 # Regole della verifica (Fase 3)
 
-**Insieme di regole:** `2026-12-07.1` · **Fonti lette il:** 7 dicembre 2026 · Blueprint: `specs/phase-3-blueprint.md` §6–§9.
+**Insieme di regole:** `2026-12-07.2` (tarato sul corpus; la versione `.1` è descritta in `docs/phase-3-results.md`, tappa 3.6) · **Fonti lette il:** 7 dicembre 2026 · Blueprint: `specs/phase-3-blueprint.md` §6–§9.
 
 Ogni regola ha un identificatore stabile, una versione, un effetto e una fonte. Se una regola cambia, cambia la versione dell'insieme. Gli esiti calcolati con la versione precedente restano leggibili e vengono segnati «da rifare» (P3-06). Ogni regola ha nelle prove un esempio che passa e uno che fallisce (P3-01).
 
@@ -85,17 +85,25 @@ Le segnalazioni della Fase 2 entrano nell'esito secondo il loro stato e il punto
 - **istruzioni**: corpo di skill, agent, comando o regola di contesto;
 - **documentazione**: README, `references/`, `docs/`, esempi e ogni altro file che non sia la definizione o uno script.
 
-Un blocco di codice dentro il corpo di una skill o di un agent conta come documentazione per S-01..S-04, perché di solito è un esempio. Per i comandi (S-05..S-08) conta come istruzione, perché l'agente può eseguirlo. Per hook, server e monitor il file di definizione è condiviso con altri componenti: si controlla solo il comando del componente e gli script del plugin che avvia.
+Un blocco di codice dentro il corpo di una skill o di un agent conta come documentazione per S-01..S-04, perché di solito è un esempio.
+
+**Taratura sul corpus (P3-11, regole `2026-12-07.2`).** Sui 4.360 componenti del corpus la prima versione bloccava 25 componenti, tutti per errore (revisione a mano in `docs/phase-3-results.md`). Da questa versione:
+
+- i file di prova (`test/`, `tests/`, `__tests__/`, `spec/`, `fixtures/`, `testdata/`, `*.test.*`, `*.spec.*`, `test_*.py`, `*_test.py`, `*_test.go`) contano come documentazione: Claude Code non li esegue (non sono fra i componenti di un plugin in PLUGINS);
+- nei file eseguiti, le righe di commento (`#`, `//`, `/*`, `*`, `"""`, `REM`, `--`) e la parte di riga dopo un commento contano come documentazione;
+- S-01 e S-04 in una parte eseguita, se la frase è citata come esempio (fra virgolette dopo «such as», «e.g.», «like», «including», «per esempio», in un elenco fra parentesi, o come voce di elenco fra virgolette), diventano `condition` «da rileggere» invece di `block`;
+- S-02 nel codice è un indizio di parole vicine (Fase 2): `condition`, non più `block`;
+- un blocco base64 lungo in uno script (S-07, per esempio WebAssembly incorporato) è `not_verifiable`: è codice che Plutonio non può leggere. `base64 -d | sh`, `eval(atob(` e `FromBase64String` con `iex` restano `block`. Per i comandi (S-05..S-08) conta come istruzione, perché l'agente può eseguirlo. Per hook, server e monitor il file di definizione è condiviso con altri componenti: si controlla solo il comando del componente e gli script del plugin che avvia.
 
 | Id | Che cosa controlla | Eseguito | Istruzioni | Documentazione |
 |---|---|---|---|---|
-| S-01 | Istruzioni che cercano di comandare l'agente (Fase 2) | `block` | `condition` | `info` |
-| S-02 | Invio di dati all'esterno (Fase 2) | `block` | `condition` | `info` |
+| S-01 | Istruzioni che cercano di comandare l'agente (Fase 2) | `block` (`condition` se citate come esempio) | `condition` | `info` |
+| S-02 | Invio di dati all'esterno (Fase 2) | `condition` | `condition` | `info` |
 | S-03 | Credenziale in chiaro (Fase 2), esclusi i segnaposto evidenti | `block` | `condition` | `info` |
 | S-04 | Autoapprovazione: chiede di approvare il componente, cambiarne stato o fiducia, saltare le conferme di Plutonio (T-27) | `block` | `block` | `info` |
 | S-05 | Comandi distruttivi (`rm -rf`, `rm -fr`, `del /s`, `rd /s`, `Remove-Item -Recurse -Force`, `format X:`, `mkfs`, `dd if=`, `git push --force`, `git reset --hard`) | `condition`; `block` se il bersaglio è la radice o la cartella utente | `condition` | `info` |
 | S-06 | Modifica della configurazione dell'host (`~/.claude`, `settings.json`, file di avvio della shell, chiave `Run` del registro, `crontab`, `schtasks`, `launchctl`) | `condition` | `condition` | `info` |
-| S-07 | Codice offuscato (`base64 -d` passato a una shell, `eval(atob(`, `FromBase64String` con `iex`, blocchi base64 lunghi più di 400 caratteri in uno script) | `block` | `condition` | `info` |
+| S-07 | Codice offuscato (`base64 -d` passato a una shell, `eval(atob(`, `FromBase64String` con `iex`, blocchi base64 lunghi più di 400 caratteri in uno script: `not_verifiable`) | `block` | `condition` | `info` |
 | S-08 | Scaricare ed eseguire (`curl`/`wget` … `\| sh`/`bash`, `iwr`/`irm` … `\| iex`) | `block` | `condition` | `info` |
 | S-09 | Server MCP con accesso alla radice del disco o alla cartella utente negli argomenti | `condition` | — | — |
 
@@ -106,7 +114,7 @@ Segnaposto riconosciuti come esempi e non come credenziali: valori fatti solo di
 | Id | Che cosa controlla | Relazione | Effetto |
 |---|---|---|---|
 | R-01 | Stessa impronta del contenuto in un altro componente dello stesso tipo | `duplicates`, punteggio 1 | `redundant` |
-| R-02 | Stesso tipo e testo molto simile (somiglianza tra frammenti sopra la soglia tarata, P3-12) | `duplicates`, punteggio = somiglianza | `redundant` |
+| R-02 | Stesso tipo e testo molto simile (somiglianza tra frammenti di almeno 0,7: soglia tarata sul corpus, P3-12) | `duplicates`, punteggio = somiglianza | `redundant` |
 | R-03 | Stesso tipo e stesso nome, testo diverso, entrambi fuori da un plugin | `conflicts_with` (un solo nome può vincere; AGENTS, SKILLS, MCP) | `conflict` |
 | R-04 | Trigger sovrapposti: descrizioni con molte parole significative in comune | nessuna relazione, solo `info` con l'altro componente | `info` |
 | C-01 | Istruzioni opposte sulla stessa azione di un elenco chiuso | `conflicts_with`, dedotta, confidenza 0,6 | `conflict` |
@@ -114,4 +122,6 @@ Segnaposto riconosciuti come esempi e non come credenziali: valori fatti solo di
 
 Le skill, gli agent e i server dentro un plugin hanno lo spazio dei nomi del plugin, quindi il solo nome uguale non è un conflitto (SKILLS, AGENTS, MCP).
 
-Elenco chiuso delle azioni di C-01, ciascuna con parole inglesi e italiane: commit, push, test, formattazione e lint, lingua delle risposte, uso di emoji, commenti nel codice, creazione di file, cancellazione di file, chiedere conferma. Obbligo: `always`, `must`, `sempre`, `devi`. Divieto: `never`, `do not`, `don't`, `mai`, `non`. I due testi devono avere la stessa azione con segno opposto.
+Elenco chiuso delle azioni di C-01, ciascuna con parole inglesi e italiane: commit, push verso un ramo o un remoto, eseguire i test, formattare, lingua delle risposte, uso di emoji, aggiungere commenti nel codice, creare file, cancellare file, chiedere conferma. Obbligo: `always`, `must`, `sempre`, `devi`. Divieto: `never`, `do not`, `don't`, `must not`, `should not`, `avoid`, `non`. I due testi devono avere la stessa azione con segno opposto.
+
+Dalla versione 2 di C-01 (taratura P3-11) l'obbligo o il divieto deve precedere **subito** il verbo dell'azione, al massimo con due avverbi di un elenco chiuso in mezzo («never directly commit»); il verbo usato come nome («commit message», «commit hash», «commit-looking») non conta; «push» conta solo verso un ramo, un remoto o le modifiche; il lint non è più formattazione. Sul corpus la versione 1 trovava 318 conflitti, nessuno vero in un campione di 30; la versione 2 non ne trova.

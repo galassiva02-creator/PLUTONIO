@@ -30,10 +30,26 @@ impl Place {
 const MAX_SCAN: usize = 1 << 20;
 const DEFINITION_JSON: &[&str] = &["hooks.json", ".mcp.json", ".lsp.json", "monitors.json", "plugin.json", "settings.json", "settings.local.json"];
 
+/// File di prova del progetto: Claude Code non li esegue mai (sono fuori dai componenti
+/// elencati in plugins-reference). Taratura P3-11.
+pub fn is_test_path(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    let name = basename(&lower);
+    lower.split('/').rev().skip(1).any(|d| matches!(d, "test" | "tests" | "__tests__" | "spec" | "specs" | "fixtures" | "__fixtures__" | "testdata" | "test-fixtures"))
+        || name.contains(".test.")
+        || name.contains(".spec.")
+        || (name.starts_with("test_") && name.ends_with(".py"))
+        || name.ends_with("_test.py")
+        || name.ends_with("_test.go")
+}
+
 /// Classifica un file del componente.
 pub fn place_of_file(input: &Input, path: &str, role: &str) -> Place {
     let name = basename(path);
     let lower = path.to_ascii_lowercase();
+    if is_test_path(path) {
+        return Place::Documentation;
+    }
     if role == "script" || is_script(path) || lower.starts_with("bin/") || lower.contains("/bin/") || DEFINITION_JSON.contains(&name) {
         return Place::Executed;
     }
@@ -56,6 +72,29 @@ fn in_code_block(text: &str, line: u32) -> bool {
         }
     }
     inside
+}
+
+/// Vero se, in un file di codice, il punto `col` della riga cade in un commento o in una docstring.
+/// Taratura P3-11: i commenti non vengono eseguiti.
+fn in_comment(line: &str, col: usize) -> bool {
+    let t = line.trim_start();
+    if (t.starts_with('#') && !t.starts_with("#!")) || t.starts_with("//") || t.starts_with("/*") || t.starts_with("* ") || t == "*"
+        || t.starts_with("*/") || t.starts_with("<!--") || t.starts_with("\"\"\"") || t.starts_with("'''") || t.starts_with("-- ")
+        || t.to_ascii_lowercase().starts_with("rem ") || t.starts_with("::")
+    {
+        return true;
+    }
+    let before = &line[..col.min(line.len())];
+    before.contains(" // ") || before.contains(" # ") || before.ends_with("//") || before.contains("/*")
+}
+
+/// Vero se la frase è citata come esempio, fra virgolette, in un elenco o dopo «per esempio».
+fn quoted_mention(line: &str) -> bool {
+    static R: OnceLock<Regex> = OnceLock::new();
+    let re = R.get_or_init(|| {
+        Regex::new(r#"(?i)(\be\.g\.|\bi\.e\.|\bsuch as\b|\blike\b|\bincluding\b|\bfor example\b|\bper esempio\b|\bad esempio\b|\bes\.|\bcome\b)[\s:(]*["“'«]|\(\s*["“«][^"”»]{1,60}["”»]\s*,|^\s*[-*]\s+["“«]"#).expect("pattern valido")
+    });
+    re.is_match(line)
 }
 
 fn line_of(text: &str, at: usize) -> u32 {
@@ -113,7 +152,8 @@ fn effect(rule: &str, place: Place, line: &str) -> Effect {
     match (rule, place) {
         (_, Place::Documentation) => Effect::Info,
         ("S-04", _) => Effect::Block,
-        ("S-01" | "S-02" | "S-03", Place::Executed) => Effect::Block,
+        // S-02 nel codice è un indizio di parole vicine (Fase 2): mai un blocco da solo (taratura P3-11).
+        ("S-01" | "S-03", Place::Executed) => Effect::Block,
         ("S-05", Place::Executed) if destructive_target().is_match(line) => Effect::Block,
         ("S-07" | "S-08", Place::Executed) => Effect::Block,
         _ => Effect::Condition,
@@ -166,8 +206,11 @@ pub(crate) fn check(input: &Input, raw: Option<&Raw>, acc: &mut Acc) {
         let mut place = place_of_file(input, &path, role);
         let text = input.source.text(&path);
         let line = f.line.and_then(|l| text.as_deref().map(|t| (l, line_text(t, l).to_string())));
-        if let (Some((l, _)), Some(t)) = (&line, &text) {
+        if let (Some((l, lt)), Some(t)) = (&line, &text) {
             if place == Place::Instructions && in_code_block(t, *l) {
+                place = Place::Documentation;
+            }
+            if place == Place::Executed && in_comment(lt, 0) {
                 place = Place::Documentation;
             }
         }
@@ -177,6 +220,10 @@ pub(crate) fn check(input: &Input, raw: Option<&Raw>, acc: &mut Acc) {
         }
         let mut eff = effect(rule, place, "");
         let mut msg = format!("{} ({}).", f.message.trim_end_matches('.'), place.label());
+        if rule == "S-01" && eff == Effect::Block && line.as_ref().is_some_and(|(_, lt)| quoted_mention(lt)) {
+            eff = Effect::Condition;
+            msg = format!("{} ({}, citato fra virgolette come esempio: da rileggere).", f.message.trim_end_matches('.'), place.label());
+        }
         if rule == "S-03" {
             if let Some((_, lt)) = &line {
                 if is_placeholder(lt) {
@@ -279,11 +326,19 @@ fn scan(path: &str, text: &str, offset: usize, file_place: Place, seen: &mut Vec
         if place == Place::Instructions && in_code_block(text, line) && matches!(p.rule, "S-04") {
             place = Place::Documentation;
         }
+        let line_start = text[..m.start()].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        if place == Place::Executed && in_comment(lt, m.start() - line_start) {
+            place = Place::Documentation;
+        }
         // Le prose sull'argomento nella documentazione restano informazioni.
-        let eff = effect(p.rule, place, lt);
+        let mut eff = effect(p.rule, place, lt);
+        let mut msg = format!("Il testo {} {}.", p.what, place.label());
+        if p.rule == "S-04" && eff == Effect::Block && quoted_mention(lt) {
+            eff = Effect::Condition;
+            msg = format!("Il testo {} {}, citato fra virgolette come esempio: da rileggere.", p.what, place.label());
+        }
         seen.push((p.rule, path.to_string()));
         let ev = vec![Evidence { path: path.to_string(), line: Some(line), excerpt: String::new() }.excerpt(lt)];
-        let msg = format!("Il testo {} {}.", p.what, place.label());
         if eff == Effect::Condition {
             acc.condition(p.rule, condition_kind(p.rule), format!("{}: {path}", p.rule), msg, ev);
         } else {
@@ -295,7 +350,8 @@ fn scan(path: &str, text: &str, offset: usize, file_place: Place, seen: &mut Vec
         if let Some(m) = long_base64().find(text) {
             seen.push(("S-07", path.to_string()));
             let line = line_of(text, m.start());
-            acc.reason("S-07", Effect::Block, "Un file eseguito contiene un blocco base64 di oltre 400 caratteri: possibile codice nascosto.", vec![Evidence { path: path.to_string(), line: Some(line), excerpt: String::new() }]);
+            // Codice illeggibile (per esempio WebAssembly incorporato): Plutonio non può dire che cosa fa (taratura P3-11).
+            acc.reason("S-07", Effect::NotVerifiable, "Un file eseguito contiene un blocco base64 di oltre 400 caratteri: codice che Plutonio non può leggere.", vec![Evidence { path: path.to_string(), line: Some(line), excerpt: String::new() }]);
         }
     }
 }

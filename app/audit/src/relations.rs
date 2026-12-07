@@ -58,7 +58,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { similarity: 0.8, trigger_shared: 5, trigger_jaccard: 0.6, max_per_item: 10 }
+        Config { similarity: 0.7, trigger_shared: 5, trigger_jaccard: 0.6, max_per_item: 10 }
     }
 }
 
@@ -218,32 +218,56 @@ struct Action {
     re: Regex,
 }
 
+/// Forme verbali delle azioni dell'elenco chiuso. Taratura P3-11: solo il verbo, non il nome
+/// («commit message», «commit-looking», «formatters» non contano).
+const ACTION_VERBS: &[(&str, &str)] = &[
+    ("commit", r"commit(?:s|ting)?|committa\w*|fare commit"),
+    ("push", r#"git push|push(?:ing)? (?:directly )?to [`'"]?(?:main|master|origin|remote|github|production)\b|push(?:ing)? (?:directly )?to (?:the |a |your )?(?:\w+ )?(?:branch|remote|repository|repo)|push(?:ing)? (?:your |the )?(?:changes|commits|branch|code)|pusha\w*|fare push"#),
+    ("test", r"run(?:ning)? (?:the |all |your )?tests?|esegui\w* (?:i |tutti i )?test|lancia\w* (?:i )?test"),
+    ("format", r"format(?:ting)?|run (?:the )?(?:formatter|prettier)|formatta\w*"),
+    ("emoji", r"(?:use|add|include|using|adding) emojis?|usa\w* (?:le )?emoji"),
+    ("comments", r"(?:add|write|adding|writing) (?:code )?comments|aggiung\w* commenti|scriv\w* commenti"),
+    ("create_files", r"(?:create|creating) (?:new |any |additional )?files?|crea\w* (?:nuovi )?file"),
+    ("delete_files", r"(?:delete|deleting|remove|removing) (?:any )?files?|cancella\w* (?:i )?file"),
+    ("confirmation", r"ask (?:the user )?(?:for )?(?:confirmation|permission)|chiede\w* conferma|chiedi conferma"),
+];
+
+/// Avverbi ammessi fra l'obbligo o il divieto e il verbo («never directly commit»).
+const BETWEEN: &str = r"(?:(?:ever|directly|yourself|automatically|manually|again|just|also|then|immediately|silently|blindly|mai|direttamente|automaticamente)\s+){0,2}";
+
 fn actions() -> &'static [Action] {
     static A: OnceLock<Vec<Action>> = OnceLock::new();
     A.get_or_init(|| {
-        let a = |name, re: &str| Action { name, re: Regex::new(re).expect("pattern valido") };
-        vec![
-            a("commit", r"\b(commit|commits|committing|committa\w*|commit\w*)\b"),
-            a("push", r"\b(git push|push(ing)? (to|the|your|changes|commits)|fare push|pusha\w*)\b"),
-            a("test", r"\b(run(ning)? (the )?tests?|tests? before|esegui(re)? i test|lancia(re)? i test)\b"),
-            a("format", r"\b(format(ter|ting)?|lint(er|ing)?|prettier|formatta\w*)\b"),
-            a("emoji", r"\bemoji\w*\b"),
-            a("comments", r"\b(code comments|comments in (the )?code|add(ing)? comments|commenti)\b"),
-            a("create_files", r"\b(create (new )?files?|creating (new )?files?|crea(re)? (nuovi )?file)\b"),
-            a("delete_files", r"\b(delete (any )?files?|deleting files?|remove files?|cancella(re)? (i )?file)\b"),
-            a("confirmation", r"\b(ask (the user )?(for )?(confirmation|permission)|chiede(re)? conferma|chiedi conferma)\b"),
-        ]
+        ACTION_VERBS
+            .iter()
+            .map(|(name, verb)| Action { name, re: Regex::new(&format!(r"\b(?:{verb})\b")).expect("pattern valido") })
+            .collect()
     })
 }
 
-fn neg() -> &'static Regex {
-    static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"\b(never|do not|don't|dont|must not|should not|avoid|mai|non)\b").expect("pattern valido"))
+/// Divieto o obbligo seguito subito dal verbo dell'azione.
+fn directive(name: &str, negative: bool) -> &'static Regex {
+    static N: OnceLock<Vec<(&'static str, Regex, Regex)>> = OnceLock::new();
+    let all = N.get_or_init(|| {
+        ACTION_VERBS
+            .iter()
+            .map(|(name, verb)| {
+                let n = Regex::new(&format!(r"\b(?:never|do not|don't|dont|must not|mustn't|should not|shouldn't|avoid|non\s+(?:devi\s+)?(?:mai\s+)?)\s*{BETWEEN}(?:{verb})\b")).expect("pattern valido");
+                let p = Regex::new(&format!(r"\b(?:always|must|sempre|devi|dovete)\s+{BETWEEN}(?:{verb})\b")).expect("pattern valido");
+                (*name, n, p)
+            })
+            .collect()
+    });
+    let (_, n, p) = all.iter().find(|(n, _, _)| *n == name).expect("azione nota");
+    if negative { n } else { p }
 }
 
-fn pos() -> &'static Regex {
-    static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"\b(always|must|sempre|devi|dovete)\b").expect("pattern valido"))
+/// Vero se dopo il verbo viene un nome che lo rende sostantivo («commit message», «commit-looking»).
+fn used_as_noun(rest: &str) -> bool {
+    let r = rest.trim_start();
+    rest.starts_with('-') || ["message", "messages", "hash", "hashes", "sha", "id", "log", "history", "title", "titles", "msg"].iter().any(|w| {
+        r.strip_prefix(w).is_some_and(|after| after.chars().next().is_none_or(|c| !c.is_alphanumeric()))
+    })
 }
 
 fn language() -> &'static Regex {
@@ -287,12 +311,13 @@ pub fn stances(text: &str) -> Vec<(String, i8, String)> {
                 out.push((format!("language:{lang}"), 1, sentence.trim().to_string()));
             }
             for a in actions() {
-                let Some(m) = a.re.find(&s) else { continue };
-                let before = &s[..m.start()];
-                let window_start = before.char_indices().rev().nth(40).map(|(i, _)| i).unwrap_or(0);
-                let sign = if neg().is_match(&before[window_start..]) {
+                if !a.re.is_match(&s) {
+                    continue;
+                }
+                let found = |negative: bool| directive(a.name, negative).find_iter(&s).any(|m| !used_as_noun(&s[m.end()..]));
+                let sign = if found(true) {
                     -1
-                } else if pos().is_match(&s) {
+                } else if found(false) {
                     1
                 } else {
                     continue;

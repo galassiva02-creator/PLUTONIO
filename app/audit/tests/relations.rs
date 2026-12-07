@@ -136,3 +136,27 @@ fn deterministic_regardless_of_order() {
     assert_eq!(x.relations, y.relations);
     assert_eq!(x.reasons, y.reasons);
 }
+
+/// P3-11: taratura di C-01 sul corpus. Solo divieti e obblighi diretti sul verbo dell'azione.
+#[test]
+fn p3_11_c01_only_direct_imperatives() {
+    use plutonio_audit::relations::stances;
+    let signs = |t: &str| stances(t).into_iter().map(|(a, s, _)| (a, s)).collect::<Vec<_>>();
+    assert_eq!(signs("Never commit directly to main."), [("commit".to_string(), -1)]);
+    assert_eq!(signs("Always commit after each task."), [("commit".to_string(), 1)]);
+    assert_eq!(signs("You must not push to the shared branch."), [("push".to_string(), -1)]);
+    assert_eq!(signs("Never push directly to `main`."), [("push".to_string(), -1)]);
+    // Usi come nome o frasi in cui il divieto riguarda altro: nessuna istruzione.
+    for t in [
+        "Do not infer safety from a URL or commit-looking suffix.",
+        "Each checkpoint commit message must describe the change.",
+        "Never a commit hash.",
+        "Never delete without running tests first.",
+        "Dates and numbers must use locale-aware formatters.",
+        "Stop and ask the user (do not push through) when tests fail.",
+        "A good partner is always pushing one step further.",
+        "The key must not be committed in the brief, it is already in the vault.",
+    ] {
+        assert!(signs(t).iter().all(|(a, _)| a.starts_with("language:")), "{t}: {:?}", signs(t));
+    }
+}

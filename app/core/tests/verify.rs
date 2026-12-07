@@ -326,3 +326,53 @@ fn t06_p3_10_relations_and_licenses() {
     let again = call(&mut app, "audit_summary", json!({"scope": {"kind": "all"}}));
     assert_eq!((again["duplicates"].clone(), again["conflicts"].clone()), (s["duplicates"].clone(), s["conflicts"].clone()));
 }
+
+/// P3-13: stelle e altre metriche del repository non cambiano mai un esito né compaiono fra i motivi.
+#[test]
+fn p3_13_stars_never_change_an_outcome() {
+    let (dir, src) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    fixture(src.path());
+    let mut app = App::open(dir.path()).unwrap();
+    import_dir(&mut app, src.path());
+    let hashes = |app: &App, run: &str| -> Vec<(String, String, String)> {
+        let conn = app.store().conn();
+        let mut s = conn.prepare("SELECT version_id, outcome, report_hash FROM audit_result WHERE audit_run_id = ?1 ORDER BY version_id").unwrap();
+        s.query_map([run], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().map(|r| r.unwrap()).collect()
+    };
+    let first = verify(&mut app, json!({"kind": "all"}));
+    let before = hashes(&app, first["id"].as_str().unwrap());
+    assert_eq!(before.len(), 3);
+    // Metriche estreme su ogni sorgente: un milione di stelle, poi zero.
+    for (at, stars) in [("2026-12-07T10:00:00Z", 1_000_000), ("2026-12-07T11:00:00Z", 0)] {
+        app.store()
+            .conn()
+            .execute(
+                "INSERT INTO repository_metric (repository_id, observed_at, source, stars, forks, pushed_at, archived)
+                 SELECT id, ?1, 'github_rest_api', ?2, 5000, ?1, 0 FROM source_repository",
+                rusqlite::params![at, stars],
+            )
+            .unwrap();
+        let run = verify(&mut app, json!({"kind": "all"}));
+        assert_eq!(hashes(&app, run["id"].as_str().unwrap()), before, "le stelle hanno cambiato un esito");
+    }
+    // Nessun motivo parla di stelle, fork o popolarità.
+    let reports: Vec<String> = {
+        let conn = app.store().conn();
+        let mut s = conn.prepare("SELECT report_json FROM audit_result").unwrap();
+        s.query_map([], |r| r.get(0)).unwrap().map(|r| r.unwrap()).collect()
+    };
+    for r in &reports {
+        let lower = r.to_lowercase();
+        for word in ["stars", "stelle", "stargazer", "forks", "popolar"] {
+            assert!(!lower.contains(word), "«{word}» in un esito: {r}");
+        }
+    }
+    // Il codice della verifica non legge le metriche.
+    let audit_src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../audit/src");
+    for f in walk(&audit_src) {
+        let text = std::fs::read_to_string(&f).unwrap();
+        assert!(!text.contains("repository_metric") && !text.contains("stars"), "{} legge le metriche", f.display());
+    }
+    let verify_src = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/verify.rs")).unwrap();
+    assert!(!verify_src.contains("repository_metric"), "verify.rs legge le metriche");
+}

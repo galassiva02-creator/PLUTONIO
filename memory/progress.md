@@ -56,13 +56,15 @@
 
 ## In corso
 - Fase 2 chiusa (D-18). D-19: blueprint della Fase 3 approvato; lavoro sul ramo `fase3-verifica`.
+- Tappa 3.6 fatta: corpus di 4.360 componenti verificato in 3,8 s; regole tarate (`2026-12-07.2`): bloccati per errore da 25 a 2, conflitti C-01 sbagliati da 318 a 0, soglia dei doppioni 0,7; le stelle non entrano negli esiti (121 prove Rust).
+- Tappa 3.5 fatta: schermata Verifiche, sezione Verifica nella scheda con decisioni e conferma, filtri del catalogo (prova nel browser 24/24).
 - Tappe 3.1–3.4 fatte: crate `plutonio-audit`, verifica nel core con decisioni, più plugin per cartella (118 prove Rust).
 - Tappa 3.0 fatta: regole con fonti (`architecture/audit-rules.md`), schemi (84/84), migrazione 0003 (91 prove Rust). Dettagli in `docs/phase-3-results.md`.
 
 ## Non fatto, e perché
-- Un marketplace con più plugin nella stessa cartella (`strict: false`) diventa un solo plugin: serve una modifica del modello dati, da proporre per la Fase 3.
+- Due workflow di `anthropics/claude-plugins-official` (`harden-scan`, `portfolio-assess`) restano bloccati per errore: citano una frase di attacco come esempio in una forma che la regola S-01 non riconosce come citazione.
 - La finestra «Apri» e la build desktop con il nuovo plugin non sono provabili in cloud: si provano sul PC.
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Tappa 3.5: schermata Verifiche, sezione Verifica nella scheda, filtri del catalogo, prova nel browser.
+Tappa 3.7: versione 0.3.0, poi build e aggiornamento sul PC solo con il sì scritto di Valerio (P3-15); infine proposta di chiusura della Fase 3.
