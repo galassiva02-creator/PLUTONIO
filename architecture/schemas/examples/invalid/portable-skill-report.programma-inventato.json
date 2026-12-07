@@ -1,9 +1,9 @@
 {
-  "_expect_error": "trattini consecutivi vietati",
+  "_expect_error": "programma non previsto",
   "doc": {
     "schema_version": "0.1",
     "version_id": "V1",
-    "skill_name": "conta--parole",
+    "skill_name": "conta-parole",
     "verdict": "cross_agent",
     "rules_version": "2026-12-07.1",
     "findings": [
@@ -16,7 +16,8 @@
     "runtimes": {
       "claude_code": "works",
       "gemini_cli": "works",
-      "codex": "works"
+      "codex": "works",
+      "cursor": "works"
     }
   }
 }

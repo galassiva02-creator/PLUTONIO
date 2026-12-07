@@ -125,3 +125,21 @@ Le skill, gli agent e i server dentro un plugin hanno lo spazio dei nomi del plu
 Elenco chiuso delle azioni di C-01, ciascuna con parole inglesi e italiane: commit, push verso un ramo o un remoto, eseguire i test, formattare, lingua delle risposte, uso di emoji, aggiungere commenti nel codice, creare file, cancellare file, chiedere conferma. Obbligo: `always`, `must`, `sempre`, `devi`. Divieto: `never`, `do not`, `don't`, `must not`, `should not`, `avoid`, `non`. I due testi devono avere la stessa azione con segno opposto.
 
 Dalla versione 2 di C-01 (taratura P3-11) l'obbligo o il divieto deve precedere **subito** il verbo dell'azione, al massimo con due avverbi di un elenco chiuso in mezzo («never directly commit»); il verbo usato come nome («commit message», «commit hash», «commit-looking») non conta; «push» conta solo verso un ramo, un remoto o le modifiche; il lint non è più formattazione. Sul corpus la versione 1 trovava 318 conflitti, nessuno vero in un campione di 30; la versione 2 non ne trova.
+
+## Regole P — portabilità nel formato aperto Agent Skills (Fase 8, insieme `2026-12-07.1`)
+
+Fonti lette il 7 dicembre 2026: https://agentskills.io/specification (formato aperto) e https://code.claude.com/docs/en/skills (campi e sostituzioni propri di Claude Code). Codice: `app/adapter-skills/src/portable.rs`.
+
+| Regola | Che cosa controlla | Gravità |
+|---|---|---|
+| P-01 | C'è `SKILL.md` | errore |
+| P-02 | Intestazione YAML presente e leggibile | errore |
+| P-03 | `name` valido (1–64, minuscole, cifre, trattini; niente trattino iniziale, finale o doppio). Se manca e la cartella ha un nome valido, all'esportazione si aggiunge, dichiarandolo | errore |
+| P-04 | `description` presente e ≤ 1024; `compatibility` ≤ 500; `metadata` mappa di testi | errore |
+| P-05 | Licenza verificata nota (regola L-01); se il file non dichiara `license`, all'esportazione si aggiunge quella verificata, dichiarandolo | errore se ignota |
+| P-06 | Campi letti solo da Claude Code (`when_to_use`, `argument-hint`, `arguments`, `disable-model-invocation`, `user-invocable`, `disallowed-tools`, `model`, `effort`, `context`, `agent`, `background`, `hooks`, `paths`, `shell`) o fuori dal formato; `allowed-tools` sperimentale | avviso (info per `allowed-tools`) |
+| P-07 | Sostituzioni e riferimenti propri di Claude Code nel testo (`$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PLUGIN_ROOT}`, ecc.) | avviso |
+| P-08 | Rimandi a file fuori dalla cartella (`../`) | errore |
+| P-09 | `SKILL.md` oltre le 500 righe consigliate | info |
+
+Verdetto: con errori `host_specific`; con avvisi `unknown` (da confermare con una prova vera); altrimenti `cross_agent`. Le skill con script restano escluse (regola G-03 del Builder).

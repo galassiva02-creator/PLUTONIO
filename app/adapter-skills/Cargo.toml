@@ -1,0 +1,18 @@
+[package]
+name = "plutonio-adapter-skills"
+version = "0.7.0"
+edition.workspace = true
+publish.workspace = true
+description = "Adapter «cartella di skill» di PLUTONIO (blueprint della Fase 8): regole di portabilità nel formato aperto Agent Skills, esportazione, rilevamento di Gemini CLI e Codex, installazione di skill approvate nelle loro cartelle."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-import = { path = "../import" }
+plutonio-builder = { path = "../builder" }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde_json = "1.0.157"
+ulid = "3.0.0"
+
+[dev-dependencies]
+jsonschema = { version = "0.64.1", default-features = false }
+tempfile = "3.27.0"

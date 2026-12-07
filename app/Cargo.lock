@@ -3027,6 +3027,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-adapter-skills"
+version = "0.7.0"
+dependencies = [
+ "jsonschema",
+ "plutonio-builder",
+ "plutonio-core",
+ "plutonio-import",
+ "rusqlite",
+ "serde_json",
+ "tempfile",
+ "ulid",
+]
+
+[[package]]
 name = "plutonio-audit"
 version = "0.7.0"
 dependencies = [

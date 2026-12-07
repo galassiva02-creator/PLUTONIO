@@ -38,3 +38,12 @@ Ispezione in **sola lettura** dei sorgenti, scaricati con `git fetch --depth 1` 
 - **Scelta tecnica rispetto al blueprint §8:** le installazioni negli altri programmi hanno tabelle proprie (`skill_install_plan`, `skill_installation`) invece di una colonna nuova in `installation`, per non toccare le regole della Fase 5 (ambiti e nomi di plugin di Claude Code).
 - Prove nuove `core/tests/ecosystem_store.rs` 4/4 (dati della 0.7.0 conservati passando allo schema 8; regole dei piani, delle raccolte e delle automazioni).
 - `cargo test` **272/272** alla fine della tappa 8.0.
+
+## Tappa 8.1 — regole P ed esportazione (7 dicembre 2026, in cloud)
+
+- Nuovo crate `app/adapter-skills` (`plutonio-adapter-skills`). **Scelta tecnica rispetto al blueprint §7:** regole P ed esportazione stanno qui, accanto all'adapter, invece che nel Builder o nella verifica, per tenere in un solo posto tutto ciò che riguarda gli altri programmi. Le regole sono elencate in `architecture/audit-rules.md` («Regole P»).
+- `portable.rs`: regole P-01…P-09 sul formato aperto; verdetto `cross_agent` / `unknown` / `host_specific`; `SKILL.md` esportato identico all'originale salvo le aggiunte dichiarate in `changes` (campo `name` se mancava, `license` verificata se mancava).
+- `export.rs`: legge i file originali della skill approvata (stesse regole del riuso nel Builder: niente script, licenza e `NOTICE` dalla sorgente), registra l'esito in `portability_finding`, scrive in `exports/<id>/` dentro i dati di Plutonio nei formati `agent_skill`, `gemini_extension` (`gemini-extension.json` + `skills/<nome>/`) e `codex_plugin` (`.codex-plugin/plugin.json` con `"skills": "./skills/"`), con l'elenco di ciò che non è portato; voce nel registro attività.
+- Schema `portable-skill-report`: il nome può essere non valido (è proprio ciò che segnala P-03); due esempi non validi sostituiti. Schemi 237/237.
+- Prove `adapter-skills/tests/export.rs` 3/3: P8-01 (nomi validi e non validi, intestazione assente, descrizione mancante o troppo lunga, rimandi fuori cartella, licenza ignota, corpo mai modificato; verdetti sul catalogo e rapporti conformi allo schema), P8-02 e P8-08 (tre formati, impronte, file solo nella cartella dati; rifiutati licenza ignota, nome non valido, skill con script).
+- `cargo test` **275/275** alla fine della tappa 8.1.

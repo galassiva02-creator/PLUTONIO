@@ -1,16 +1,16 @@
 {
-  "_expect_error": "nome non conforme al formato aperto",
+  "_expect_error": "regola fuori formato",
   "doc": {
     "schema_version": "0.1",
     "version_id": "V1",
-    "skill_name": "Conta-Parole",
+    "skill_name": "conta-parole",
     "verdict": "cross_agent",
     "rules_version": "2026-12-07.1",
     "findings": [
       {
-        "rule": "P-05",
+        "rule": "X-1",
         "severity": "info",
-        "message": "licenza MIT indicata nel campo license"
+        "message": "m"
       }
     ],
     "runtimes": {
