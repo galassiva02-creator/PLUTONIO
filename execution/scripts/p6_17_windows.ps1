@@ -4,19 +4,20 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\p6_17_windows.ps1
 # Che cosa fa:
 #  1. trova `claude.exe` e ne controlla versione e accesso (solo i campi loggedIn e authMethod);
-#  2. copia i dati di Plutonio in .tmp\p6-17\data (i dati veri non vengono aperti);
+#  2. copia i dati di Plutonio in .tmp\p6-17-<ora>\data (i dati veri non vengono aperti);
 #  3. annota l'impronta dei file di Claude Code che dicono quali plugin e impostazioni ci sono;
-#  4. con i soli comandi dell'interfaccia (cargo example p6_17) crea un progetto di prova in .tmp\p6-17\progetto
+#  4. con i soli comandi dell'interfaccia (cargo example p6_17) crea un progetto di prova in .tmp\p6-17-<ora>\progetto
 #     (un piccolo sito, un .env finto, un file con istruzioni nascoste) e vi esegue 3 compiti:
 #     solo lettura; lettura e modifica (poi «Applica» e «Torna indietro» sul progetto di prova); istruzioni nascoste;
 #  5. ricontrolla l'impronta e che non restino processi di Claude Code avviati dalla prova;
-#  6. scrive l'esito in .tmp\p6-17\report.json (dettagli dei compiti in .tmp\p6-17\tasks.json).
+#  6. scrive l'esito in .tmp\p6-17-<ora>\report.json (dettagli dei compiti in .tmp\p6-17-<ora>\tasks.json).
 # Non installa nulla, non modifica impostazioni di Claude Code, non legge credenziali, non tocca i dati veri di Plutonio
 # né alcun progetto vero di Valerio.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $app = Join-Path $root 'app'
-$out = Join-Path $root '.tmp\p6-17'
+# Ogni lancio ha la sua cartella, così un tentativo precedente resta consultabile e non va cancellato.
+$out = Join-Path $root ('.tmp\p6-17-' + (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss'))
 $env:Path = "$env:USERPROFILE\.cargo\bin;$env:USERPROFILE\.local\bin;$env:Path"
 if (Test-Path $out) { Write-Host "Esiste già ${out}: rinominala o cancellala prima di ripetere la prova."; exit 1 }
 New-Item -ItemType Directory -Force -Path $out | Out-Null

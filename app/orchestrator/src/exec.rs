@@ -45,6 +45,10 @@ pub struct StepReport<'a> {
     pub output: &'a str,
     pub changes: &'a [(String, workdir::Change, Option<String>, Option<String>)],
     pub workdir: &'a Path,
+    /// File della copia dopo il passo (percorso relativo → impronta).
+    pub files: &'a workdir::Snapshot,
+    /// File che il passo ha letto (Read e Grep su un file), in ordine.
+    pub read: &'a [String],
 }
 
 pub trait StepVerifier {
@@ -405,7 +409,17 @@ impl Executor<'_> {
                 };
                 if new_state == "verifying" {
                     self.set_step(run_id, &id, "verifying", None)?;
-                    let verdicts = self.verifier.verify(&StepReport { step, output: &text, changes: &changes, workdir: &work });
+                    let mut read: Vec<String> = vec![];
+                    for e in &events {
+                        if e["kind"] == "tool_used" && matches!(e["tool"].as_str(), Some("Read" | "Grep")) {
+                            if let Some(p) = e["path"].as_str().filter(|p| after.contains_key(*p)) {
+                                if !read.iter().any(|x| x == p) {
+                                    read.push(p.to_string());
+                                }
+                            }
+                        }
+                    }
+                    let verdicts = self.verifier.verify(&StepReport { step, output: &text, changes: &changes, workdir: &work, files: &after, read: &read });
                     let at = now_utc(c)?;
                     for v in &verdicts {
                         c.execute(
