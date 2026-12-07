@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/knowledge-item/0.1.0",
+  "title": "Plutonio Knowledge Item",
+  "description": "Voce del Second Brain (master §3.6, §24; blueprint Fase 7 §3, §9). Appartiene a un solo progetto; ogni versione conserva l'originale per impronta. Ciò che propone il modello non è mai «fatto verificato» né «decisione approvata» (invariante 7).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "project_id",
+    "kind",
+    "title",
+    "epistemic_status",
+    "origin",
+    "state",
+    "versions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "kind": {
+      "enum": [
+        "document",
+        "decision",
+        "sop",
+        "incident",
+        "lesson",
+        "note",
+        "task_result"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "epistemic_status": {
+      "enum": [
+        "verified_fact",
+        "source_claim",
+        "inference",
+        "hypothesis",
+        "preference",
+        "approved_decision"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "user",
+        "plutonio",
+        "model"
+      ]
+    },
+    "origin_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z_]+:[0-9A-Za-z_-]+$"
+    },
+    "media_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "state": {
+      "enum": [
+        "proposed",
+        "under_review",
+        "approved",
+        "published",
+        "archived"
+      ]
+    },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "sha256",
+          "author",
+          "created_at"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "author": {
+            "enum": [
+              "user",
+              "plutonio",
+              "model"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "supersedes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "model"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "epistemic_status": {
+            "enum": [
+              "inference",
+              "hypothesis",
+              "source_claim"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

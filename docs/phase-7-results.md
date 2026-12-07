@@ -26,7 +26,9 @@ L'ambiente cloud **non raggiunge Hugging Face** (`huggingface.co` rifiutato dal 
 - Script `execution/scripts/p7_00_windows.ps1`: scarica ONNX Runtime da GitHub e i 5 file del modello da Hugging Face a una revisione fissata, annota host finali, dimensioni e impronte, esegue la prova senza rete. Tutto in `.tmp\p7-00-<ora>`.
 - Dipendenze nuove in `docs/dependencies.md` (547 pacchetti in tutto, licenze permissive).
 
+- Schemi nuovi `knowledge-item`, `search-result`, `brain-answer`, `lesson`, `brain-export` con 10 esempi validi e 10 non validi (ognuno fallisce per il motivo atteso): validatore **214/214**.
+- Migrazione `0007_brain.sql` (non ancora uscita sul PC): campi nuovi delle voci (origine, riferimento, tipo di file), tipi ammessi, indice per parole `chunk_fts` tenuto allineato dal database, `embedding_model` (pronto solo con consenso registrato), `chunk_vector` (stesso progetto del pezzo, lunghezza giusta, modello pronto), `knowledge_share`, `knowledge_link` (collegamenti del Second Brain separati da `edge`, le deduzioni con confidenza e metodo), `lesson_review` (ordine degli stati senza salti, ripetibilità, solo `user` approva), `brain_question` (serve il consenso del progetto della Fase 6), `brain_project_settings`. Il database ora rifiuta in scrittura un pezzo con un progetto diverso da quello della sua voce (prima veniva solo ignorato in lettura). Prove `core/tests/brain_store.rs` 8/8; `cargo test` **235/235**.
+
 ### Da fare in questa tappa
 
-- P7-00 sul PC (con il sì di Valerio); poi fissare in `E5_SMALL` revisione e impronte vere.
-- Schemi JSON della Fase 7 e migrazione `0007`.
+- P7-00 sul PC (Valerio ha dato il sì alle 20:32 UTC); poi fissare in `E5_SMALL` revisione e impronte vere.

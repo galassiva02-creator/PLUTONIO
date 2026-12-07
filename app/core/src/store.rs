@@ -48,6 +48,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "orchestrator",
         sql: include_str!("../migrations/0006_orchestrator.sql"),
     },
+    Migration {
+        version: 7,
+        name: "brain",
+        sql: include_str!("../migrations/0007_brain.sql"),
+    },
 ];
 
 pub fn hex(bytes: &[u8]) -> String {

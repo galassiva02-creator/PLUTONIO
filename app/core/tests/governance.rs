@@ -277,8 +277,10 @@ fn t15_project_boundary_at_storage_level() {
     assert!(knowledge::find_chunks(c, &b.id, "", 10).unwrap().is_empty(), "nemmeno come frammento");
     assert!(knowledge::find_chunks(c, "", "compenso", 10).unwrap().is_empty());
     assert!(knowledge::find_chunks(c, "%", "compenso", 10).unwrap().is_empty());
-    // Un frammento etichettato con un progetto ma appartenente a un documento di un altro non passa.
-    c.execute("INSERT INTO chunk (id, version_id, project_id, ordinal, text) VALUES ('CH2', 'KV1', ?1, 1, 'compenso copiato per errore')", [&b.id]).unwrap();
+    // Un frammento etichettato con un progetto ma appartenente a un documento di un altro non passa:
+    // dalla migrazione 0007 il database lo rifiuta già in scrittura.
+    let e = c.execute("INSERT INTO chunk (id, version_id, project_id, ordinal, text) VALUES ('CH2', 'KV1', ?1, 1, 'compenso copiato per errore')", [&b.id]).unwrap_err();
+    assert!(e.to_string().contains("chunk_project_mismatch"), "{e}");
     assert!(knowledge::find_chunks(c, &b.id, "compenso", 10).unwrap().is_empty());
     // Senza progetto la conoscenza non si può nemmeno scrivere.
     assert!(c.execute("INSERT INTO chunk (id, version_id, project_id, ordinal, text) VALUES ('CH3', 'KV1', NULL, 2, 'x')", []).is_err());

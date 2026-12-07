@@ -1,0 +1,15 @@
+{
+  "_expect_error": "una proposta non ha approvatore",
+  "doc": {
+    "schema_version": "0.1",
+    "item_id": "01JG7000000000000000000030",
+    "stage": "proposed",
+    "incident_refs": [
+      "item:01JG7000000000000000000031",
+      "item:01JG7000000000000000000032"
+    ],
+    "single_case_confirmed": false,
+    "approved_by": "user",
+    "approved_at": "2026-12-07T21:00:00Z"
+  }
+}

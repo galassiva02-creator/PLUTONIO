@@ -1,0 +1,16 @@
+{
+  "_expect_error": "serve almeno una versione con l'originale",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG7000000000000000000001",
+    "project_id": "01JG7000000000000000000002",
+    "kind": "document",
+    "title": "Procedura di rilascio",
+    "epistemic_status": "source_claim",
+    "origin": "user",
+    "origin_ref": null,
+    "media_type": "text/markdown",
+    "state": "approved",
+    "versions": []
+  }
+}

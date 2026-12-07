@@ -62,7 +62,7 @@ fn p6_00_migration_from_v5_keeps_data() {
         component(store.conn(), "ok", false, true);
     }
     let store = Store::open(dir.path()).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 6);
+    assert_eq!(store.schema_version().unwrap(), 7);
     let n: i64 = store.conn().query_row("SELECT count(*) FROM project", [], |r| r.get(0)).unwrap();
     assert_eq!(n, 1);
     let s: String = store.conn().query_row("SELECT state FROM component_version WHERE id = 'Vok'", [], |r| r.get(0)).unwrap();

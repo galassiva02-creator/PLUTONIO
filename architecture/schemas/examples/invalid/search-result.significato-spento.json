@@ -1,0 +1,32 @@
+{
+  "_expect_error": "senza modello nessun risultato «per significato»",
+  "doc": {
+    "schema_version": "0.1",
+    "project_id": "01JG7000000000000000000002",
+    "query": "come si annulla un'installazione",
+    "semantic": {
+      "active": false,
+      "model": null,
+      "reason": "modello non scaricato"
+    },
+    "results": [
+      {
+        "chunk_id": "01JG7000000000000000000010",
+        "item_id": "01JG7000000000000000000001",
+        "title": "Procedura di rilascio",
+        "kind": "document",
+        "version": 2,
+        "section": "Rimozione",
+        "line_start": 12,
+        "line_end": 18,
+        "snippet": "Per togliere un plugin…",
+        "epistemic_status": "source_claim",
+        "matched_by": [
+          "words",
+          "meaning"
+        ],
+        "shared": false
+      }
+    ]
+  }
+}
