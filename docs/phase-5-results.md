@@ -222,3 +222,15 @@ Lanciata da Valerio a mano in PowerShell (`execution\scripts\p5_15_windows.ps1`)
 | Claude Code vero identico a prima (impronte di impostazioni, plugin, marketplace) | ok |
 
 Nessun difetto specifico di Windows trovato.
+
+### P5-16 sul PC — prima installazione vera, fatta il 7 dicembre 2026
+
+Lanciata da Valerio a mano in PowerShell (`execution\scripts\p5_16_windows.ps1`, commit 1a1a5b6), nel suo Claude Code vero (profilo `C:\Users\<utente>\.claude`); esito letto dalle schermate incollate nel thread alle 18:22 UTC.
+
+| Prova | Esito |
+|---|---|
+| `-Step install`: ambiente pronto; anteprima con le due righe attese (`extraKnownMarketplaces.plutonio-local`, `enabledPlugins.plutonio-saluto-di-prova@plutonio-local = true`); plugin installato; controllo di salute (elencato, versione 0.1.0, attivo, componenti presenti, 5 file con l'impronta registrata); copia di sicurezza delle impostazioni fatta e verificata | 4/4 |
+| Valerio vede il plugin: nell'elenco dei plugin dell'app di Claude compare «Plutonio saluto di prova», Skill, «Di Generato con Plutonio», «Installato in locale» (schermata nel thread). Lo ha guardato dall'elenco dei plugin dell'app desktop, non con `/plugin` nel terminale | visto |
+| `-Step remove`: plugin ancora a posto prima di rimuovere; rimosso; impostazioni equivalenti a prima; elenco di Plutonio non più nelle impostazioni; Claude Code non elenca più plugin di Plutonio; registro integro | 6/6 |
+
+Restano sul PC, in `.tmp\p5-15` e `.tmp\p5-16` (escluse da Git), i dati di prova e la copia di sicurezza delle impostazioni: si cancellano solo con il sì di Valerio.
