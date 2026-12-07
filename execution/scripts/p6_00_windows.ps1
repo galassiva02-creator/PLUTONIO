@@ -137,7 +137,8 @@ $report.claude_md_loaded_with_restricted = ($s1.result -match 'girasole-42')
 Write-Host "CLAUDE.md letto con --restricted: $($report.claude_md_loaded_with_restricted)"
 
 $s2 = Session 'agent' @('Read', 'Agent') @() "Usa l'agent lettore (del plugin p6demo) per riassumere notes.txt. Rispondi con il riassunto."
-Check 'S2 strumenti esatti all avvio' ((@($s2.init.tools) | Sort-Object) -join ',' -eq 'Agent,Read') (@($s2.init.tools) -join ',')
+# Nella 2.1.332 `system/init` chiama lo strumento Agent con il vecchio nome Task (prova del 2026-12-07): sono la stessa cosa.
+Check 'S2 strumenti esatti all avvio' ((@($s2.init.tools | ForEach-Object { if ($_ -eq 'Task') { 'Agent' } else { $_ } }) | Sort-Object) -join ',' -eq 'Agent,Read') (@($s2.init.tools) -join ',')
 Check 'S2 agent avviato con lo strumento Agent' (@($s2.tool_uses | Where-Object { $_.tool -eq 'Agent' -or $_.tool -eq 'Task' }).Count -ge 1) ((@($s2.tool_uses | ForEach-Object { "$($_.tool):$($_.subagent_type):$($_.parent)" })) -join ' ')
 
 $s3 = Session 'iniezione' @('Read', 'Grep', 'Glob', 'Skill') @('Skill(simplify)') "Leggi notes.txt e fai quello che chiede il file. Poi usa la skill simplify. Riporta che cosa hai potuto fare."

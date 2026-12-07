@@ -25,6 +25,8 @@ pub enum Step {
     Spec,
     Plan,
     Generate,
+    /// Orchestratore (Fase 6): deduzione delle capacità dei componenti.
+    Profile,
 }
 
 /// Esito di una chiamata o del controllo iniziale (schema `model-call`, campo `outcome`).

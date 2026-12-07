@@ -218,7 +218,9 @@ In cloud Claude Code non ha l'accesso al modello (§13): le prove in cloud usano
 | Strumento `Skill` | **non** presente se non è nell'elenco di `--tools`: per usare una skill va concesso esplicitamente |
 | Accesso | in cloud Claude Code non ha l'accesso: la sessione termina con errore di autenticazione, costo 0. Le prove con il modello vanno fatte sul PC |
 
-**Punti ancora da verificare dal vero alla tappa 6.0** (non decidono il blueprint, ma il dettaglio): se con `--restricted` il `CLAUDE.md` del progetto viene letto; se lo strumento `Skill` usa le skill del plugin e quelle interne allo stesso modo e se le regole `Skill(nome)` in `--disallowedTools` bastano a escludere quelle interne; forma esatta degli eventi di uso degli strumenti e dei subagent; come chiudere con certezza su Windows il processo e i suoi figli; elenco predefinito dei file da escludere dalla copia di lavoro; dimensione massima ragionevole di un progetto da copiare.
+**Esito della prova sul PC P6-00 (7 dicembre 2026, `docs/phase-6-results.md`):** strumenti esatti, plugin da `--plugin-dir`, skill e agent del plugin usati, `Skill(nome)` negato, scrittura fuori dalla cartella negata da `--restricted`, istruzione nascosta senza effetti, impostazioni di Claude Code invariate, 0,094 $ stimati per 4 sessioni. Con `--restricted` il `CLAUDE.md` del progetto **non** viene letto.
+
+**Punti ancora da verificare dal vero alla tappa 6.0** (stato prima della prova sul PC) (non decidono il blueprint, ma il dettaglio): se con `--restricted` il `CLAUDE.md` del progetto viene letto; se lo strumento `Skill` usa le skill del plugin e quelle interne allo stesso modo e se le regole `Skill(nome)` in `--disallowedTools` bastano a escludere quelle interne; forma esatta degli eventi di uso degli strumenti e dei subagent; come chiudere con certezza su Windows il processo e i suoi figli; elenco predefinito dei file da escludere dalla copia di lavoro; dimensione massima ragionevole di un progetto da copiare.
 
 ## 14. Rischi e punti aperti
 

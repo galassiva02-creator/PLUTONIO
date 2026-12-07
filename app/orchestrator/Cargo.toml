@@ -1,0 +1,16 @@
+[package]
+name = "plutonio-orchestrator"
+version = "0.5.0"
+edition.workspace = true
+publish.workspace = true
+description = "Orchestratore di PLUTONIO (blueprint della Fase 6): profili di capacità, scelta dei componenti, piano a grafo, esecuzione controllata dei passi con Claude Code, guardiano, verifica indipendente. Avvia i processi solo attraverso plutonio-model."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-model = { path = "../model" }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+tempfile = "3.27.0"
