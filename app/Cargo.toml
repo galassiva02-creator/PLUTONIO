@@ -5,5 +5,4 @@ default-members = ["core"]
 
 [workspace.package]
 edition = "2021"
-license = "UNLICENSED"
 publish = false

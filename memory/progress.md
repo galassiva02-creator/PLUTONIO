@@ -40,11 +40,16 @@
 
 - Tappa 1.3 fatta: progetti, impostazioni, permessi e approvazioni, backup e ripristino, log; 9 prove su 9 (28 in tutto). Il core della Fase 1 è completo.
 
+- Tappa 1.4 fatta: punto d'ingresso unico, sei schermate, shell Tauri; 31 prove del core, 13 passaggi end-to-end.
+- Tappa 1.5, prima parte: sul PC di Valerio 31 prove su 31, build Tauri riuscita, installer 4,23 MB, 5 avvii di prova riusciti.
+
 ## In corso
-- Tappa 1.4: shell Tauri e schermate. L'interfaccia si costruisce e si prova in cloud; la shell Tauri si compila solo su Windows (PC di Valerio).
+- Tappa 1.5, seconda parte: installazione vera e prove T-19 e T-25.
 
 ## Bloccato in attesa di Valerio
-Nulla. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4). Alla tappa 1.5 servirà il suo consenso a installare l'app di prova sul PC.
+| Che cosa | Perché blocca |
+|---|---|
+| Consenso a installare l'app di prova sul PC (chiesto il 7 dicembre 2026) | Installare software richiede sempre il suo sì esplicito |
 
 ## Non fatto, e perché
 - Le prove del core girano su Linux in cloud; su Windows verranno ripetute alla tappa 1.5.

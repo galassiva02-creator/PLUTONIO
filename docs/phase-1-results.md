@@ -113,3 +113,26 @@ Differenze rispetto al blueprint:
 - **Ponte di sviluppo** (`app/devbridge`): programma separato, solo per le prove, in ascolto su 127.0.0.1. Non è incluso nell'app; nella build di produzione l'interfaccia non ha il codice per usarlo.
 - Caratteri: solo quelli già presenti in Windows (Bahnschrift, Segoe UI); l'app non scarica e non incorpora font. Nelle immagini prese in cloud compare il carattere di ripiego di Linux.
 - Dipendenze dell'interfaccia (verificate su npm il 2026-12-07): react e react-dom 19.3.1 (MIT), @vitejs/plugin-react 6.3.1 (MIT), vite 8.4.1 (MIT), typescript 7.0.2 (Apache-2.0), @tauri-apps/api e cli 2.13.0 (Apache-2.0 OR MIT). Versioni fissate in `package-lock.json`.
+
+## Tappa 1.5 — Build e prove su Windows (2026-12-07, prima parte)
+
+Ambiente: PC di Valerio, Windows 11 Pro, rustc e cargo 1.100.1, Node 26.13.1, npm 11.20.0. Commit `5e0edc4`. Script `execution/scripts/build_windows.ps1`, durata totale 2,1 minuti, tutti i passi con esito positivo.
+
+| Verifica | Esito |
+|---|---|
+| Prove del core su Windows (`cargo test --locked`) | **31 su 31** in 26,7 s |
+| Interfaccia: installazione delle dipendenze e build | Riuscite (2 s e 1,1 s) |
+| Shell Tauri: prima compilazione in assoluto | Riuscita al primo tentativo, 73,4 s |
+| Programma di installazione | `Plutonio_0.1.0_x64-setup.exe`, **4,23 MB** (soglia P1-14: 15 MB), sha256 `2fe853659624f659a52bc8a452e13297d1b333e8751a80fcce67f71c0e90406d` |
+| Eseguibile | 17,86 MB |
+| P1-13 Avvio: comparsa della finestra, 5 giri | 295, 76, 46, 46, 46 ms (media 102 ms; soglia 1,5 s) |
+| Memoria a riposo | 155,4 MB, 2 processi |
+| P1-11 sull'app vera: 5 chiusure forzate e riavvii | L'app riparte ogni volta; database presente |
+| Dati creati nella cartella temporanea | `plutonio.db`, `logs/plutonio.log`, `backups/`, `blobs/` |
+| Dati veri (`%LOCALAPPDATA%\Plutonio`) | Non toccati: la cartella non esiste |
+
+Limiti:
+- Il tempo di avvio è la comparsa della finestra vista dall'esterno, non il primo contenuto disegnato: il valore reale percepito è più alto (il prototipo, misurato dall'interno, dava 533 ms). Il primo giro (295 ms) è quello a freddo.
+- La memoria conta solo il processo dell'app e i suoi figli diretti; nel prototipo, contando tutti i processi di WebView2, erano 360 MB. I due numeri non sono confrontabili.
+- Dopo le chiusure forzate è stato verificato che l'app riparte e che il database c'è, non l'integrità riga per riga (quella è coperta da P1-11 nel core).
+- **Non ancora fatto:** installazione vera, uso, aggiornamento sopra, disinstallazione (T-19) e prova senza rete sull'app installata (T-25). Richiedono il consenso di Valerio all'installazione.
