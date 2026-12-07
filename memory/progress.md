@@ -89,3 +89,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 - Scelte proposte: tutto sul PC; ricerca per parole (FTS5) e per significato con modello locale `intfloat/multilingual-e5-small` (MIT) scaricato una volta con il sì di Valerio; domande con Claude Code solo con i pezzi scelti e il consenso del progetto; lezioni solo con approvazione.
 - D-27: blueprint della Fase 7 approvato da Valerio il 7 dicembre 2026 (20:25 UTC). Prossimo: tappa 7.0.
 - Tappa 7.0 in cloud: crate `plutonio-embed`, schemi 214/214, migrazione 0007, `cargo test` 235/235 (`docs/phase-7-results.md`). In attesa: P7-00 sul PC.
+- P7-00 superata sul PC (20:39 UTC): significato 14/16 fra i primi 3 contro 3/16 per parole, 92 ms per 16 testi. Tappa 7.0 conclusa.

@@ -35,6 +35,17 @@ Lanciata da Valerio dopo il suo «sì» (20:32 UTC). Scaricamenti riusciti: ONNX
 
 Difetto: il modello non si è caricato («an ONNX Runtime environment already exists in this process»). `fastembed` creava un secondo ambiente di ONNX Runtime oltre a quello di Plutonio. Corretto: Plutonio gli passa il proprio (`with_environment`); prova nuova `runtime_environment_is_reused` con la libreria vera in cloud (5/5). Revisione e impronte dei 5 file ora fissate in `E5_SMALL`. Lo script accetta `-Reuse <cartella>` per ripetere la prova senza riscaricare.
 
-### Da fare in questa tappa
+### P7-00 — secondo tentativo sul PC (2026-12-07, 20:39 UTC, commit 96bd559) — superata
 
-- P7-00 sul PC (Valerio ha dato il sì alle 20:32 UTC); poi fissare in `E5_SMALL` revisione e impronte vere.
+Lanciata da Valerio dopo un nuovo «sì» (20:39 UTC), con `-Reuse` sui file del primo tentativo (nessuno scaricamento). Tutti i controlli superati: impronte dei 5 file uguali a quelle fissate, ONNX Runtime caricato in 50 ms, modello caricato, vettori da 384 numeri.
+
+| Misura (16 testi, 16 domande scritte con altre parole) | Per significato | Per parole in comune |
+|---|---|---|
+| documento giusto al primo posto | **10/16** | 2/16 |
+| documento giusto fra i primi 3 | **14/16** | 3/16 |
+| tempo per i 16 testi | 92 ms | — |
+| tempo per le 16 domande | 88 ms | — |
+
+Le due domande mancate: «quanto costa far partire un lavoro» (4° posto) e «si paga a parte per l'intelligenza artificiale» (10°). Sul PC (i7-13700K) calcolare i vettori costa circa 6 ms per testo breve: un progetto con mille pezzi si indicizza in pochi secondi. Il rapporto del primo tentativo non è stato scritto (lo script si è fermato dopo l'errore), quindi gli host finali degli scaricamenti restano `unknown`; si annoteranno alla P7-17 con lo scaricamento fatto dall'app.
+
+**Tappa 7.0 conclusa.**
