@@ -50,3 +50,17 @@ Ambiente: macchina cloud Linux, Rust 1.97.0, 7 dicembre 2026.
 | P3-05 (parte) | Segnare la segnalazione come falso allarme e rifare la verifica cambia l'esito | `security.rs::s09_wide_mcp_access_and_false_positive_status` | Superata |
 
 `cargo test`: **106 prove su 106**. La misura prima e dopo sul corpus (P3-11) è alla tappa 3.6.
+
+## Tappa 3.3 — Doppioni e conflitti (2026-12-07)
+
+- Modulo `audit/src/relations.rs`, senza dipendenze nuove. Doppioni: stessa impronta (R-01); testo simile con MinHash a 128 permutazioni, frammenti di 5 parole, raggruppamento LSH a 32 bande e confronto esatto sui candidati (R-02); descrizioni con molte parole in comune (R-04, solo informazione). Conflitti: stesso nome fuori dai plugin (R-03, con la conseguenza reale presa dalla documentazione); istruzioni opposte da un elenco chiuso di azioni (C-01, dedotto, confidenza 0,6); hook sullo stesso evento e filtro (C-02, solo informazione: Claude Code li esegue in parallelo).
+- Soglia di somiglianza provvisoria 0,8: la taratura sul corpus è alla tappa 3.6 (P3-12). Per i gruppi molto grandi ogni componente riceve al massimo 10 relazioni per regola.
+
+| Prova | Che cosa verifica | Dove | Esito |
+|---|---|---|---|
+| T-04 | Due skill quasi uguali → `duplicates` con punteggio, frasi in comune e metodo; una terza diversa resta fuori | `audit/tests/relations.rs` | Superata |
+| T-05 (prima metà) | «Always commit» e «Never commit» → `conflicts_with` dedotto con prove; anche lingue di risposta diverse; frasi nei blocchi di codice ignorate | `relations.rs::t05_opposite_instructions_conflict` | Superata |
+| P3-09 | Agent, server MCP, skill e comando con lo stesso nome → conflitto con conseguenza e fonte; agent di plugin esclusi; hook sullo stesso evento → informazione, nessun conflitto | `relations.rs::p3_09_same_names_and_hooks` | Superata |
+| P3-02 (parte) | Stesse relazioni in qualsiasi ordine dei componenti | `relations.rs::deterministic_regardless_of_order` | Superata |
+
+`cargo test`: **112 prove su 112**.

@@ -8,6 +8,7 @@ mod deps;
 mod formal;
 mod license;
 pub mod locate;
+pub mod relations;
 pub mod security;
 
 use serde::Serialize;
@@ -125,6 +126,12 @@ pub static RULES: &[Rule] = &[
     rule!("S-07", "Codice offuscato", CATALOG),
     rule!("S-08", "Scaricare ed eseguire", CATALOG),
     rule!("S-09", "Server MCP con accesso ampio", CATALOG),
+    rule!("R-01", "Contenuto identico", CATALOG),
+    rule!("R-02", "Testo molto simile", CATALOG),
+    rule!("R-03", "Stesso nome, contenuto diverso", SKILLS),
+    rule!("R-04", "Trigger sovrapposti", CATALOG),
+    rule!("C-01", "Istruzioni opposte", CATALOG),
+    rule!("C-02", "Hook sullo stesso evento e filtro", HOOKS),
 ];
 
 pub fn rule(id: &str) -> &'static Rule {
