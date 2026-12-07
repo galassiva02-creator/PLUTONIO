@@ -5,7 +5,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\clean_tmp_windows.ps1 -Delete p5-15,p5-16
 #     cancella solo le cartelle nominate (nomi esatti, niente caratteri jolly), solo dentro .tmp.
 # `ort-cache` serve a build_windows.ps1 (si riscarica, ma sono circa 60 MB): conviene tenerla.
-param([string[]]$Delete)
+param([string]$Delete)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $tmp = Join-Path $root '.tmp'
@@ -13,7 +13,7 @@ if (-not (Test-Path $tmp)) { Write-Host 'Non c''è la cartella .tmp: niente da f
 function SizeMb($p) { [math]::Round(((Get-ChildItem $p -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB, 1) }
 if (-not $Delete) {
     $rows = Get-ChildItem $tmp -Force | Sort-Object Name | ForEach-Object {
-        [ordered]@{ name = $_.Name; folder = $_.PSIsContainer; megabytes = $(if ($_.PSIsContainer) { SizeMb $_.FullName } else { [math]::Round($_.Length / 1MB, 1) }); modified_utc = $_.LastWriteTimeUtc.ToString('yyyy-MM-dd HH:mm') }
+        [pscustomobject]@{ name = $_.Name; folder = $_.PSIsContainer; megabytes = $(if ($_.PSIsContainer) { SizeMb $_.FullName } else { [math]::Round($_.Length / 1MB, 1) }); modified_utc = $_.LastWriteTimeUtc.ToString('yyyy-MM-dd HH:mm') }
     }
     $rows | ForEach-Object { Write-Host ("{0,-40} {1,10} MB  {2}" -f $_.name, $_.megabytes, $_.modified_utc) }
     $total = ($rows | Measure-Object -Property megabytes -Sum).Sum
@@ -22,7 +22,9 @@ if (-not $Delete) {
     exit 0
 }
 $failed = 0
-foreach ($name in $Delete) {
+# Con -File i nomi separati da virgole arrivano come un solo testo: si dividono qui.
+$names = @($Delete -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($name in $names) {
     if ($name -match '[\\/*?]' -or $name -in @('.', '..', '')) { Write-Host "RIFIUTATO  $name (nome non valido)"; $failed++; continue }
     $p = Join-Path $tmp $name
     if (-not (Test-Path $p)) { Write-Host "ASSENTE    $name"; continue }
