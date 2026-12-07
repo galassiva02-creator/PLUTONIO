@@ -210,3 +210,15 @@ Scostamento dichiarato dal blueprint: il plugin di prova di P5-16 **non è creat
 | `p5_pc real-install` poi `real-remove` (in cloud con `CLAUDE_CONFIG_DIR` su una cartella di prova, partendo da `{"theme":"dark"}`): installato, controllo a posto, copia di sicurezza; rimosso, impostazioni equivalenti a prima (restano `enabledPlugins: {}` ed `extraKnownMarketplaces: {}`, come nella prova del blueprint §13), nessun plugin di Plutonio elencato | 4/4 e 6/6 |
 
 `cd app && cargo test`: **191/191**. Prova nel browser: **36/36**. Le prove sul PC (P5-15, P5-16) aspettano il sì scritto di Valerio.
+
+### P5-15 sul PC — fatta il 7 dicembre 2026
+
+Lanciata da Valerio a mano in PowerShell (`execution\scripts\p5_15_windows.ps1`) sul ramo `claude/project-thread-2g6wul`; esito letto dalla schermata che ha incollato nel thread alle 18:18 UTC (il commit esatto è nel rapporto sul PC, `.tmp\p5-15\report.json`, non letto dal cloud). È la prima volta che il codice della Fase 5 viene compilato ed eseguito su Windows.
+
+| Prova | Esito |
+|---|---|
+| `claude.exe` trovato in `C:\Users\<utente>\.local\bin`; compilazione della prova su Windows | ok |
+| ciclo completo nel profilo separato, cartelle con spazi (`K:\Claude AI\plutonio\.tmp\p5-15\prova con spazi\…`): gli stessi 23 controlli del collaudo in cloud | 23/23 |
+| Claude Code vero identico a prima (impronte di impostazioni, plugin, marketplace) | ok |
+
+Nessun difetto specifico di Windows trovato.
