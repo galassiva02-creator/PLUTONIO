@@ -2,6 +2,9 @@
 # Richiede il «sì» scritto di Valerio: scarica circa 500 MB da internet (una volta) in una cartella di prova.
 # Uso, dalla radice del repository:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\p7_00_windows.ps1
+# Per ripetere la prova senza riscaricare, indicando la cartella di un tentativo precedente:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\p7_00_windows.ps1 -Reuse .tmp\p7-00-<ora>
+# (i file vengono riletti e le impronte ricontrollate dalla prova).
 # Che cosa fa:
 #  1. scarica la libreria ufficiale ONNX Runtime 1.31.1 di Microsoft da GitHub (zip, circa 20 MB) e la estrae;
 #  2. legge da Hugging Face la revisione attuale del modello intfloat/multilingual-e5-small (licenza MIT)
@@ -10,6 +13,7 @@
 #  4. compila ed esegue la prova `plutonio-embed --example p7_00`: niente rete, 16 testi e 16 domande in italiano.
 # Tutto resta in .tmp\p7-00-<ora>. Non installa nulla, non tocca Plutonio, i suoi dati, Claude Code o il sistema;
 # non usa l'abbonamento; nessun account, nessuna credenziale.
+param([string]$Reuse = '')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -57,6 +61,20 @@ function Download($url, $dest) {
     return $d
 }
 
+if ($Reuse) {
+    $src = Resolve-Path (Join-Path $root $Reuse) -ErrorAction SilentlyContinue
+    if (-not $src) { $src = Resolve-Path $Reuse -ErrorAction SilentlyContinue }
+    Check 'cartella del tentativo precedente' ($null -ne $src) "$Reuse"
+    if (-not $src) { Finish }
+    $report.reused_from = "$src"
+    $dll = Get-ChildItem (Join-Path $src 'ort') -Recurse -Filter 'onnxruntime.dll' | Select-Object -First 1
+    Check 'onnxruntime.dll presente' ($null -ne $dll) "$($dll.FullName)"
+    if (-not $dll) { Finish }
+    $report.ort = [ordered]@{ version = '1.31.1'; dll_sha256 = (Get-FileHash $dll.FullName -Algorithm SHA256).Hash.ToLower(); dll_bytes = $dll.Length }
+    $modelDir = Join-Path $src 'model'
+    $rev = '614241f622f53c4eeff9890bdc4f31cfecc418b3'
+    $report.model = [ordered]@{ repo = 'intfloat/multilingual-e5-small'; revision = $rev; license = 'MIT' }
+} else {
 # 1. ONNX Runtime ufficiale (Microsoft, licenza MIT)
 $ortVer = '1.31.1'
 $ortZip = Join-Path $out "onnxruntime-win-x64-$ortVer.zip"
@@ -91,6 +109,7 @@ foreach ($f in @('onnx/model.onnx', 'onnx/tokenizer.json', 'onnx/config.json', '
 }
 Check 'file del modello scaricati' $ok
 if (-not $ok) { Finish }
+}
 
 # 4. Prova senza rete
 Push-Location $app

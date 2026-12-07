@@ -29,6 +29,12 @@ L'ambiente cloud **non raggiunge Hugging Face** (`huggingface.co` rifiutato dal 
 - Schemi nuovi `knowledge-item`, `search-result`, `brain-answer`, `lesson`, `brain-export` con 10 esempi validi e 10 non validi (ognuno fallisce per il motivo atteso): validatore **214/214**.
 - Migrazione `0007_brain.sql` (non ancora uscita sul PC): campi nuovi delle voci (origine, riferimento, tipo di file), tipi ammessi, indice per parole `chunk_fts` tenuto allineato dal database, `embedding_model` (pronto solo con consenso registrato), `chunk_vector` (stesso progetto del pezzo, lunghezza giusta, modello pronto), `knowledge_share`, `knowledge_link` (collegamenti del Second Brain separati da `edge`, le deduzioni con confidenza e metodo), `lesson_review` (ordine degli stati senza salti, ripetibilità, solo `user` approva), `brain_question` (serve il consenso del progetto della Fase 6), `brain_project_settings`. Il database ora rifiuta in scrittura un pezzo con un progetto diverso da quello della sua voce (prima veniva solo ignorato in lettura). Prove `core/tests/brain_store.rs` 8/8; `cargo test` **235/235**.
 
+### P7-00 — primo tentativo sul PC (2026-12-07, 20:32 UTC, commit c623b6d) — non superata, difetto corretto
+
+Lanciata da Valerio dopo il suo «sì» (20:32 UTC). Scaricamenti riusciti: ONNX Runtime 1.31.1 ufficiale da GitHub (zip 82.929.944 byte; `onnxruntime.dll` 17.253.728 byte) e i 5 file del modello alla revisione `614241f622f53c4eeff9890bdc4f31cfecc418b3` di Hugging Face (`model.onnx` 470.268.510 byte, `tokenizer.json` 17.082.730 byte, più 3 file piccoli; circa 487 MB). **L'impronta di `model.onnx` coincide** con quella letta sulla pagina di Hugging Face. ONNX Runtime caricato da Plutonio in 49 ms.
+
+Difetto: il modello non si è caricato («an ONNX Runtime environment already exists in this process»). `fastembed` creava un secondo ambiente di ONNX Runtime oltre a quello di Plutonio. Corretto: Plutonio gli passa il proprio (`with_environment`); prova nuova `runtime_environment_is_reused` con la libreria vera in cloud (5/5). Revisione e impronte dei 5 file ora fissate in `E5_SMALL`. Lo script accetta `-Reuse <cartella>` per ripetere la prova senza riscaricare.
+
 ### Da fare in questa tappa
 
 - P7-00 sul PC (Valerio ha dato il sì alle 20:32 UTC); poi fissare in `E5_SMALL` revisione e impronte vere.

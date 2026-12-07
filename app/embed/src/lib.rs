@@ -90,7 +90,7 @@ pub struct ModelFile {
 #[derive(Debug, Clone, Serialize)]
 pub struct ModelSpec {
     pub repo: &'static str,
-    /// Revisione (commit) di Hugging Face. `unknown` finché la P7-00 sul PC non la fissa.
+    /// Revisione (commit) di Hugging Face.
     pub revision: &'static str,
     pub license: &'static str,
     pub dim: usize,
@@ -101,11 +101,11 @@ pub struct ModelSpec {
 }
 
 /// `intfloat/multilingual-e5-small` (licenza MIT), file ONNX della cartella `onnx/`.
-/// L'impronta di `model.onnx` è quella mostrata da Hugging Face il 2026-12-07 (letta dalla pagina,
-/// da confermare alla P7-00); le altre si fissano dopo lo scaricamento vero.
+/// Revisione e impronte fissate con lo scaricamento vero della P7-00 sul PC (2026-12-07): l'impronta
+/// di `model.onnx` coincide con quella mostrata da Hugging Face.
 pub const E5_SMALL: ModelSpec = ModelSpec {
     repo: "intfloat/multilingual-e5-small",
-    revision: "unknown",
+    revision: "614241f622f53c4eeff9890bdc4f31cfecc418b3",
     license: "MIT",
     dim: 384,
     max_length: 512,
@@ -113,10 +113,10 @@ pub const E5_SMALL: ModelSpec = ModelSpec {
     passage_prefix: "passage: ",
     files: &[
         ModelFile { path: "onnx/model.onnx", sha256: Some("ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665") },
-        ModelFile { path: "onnx/tokenizer.json", sha256: None },
-        ModelFile { path: "onnx/config.json", sha256: None },
-        ModelFile { path: "onnx/special_tokens_map.json", sha256: None },
-        ModelFile { path: "onnx/tokenizer_config.json", sha256: None },
+        ModelFile { path: "onnx/tokenizer.json", sha256: Some("0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39") },
+        ModelFile { path: "onnx/config.json", sha256: Some("bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6") },
+        ModelFile { path: "onnx/special_tokens_map.json", sha256: Some("d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7") },
+        ModelFile { path: "onnx/tokenizer_config.json", sha256: Some("a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b") },
     ],
 };
 
@@ -183,7 +183,10 @@ impl OnnxE5 {
             tokenizer_config_file: bytes[4].clone(),
         };
         let user = fastembed::UserDefinedEmbeddingModel::new(bytes[0].clone(), tokenizer).with_pooling(fastembed::Pooling::Mean);
-        let mut opts = fastembed::InitOptionsUserDefined::default();
+        // Si passa l'ambiente creato da `init_runtime`: fastembed altrimenti ne crea un secondo e
+        // ONNX Runtime lo rifiuta (difetto visto alla prima P7-00 sul PC, 2026-12-07).
+        let env = RUNTIME.get().cloned().ok_or_else(|| EmbedError::Runtime("ONNX Runtime non inizializzato: chiamare init_runtime".into()))?;
+        let mut opts = fastembed::InitOptionsUserDefined::default().with_environment(env);
         opts.max_length = spec.max_length;
         let model = fastembed::TextEmbedding::try_new_from_user_defined(user, opts).map_err(|e| EmbedError::Runtime(e.to_string()))?;
         Ok(OnnxE5 {
@@ -307,6 +310,32 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let e = OnnxE5::load(d.path(), E5_SMALL, "x").err().unwrap();
         assert!(matches!(e, EmbedError::ModelFile { .. }));
+    }
+
+    /// Con la libreria vera (variabile PLUTONIO_ORT_LIB) un modello finto arriva fino a ONNX Runtime
+    /// senza l'errore «environment already exists» della prima P7-00.
+    #[test]
+    fn runtime_environment_is_reused() {
+        let Ok(lib) = std::env::var("PLUTONIO_ORT_LIB") else { return };
+        const NO_HASH: ModelSpec = ModelSpec {
+            files: &[
+                ModelFile { path: "m.onnx", sha256: None },
+                ModelFile { path: "t.json", sha256: None },
+                ModelFile { path: "c.json", sha256: None },
+                ModelFile { path: "s.json", sha256: None },
+                ModelFile { path: "tc.json", sha256: None },
+            ],
+            ..E5_SMALL
+        };
+        let d = tempfile::tempdir().unwrap();
+        for f in NO_HASH.files {
+            std::fs::write(d.path().join(f.path), b"{}").unwrap();
+        }
+        assert!(matches!(OnnxE5::load(d.path(), NO_HASH, "x").err().unwrap(), EmbedError::Runtime(_)), "senza init_runtime");
+        init_runtime(Path::new(&lib)).unwrap();
+        init_runtime(Path::new(&lib)).unwrap();
+        let e = OnnxE5::load(d.path(), NO_HASH, "x").err().unwrap().to_string();
+        assert!(!e.contains("already exists"), "{e}");
     }
 
     #[test]
