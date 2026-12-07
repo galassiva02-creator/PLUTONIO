@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-embed"
-version = "0.6.0"
+version = "0.7.0"
 edition.workspace = true
 publish.workspace = true
 description = "Ricerca per significato di PLUTONIO: l'unico modulo che carica il modello locale di vettori (Fase 7). Niente rete: i file del modello e la libreria ONNX Runtime arrivano già scaricati e controllati."

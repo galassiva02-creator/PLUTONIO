@@ -254,6 +254,8 @@ impl<I: Inner> BrainHost<I> {
                         r
                     }
                 };
+                // La domanda tornata all'interfaccia è mascherata come il resto (T-14).
+                r.query = self.inner.store().masker().mask_text(&r.query);
                 if r.semantic.active {
                     if let Some(i) = self.info() {
                         let missing = semantic::pending_count(conn, &i, &pid)?;
