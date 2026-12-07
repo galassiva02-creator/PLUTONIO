@@ -1,6 +1,7 @@
 //! `claude` finto per le prove: annota argomenti, ambiente, cartella e input, e risponde
 //! secondo il file `mode` accanto a sé. Non chiama nessun modello.
 #![allow(dead_code)]
+#![cfg(unix)]
 use std::path::{Path, PathBuf};
 
 pub const FAKE: &str = r#"#!/bin/sh
