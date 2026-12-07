@@ -127,3 +127,28 @@ Rapporto: `.tmp\p7-18-20261207-212942\report.json` e `brain.json` sul PC (commit
 - Ricerca per significato attiva senza rete con il modello già scaricato: «fornitori farina» → fornitori.md (8 ms), «come si torna indietro se un'installazione va male» → backup.md (7 ms), «a che ora apre la panetteria» → orari.md (6 ms), tutti al 1° posto.
 - La domanda a Claude non riesce e l'app lo dice («Claude ci sta mettendo troppo a rispondere. Riprova tra poco.», `model_failed`, ripetibile); la domanda resta registrata come non riuscita.
 - **Limite osservato:** senza rete la domanda aspetta tutto il tempo massimo (180 s) prima di fallire, e il messaggio parla di lentezza invece che di rete assente. Non blocca la fase; miglioramento proposto per dopo: riconoscere subito l'assenza di rete dal messaggio di Claude Code e dirlo.
+
+## P7-19 — build e aggiornamento a 0.7.0 sul PC (7 dicembre 2026, 21:33–21:37 UTC, lanciata da Valerio col suo sì)
+
+Commit 42dbfad. **Superata.**
+- `build_windows.ps1`: tutti i passi riusciti; `cargo test` su Windows 250/250 (in cloud 263: alcune prove girano solo su Linux, con Claude Code nei profili separati), interfaccia, `onnxruntime.dll` 1.31.1 con impronta `cb2fa518…`, installatore `Plutonio_0.7.0_x64-setup.exe` (11,71 MB, sha256 `61fffa05…`); avvio di prova 5/5, finestra in 81 ms di media, dati veri non toccati.
+- `p7_19_windows.ps1`: 12/12. Plutonio 0.7.0 installato sopra la 0.6.0; dati allo schema 7 con backup automatico (6→7); 91 componenti e 1 progetto conservati; registro attività integro (12 eventi); `onnxruntime.dll` ufficiale accanto all'app; Claude Code trovato.
+
+## Riepilogo della Fase 7
+
+Plutonio 0.7.0 è installato sul PC di Valerio con la schermata «Second Brain»: documenti, note e lezioni per progetto, tutto sul PC; ricerca per parole e per significato con un modello locale (`multilingual-e5-small`) scaricato solo col sì nell'app da Hugging Face, con impronte fissate, e poi usabile senza rete; domande a Claude solo col consenso del progetto, con i pezzi mascherati e le fonti controllate; lezioni e procedure che diventano attive solo con l'approvazione e che i compiti dell'orchestratore usano come dati; esportazione e ripristino verificati.
+
+| Prova | Esito |
+|---|---|
+| P7-00 prova del modello locale sul PC | superata al secondo tentativo |
+| P7-01…P7-15 in cloud | superate (`cargo test` 263/263) |
+| P7-16 schermate nel browser | superata (45/45) |
+| P7-17 prova vera sul PC | superata (27/27, 0,088 $) |
+| P7-18 stessa prova a rete staccata | superata (7/7) |
+| P7-19 build e aggiornamento a 0.7.0 | superata (250/250 su Windows, 12/12) |
+
+Chiusi i limiti della Fase 6: componente del catalogo caricato con `--plugin-dir` e usato davvero con `invoke_as`; costo di pianificatore e controllore misurato.
+
+Limiti noti, da tenere presenti:
+- senza rete una domanda a Claude aspetta il tempo massimo (180 s) e il messaggio parla di lentezza invece che di rete assente (miglioria proposta);
+- la ricerca per significato richiede il modello scaricato (circa 487 MB); senza, resta la ricerca per parole.
