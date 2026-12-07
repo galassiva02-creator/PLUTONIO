@@ -1,9 +1,9 @@
 # Blueprint della Fase 1 — Fondamenta desktop e dati
 
-**Data:** 2026-12-07 · **Stato:** proposta, **in attesa dell'approvazione di Valerio** · **Autore:** Claude
+**Data:** 2026-12-07 · **Stato:** **approvato da Valerio il 7 dicembre 2026** (D-15) · **Autore:** Claude
 **Fonti:** master v0.3 §10 (Fase 1), §30, §4.1, §8, §20, §24, §26; documenti di Fase 0; misure in `docs/prototype-results.md`.
 
-Finché questo documento non è approvato non si scrive codice dell'applicazione (invariante 1 di `CLAUDE.md`).
+Il codice dell'applicazione è autorizzato solo entro il perimetro di questo documento (invariante 1 di `CLAUDE.md`).
 
 ---
 

@@ -31,17 +31,20 @@
 - Comandi `claude plugin` in Git Bash su Windows: 21 passaggi su 21 (ADR-005 confermato anche su Windows).
 - Il push dal PC è stato fermato dal controllo dei permessi di Claude Code; l'ha eseguito Valerio a mano (commit e728758).
 
+## Fase 1 (dal 7 dicembre 2026)
+- D-15: blueprint di Fase 1 approvato da Valerio.
+- Tappa 1.0 fatta: schemi dei comandi e degli errori (26 casi di schema su 26), migrazione 0001.
+- Tappa 1.1 fatta: archivio, migrazioni, registro attività, mascheramento; 11 prove su 11 in cloud (`docs/phase-1-results.md`).
+
 ## In corso
-- Nessuna attività in corso.
+- Tappa 1.2: catalogo, caricamento da file JSON, ricerca.
 
 ## Bloccato in attesa di Valerio
-Nulla di bloccante. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4).
+Nulla. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4). Alla tappa 1.5 servirà il suo consenso a installare l'app di prova sul PC.
 
 ## Non fatto, e perché
-- **Casi di accettazione:** T-01 e T-13 sono stati anticipati in forma ridotta dal prototipo; gli altri restano "non eseguiti" perché l'app non esiste.
-- **Comandi `claude plugin`** non provati con ambiti `project` e `local`, né chiamati da PowerShell.
-- **Windows Sandbox e WSL** non attivi sul PC (Windows 11 Pro: la Sandbox è attivabile, con consenso).
-- **Dati delle app di prova** rimasti sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
+- Le prove del core girano su Linux in cloud; su Windows verranno ripetute alla tappa 1.5.
+- **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Blueprint della Fase 1 scritto (`specs/phase-1-blueprint.md`) e sottoposto a Valerio il 7 dicembre 2026: in attesa di approvazione. Nessun codice dell'app prima. Le pagine rimanenti della documentazione di Claude Code servono dalla Fase 2 e vanno lette prima del suo blueprint.
+Tappe 1.2 e 1.3 del blueprint (core), poi shell Tauri (1.4) e installer sul PC (1.5). Modo di lavoro: codice scritto e caricato dal cloud sul ramo `fase1-fondamenta`; il PC scarica e compila soltanto.

@@ -3,7 +3,7 @@
 **Aggiornato:** 7 dicembre 2026 · Fonte unica delle decisioni di progetto.
 
 Stati: **Accettata** (approvata da Valerio) · **Proposta** (raccomandazione tecnica in attesa di approvazione) · **In attesa di risposta** (serve una scelta di prodotto) · **Rinviata**.
-Approvate in questa fase: D-02, D-07, D-13 e D-14 (7 dicembre 2026). Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
+Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14 e D-15. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
 
 ## Registro unico
 
@@ -25,6 +25,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 | D-12 | Installazione automatica | Requisito; realizzata tramite marketplace locale e comandi ufficiali | **Accettata** come requisito; modalità: Proposta (ADR-005) | No | §13 D-010 |
 | D-13 | Cartella di lavoro e uso di Git | Repository privato su GitHub nell'account di Valerio, con cronologia Git | **Accettata** da Valerio il 7 dicembre 2026. Repository: `galassiva02-creator/plutonio`, creato da Valerio e popolato il 7 dicembre 2026 | No | §27.3 |
 | D-14 | Approvazione del blueprint di Fase 0 | Documenti di discovery approvati; autorizzato il prototipo tecnico usa-e-getta (non il codice dell'app) | **Accettata** da Valerio il 7 dicembre 2026 | No | §27.2 punto 2 |
+| D-15 | Approvazione del blueprint di Fase 1 | `specs/phase-1-blueprint.md` approvato; autorizzato il codice dell'app entro il perimetro della Fase 1 (niente rete, niente processi esterni, niente import, niente installazioni di componenti) | **Accettata** da Valerio il 7 dicembre 2026 | No | §27.2 punto 2 |
 
 **Nota D-06 (verificata il 7 dicembre 2026):** il centro assistenza di Hostinger documenta un "Hostinger API MCP Server" (pacchetto npm `@hostinger/mcp`, repository `hostinger/api-mcp-server`, server remoto `https://mcp.hostinger.com`), con autenticazione tramite token API o OAuth. Fonte: https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/ . Non è stato installato né provato. Richiede credenziali: nessuna integrazione senza richiesta e consenso espliciti.
 

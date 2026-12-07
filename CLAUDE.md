@@ -6,8 +6,8 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 0 conclusa il 7 dicembre 2026 (documenti approvati, prototipi e verifiche eseguiti). Blueprint della Fase 1 (`specs/phase-1-blueprint.md`) in attesa dell'approvazione di Valerio.**
-Codice autorizzato: solo prototipi usa-e-getta in `prototype/` e script di verifica. Il codice dell'applicazione (Fase 1) richiede l'approvazione del blueprint di Fase 1.
+**Fase 1 — Fondamenta desktop e dati, in corso.** Blueprint `specs/phase-1-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-15). Avanzamento per tappe in `docs/phase-1-results.md`.
+Codice autorizzato: l'app in `app/`, solo entro il perimetro del blueprint di Fase 1 (niente rete, niente processi esterni, niente importazione di repository, niente installazione di componenti). Le fasi successive richiedono ciascuna il proprio blueprint approvato.
 
 ## Ruoli
 - **Valerio** è il product owner. Non è uno sviluppatore: domande semplici, una per volta, solo per scelte funzionali, costi, accessi e rischi.
@@ -48,7 +48,9 @@ Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in 
 - `python3 prototype/db_benchmark/bench.py <corpus>` — misure su SQLite.
 - `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
 
-Non esiste ancora una procedura di build dell'app.
+- `cd app && cargo test` — prove del core dell'app (eseguito il 7 dicembre 2026 su Linux, Rust 1.97).
+
+Non esiste ancora una procedura di build dell'app desktop (arriva con la tappa 1.4).
 
 ## Mappa dei documenti
 | Documento | Contenuto |
@@ -62,7 +64,10 @@ Non esiste ancora una procedura di build dell'app.
 | `architecture/adapter-contract.md` | Contratto degli adapter e strategia per Claude Code |
 | `specs/mvp-scope.md` | Dentro e fuori dall'MVP |
 | `specs/acceptance-criteria.md` | 27 casi di test |
-| `specs/phase-1-blueprint.md` | Blueprint della Fase 1 (in attesa di approvazione) |
+| `specs/phase-1-blueprint.md` | Blueprint della Fase 1 (approvato) |
+| `docs/phase-1-results.md` | Prove eseguite della Fase 1, tappa per tappa |
+| `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
+| `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
 | `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |
 | `architecture/schemas/` | Schemi JSON ed esempi validi e non validi |
 | `prototype/` | Codice usa-e-getta di verifica (non fa parte dell'app) |

@@ -1,0 +1,17 @@
+[package]
+name = "plutonio-core"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Core di PLUTONIO: archivio, registro attivita', catalogo. Nessuna dipendenza dalla shell desktop."
+
+[dependencies]
+regex = "1.13.2"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+ulid = "3.0.0"
+
+[dev-dependencies]
+tempfile = "3.27.0"

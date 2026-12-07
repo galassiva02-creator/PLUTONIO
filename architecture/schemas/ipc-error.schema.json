@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/ipc-error/0.1.0",
+  "title": "Plutonio IPC Error",
+  "description": "Errore unico restituito dai comandi del core. Vedi specs/phase-1-blueprint.md §7.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "message",
+    "details",
+    "retryable"
+  ],
+  "properties": {
+    "code": {
+      "enum": [
+        "validation_failed",
+        "not_found",
+        "conflict",
+        "invalid_transition",
+        "approval_required",
+        "approval_mismatch",
+        "schema_too_new",
+        "migration_failed",
+        "backup_failed",
+        "backup_unverified",
+        "storage_error",
+        "io_denied",
+        "internal"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "details": {
+      "type": "object"
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  }
+}

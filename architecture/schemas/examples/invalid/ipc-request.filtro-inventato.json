@@ -1,0 +1,11 @@
+{
+  "why": "Filtro non previsto: le stelle non sono un criterio.",
+  "doc": {
+    "command": "catalog_search",
+    "args": {
+      "filters": {
+        "min_stars": 1000
+      }
+    }
+  }
+}

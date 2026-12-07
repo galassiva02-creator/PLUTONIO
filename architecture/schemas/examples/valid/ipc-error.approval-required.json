@@ -1,0 +1,8 @@
+{
+  "code": "approval_required",
+  "message": "Serve un'approvazione esplicita dell'utente.",
+  "details": {
+    "subject_type": "backup"
+  },
+  "retryable": false
+}

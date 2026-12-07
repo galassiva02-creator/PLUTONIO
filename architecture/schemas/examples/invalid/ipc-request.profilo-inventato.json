@@ -1,0 +1,10 @@
+{
+  "why": "Profilo di autonomia fuori vocabolario.",
+  "doc": {
+    "command": "project_create",
+    "args": {
+      "name": "A",
+      "autonomy_profile": "totale"
+    }
+  }
+}
