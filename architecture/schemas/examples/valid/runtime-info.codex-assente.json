@@ -1,0 +1,11 @@
+{
+  "schema_version": "0.1",
+  "runtime": "codex",
+  "found": false,
+  "version": null,
+  "skill_dirs": [],
+  "capabilities": {
+    "install_skill": "unsupported"
+  },
+  "detected_at": "2026-12-07T22:00:00Z"
+}

@@ -30,3 +30,11 @@ Ispezione in **sola lettura** dei sorgenti, scaricati con `git fetch --depth 1` 
 - Prove nuove con un `claude` finto: `p8_12_offline_is_reported_at_once` (chiusa in circa 1 s invece di aspettare il tempo massimo), `p8_12_offline_step_ends_at_once`, `p8_12_stream_with_http_retry_still_answers`, `p8_12_slow_headers_are_not_offline`, `p8_12_offline_retry_recognition`.
 - **Da provare sul PC** (P8-16, a rete staccata): che Claude Code 2.1.3xx emetta davvero `api_retry` con `error_status` nullo senza rete. Se non lo facesse, resta il comportamento di prima (tempo massimo) e lo si scrive qui.
 - `cargo test` **268/268** in cloud.
+
+### Schemi e migrazione 0008
+
+- Schemi nuovi in `architecture/schemas/`: `runtime-info`, `portable-skill-report` (nome conforme al formato aperto; con un errore il verdetto non può essere `cross_agent`), `skill-install-plan` (cartella comune `~/.agents/skills` = almeno due lettori e conferma obbligatoria; file non di Plutonio da sovrascrivere o togliere = conferma), `collection-manifest` (chiave Ed25519, impronte, firma; licenza `unknown` rifiutata; percorsi che escono dalla raccolta rifiutati), `automation` (almeno ogni ora; compito ricorrente attivo solo con modello, impronta del piano, tetti e approvazione di Valerio). Esempi: 9 validi e 14 non validi. **Schemi 237/237.**
+- Migrazione `0008_ecosystem.sql`: tabelle `runtime`, `portability_finding`, `export_bundle`, `skill_install_plan` (immutabile), `skill_installation`, `signing_key` (solo chiave pubblica; una sola attiva), `trusted_key` (chiavi altrui solo con approvazione), `collection`, `collection_item` (niente voci da una raccolta con firma non valida), `automation`, `automation_run`. Regole nel database: piani ed esportazioni solo per componenti approvati e senza parti eseguibili (T-23), come nella Fase 5.
+- **Scelta tecnica rispetto al blueprint §8:** le installazioni negli altri programmi hanno tabelle proprie (`skill_install_plan`, `skill_installation`) invece di una colonna nuova in `installation`, per non toccare le regole della Fase 5 (ambiti e nomi di plugin di Claude Code).
+- Prove nuove `core/tests/ecosystem_store.rs` 4/4 (dati della 0.7.0 conservati passando allo schema 8; regole dei piani, delle raccolte e delle automazioni).
+- `cargo test` **272/272** alla fine della tappa 8.0.

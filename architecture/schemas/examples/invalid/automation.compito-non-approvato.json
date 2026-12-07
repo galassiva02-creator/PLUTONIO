@@ -1,0 +1,18 @@
+{
+  "_expect_error": "compito ricorrente attivo senza approvazione di Valerio",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "A2",
+    "kind": "recurring_task",
+    "label": "Riassunto settimanale",
+    "every_minutes": 10080,
+    "project_id": "P1",
+    "task_plan_id": "T1",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_usd_per_run": 0.5,
+    "max_usd_per_month": 3,
+    "approved_by": null,
+    "state": "active",
+    "next_due_at": "2026-12-14T08:00:00Z"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_expect_error": "licenza ignota: niente ridistribuzione (L-01)",
+  "doc": {
+    "schema_version": "0.1",
+    "name": "panetteria",
+    "created_at": "2026-12-07T22:00:00Z",
+    "key": {
+      "algorithm": "ed25519",
+      "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "items": [
+      {
+        "name": "conta-parole",
+        "format": "agent_skill",
+        "path": "skills/conta-parole",
+        "license": "unknown",
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "files": [
+      {
+        "path": "skills/conta-parole/SKILL.md",
+        "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=="
+  }
+}

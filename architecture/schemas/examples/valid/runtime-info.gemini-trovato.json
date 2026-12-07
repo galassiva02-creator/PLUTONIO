@@ -1,0 +1,27 @@
+{
+  "schema_version": "0.1",
+  "runtime": "gemini_cli",
+  "found": true,
+  "version": "0.72.1",
+  "skill_dirs": [
+    {
+      "target": "gemini_own",
+      "scope": "user",
+      "path": "C:\\Users\\v\\.gemini\\skills",
+      "exists": true
+    },
+    {
+      "target": "shared_agents",
+      "scope": "user",
+      "path": "C:\\Users\\v\\.agents\\skills",
+      "exists": false
+    }
+  ],
+  "capabilities": {
+    "install_skill": "supported",
+    "list_skills": "not_verified",
+    "install_plugin": "export_only",
+    "run_agent": "unsupported"
+  },
+  "detected_at": "2026-12-07T22:00:00Z"
+}

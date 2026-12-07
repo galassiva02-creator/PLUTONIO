@@ -1,0 +1,26 @@
+{
+  "_expect_error": "la cartella comune tocca due programmi: conferma",
+  "doc": {
+    "schema_version": "0.1",
+    "action": "install",
+    "runtime": "codex",
+    "version_id": "V1",
+    "skill_name": "conta-parole",
+    "target": "shared_agents",
+    "scope": "user",
+    "project_id": null,
+    "dest_dir": "C:\\Users\\v\\.agents\\skills\\conta-parole",
+    "readers": [
+      "gemini_cli",
+      "codex"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "existing": "none",
+    "needs_confirmation": false
+  }
+}

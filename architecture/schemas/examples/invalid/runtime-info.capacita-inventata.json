@@ -1,0 +1,14 @@
+{
+  "_expect_error": "capacità fuori elenco",
+  "doc": {
+    "schema_version": "0.1",
+    "runtime": "codex",
+    "found": false,
+    "version": null,
+    "skill_dirs": [],
+    "capabilities": {
+      "teleport": "supported"
+    },
+    "detected_at": "2026-12-07T22:00:00Z"
+  }
+}

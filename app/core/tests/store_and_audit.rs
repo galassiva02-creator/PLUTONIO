@@ -34,7 +34,7 @@ fn backups(dir: &std::path::Path) -> Vec<String> {
 fn p1_01_first_start_creates_database() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(dir.path()).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 7);
+    assert_eq!(store.schema_version().unwrap(), 8);
     assert!(dir.path().join(DB_FILE).exists());
     for sub in ["blobs", "backups", "logs"] {
         assert!(dir.path().join(sub).is_dir());

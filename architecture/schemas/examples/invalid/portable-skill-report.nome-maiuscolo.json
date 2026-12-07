@@ -1,0 +1,22 @@
+{
+  "_expect_error": "nome non conforme al formato aperto",
+  "doc": {
+    "schema_version": "0.1",
+    "version_id": "V1",
+    "skill_name": "Conta-Parole",
+    "verdict": "cross_agent",
+    "rules_version": "2026-12-07.1",
+    "findings": [
+      {
+        "rule": "P-05",
+        "severity": "info",
+        "message": "licenza MIT indicata nel campo license"
+      }
+    ],
+    "runtimes": {
+      "claude_code": "works",
+      "gemini_cli": "works",
+      "codex": "works"
+    }
+  }
+}

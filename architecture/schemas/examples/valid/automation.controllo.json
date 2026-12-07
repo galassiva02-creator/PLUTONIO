@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.1",
+  "id": "A1",
+  "kind": "source_updates",
+  "label": "Aggiornamenti delle sorgenti",
+  "every_minutes": 1440,
+  "state": "active",
+  "next_due_at": "2026-12-08T22:00:00Z"
+}
