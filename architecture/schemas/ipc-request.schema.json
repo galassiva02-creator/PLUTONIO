@@ -129,17 +129,6 @@
                 }
               }
             },
-            "project_id": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
             "limit": {
               "type": "integer",
               "minimum": 1,

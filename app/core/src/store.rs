@@ -196,6 +196,10 @@ impl Store {
         &self.conn
     }
 
+    pub fn conn_mut(&mut self) -> &mut Connection {
+        &mut self.conn
+    }
+
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
     }

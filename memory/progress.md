@@ -36,8 +36,10 @@
 - Tappa 1.0 fatta: schemi dei comandi e degli errori (26 casi di schema su 26), migrazione 0001.
 - Tappa 1.1 fatta: archivio, migrazioni, registro attività, mascheramento; 11 prove su 11 in cloud (`docs/phase-1-results.md`).
 
+- Tappa 1.2 fatta: catalogo, caricamento da JSON, ricerca; 8 prove su 8 (19 in tutto).
+
 ## In corso
-- Tappa 1.2: catalogo, caricamento da file JSON, ricerca.
+- Tappa 1.3: progetti, impostazioni, permessi, backup.
 
 ## Bloccato in attesa di Valerio
 Nulla. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4). Alla tappa 1.5 servirà il suo consenso a installare l'app di prova sul PC.

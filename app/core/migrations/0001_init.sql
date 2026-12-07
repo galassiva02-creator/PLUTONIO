@@ -190,6 +190,13 @@ CREATE TABLE executable_surface (
 ) STRICT;
 CREATE INDEX executable_surface_version ON executable_surface(version_id);
 
+-- Host supportati, uno per riga ('unknown' se non noto): serve ai filtri.
+CREATE TABLE component_version_host (
+  version_id TEXT NOT NULL REFERENCES component_version(id),
+  host       TEXT NOT NULL,
+  PRIMARY KEY (version_id, host)
+) STRICT, WITHOUT ROWID;
+
 CREATE VIRTUAL TABLE component_fts USING fts5(
   version_id UNINDEXED, name, slug, description, tags,
   tokenize = 'unicode61 remove_diacritics 2'

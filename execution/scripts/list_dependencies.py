@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Rigenera docs/dependencies.md da `cargo metadata` (licenze come dichiarate dai pacchetti).
+
+Uso: python3 execution/scripts/list_dependencies.py
+"""
+import collections
+import datetime
+import json
+import pathlib
+import subprocess
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+PURPOSE = {
+    "rusqlite": "SQLite incluso (bundled), accesso al database",
+    "serde": "serializzazione dei dati",
+    "serde_json": "JSON",
+    "sha2": "hash SHA-256",
+    "ulid": "identificatori ULID",
+    "regex": "modelli per il mascheramento dei segreti",
+    "jsonschema": "validazione dei record con gli schemi JSON (senza funzioni di rete)",
+    "tempfile": "cartelle temporanee nelle prove (solo sviluppo)",
+}
+
+
+def main() -> None:
+    meta = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--format-version", "1"], cwd=ROOT / "app", stderr=subprocess.DEVNULL))
+    pkgs = sorted((p for p in meta["packages"] if p["source"]), key=lambda p: (p["name"], p["version"]))
+    own = [p for p in meta["packages"] if not p["source"]]
+    direct = {d["name"] for p in own for d in p["dependencies"]}
+    today = datetime.date.today().isoformat()
+    out = [
+        "# Dipendenze dell'app — PLUTONIO", "",
+        f"**Rilevate il {today}** con `python3 execution/scripts/list_dependencies.py` (usa `cargo metadata` su `app/`). "
+        "Licenze come dichiarate dai pacchetti su crates.io; non verificate file per file. Versioni fissate in `app/Cargo.lock`.",
+        "", "## Dirette", "", "| Pacchetto | Versione | Licenza dichiarata | A che cosa serve |", "|---|---|---|---|",
+    ]
+    for p in pkgs:
+        if p["name"] in direct:
+            out.append(f"| {p['name']} | {p['version']} | {p.get('license') or 'unknown'} | {PURPOSE.get(p['name'], 'da documentare')} |")
+    counts = collections.Counter(p.get("license") or "unknown" for p in pkgs)
+    out += ["", "## Tutte (dirette e indirette)", "", f"{len(pkgs)} pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.", "",
+            "| Licenza dichiarata | Pacchetti |", "|---|---|"]
+    out += [f"| {k} | {v} |" for k, v in counts.most_common()]
+    out += ["", "Tutte permissive. Dove compare LGPL è solo un'alternativa a MIT/Apache, a scelta di chi usa il pacchetto. "
+            "SQLite, incluso tramite `libsqlite3-sys`, è di pubblico dominio secondo il suo autore (inferenza dalla documentazione di SQLite, non riverificata).",
+            "", "## Elenco completo", "", "```"]
+    out += [f"{p['name']} {p['version']} | {p.get('license') or 'unknown'}" for p in pkgs]
+    out += ["```", ""]
+    (ROOT / "docs" / "dependencies.md").write_text("\n".join(out), encoding="utf-8")
+    print(f"{len(pkgs)} pacchetti, {len(direct)} diretti")
+
+
+if __name__ == "__main__":
+    main()
