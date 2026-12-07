@@ -110,6 +110,16 @@ impl Host {
         &mut self.app
     }
 
+    /// Claude Code per i comandi `claude plugin` (Fase 5: lo usa l'installatore).
+    pub fn plugin_cli(&self) -> Option<Arc<dyn PluginCli + Send + Sync>> {
+        self.engine.as_ref().and_then(|e| e.cli.clone())
+    }
+
+    /// Vero se il Builder sta lavorando: l'installatore aspetta.
+    pub fn busy(&self) -> bool {
+        self.job.lock().expect("stato del lavoro").running
+    }
+
     /// Esegue una richiesta dell'interfaccia.
     pub fn handle(&mut self, request: &Value) -> Result<Value> {
         let command = request.get("command").and_then(Value::as_str).unwrap_or("");

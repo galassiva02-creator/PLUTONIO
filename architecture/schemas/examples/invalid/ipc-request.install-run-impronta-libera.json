@@ -1,0 +1,10 @@
+{
+  "why": "La conferma porta l'impronta del piano visto, non un testo qualsiasi.",
+  "doc": {
+    "command": "install_run",
+    "args": {
+      "installation_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+      "confirmed_plan_hash": "ok"
+    }
+  }
+}

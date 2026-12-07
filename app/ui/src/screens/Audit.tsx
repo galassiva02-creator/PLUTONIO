@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { label, t, when } from "../it";
-import type { AuditPage, VerifyReport } from "../types";
+import type { AuditPage, Installation, InstallPreview, VerifyReport } from "../types";
 import type { Shell } from "../App";
 
 const PAGE = 50;
@@ -11,7 +11,16 @@ export function Audit({ shell }: { shell: Shell }) {
   const [outcome, setOutcome] = useState("");
   const [data, setData] = useState<AuditPage | null>(null);
   const [report, setReport] = useState<VerifyReport | null>(null);
+  const [install, setInstall] = useState<{ installation: Installation & { plan_hash: string; approval_id?: string; backup_id?: string }; preview: InstallPreview | null } | null>(null);
   const { fail } = shell;
+
+  async function openInstall(id: string) {
+    try {
+      setInstall(await call("install_get", { installation_id: id }));
+    } catch (e) {
+      fail(e);
+    }
+  }
 
   const load = useCallback(() => {
     const args: Record<string, unknown> = { limit: PAGE, offset: page * PAGE };
@@ -69,6 +78,10 @@ export function Audit({ shell }: { shell: Shell }) {
                 <td>
                   {t.action[e.action] ?? e.action}
                   {typeof e.details.name === "string" && <span className="row-sub">{e.details.name}</span>}
+                  {typeof e.details.plugin === "string" && <span className="row-sub">{e.details.plugin}</span>}
+                  {e.subject_type === "installation" && e.subject_id && e.action !== "install.package_prepared" && e.action !== "install.refused" && (
+                    <button type="button" className="link block" onClick={() => openInstall(e.subject_id!)}>Vedi piano, passi ed esito</button>
+                  )}
                 </td>
                 <td><span className={`outcome outcome-${e.outcome}`}>{t.outcome[e.outcome]}</span></td>
               </tr>
@@ -81,6 +94,38 @@ export function Audit({ shell }: { shell: Shell }) {
           <button type="button" className="quiet" disabled={page === 0} onClick={() => setPage(page - 1)}>Più recenti</button>
           <span>{data.total} eventi in tutto</span>
           <button type="button" className="quiet" disabled={(page + 1) * PAGE >= data.total} onClick={() => setPage(page + 1)}>Meno recenti</button>
+        </div>
+      )}
+      {install && (
+        <div className="dialog-back">
+          <div className="dialog install-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-install-title" data-testid="audit-install">
+            <h2 id="audit-install-title">{install.preview?.title ?? "Operazione su Claude Code"}</h2>
+            <dl className="install-facts">
+              <dt>Esito</dt><dd>{t.installState[install.installation.state] ?? install.installation.state}</dd>
+              <dt>Dove</dt><dd>{install.preview?.where ?? t.unknown}</dd>
+              <dt>Impronta del piano</dt><dd className="path">{install.installation.plan_hash}</dd>
+              <dt>Approvazione</dt><dd>{install.installation.approval_id ? <>tua, <span className="path">{install.installation.approval_id}</span></> : "nessuna: l'operazione non è partita"}</dd>
+              <dt>Copia di sicurezza</dt><dd>{install.installation.backup_id ? "fatta e verificata" : "non fatta (l'operazione non è arrivata a quel punto)"}</dd>
+              <dt>Iniziata</dt><dd>{when(install.installation.started_at)}</dd>
+            </dl>
+            {install.installation.steps.length > 0 && (
+              <ol className="steps">
+                {install.installation.steps.map((st) => (
+                  <li key={st.seq}>{t.installStep[st.kind] ?? st.kind}<span className={`verdict-mark step-${st.status}`}>{t.installStepStatus[st.status] ?? st.status}</span></li>
+                ))}
+              </ol>
+            )}
+            {install.installation.health && (
+              <ul className="tally checks-list">
+                {install.installation.health.checks.map((c) => (
+                  <li key={c.name}><span>{t.installCheck[c.name] ?? c.name}<span className="row-sub">{c.detail}</span></span><span className={`verdict-mark check-${c.ok ? "ok" : "failed"}`}>{c.ok ? "sì" : "no"}</span></li>
+                ))}
+              </ul>
+            )}
+            {install.installation.error && <p className="small">{install.installation.error.message}</p>}
+            {install.installation.remaining && <ul className="warnings">{install.installation.remaining.map((r) => <li key={r}>{r}</li>)}</ul>}
+            <div className="dialog-actions"><button type="button" onClick={() => setInstall(null)}>Chiudi</button></div>
+          </div>
         </div>
       )}
     </section>

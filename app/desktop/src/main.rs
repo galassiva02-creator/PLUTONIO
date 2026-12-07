@@ -1,17 +1,18 @@
 //! Plutonio — finestra desktop. Strato sottile: un solo comando, `ipc`, che passa la richiesta al core.
 //! Qui non c'è logica di dominio e nessun accesso alla rete. L'unico processo esterno è `claude`,
-//! avviato solo da `plutonio-model` per il Builder (ADR-011).
+//! avviato solo da `plutonio-model`, per il Builder (ADR-011) e per l'installatore (Fase 5, comandi `claude plugin`).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
+use plutonio_installer::host::InstallHost;
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::State;
 
-struct Core(Mutex<Result<Host, AppError>>);
+struct Core(Mutex<Result<InstallHost, AppError>>);
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -54,7 +55,7 @@ fn main() {
         // L'unico accesso alla rete: GitHub, in sola lettura, senza credenziali.
         app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new()));
         let engine = claude_exe().map(|exe| Engine::claude(exe, &dir));
-        Ok(Host::new(app, engine))
+        Ok(InstallHost::new(Host::new(app, engine)))
     });
     tauri::Builder::default()
         // Solo la finestra «Apri» del sistema, per scegliere cartella o .zip (permesso dialog:allow-open).

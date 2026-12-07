@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { size, t, when } from "../it";
-import type { AppStatus, Approval, Backup, BuilderRuntime, BuilderSettings, PlanPreview, Profile, Settings } from "../types";
+import type { AppStatus, Approval, Backup, BuilderRuntime, BuilderSettings, InstallEnvironment, PlanPreview, Profile, Settings, SettingsBackupEntry } from "../types";
 import type { Shell } from "../App";
 
 const PROFILES: Profile[] = ["assisted", "balanced", "controlled_autonomy"];
@@ -14,6 +14,8 @@ export function DataSettings({ shell }: { shell: Shell }) {
   const [busy, setBusy] = useState(false);
   const [runtime, setRuntime] = useState<BuilderRuntime | null>(null);
   const [builder, setBuilder] = useState<BuilderSettings | null>(null);
+  const [installEnv, setInstallEnv] = useState<InstallEnvironment | null>(null);
+  const [settingsBackups, setSettingsBackups] = useState<SettingsBackupEntry[]>([]);
   const { fail, say } = shell;
 
   const load = useCallback(() => {
@@ -22,6 +24,8 @@ export function DataSettings({ shell }: { shell: Shell }) {
     call<Backup[]>("backup_list").then(setBackups).catch(fail);
     call<BuilderSettings>("builder_settings_get").then(setBuilder).catch(fail);
     call<BuilderRuntime>("builder_runtime").then(setRuntime).catch(fail);
+    call<InstallEnvironment>("install_environment").then(setInstallEnv).catch(fail);
+    call<{ backups: SettingsBackupEntry[] }>("install_backups").then((r) => setSettingsBackups(r.backups)).catch(fail);
   }, [fail]);
 
   async function setBuilderSetting(args: Partial<BuilderSettings>) {
@@ -100,6 +104,11 @@ export function DataSettings({ shell }: { shell: Shell }) {
         ))}
       </fieldset>
       <p className="muted small">Ripristinare o cancellare dati richiede sempre la tua conferma, con qualunque scelta.</p>
+      <p className="muted small" data-testid="install-autonomy-help">
+        Per le installazioni in Claude Code: ogni operazione parte da un tuo pulsante e mostra prima l'anteprima. Chiedono sempre una conferma in più la prima installazione in assoluto,
+        la rimozione, il ritorno alla versione precedente, i permessi nuovi e i file modificati a mano. Con «Autonomo controllato» installare, riattivare e aggiornare un componente approvato
+        partono subito dopo il pulsante; con «Bilanciato» chiedono conferma; con «Assistito» la chiede anche disattivare. Ogni progetto può avere una regola più prudente (schermata «Progetti»).
+      </p>
 
       <h2>Builder e Claude Code</h2>
       <dl className="ledger" data-testid="builder-runtime">
@@ -123,6 +132,29 @@ export function DataSettings({ shell }: { shell: Shell }) {
             </select>
           </label>
         </fieldset>
+      )}
+
+      <h2>Installazioni in Claude Code</h2>
+      <dl className="ledger" data-testid="install-environment">
+        <div><dt>Cartella delle impostazioni di Claude Code</dt><dd className="ledger-text path">{installEnv ? installEnv.config_dir ?? "non trovata" : "…"}</dd></div>
+        <div><dt>Cartella dei plugin di Plutonio</dt><dd className="ledger-text path">{installEnv?.marketplace_dir ?? "…"}</dd></div>
+        <div><dt>Stato</dt><dd className="ledger-text">{installEnv ? (installEnv.status === "ok" ? "Pronto" : installEnv.errors[0]?.message ?? "Non verificato") : "…"}</dd></div>
+      </dl>
+      <p className="muted small">Plutonio non scrive nei file di Claude Code: li cambia Claude Code con i suoi comandi. Prima di ogni operazione Plutonio salva una copia delle impostazioni toccate.</p>
+      {settingsBackups.length > 0 && (
+        <table className="grid" data-testid="settings-backups">
+          <thead><tr><th>Quando</th><th>Operazione</th><th>File</th><th>Copia</th></tr></thead>
+          <tbody>
+            {settingsBackups.slice(0, 20).map((b) => (
+              <tr key={b.id}>
+                <td>{when(b.created_at)}</td>
+                <td>{t.installAction[b.action]} «{b.plugin_name}»</td>
+                <td>{b.file === "user_settings" ? "Impostazioni utente" : "Impostazioni personali del progetto"}</td>
+                <td>{b.existed ? <span className="path">{b.path}</span> : <em className="unknown">il file non esisteva</em>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       <h2>Backup</h2>

@@ -644,3 +644,91 @@ export interface BuilderJob {
   result: ({ kind?: string; session_id?: string; plan_id?: string; package_id?: string } & Record<string, unknown>) | null;
   error: AppError | null;
 }
+
+// ---------- Fase 5: installazione in Claude Code ----------
+export type InstallAction = "install" | "update" | "enable" | "disable" | "remove" | "rollback_version";
+export type InstallReason = "install" | "first_install" | "new_permission" | "remove" | "rollback_version" | "restore_settings" | "manual_change";
+
+export interface InstallPreview {
+  plan_id: string;
+  plan_hash: string;
+  action: InstallAction;
+  title: string;
+  where: string;
+  what_it_does: string;
+  adds: { kind: string; name: string; description: string }[];
+  settings_changes: { file: string; line: string }[];
+  permissions: string[];
+  how_to_remove: string;
+  warnings: string[];
+  confirmation: { needed: boolean; reasons: InstallReason[] };
+  expires_at: string;
+}
+
+export interface InstallPrepared {
+  installation_id: string;
+  plan_hash: string;
+  preview: InstallPreview;
+  file_changes: { path: string; change: "added" | "changed" | "removed" | "unchanged" }[];
+  previous_version: string | null;
+  version: string;
+}
+
+export interface InstallHealth {
+  status: "ok" | "failed" | "not_verified";
+  checked_at: string;
+  checks: { name: string; ok: boolean; detail: string }[];
+}
+
+export interface Installation {
+  id: string;
+  action: InstallAction;
+  state: string;
+  steps: { seq: number; kind: string; status: string; exit_code: number | null }[];
+  health?: InstallHealth;
+  remaining?: string[];
+  error?: { code: string; message: string };
+  started_at: string;
+  finished_at?: string;
+}
+
+export interface InstallRun {
+  result: { state: string; error?: { code: string; message: string }; remaining?: string[]; files_left?: string[]; previous_version_kept_at?: string; reload_hint?: string };
+  installation: Installation;
+}
+
+export interface InstalledItem {
+  installation_id: string;
+  plugin_name: string;
+  version: string;
+  scope: "user" | "local";
+  project_id: string | null;
+  project_name: string | null;
+  state: "installed" | "disabled";
+  health: InstallHealth | null;
+  since: string | null;
+  source: "generated_package" | "component_version";
+  can_rollback: boolean;
+  update: { package_id: string; version: string } | null;
+}
+
+export interface InstallList {
+  installed: InstalledItem[];
+  inventory: Omit<AdapterResult, "data"> & { data: { plugins?: { id: string; version: string; scope: string; enabled: boolean; project_path: string | null; managed_by_plutonio: boolean }[]; loose_skills?: { name: string; where: string }[] } };
+}
+
+export interface InstallEnvironment extends AdapterResult {
+  config_dir: string | null;
+  config_dir_source: string | null;
+  marketplace_dir: string;
+}
+
+export interface SettingsBackupEntry {
+  id: string;
+  file: string;
+  existed: boolean;
+  path: string | null;
+  created_at: string;
+  action: InstallAction;
+  plugin_name: string;
+}

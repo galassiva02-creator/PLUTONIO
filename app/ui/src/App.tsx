@@ -10,8 +10,9 @@ import { ImportScreen } from "./screens/Import";
 import { Sources } from "./screens/Sources";
 import { Checks } from "./screens/Checks";
 import { Builder } from "./screens/Builder";
+import { Installed } from "./screens/Installed";
 
-export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "checks" | "projects" | "data" | "audit";
+export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "checks" | "projects" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -20,7 +21,7 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "checks", "projects", "data", "audit"];
+const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "checks", "projects", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -75,7 +76,7 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account. Il Builder usa il tuo Claude Code, solo con il tuo consenso.</p>
+        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account. Il Builder usa il tuo Claude Code, solo con il tuo consenso. Plutonio installa in Claude Code solo ciò che hai approvato, mostrandoti prima che cosa cambia.</p>
       </nav>
       <main className="stage">
         {notice && (
@@ -89,6 +90,7 @@ export function App() {
         {screen === "import" && <ImportScreen shell={shell} onOpenSource={showSource} onOpenCatalog={showCatalog} />}
         {screen === "sources" && <Sources shell={shell} openId={openSource} onOpen={setOpenSource} onOpenCatalog={showCatalog} />}
         {screen === "catalog" && <Catalog key={catalogOutcome} shell={shell} source={catalogSource} outcome={catalogOutcome} onSource={setCatalogSource} onOpenSource={showSource} />}
+        {screen === "installed" && <Installed shell={shell} />}
         {screen === "checks" && <Checks shell={shell} onOpenCatalog={showOutcome} onOpenSource={showSource} />}
         {screen === "projects" && <Projects shell={shell} />}
         {screen === "data" && <DataSettings shell={shell} />}

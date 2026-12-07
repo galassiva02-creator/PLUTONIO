@@ -1,0 +1,8 @@
+{
+  "command": "install_prepare",
+  "args": {
+    "action": "update",
+    "installation_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+    "package_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V3"
+  }
+}

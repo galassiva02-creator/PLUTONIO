@@ -1,6 +1,6 @@
 // Testi dell'interfaccia in italiano. Tenerli qui permette di aggiungere altre lingue.
 export const t = {
-  nav: { home: "Inizio", builder: "Crea", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", projects: "Progetti", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
+  nav: { home: "Inizio", builder: "Crea", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", installed: "Installati", projects: "Progetti", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
   unknown: "non noto",
   origin: {
     extracted: "letto dalla fonte",
@@ -52,8 +52,44 @@ export const t = {
     "verification.cancelled": "Verifica annullata", "verification.failed": "Verifica non riuscita",
     "component.decided": "Decisione su un componente",
     "builder.package_saved": "Pacchetto generato salvato nel catalogo", "builder.package_exported": "Pacchetto generato esportato",
+    "install.planned": "Operazione su Claude Code preparata", "install.approval": "Conferma di un'operazione su Claude Code",
+    "install.confirmation_required": "Operazione in attesa della tua conferma", "install.refused": "Installazione rifiutata",
+    "install.installed": "Installato in Claude Code", "install.disabled": "Disattivato in Claude Code", "install.removed": "Rimosso da Claude Code",
+    "install.failed": "Operazione su Claude Code non riuscita", "install.rolled_back": "Operazione annullata, tutto come prima",
+    "install.recovery_required": "Operazione annullata in parte: serve un tuo intervento", "install.health_check": "Controllo di un plugin installato",
+    "install.package_prepared": "Componente preparato per l'installazione",
   } as Record<string, string>,
   outcome: { ok: "Riuscito", denied: "Non autorizzato", failed: "Non riuscito" } as Record<string, string>,
+  installAction: {
+    install: "Installa", update: "Aggiorna", enable: "Riattiva", disable: "Disattiva", remove: "Rimuovi", rollback_version: "Torna alla versione precedente",
+  } as Record<string, string>,
+  installReason: {
+    install: "Il profilo di autonomia in vigore chiede la tua conferma per questa azione.",
+    first_install: "È la prima installazione: Plutonio aggiunge il suo elenco di plugin alle impostazioni di Claude Code.",
+    new_permission: "Questa versione chiede permessi nuovi rispetto a quella installata.",
+    remove: "Rimuovere toglie il plugin da Claude Code.",
+    rollback_version: "Tornare alla versione precedente sostituisce quella attuale.",
+    restore_settings: "Verrebbe ripristinato un file di impostazioni dalla copia di sicurezza.",
+    manual_change: "Alcuni file installati da Plutonio sono stati modificati a mano.",
+  } as Record<string, string>,
+  installStep: {
+    write_marketplace_files: "Copia dei file nella cartella di Plutonio", update_marketplace_index: "Aggiornamento dell'elenco di Plutonio",
+    marketplace_add: "Aggiunta dell'elenco di Plutonio a Claude Code", plugin_install: "Installazione in Claude Code",
+    plugin_update: "Aggiornamento in Claude Code", plugin_enable: "Riattivazione in Claude Code", plugin_disable: "Disattivazione in Claude Code",
+    plugin_uninstall: "Disinstallazione da Claude Code", remove_marketplace_files: "Cancellazione dei file di Plutonio", marketplace_remove: "Rimozione dell'elenco di Plutonio",
+  } as Record<string, string>,
+  installStepStatus: {
+    pending: "non eseguito", ok: "fatto", failed: "non riuscito", compensated: "annullato", compensation_failed: "non annullato", skipped: "saltato",
+  } as Record<string, string>,
+  installState: {
+    installed: "Attivo", disabled: "Disattivato", removed: "Rimosso", failed: "Non riuscito, nulla è cambiato",
+    rolled_back: "Non riuscito: tutto è tornato come prima", recovery_required: "Non riuscito: serve un tuo intervento",
+  } as Record<string, string>,
+  installCheck: {
+    listed: "Claude Code lo elenca", version: "Versione giusta", enabled_state: "Attivo o no come previsto", components: "Componenti presenti",
+    marketplace_hashes: "File non modificati", settings_equivalent: "Impostazioni come previsto",
+  } as Record<string, string>,
+  fileChange: { added: "nuovo", changed: "modificato", removed: "tolto", unchanged: "uguale" } as Record<string, string>,
   actor: { user: "Tu", plutonio: "Plutonio", adapter: "Adapter" } as Record<string, string>,
   surface: {
     hook: "Hook", script: "Script", mcp_command: "Comando di un server MCP", monitor: "Monitor in background",

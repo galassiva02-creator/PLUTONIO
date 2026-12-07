@@ -109,7 +109,8 @@ const fakeGithub = `http://127.0.0.1:${github.address().port}`;
 
 // ---------------------------------------------------------------- «claude» finto per il Builder (P4-17)
 // Stesse regole del lanciatore vero (argomenti, cartella vuota, profilo separato); risposte in coda,
-// nessun modello chiamato. I sottocomandi `claude plugin` rispondono come Claude Code 2.1.337.
+// nessun modello chiamato. I sottocomandi `claude plugin` rispondono come Claude Code 2.1.337 (formato
+// `--json` verificato il 7 dicembre 2026) e tengono lo stato per profilo, scrivendo le impostazioni come fa quello vero.
 const fakeDir = `${data}-claude`;
 mkdirSync(join(fakeDir, "replies"), { recursive: true });
 writeFileSync(join(fakeDir, "claude"), `#!/bin/sh
@@ -117,14 +118,7 @@ D="$(dirname "$0")"
 case "$1" in
   -v) echo "2.1.337 (Claude Code)"; exit 0;;
   auth) echo '{"loggedIn":true,"authMethod":"claude.ai"}'; exit 0;;
-  plugin)
-    case "$2" in
-      validate) echo "Validation passed"; exit 0;;
-      marketplace) cp "$4/.claude-plugin/marketplace.json" "$D/market.json"; echo "Successfully added marketplace"; exit 0;;
-      install) echo "Successfully installed plugin: $3"; exit 0;;
-      list) N=$(grep -o '"name": "plutonio-[a-z0-9-]*"' "$D/market.json" | tail -1 | cut -d'"' -f4)
-            printf '[{"id":"%s@plutonio-local","version":"0.1.0","scope":"user","enabled":true}]' "$N"; exit 0;;
-    esac; exit 2;;
+  plugin) exec "${process.execPath}" "$D/plugin.mjs" "$@";;
 esac
 cat > "$D/last-stdin"
 N=$(cat "$D/n" 2>/dev/null || echo 0); N=$((N+1)); echo $N > "$D/n"
@@ -132,6 +126,77 @@ if [ -f "$D/slow" ]; then sleep 30; fi
 printf '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":%s,"total_cost_usd":0.004}' "$(cat "$D/replies/$N.json")"
 `);
 chmodSync(join(fakeDir, "claude"), 0o755);
+// «claude plugin» finto, con stato per profilo (CLAUDE_CONFIG_DIR). `fail-install` fa fallire `install` nel profilo che nomina.
+writeFileSync(join(fakeDir, "plugin.mjs"), `
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+const D = dirname(fileURLToPath(import.meta.url));
+const cfg = process.env.CLAUDE_CONFIG_DIR;
+const a = process.argv.slice(3);
+const json = a.includes("--json");
+const scope = a.includes("--scope") ? a[a.indexOf("--scope") + 1] : "user";
+const read = (p, d) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return d; } };
+const write = (p, v) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, JSON.stringify(v, null, 2)); };
+const statePath = join(cfg, "fake-state.json");
+const st = read(statePath, { market: null, installed: {} });
+const out = (o, text, code = 0) => { console.log(json ? JSON.stringify(o) : text); write(statePath, st); process.exit(code); };
+const fail = (command, failureCode) => out({ command, outcome: "failed", failureCode, message: failureCode }, "failed: " + failureCode, 1);
+const settingsFile = () => scope === "local" ? join(process.cwd(), ".claude", "settings.local.json") : join(cfg, "settings.json");
+const edit = (file, f) => { const v = read(file, {}); f(v); write(file, v); };
+const key = (id) => id + "|" + scope + "|" + (scope === "local" ? process.cwd() : "");
+const pluginDir = (id) => join(st.market ?? "", "plugins", id.split("@")[0]);
+const version = (id) => read(join(pluginDir(id), ".claude-plugin", "plugin.json"), {}).version;
+switch (a[0]) {
+  case "validate": console.log("Validation passed"); process.exit(0);
+  case "marketplace":
+    if (a[1] === "list") { console.log(JSON.stringify(st.market ? [{ name: "plutonio-local", source: "directory", path: st.market }] : [])); process.exit(0); }
+    if (a[1] === "add") {
+      st.market = a[2];
+      edit(join(cfg, "settings.json"), (v) => { v.extraKnownMarketplaces = { ...(v.extraKnownMarketplaces ?? {}), "plutonio-local": { source: { source: "directory", path: a[2] } } }; });
+      out({ command: "marketplace-add", outcome: "ok", marketplace: "plutonio-local" }, "Successfully added marketplace");
+    }
+    if (a[1] === "remove") {
+      st.market = null;
+      edit(join(cfg, "settings.json"), (v) => { if (v.extraKnownMarketplaces) delete v.extraKnownMarketplaces["plutonio-local"]; });
+      out({ command: "marketplace-remove", outcome: "ok" }, "removed");
+    }
+    process.exit(2);
+  case "install": {
+    const id = a[1];
+    if (existsSync(join(D, "fail-install")) && readFileSync(join(D, "fail-install"), "utf8") === cfg) fail("install", "simulated");
+    const v = version(id);
+    if (!v) fail("install", "not_found");
+    st.installed[key(id)] = { id, version: v, scope, enabled: true, projectPath: scope === "local" ? process.cwd() : undefined };
+    edit(settingsFile(), (s) => { s.enabledPlugins = { ...(s.enabledPlugins ?? {}), [id]: true }; });
+    out({ command: "install", outcome: "ok", plugin: id, scope }, "Successfully installed plugin: " + id);
+  }
+  case "uninstall": case "enable": case "disable": case "update": {
+    const id = a[1];
+    const e = st.installed[key(id)];
+    if (!e) fail(a[0], "not_installed");
+    if (a[0] === "uninstall") { delete st.installed[key(id)]; edit(settingsFile(), (s) => { if (s.enabledPlugins) delete s.enabledPlugins[id]; }); }
+    if (a[0] === "enable" || a[0] === "disable") {
+      const want = a[0] === "enable";
+      if (e.enabled === want) fail(a[0], "already_in_goal_state");
+      e.enabled = want;
+      edit(settingsFile(), (s) => { s.enabledPlugins = { ...(s.enabledPlugins ?? {}), [id]: want }; });
+    }
+    if (a[0] === "update") { const old = e.version; e.version = version(id) ?? old; out({ command: "update", outcome: "ok", updateOutcome: old === e.version ? "up_to_date" : "updated", oldVersion: old, newVersion: e.version }, "updated"); }
+    out({ command: a[0], outcome: "ok", plugin: id, scope }, "ok");
+  }
+  case "list": console.log(JSON.stringify(Object.values(st.installed))); process.exit(0);
+  case "details": {
+    const id = a[1];
+    if (!st.installed[id + "|user|"]) { console.log("Plugin not found"); process.exit(1); }
+    const names = (d) => { try { return readdirSync(join(pluginDir(id), d)).map((n) => n.replace(/\\.md$/, "")); } catch { return []; } };
+    console.log("Skills (" + names("skills").length + ")  " + names("skills").join(", ") + "\\nAgents  " + names("agents").join(", ") + "\\nCommands  " + names("commands").join(", "));
+    process.exit(0);
+  }
+}
+process.exit(2);
+`);
+
 const builderReplies = [
   { kind: "question", understanding: { goal: "Riassumere riunioni", expected_result: "Un riassunto" },
     question: { text: "Per chi sono i riassunti?", topic: "audience", why: "Cambia il tono e il livello di dettaglio.", options: [{ label: "Per me", meaning: "Appunti personali" }, { label: "Per il gruppo", meaning: "Da condividere" }], default_if_unsure: "Per me" } },
@@ -150,7 +215,15 @@ builderReplies.forEach((r, i) => writeFileSync(join(fakeDir, "replies", `${i + 1
 const exportDir = `${data}-export`;
 mkdirSync(exportDir, { recursive: true });
 
-const bridge = spawn(join(ui, "..", "target", "debug", "plutonio-devbridge"), [data, "4599", fakeGithub], { stdio: "ignore", env: { ...process.env, PLUTONIO_CLAUDE: join(fakeDir, "claude") } });
+// Profilo di Claude Code di prova per l'installatore (mai quello vero) e cartella di un progetto.
+const installProfile = `${data}-profile`;
+mkdirSync(installProfile, { recursive: true });
+writeFileSync(join(installProfile, "settings.json"), JSON.stringify({ model: "opus", permissions: { allow: ["Read"] } }));
+const projectDir = `${data}-progetto`;
+mkdirSync(projectDir, { recursive: true });
+const profileSettings = () => JSON.parse(readFileSync(join(installProfile, "settings.json"), "utf8"));
+
+const bridge = spawn(join(ui, "..", "target", "debug", "plutonio-devbridge"), [data, "4599", fakeGithub], { stdio: "ignore", env: { ...process.env, PLUTONIO_CLAUDE: join(fakeDir, "claude"), PLUTONIO_INSTALL_PROFILE: installProfile } });
 const vite = spawn("npx", ["vite", "--host", "127.0.0.1"], { cwd: ui, stdio: "ignore" });
 let browser;
 try {
@@ -603,7 +676,7 @@ try {
     const pkg = page.getByTestId("builder-package");
     await pkg.getByRole("button", { name: "Salva nel catalogo" }).click();
     await page.getByText("Salvato nel catalogo come «creato da Plutonio»").waitFor();
-    await pkg.getByText("Già nel catalogo, da approvare.").waitFor();
+    await pkg.getByText("È nel catalogo.").waitFor();
     await pkg.getByLabel("Cartella di destinazione").fill(exportDir);
     await pkg.getByRole("button", { name: "Esporta" }).click();
     await page.getByText(/^Esportato in/).waitFor();
@@ -617,6 +690,174 @@ try {
     await shot("26-catalogo-generato");
     await page.getByRole("complementary").getByRole("button", { name: "Chiudi la scheda" }).click();
     await page.getByLabel("Cerca").fill("");
+  });
+
+  // ------------------------------------------------------------ Fase 5: installazione in Claude Code (P5-14)
+  const PLUGIN = "plutonio-riassunto-delle-riunioni";
+  const flow = () => page.getByTestId("install-dialog");
+
+  await check("P5-14 Installa: un pacchetto non approvato non si installa; «Installati» è vuoto", async () => {
+    await nav("Installati");
+    await page.getByTestId("installed-empty").waitFor();
+    await nav("Crea");
+    await page.getByRole("complementary", { name: "Conversazioni" }).getByRole("button").first().click();
+    const pkg = page.getByTestId("builder-package");
+    await pkg.getByTestId("package-install").click();
+    await flow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    await flow().getByTestId("install-problem").getByText("Si installano solo componenti che hai approvato.").waitFor();
+    await flow().getByRole("button", { name: "Annulla" }).click();
+    expect(!existsSync(join(installProfile, "fake-state.json")), "un comando è partito verso Claude Code");
+  });
+
+  await check("P5-14 Installa: anteprima, conferma della prima installazione, passi ed esito", async () => {
+    await nav("Catalogo");
+    await page.getByLabel("Cerca").fill("riassunto");
+    await page.getByRole("button", { name: PLUGIN }).click();
+    const v = page.getByRole("complementary").getByTestId("verification");
+    await v.getByRole("button", { name: "Verifica questo componente" }).click();
+    await page.getByText("Verifica conclusa. Nulla è stato eseguito.").waitFor({ timeout: 30000 });
+    await v.getByRole("button", { name: "Approva", exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: /^Conferma: approva/ }).click();
+    await page.getByText("Decisione registrata: approvato.").waitFor();
+    await page.getByRole("complementary").getByRole("button", { name: "Chiudi la scheda" }).click();
+    await page.getByLabel("Cerca").fill("");
+    await nav("Crea");
+    await page.getByRole("complementary", { name: "Conversazioni" }).getByRole("button").first().click();
+    await page.getByTestId("builder-package").getByTestId("package-install").click();
+    await flow().getByTestId("install-where").getByText("In tutto Claude Code").waitFor();
+    await flow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    const preview = flow().getByTestId("install-preview");
+    await preview.getByText("In tutto Claude Code, per tutti i tuoi progetti").waitFor();
+    await preview.getByText("meeting-summary").waitFor();
+    await preview.getByTestId("install-permissions").getByText("Nessun permesso particolare").waitFor();
+    await preview.getByText(`enabledPlugins.${PLUGIN}@plutonio-local = true`).waitFor();
+    await preview.getByTestId("install-confirmation").getByText("È la prima installazione").waitFor();
+    await shot("28-installa-anteprima");
+    expect(!existsSync(join(installProfile, "fake-state.json")), "qualcosa è cambiato prima della conferma");
+    await flow().getByTestId("install-go").click();
+    await flow().getByTestId("install-state").getByText("Attivo").waitFor({ timeout: 30000 });
+    expect((await flow().getByTestId("install-steps").locator(".step-ok").count()) === 4, "passi non tutti riusciti");
+    await flow().getByText("/reload-plugins").waitFor();
+    await shot("29-installa-esito");
+    await flow().getByTestId("install-close").click();
+    const s = profileSettings();
+    expect(s.enabledPlugins?.[`${PLUGIN}@plutonio-local`] === true, "plugin non attivo nelle impostazioni");
+    expect(s.model === "opus" && s.permissions.allow[0] === "Read", "le altre impostazioni sono cambiate");
+    expect(existsSync(join(data, "claude-marketplace", "plugins", PLUGIN, "skills", "meeting-summary", "SKILL.md")), "file non nel marketplace di Plutonio");
+  });
+
+  await check("P5-14 Installati: elenco, controllo, disattiva e riattiva senza conferma in più", async () => {
+    await nav("Installati");
+    const row = page.getByTestId(`installed-${PLUGIN}`);
+    await row.getByText("Tutto Claude Code").waitFor();
+    await row.getByText("Attivo").waitFor();
+    await row.getByRole("button", { name: "Controlla" }).click();
+    await page.getByText(`«${PLUGIN}» è a posto.`).waitFor();
+    await row.getByText("a posto").waitFor();
+    await shot("30-installati");
+    await row.getByRole("button", { name: "Disattiva" }).click();
+    expect((await flow().getByTestId("install-confirmation").count()) === 0, "disattivare ha chiesto una conferma in più");
+    await flow().getByTestId("install-go").click();
+    await flow().getByTestId("install-state").getByText("Disattivato").waitFor({ timeout: 30000 });
+    await flow().getByTestId("install-close").click();
+    await row.getByText("Disattivato").waitFor();
+    expect(profileSettings().enabledPlugins[`${PLUGIN}@plutonio-local`] === false, "non disattivato in Claude Code");
+    await row.getByRole("button", { name: "Riattiva" }).click();
+    await flow().getByTestId("install-go").click();
+    await flow().getByTestId("install-state").getByText("Attivo").waitFor({ timeout: 30000 });
+    await flow().getByTestId("install-close").click();
+    await row.getByText("Attivo").waitFor();
+  });
+
+  await check("P5-14 File modificato a mano: il controllo lo vede, la rimozione chiede conferma e non lo cancella", async () => {
+    const skill = join(data, "claude-marketplace", "plugins", PLUGIN, "skills", "meeting-summary", "SKILL.md");
+    writeFileSync(skill, "cambiato a mano");
+    const row = page.getByTestId(`installed-${PLUGIN}`);
+    await row.getByRole("button", { name: "Controlla" }).click();
+    await row.getByText("problema").waitFor();
+    await row.getByRole("button", { name: "Rimuovi" }).click();
+    const c = flow().getByTestId("install-confirmation");
+    await c.getByText("Rimuovere toglie il plugin da Claude Code.").waitFor();
+    await c.getByText("modificati a mano").waitFor();
+    await flow().getByTestId("install-warnings").getByText("SKILL.md").waitFor();
+    await shot("31-rimuovi-conferma");
+    await flow().getByTestId("install-go").click();
+    await flow().getByTestId("install-state").getByText("Rimosso").waitFor({ timeout: 30000 });
+    await flow().getByText("File lasciati perché modificati a mano").waitFor();
+    await flow().getByTestId("install-close").click();
+    await page.getByTestId("installed-empty").waitFor();
+    expect(readFileSync(skill, "utf8") === "cambiato a mano", "il file modificato a mano è stato cancellato");
+    expect(!existsSync(join(data, "claude-marketplace", "plugins", PLUGIN, "README.md")), "file di Plutonio non rimossi");
+    expect(profileSettings().enabledPlugins?.[`${PLUGIN}@plutonio-local`] === undefined, "plugin ancora nelle impostazioni");
+    rmSync(join(data, "claude-marketplace", "plugins", PLUGIN), { recursive: true, force: true });
+  });
+
+  await check("P5-14 Errore e ritorno indietro: tutto torna come prima e l'app lo dice", async () => {
+    writeFileSync(join(fakeDir, "fail-install"), installProfile); // fallisce solo nel profilo di destinazione, non nella prova a parte
+    const before = JSON.stringify(profileSettings());
+    await nav("Crea");
+    await page.getByRole("complementary", { name: "Conversazioni" }).getByRole("button").first().click();
+    await page.getByTestId("builder-package").getByTestId("package-install").click();
+    await flow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    // L'elenco di Plutonio è già noto a Claude Code, quindi non è una prima installazione; il profilo di
+    // autonomia scelto prima nella prova chiede comunque la conferma per installare.
+    await flow().getByTestId("install-preview").waitFor({ timeout: 20000 });
+    await flow().getByTestId("install-confirmation").getByText("Il profilo di autonomia in vigore chiede la tua conferma").waitFor();
+    expect((await flow().getByTestId("install-confirmation").getByText("È la prima installazione").count()) === 0, "trattata come prima installazione");
+    await flow().getByTestId("install-go").click();
+    await flow().getByTestId("install-state").getByText("Non riuscito: tutto è tornato come prima").waitFor({ timeout: 30000 });
+    expect((await flow().getByTestId("install-steps").locator(".step-compensated").count()) === 2, "passi non annullati");
+    await flow().getByTestId("install-steps").locator(".step-failed").waitFor();
+    await shot("32-errore-ritorno-indietro");
+    await flow().getByTestId("install-close").click();
+    rmSync(join(fakeDir, "fail-install"));
+    expect(JSON.stringify(profileSettings()) === before, "le impostazioni di Claude Code sono cambiate");
+    expect(!existsSync(join(data, "claude-marketplace", "plugins", PLUGIN)), "file rimasti nel marketplace di Plutonio");
+    await nav("Installati");
+    await page.getByTestId("installed-empty").waitFor();
+  });
+
+  await check("P5-14 Installa dal catalogo in un solo progetto; impostazioni e registro", async () => {
+    await nav("Progetti");
+    await page.getByLabel("Nome del progetto").fill("Sito di prova");
+    await page.getByLabel("Cartella (facoltativa)").fill(projectDir);
+    await page.getByRole("button", { name: "Crea progetto" }).click();
+    await page.getByText("Progetto «Sito di prova» creato.").waitFor();
+    await nav("Catalogo");
+    await page.getByLabel("Cerca").fill("riassunto");
+    await page.getByRole("button", { name: PLUGIN }).click();
+    await page.getByRole("complementary").getByTestId("card-install").getByRole("button", { name: "Installa in Claude Code…" }).click();
+    await flow().getByText("Solo in un progetto, solo per te").click();
+    await flow().getByRole("combobox", { name: "Progetto" }).selectOption({ label: "Sito di prova" });
+    await flow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    await flow().getByTestId("install-preview").getByText("Solo nel progetto «Sito di prova», solo per te").waitFor();
+    await flow().getByTestId("install-preview").getByText("Impostazioni personali del progetto").waitFor();
+    await flow().getByTestId("install-go").click();
+    await flow().getByTestId("install-state").getByText("Attivo").waitFor({ timeout: 30000 });
+    await flow().getByTestId("install-close").click();
+    const local = JSON.parse(readFileSync(join(projectDir, ".claude", "settings.local.json"), "utf8"));
+    expect(local.enabledPlugins[`${PLUGIN}@plutonio-local`] === true, "non installato nel progetto");
+    expect(!existsSync(join(projectDir, ".claude", "settings.json")), "toccato il file condiviso del progetto");
+    expect(profileSettings().enabledPlugins?.[`${PLUGIN}@plutonio-local`] === undefined, "finito anche nelle impostazioni dell'utente");
+    await page.getByRole("complementary").getByRole("button", { name: "Chiudi la scheda" }).click();
+    await page.getByLabel("Cerca").fill("");
+    await nav("Installati");
+    await page.getByTestId(`installed-${PLUGIN}`).getByText("Progetto «Sito di prova»").waitFor();
+    await page.getByTestId(`installed-${PLUGIN}`).getByText("dal catalogo").waitFor();
+    await nav("Impostazioni e dati");
+    await page.getByTestId("install-environment").getByText(installProfile).waitFor();
+    await page.getByTestId("install-environment").getByText("Pronto").waitFor();
+    await page.getByTestId("settings-backups").getByText("Impostazioni personali del progetto").first().waitFor();
+    await page.getByTestId("install-autonomy-help").waitFor();
+    await shot("33-impostazioni-installazioni");
+    await nav("Registro attività");
+    await page.getByText("Installato in Claude Code").first().waitFor();
+    await page.getByText("Operazione annullata, tutto come prima").first().waitFor();
+    await page.getByRole("button", { name: "Vedi piano, passi ed esito" }).first().click();
+    await page.getByTestId("audit-install").getByText("Impronta del piano").waitFor();
+    await page.getByTestId("audit-install").getByText("fatta e verificata").waitFor();
+    await shot("34-registro-installazione");
+    await page.getByTestId("audit-install").getByRole("button", { name: "Chiudi" }).click();
   });
 
   await check("P4-17 Builder: «Ferma» chiude Claude Code e la conversazione resta salvata", async () => {
@@ -662,6 +903,8 @@ try {
   rmSync(folder, { recursive: true, force: true });
   rmSync(fakeDir, { recursive: true, force: true });
   rmSync(exportDir, { recursive: true, force: true });
+  rmSync(installProfile, { recursive: true, force: true });
+  rmSync(projectDir, { recursive: true, force: true });
 }
 console.log(`\n${results.length - failed}/${results.length} passaggi superati`);
 process.exit(failed ? 1 : 0);

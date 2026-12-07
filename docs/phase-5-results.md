@@ -159,3 +159,33 @@ Limiti dichiarati: un plugin importato che non passa `claude plugin validate --s
 | **Claude Code vero 2.1.337**, profilo separato: skill importata e plugin importato installati (piano e anteprima conformi agli schemi, attivi nelle impostazioni), poi rimossi; marketplace di Plutonio vuoto alla fine | ok |
 
 `cd app && cargo test`: **190/190** (187 + 3). Validatore degli schemi: 138/138.
+
+## Tappa 5.5 — schermate e prova nel browser (7 dicembre 2026)
+
+**Comandi dell'interfaccia.** Sette comandi nuovi nel contratto (`architecture/schemas/ipc-request.schema.json`, ora 61 comandi; 7 esempi validi e 6 non validi in più): `install_environment`, `install_list`, `install_prepare`, `install_run`, `install_get`, `install_check`, `install_backups`. Stanno in `app/installer/src/host.rs` (`InstallHost`, sopra l'host del Builder): le richieste fuori dal contratto sono rifiutate prima di arrivare al codice; `install_run` parte solo con l'impronta del piano che la persona ha visto (`confirmed_plan_hash`) oppure, senza, solo se il piano non chiede conferme; se il Builder sta usando Claude Code l'installatore aspetta. L'app desktop (`app/desktop`) usa lo stesso host, ma **non è stata compilata**: si compila solo su Windows (tappa 5.7).
+
+**Schermate.**
+
+- «Installati» (nuova): che cosa Plutonio ha messo in Claude Code (dove, versione, stato, ultimo controllo), con «Controlla», «Disattiva»/«Riattiva», «Aggiorna alla…», «Torna alla versione precedente», «Rimuovi»; sotto, in sola lettura, gli altri plugin e le skill sciolte che Claude Code ha già.
+- «Installa in Claude Code…» nella scheda del catalogo (solo per componenti approvati) e nel pacchetto del Builder: scelta del posto (tutto Claude Code, oppure un solo progetto e solo per te), anteprima (che cosa fa, che cosa viene aggiunto, permessi con «NUOVO», righe delle impostazioni che cambiano, file, avvisi, come si toglie), riquadro «Serve la tua conferma» con i motivi, poi i passi uno per uno e l'esito, compreso «Non riuscito: tutto è tornato come prima».
+- «Impostazioni e dati»: sezione «Installazioni in Claude Code» (profilo usato, stato, cartella di Plutonio, copie di sicurezza delle impostazioni, spiegazione di che cosa chiede conferma con ogni profilo).
+- «Registro attività»: per le operazioni di installazione, «Vedi piano, passi ed esito».
+
+**Prova nel browser (P5-14).** `node e2e/run.mjs` con il `claude` finto esteso: i sottocomandi `claude plugin` rispondono nel formato `--json` verificato su Claude Code 2.1.337, tengono lo stato per profilo e scrivono `settings.json` e `.claude/settings.local.json` come quello vero. Il ponte di sviluppo rifiuta di partire senza `PLUTONIO_INSTALL_PROFILE`, così la prova non può toccare un profilo vero.
+
+| Prova | Esito |
+|---|---|
+| pacchetto non approvato: l'anteprima è rifiutata («Si installano solo componenti che hai approvato»), nessun comando parte; «Installati» vuoto | ok |
+| dopo verifica e approvazione nella scheda: anteprima con posto, componente, permessi, righe delle impostazioni, conferma «prima installazione»; nulla cambia prima della conferma; 4 passi riusciti, stato «Attivo», invito a `/reload-plugins`; nelle impostazioni solo la riga del plugin e l'elenco di Plutonio, il resto invariato | ok |
+| «Installati»: riga con posto e stato; «Controlla» → «a posto»; «Disattiva» e «Riattiva» senza conferma in più, riflessi nelle impostazioni di Claude Code | ok |
+| file modificato a mano: il controllo segnala il problema; «Rimuovi» chiede conferma e avvisa del file; dopo la rimozione il file modificato resta, i file di Plutonio no, la riga nelle impostazioni è tolta | ok |
+| errore durante l'installazione: «Non riuscito: tutto è tornato come prima», 2 passi annullati e 1 non riuscito, impostazioni identiche a prima, nessun file rimasto | ok |
+| installazione dal catalogo in un solo progetto: scritta solo in `.claude/settings.local.json` del progetto, non nel file condiviso né nelle impostazioni dell'utente; «Installati» mostra il progetto; sezione nelle impostazioni con le copie di sicurezza; registro con piano, passi ed esito | ok |
+
+Prova in più con **Claude Code vero 2.1.337** in un profilo separato (`installer/tests/host.rs`): gli stessi comandi dell'interfaccia dall'inizio alla fine (ambiente, elenco, anteprima conforme allo schema, rifiuto senza conferma e con impronta sbagliata senza cambiare nulla, installazione, controllo, copie di sicurezza, disattivazione senza conferma, rimozione solo con conferma, impostazioni tornate senza il plugin).
+
+Difetti trovati dalla prova e corretti: un avviso ripetuto due volte nell'anteprima; la prova del contratto contava 54 comandi.
+
+Limite dichiarato: **«Aggiorna» non è provato nel browser.** Il Builder dà sempre la versione 0.1.0, quindi nell'app oggi il pulsante «Aggiorna alla…» non compare mai; l'aggiornamento e il ritorno alla versione precedente sono provati nel motore (tappa 5.3, anche con Claude Code vero) e passano dagli stessi comandi dell'interfaccia. Far crescere la versione nel Builder è una modifica da proporre.
+
+`cd app && cargo test`: **191/191** (190 + 1). Prova nel browser: **36/36** (30 + 6), immagini 28–34 in `app/ui/e2e/screenshots/`. Validatore degli schemi: 151/151. `npx tsc --noEmit`: pulito.

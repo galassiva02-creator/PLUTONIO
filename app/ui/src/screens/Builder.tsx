@@ -8,6 +8,7 @@ import type {
   GeneratedPackage, PackageFileEntry,
 } from "../types";
 import type { Shell } from "../App";
+import { InstallFlow } from "./InstallFlow";
 
 const STEP: Record<string, string> = {
   start: "Claude sta leggendo la tua richiesta…",
@@ -326,6 +327,7 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
   const [open, setOpen] = useState<{ path: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [folder, setFolder] = useState("");
+  const [installing, setInstalling] = useState(false);
   const v = pkg.verify;
   const tauri = !!window.__TAURI_INTERNALS__;
 
@@ -418,7 +420,12 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
       {pkg.verify_status !== "failed" && (
         <div className="bar package-actions">
           {pkg.version_id
-            ? <p className="muted">Già nel catalogo, da approvare.</p>
+            ? (
+              <>
+                <p className="muted">È nel catalogo. Dopo la tua approvazione nella sua scheda lo puoi installare.</p>
+                <button type="button" onClick={() => setInstalling(true)} disabled={busy} data-testid="package-install">Installa in Claude Code…</button>
+              </>
+            )
             : <button type="button" onClick={save} disabled={busy}>Salva nel catalogo</button>}
           {tauri
             ? <button type="button" className="quiet" onClick={chooseAndExport} disabled={busy}>Esporta in una cartella…</button>
@@ -430,6 +437,7 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
             )}
         </div>
       )}
+      {installing && <InstallFlow shell={shell} request={{ action: "install", name: pkg.plugin_name, package_id: pkg.id }} onClose={() => setInstalling(false)} />}
     </div>
   );
 }

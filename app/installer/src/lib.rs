@@ -24,6 +24,8 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+pub mod host;
+
 /// Validità di un piano e della sua approvazione (blueprint §6).
 pub const PLAN_VALIDITY_MINUTES: i64 = 15;
 /// Cartella del marketplace di Plutonio, dentro i suoi dati.
@@ -234,6 +236,9 @@ pub struct Prepared {
     pub installation_id: String,
     pub plan: Value,
     pub preview: Value,
+    /// Per aggiornamenti e ritorni alla versione precedente: differenze file per file
+    /// (`added`, `changed`, `removed`, `unchanged`) rispetto alla versione installata.
+    pub file_changes: Value,
 }
 
 /// Che cosa chiede l'utente. `current` è l'installazione attiva (installata o disattivata).
@@ -650,7 +655,22 @@ pub fn prepare(store: &mut Store, env: &Env, request: Request) -> Result<Prepare
     tx.execute("UPDATE installation SET state = 'awaiting_approval' WHERE id = ?1", [&inst_id]).map_err(st)?;
     tx.commit().map_err(st)?;
     audit(store, Actor::Plutonio, "install.planned", &inst_id, AuditOutcome::Ok, json!({"action": action, "plan_hash": plan["plan_hash"], "plugin": ctx.pkg.plugin_name, "scope": req.scope.as_str(), "needs_confirmation": needs, "manual_changes": ctx.manual}))?;
-    Ok(Prepared { installation_id: inst_id, plan, preview })
+    let file_changes = match &ctx.live {
+        Some(l) if writes_files(req.action) => {
+            let mut out: Vec<Value> = ctx.pkg.files.iter().map(|(p, h)| {
+                let change = match l.owned.iter().find(|(q, _)| q == p) {
+                    None => "added",
+                    Some((_, old)) if old != h => "changed",
+                    Some(_) => "unchanged",
+                };
+                json!({"path": p, "change": change})
+            }).collect();
+            out.extend(l.owned.iter().filter(|(q, _)| !ctx.pkg.files.iter().any(|(p, _)| p == q)).map(|(q, _)| json!({"path": q, "change": "removed"})));
+            json!(out)
+        }
+        _ => json!([]),
+    };
+    Ok(Prepared { installation_id: inst_id, plan, preview, file_changes })
 }
 
 /// Prepara l'installazione di un pacchetto generato (scorciatoia di [`prepare`]).
@@ -1312,4 +1332,101 @@ pub fn get(store: &Store, installation_id: &str) -> Result<Value> {
     if let Some(e) = row.9.and_then(|e| serde_json::from_str::<Value>(&e).ok()) { v["error"] = json!({"code": e["code"], "message": e["message"]}); }
     if let Some(f) = row.11 { v["finished_at"] = json!(f); }
     Ok(v)
+}
+
+/// Che cosa ha installato Plutonio e risulta attivo o disattivato (schermata «Installati»).
+pub fn list_current(store: &Store) -> Result<Vec<Value>> {
+    let conn = store.conn();
+    let mut s = conn
+        .prepare(
+            "SELECT i.id, i.state, i.health_json, i.finished_at, p.plugin_name, p.plugin_version, p.scope, p.project_id,
+                    (SELECT name FROM project WHERE id = p.project_id), p.target_kind
+             FROM installation i JOIN install_plan p ON p.id = i.plan_id
+             WHERE i.state IN ('installed','disabled')
+               AND NOT EXISTS (SELECT 1 FROM installation j WHERE j.previous_installation_id = i.id AND j.state IN ('installed','disabled','removed'))
+             ORDER BY p.plugin_name, p.scope, i.started_at",
+        )
+        .map_err(st)?;
+    let rows: Vec<(String, String, Option<String>, Option<String>, String, String, String, Option<String>, Option<String>, String)> = s
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?, r.get(9)?)))
+        .map_err(st)?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(st)?;
+    let mut out = vec![];
+    for (id, state, health, finished, name, version, scope, project_id, project_name, target_kind) in rows {
+        let l = live(store, &id)?;
+        let can_rollback = previous_content(store, &l).is_ok();
+        // Aggiornamento disponibile: un pacchetto del Builder con lo stesso nome, approvato, di versione diversa, più recente.
+        let update: Option<(String, String)> = conn
+            .query_row(
+                "SELECT g.id, g.plugin_version FROM generated_package g JOIN component_version v ON v.id = g.version_id
+                 WHERE g.plugin_name = ?1 AND g.plugin_version <> ?2 AND v.state IN ('approved','restricted')
+                   AND g.created_at > COALESCE((SELECT created_at FROM generated_package WHERE id = ?3), '')
+                 ORDER BY g.created_at DESC LIMIT 1",
+                params![name, version, l.package_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .map_err(st)?;
+        let health: Value = health.and_then(|h| serde_json::from_str(&h).ok()).unwrap_or(Value::Null);
+        out.push(json!({
+            "installation_id": id, "plugin_name": name, "version": version, "scope": scope, "project_id": project_id, "project_name": project_name,
+            "state": state, "health": health, "since": finished, "source": target_kind,
+            "can_rollback": can_rollback,
+            "update": update.map(|(p, v)| json!({"package_id": p, "version": v})),
+        }));
+    }
+    Ok(out)
+}
+
+/// Controllo di salute in qualunque momento su un'installazione attiva. Non cambia lo stato:
+/// aggiorna solo l'esito dell'ultimo controllo.
+pub fn check(store: &Store, env: &Env, installation_id: &str) -> Result<Value> {
+    let l = live(store, installation_id)?;
+    let (state, ..) = row_of(store, installation_id)?;
+    let pkg = load_package(store, &l.package_id)?;
+    let project_path = match &l.project_id {
+        Some(p) => Some(project_dir(store, p)?.1),
+        None => None,
+    };
+    let plugin_dir = marketplace_dir(store).join("plugins").join(&l.plugin_name);
+    let comps: Vec<String> = pkg.parts.iter().map(|p| p.name.clone()).collect();
+    let want = Expected {
+        plugin: &l.plugin_name,
+        version: &l.plugin_version,
+        scope: l.scope,
+        project_dir: project_path.as_deref(),
+        enabled: state == "installed",
+        components: &comps,
+        plugin_dir: &plugin_dir,
+        files: &l.owned,
+    };
+    let h = environment::health_check(env.cli, &target_for(env, l.scope, project_path.as_deref()), &want, env.timeout);
+    let health = json!({"status": h["status"], "checks": h["data"]["checks"].as_array().cloned().unwrap_or_default(), "checked_at": now_utc(store.conn())?});
+    store
+        .conn()
+        .execute("UPDATE installation SET health_json = ?1, health_status = ?2 WHERE id = ?3", params![health.to_string(), h["status"].as_str(), installation_id])
+        .map_err(st)?;
+    audit(store, Actor::User, "install.health_check", installation_id, if h["status"] == "ok" { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"status": h["status"]}))?;
+    Ok(health)
+}
+
+/// Copie di sicurezza delle impostazioni di Claude Code fatte da Plutonio (schermata «Impostazioni»).
+pub fn list_backups(store: &Store) -> Result<Vec<Value>> {
+    let mut s = store
+        .conn()
+        .prepare(
+            "SELECT b.id, b.file_kind, b.existed, b.blob_path, b.created_at, p.action, p.plugin_name
+             FROM settings_backup b JOIN install_plan p ON p.id = b.plan_id ORDER BY b.created_at DESC LIMIT 200",
+        )
+        .map_err(st)?;
+    let rows = s
+        .query_map([], |r| {
+            Ok(json!({"id": r.get::<_, String>(0)?, "file": r.get::<_, String>(1)?, "existed": r.get::<_, i64>(2)? == 1, "path": r.get::<_, Option<String>>(3)?,
+                "created_at": r.get::<_, String>(4)?, "action": r.get::<_, String>(5)?, "plugin_name": r.get::<_, String>(6)?}))
+        })
+        .map_err(st)?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(st)?;
+    Ok(rows)
 }

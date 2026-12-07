@@ -23,15 +23,26 @@ fn every_command_in_the_contract_is_implemented() {
     let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/ipc-request.schema.json")).unwrap();
     let commands: Vec<String> = schema["oneOf"].as_array().unwrap().iter()
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
-    assert_eq!(commands.len(), 54);
-    // I comandi del Builder (Fase 4) stanno nel crate plutonio-builder, sopra il core.
-    let (builder, core): (Vec<&String>, Vec<&String>) = commands.iter().partition(|c| c.starts_with("builder_"));
-    assert_eq!((core.len(), builder.len()), (39, 15));
-    for (source, list) in [(include_str!("../src/ipc.rs"), &core), (include_str!("../../builder/src/host.rs"), &builder)] {
+    assert_eq!(commands.len(), 61);
+    // I comandi del Builder (Fase 4) e dell'installatore (Fase 5) stanno in crate propri, sopra il core.
+    let of = |prefix: &str| commands.iter().filter(|c| c.starts_with(prefix)).collect::<Vec<_>>();
+    let (builder, install) = (of("builder_"), of("install_"));
+    let core: Vec<&String> = commands.iter().filter(|c| !c.starts_with("builder_") && !c.starts_with("install_")).collect();
+    assert_eq!((core.len(), builder.len(), install.len()), (39, 15, 7));
+    for (source, list) in [
+        (include_str!("../src/ipc.rs"), &core),
+        (include_str!("../../builder/src/host.rs"), &builder),
+        (include_str!("../../installer/src/host.rs"), &install),
+    ] {
         for c in list.iter() {
             assert!(source.contains(&format!("\"{c}\" =>")), "comando senza implementazione: {c}");
         }
-        let implemented = source.matches("\" =>").count();
+        // Nell'installatore ci sono anche i `match` sulle azioni: si contano solo i rami dei comandi.
+        let implemented = if list.first().is_some_and(|c| c.starts_with("install_")) {
+            source.lines().filter(|l| l.trim_start().starts_with("\"install_") && l.contains("\" =>")).count()
+        } else {
+            source.matches("\" =>").count()
+        };
         assert_eq!(implemented, list.len(), "comandi implementati ma non nel contratto");
     }
 }

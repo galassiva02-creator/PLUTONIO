@@ -464,7 +464,7 @@ pub fn check_copied_plugin(files: &[(String, Vec<u8>)]) -> Result<()> {
         let base = p.rsplit('/').next().unwrap_or(p);
         let lower = base.to_ascii_lowercase();
         let root_doc = !p.contains('/') && (lower.ends_with(".md") || lower.ends_with(".txt") || lower.starts_with("license") || lower.starts_with("notice") || lower.starts_with("copying"));
-        let allowed = p == ".claude-plugin/plugin.json" || root_doc || p.starts_with("skills/") || p.starts_with("licenses/")
+        let allowed = p == ".claude-plugin/plugin.json" || p == "plutonio.json" || root_doc || p.starts_with("skills/") || p.starts_with("licenses/")
             || (p.starts_with("agents/") && p.ends_with(".md"))
             || (p.starts_with("commands/") && p.ends_with(".md"));
         if !allowed {

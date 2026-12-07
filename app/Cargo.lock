@@ -2725,6 +2725,7 @@ dependencies = [
  "plutonio-builder",
  "plutonio-core",
  "plutonio-fetch",
+ "plutonio-installer",
  "plutonio-model",
  "serde_json",
  "tauri",
@@ -2739,6 +2740,7 @@ dependencies = [
  "plutonio-builder",
  "plutonio-core",
  "plutonio-fetch",
+ "plutonio-installer",
  "plutonio-model",
  "serde_json",
 ]

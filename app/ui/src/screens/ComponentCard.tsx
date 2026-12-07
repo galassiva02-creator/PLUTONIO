@@ -4,6 +4,7 @@ import { label, size, t, when } from "../it";
 import type { Attributed, ComponentDetail, ComponentFile, FileText, Finding, FindingPage, Origin } from "../types";
 import type { Shell } from "../App";
 import { VerificationSection } from "./Verification";
+import { InstallFlow } from "./InstallFlow";
 
 /** Segno dell'origine di un dato: è il modo in cui Plutonio distingue ciò che ha letto da ciò che ha dedotto. */
 function OriginMark({ origin, detail }: { origin?: Origin | null; detail?: Attributed }) {
@@ -45,6 +46,7 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
   const { fail, say } = shell;
 
   const [reload, setReload] = useState(0);
+  const [installing, setInstalling] = useState(false);
   useEffect(() => {
     call<ComponentDetail>("component_get", { id }).then(setDetail).catch(fail);
   }, [id, reload, fail]);
@@ -75,6 +77,14 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
 
       <VerificationSection componentId={detail.id} versionId={detail.version_id} shell={shell} onOpenComponent={onOpenComponent}
         onChanged={() => { setReload((n) => n + 1); onChanged?.(); }} />
+
+      {["skill", "agent", "command", "plugin"].includes(r.component_type) && (detail.state === "approved" || detail.state === "restricted") && (
+        <div className="bar" data-testid="card-install">
+          <p className="muted small">Approvato: puoi installarlo nel tuo Claude Code. Vedrai prima che cosa cambia.</p>
+          <button type="button" onClick={() => setInstalling(true)}>Installa in Claude Code…</button>
+        </div>
+      )}
+      {installing && <InstallFlow shell={shell} request={{ action: "install", name: r.name, version_id: detail.version_id }} onClose={() => setInstalling(false)} />}
 
       <table className="facts">
         <thead><tr><th>Dato</th><th>Valore</th><th>Da dove viene</th></tr></thead>
