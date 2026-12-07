@@ -1,0 +1,802 @@
+//! Installatore sicuro (blueprint della Fase 5, §2, §4, §8; tappa 5.2).
+//!
+//! Ciclo: piano → anteprima → approvazione dell'utente legata all'impronta → copia di sicurezza
+//! verificata → preparazione e verifica in un profilo separato → applicazione passo per passo con i
+//! comandi ufficiali di Claude Code → controllo di salute. In errore: contrari in ordine inverso,
+//! confronto sul contenuto con la copia di sicurezza, ripristino solo se il file è rimasto come
+//! l'ha lasciato Plutonio, altrimenti `recovery_required` con l'elenco di che cosa resta.
+//!
+//! Regole: Plutonio non scrive mai nei file di Claude Code (li cambia Claude Code con i suoi
+//! comandi); scrive solo nel proprio marketplace (`<dati>/claude-marketplace`) e nelle proprie
+//! copie di sicurezza. Unica eccezione: il ripristino di un file di impostazioni dalla copia,
+//! a file invariato (blueprint §2).
+use plutonio_adapter_claude::environment::{self, read_json, settings_equivalent, sha256_hex, ConfigDir, Expected, FileState, Managed};
+use plutonio_adapter_claude::plan::{self, Action, Part, Permission, PlanInput};
+use plutonio_adapter_claude::{trial_install, validate, MARKETPLACE};
+use plutonio_core::audit_log::{self, now_utc, Actor, NewEvent, Outcome as AuditOutcome};
+use plutonio_core::error::{AppError, ErrorCode, Result};
+use plutonio_core::store::Store;
+use plutonio_model::{CliOutput, CliTarget, PluginCli, PluginCommand, Scope};
+use rusqlite::{params, OptionalExtension};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+/// Validità di un piano e della sua approvazione (blueprint §6).
+pub const PLAN_VALIDITY_MINUTES: i64 = 15;
+/// Cartella del marketplace di Plutonio, dentro i suoi dati.
+pub const MARKETPLACE_DIR: &str = "claude-marketplace";
+const BACKUP_DIR: &str = "install-backups";
+const STAGING_DIR: &str = "install-staging";
+
+/// Dove e con che cosa lavora l'installatore.
+pub struct Env<'a> {
+    pub cli: Option<&'a dyn PluginCli>,
+    /// Profilo su cui si opera: `config_dir: None` = profilo vero di Claude Code.
+    pub target: CliTarget,
+    /// Cartella di configurazione in uso (per leggere `settings.json`).
+    pub config: Option<ConfigDir>,
+    pub managed: Managed,
+    pub timeout: Duration,
+    /// Solo per le prove: fa fallire il passo indicato (tipo di operazione del piano).
+    pub fail_at: Option<&'static str>,
+}
+
+fn err(code: ErrorCode, msg: impl Into<String>) -> AppError {
+    AppError::new(code, msg)
+}
+
+fn st(e: rusqlite::Error) -> AppError {
+    AppError::storage(e)
+}
+
+fn audit(store: &Store, actor: Actor, action: &str, id: &str, outcome: AuditOutcome, details: Value) -> Result<()> {
+    let masker = store.masker().clone();
+    audit_log::append(store.conn(), &masker, NewEvent { actor, action, subject_type: Some("installation"), subject_id: Some(id), outcome, details })?;
+    Ok(())
+}
+
+pub fn marketplace_dir(store: &Store) -> PathBuf {
+    store.data_dir().join(MARKETPLACE_DIR)
+}
+
+fn scope_of(s: &str) -> Scope {
+    if s == "local" {
+        Scope::Local
+    } else {
+        Scope::User
+    }
+}
+
+/// Pacchetto generato da installare, letto dal catalogo del Builder.
+struct Package {
+    id: String,
+    version_id: String,
+    plugin_name: String,
+    plugin_version: String,
+    root: PathBuf,
+    /// (percorso relativo alla cartella del plugin, sha256 con prefisso)
+    files: Vec<(String, String)>,
+    description: String,
+    parts: Vec<Part>,
+}
+
+fn load_package(store: &Store, package_id: &str) -> Result<Package> {
+    let row: Option<(String, String, String, String, Option<String>)> = store
+        .conn()
+        .query_row(
+            "SELECT plugin_name, plugin_version, staging_path, files_json, version_id FROM generated_package WHERE id = ?1",
+            [package_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )
+        .optional()
+        .map_err(st)?;
+    let (plugin_name, plugin_version, staging, files_json, version_id) =
+        row.ok_or_else(|| err(ErrorCode::NotFound, "Pacchetto non trovato."))?;
+    let version_id = version_id.ok_or_else(|| err(ErrorCode::ApprovalRequired, "Il pacchetto va prima salvato nel catalogo e approvato."))?;
+    let files: Vec<Value> = serde_json::from_str(&files_json).unwrap_or_default();
+    let files: Vec<(String, String)> = files
+        .iter()
+        .filter_map(|f| {
+            let h = f["sha256"].as_str()?;
+            Some((f["path"].as_str()?.to_string(), if h.starts_with("sha256:") { h.to_string() } else { format!("sha256:{h}") }))
+        })
+        .collect();
+    let root = store.data_dir().join(staging);
+    let manifest = read_json(&root.join(".claude-plugin/plugin.json"));
+    let description = manifest.value().and_then(|m| m["description"].as_str()).unwrap_or("").to_string();
+    let mut parts = vec![];
+    for (p, _) in &files {
+        let seg: Vec<&str> = p.split('/').collect();
+        match seg.as_slice() {
+            ["skills", name, "SKILL.md"] => parts.push(Part { kind: "skill".into(), name: (*name).into(), description: String::new() }),
+            ["agents", f] if f.ends_with(".md") => parts.push(Part { kind: "agent".into(), name: f.trim_end_matches(".md").into(), description: String::new() }),
+            ["commands", f] if f.ends_with(".md") => parts.push(Part { kind: "command".into(), name: f.trim_end_matches(".md").into(), description: String::new() }),
+            _ => {}
+        }
+    }
+    Ok(Package { id: package_id.into(), version_id, plugin_name, plugin_version, root, files, description, parts })
+}
+
+/// T-23: solo versioni approvate («approva» o «approva con limiti») e senza superfici eseguibili.
+fn check_installable(store: &Store, version_id: &str, subject: &str) -> Result<(String, bool, Vec<String>)> {
+    let row: Option<(String, i64, String, String)> = store
+        .conn()
+        .query_row(
+            "SELECT state, has_executable_surface, license_value, record_json FROM component_version WHERE id = ?1",
+            [version_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .optional()
+        .map_err(st)?;
+    let Some((state, exe, license, _record)) = row else {
+        return Err(err(ErrorCode::NotFound, "Componente non trovato nel catalogo."));
+    };
+    if exe == 1 {
+        audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "UNSUPPORTED_COMPONENT_TYPE", "version_id": version_id}))?;
+        return Err(err(ErrorCode::DecisionBlocked, "Questo componente contiene parti che eseguono programmi: in questa versione di Plutonio non si installa.")
+            .with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"})));
+    }
+    if !matches!(state.as_str(), "approved" | "restricted") {
+        audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "COMPONENT_NOT_APPROVED", "version_id": version_id, "state": state}))?;
+        return Err(err(ErrorCode::ApprovalRequired, "Si installano solo componenti che hai approvato.")
+            .with_details(json!({"adapter_code": "COMPONENT_NOT_APPROVED", "state": state})));
+    }
+    let limits: Vec<String> = store
+        .conn()
+        .prepare("SELECT conditions FROM approval WHERE subject_type = 'component_version' AND subject_id = ?1 AND decision = 'restricted' AND conditions IS NOT NULL")
+        .and_then(|mut s| s.query_map([version_id], |r| r.get::<_, String>(0))?.collect())
+        .unwrap_or_default();
+    Ok((state, license == "unknown", limits))
+}
+
+fn project_dir(store: &Store, project_id: &str) -> Result<(String, PathBuf)> {
+    let (name, root): (String, Option<String>) = store
+        .conn()
+        .query_row("SELECT name, root_path FROM project WHERE id = ?1", [project_id], |r| Ok((r.get(0)?, r.get(1)?)))
+        .optional()
+        .map_err(st)?
+        .ok_or_else(|| err(ErrorCode::NotFound, "Progetto non trovato."))?;
+    let root = root.ok_or_else(|| err(ErrorCode::ValidationFailed, "Il progetto non ha una cartella: si può installare solo in tutto Claude Code."))?;
+    let path = PathBuf::from(root);
+    if !path.is_dir() {
+        return Err(err(ErrorCode::NotFound, "La cartella del progetto non esiste più."));
+    }
+    Ok((name, path))
+}
+
+fn target_for(env: &Env, scope: Scope, project: Option<&Path>) -> CliTarget {
+    CliTarget { config_dir: env.target.config_dir.clone(), cwd: if scope == Scope::Local { project.map(Path::to_path_buf) } else { None } }
+}
+
+fn user_settings_path(env: &Env) -> Result<PathBuf> {
+    env.config.as_ref().map(|c| c.path.join("settings.json")).ok_or_else(|| err(ErrorCode::NotFound, "Plutonio non trova la cartella delle impostazioni di Claude Code."))
+}
+
+fn readable(state: FileState, what: &str) -> Result<Option<Value>> {
+    match state {
+        FileState::Absent => Ok(None),
+        FileState::Json { value, .. } => Ok(Some(value)),
+        FileState::Unreadable { reason } => Err(err(ErrorCode::SourceUnreadable, format!("{what} non si legge: {reason}"))),
+    }
+}
+
+fn run(env: &Env, cmd: &PluginCommand, target: &CliTarget) -> Result<CliOutput> {
+    let cli = env.cli.ok_or_else(|| err(ErrorCode::ModelUnavailable, "Claude Code non è stato trovato su questo computer."))?;
+    cli.plugin_at(cmd, target, env.timeout).map_err(|e| err(ErrorCode::ModelFailed, e.message))
+}
+
+/// Stato attuale di Claude Code rispetto al plugin e al marketplace di Plutonio.
+struct Current {
+    runtime: String,
+    marketplace_known: bool,
+    installed_enabled: Option<bool>,
+    user_settings: Option<Value>,
+    local_settings: Option<Value>,
+}
+
+fn current(env: &Env, plugin: &str, scope: Scope, project: Option<&Path>) -> Result<Current> {
+    let cli = env.cli.ok_or_else(|| err(ErrorCode::ModelUnavailable, "Claude Code non è stato trovato su questo computer."))?;
+    let runtime = cli.version().ok_or_else(|| err(ErrorCode::ModelUnavailable, "Claude Code non risponde."))?;
+    if let Some(why) = env.managed.blocks(Some(&format!("{plugin}@{MARKETPLACE}"))) {
+        return Err(err(ErrorCode::DecisionBlocked, why).with_details(json!({"adapter_code": "BLOCKED_BY_MANAGED_POLICY"})));
+    }
+    let user_settings = readable(read_json(&user_settings_path(env)?), "Il file delle impostazioni di Claude Code")?;
+    let local_settings = match project {
+        Some(p) => readable(read_json(&p.join(".claude/settings.local.json")), "Il file delle impostazioni del progetto")?,
+        None => None,
+    };
+    let base = CliTarget { config_dir: env.target.config_dir.clone(), cwd: None };
+    let mk = run(env, &PluginCommand::MarketplaceList, &base)?;
+    let known: Value = serde_json::from_str(mk.stdout.trim()).unwrap_or(json!([]));
+    let marketplace_known = known.as_array().into_iter().flatten().any(|m| m["name"] == MARKETPLACE);
+    let list = run(env, &PluginCommand::List, &target_for(env, scope, project))?;
+    let listed = environment::parse_list(&list.stdout).ok_or_else(|| err(ErrorCode::ModelFailed, "Claude Code non ha restituito l'elenco dei plugin."))?;
+    let id = format!("{plugin}@{MARKETPLACE}");
+    let project_real = project.and_then(|p| p.canonicalize().ok());
+    let installed_enabled = listed
+        .iter()
+        .find(|p| p.id == id && p.scope == scope.as_str() && (scope == Scope::User || p.project_path.as_deref().map(PathBuf::from).and_then(|x| x.canonicalize().ok()) == project_real))
+        .map(|p| p.enabled);
+    Ok(Current { runtime, marketplace_known, installed_enabled, user_settings, local_settings })
+}
+
+/// Esito di [`prepare_install`].
+#[derive(Debug, Clone)]
+pub struct Prepared {
+    pub installation_id: String,
+    pub plan: Value,
+    pub preview: Value,
+}
+
+fn plan_input(store: &Store, env: &Env, pkg: &Package, scope: Scope, project_id: Option<&str>, id: &str) -> Result<(PlanInput, Option<PathBuf>)> {
+    let (_, license_unknown, limits) = check_installable(store, &pkg.version_id, id)?;
+    let (project_name, project_path) = match project_id {
+        Some(p) => {
+            let (n, path) = project_dir(store, p)?;
+            (Some(n), Some(path))
+        }
+        None => (None, None),
+    };
+    let cur = current(env, &pkg.plugin_name, scope, project_path.as_deref())?;
+    let now = now_utc(store.conn())?;
+    let expires: String = store
+        .conn()
+        .query_row("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now', ?1)", [format!("+{PLAN_VALIDITY_MINUTES} minutes")], |r| r.get(0))
+        .map_err(st)?;
+    let input = PlanInput {
+        id: id.into(),
+        action: Action::Install,
+        target_kind: "generated_package",
+        version_id: pkg.version_id.clone(),
+        package_id: Some(pkg.id.clone()),
+        plugin_name: pkg.plugin_name.clone(),
+        plugin_version: pkg.plugin_version.clone(),
+        previous_version: None,
+        what_it_does: pkg.description.clone(),
+        scope,
+        project_id: project_id.map(str::to_string),
+        project_name,
+        runtime_version: cur.runtime,
+        config_dir_source: env.config.as_ref().map(|c| c.source).unwrap_or("default"),
+        marketplace_path: marketplace_dir(store).display().to_string(),
+        user_settings: cur.user_settings,
+        local_settings: cur.local_settings,
+        marketplace_known: cur.marketplace_known,
+        installed_enabled: cur.installed_enabled,
+        files: pkg.files.iter().map(|(p, h)| (format!("plugins/{}/{p}", pkg.plugin_name), h.clone())).collect(),
+        parts: pkg.parts.clone(),
+        permissions: permissions_of(&pkg.root, &pkg.parts),
+        previous_permissions: None,
+        license_unknown,
+        user_limits: limits,
+        manually_changed: vec![],
+        created_at: now,
+        expires_at: expires,
+    };
+    Ok((input, project_path))
+}
+
+/// Permessi dichiarati dal pacchetto: strumenti degli agent e host di rete del manifest.
+pub fn permissions_of(root: &Path, parts: &[Part]) -> Vec<Permission> {
+    let mut out = vec![];
+    for p in parts.iter().filter(|p| p.kind == "agent") {
+        let text = std::fs::read_to_string(root.join("agents").join(format!("{}.md", p.name))).unwrap_or_default();
+        if let Some(line) = text.lines().find(|l| l.trim_start().starts_with("tools:")) {
+            let tools = line.trim_start().trim_start_matches("tools:").trim().trim_matches('"').to_string();
+            let write = ["Write", "Edit", "Bash", "NotebookEdit"].iter().any(|t| tools.contains(t));
+            out.push(Permission {
+                action: if write { "write".into() } else { "read".into() },
+                scope: format!("agent {}: {tools}", p.name),
+                reason: "strumenti che l'agent può usare in Claude Code".into(),
+            });
+        }
+    }
+    if let Some(hosts) = read_json(&root.join(".claude-plugin/plugin.json")).value().and_then(|m| m["network"]["hosts"].as_array().cloned()) {
+        for h in hosts.iter().filter_map(Value::as_str) {
+            out.push(Permission { action: "network".into(), scope: h.into(), reason: "host dichiarato nel manifest (network)".into() });
+        }
+    }
+    out
+}
+
+/// Prepara l'installazione di un pacchetto generato: controlli, piano e anteprima. Non modifica nulla.
+pub fn prepare_install(store: &mut Store, env: &Env, package_id: &str, scope: Scope, project_id: Option<&str>) -> Result<Prepared> {
+    let pkg = load_package(store, package_id)?;
+    let id = ulid::Ulid::generate().to_string();
+    let (input, _) = plan_input(store, env, &pkg, scope, project_id, &id)?;
+    let (plan, preview) = plan::build(&input).map_err(|e| err(ErrorCode::ValidationFailed, e.message).with_details(json!({"adapter_code": e.code})))?;
+    let needs = preview["confirmation"]["needed"] == true;
+    let tx = store.conn_mut().transaction().map_err(st)?;
+    tx.execute(
+        "INSERT INTO install_plan (id, action, target_kind, version_id, package_id, plugin_name, plugin_version, scope, project_id,
+           plan_json, preview_json, plan_hash, needs_confirmation, created_at, expires_at)
+         VALUES (?1,'install','generated_package',?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
+        params![id, pkg.version_id, pkg.id, pkg.plugin_name, pkg.plugin_version, scope.as_str(), project_id, plan.to_string(), preview.to_string(),
+            plan["plan_hash"].as_str(), needs as i64, plan["created_at"].as_str(), plan["expires_at"].as_str()],
+    )
+    .map_err(st)?;
+    let inst_id = ulid::Ulid::generate().to_string();
+    tx.execute("INSERT INTO installation (id, plan_id, action, started_at) VALUES (?1, ?2, 'install', ?3)", params![inst_id, id, plan["created_at"].as_str()]).map_err(st)?;
+    tx.execute("UPDATE installation SET state = 'awaiting_approval' WHERE id = ?1", [&inst_id]).map_err(st)?;
+    tx.commit().map_err(st)?;
+    audit(store, Actor::Plutonio, "install.planned", &inst_id, AuditOutcome::Ok, json!({"plan_hash": plan["plan_hash"], "plugin": pkg.plugin_name, "scope": scope.as_str(), "needs_confirmation": needs}))?;
+    Ok(Prepared { installation_id: inst_id, plan, preview })
+}
+
+/// L'utente conferma il piano che ha visto (o preme «Installa» quando la conferma non serve).
+/// L'approvazione è legata all'impronta, vale una volta e scade con il piano.
+pub fn approve(store: &mut Store, installation_id: &str, seen_plan_hash: &str) -> Result<String> {
+    let (plan_id, hash, expires, state, approval): (String, String, String, String, Option<String>) = store
+        .conn()
+        .query_row(
+            "SELECT p.id, p.plan_hash, p.expires_at, i.state, i.approval_id FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE i.id = ?1",
+            [installation_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )
+        .optional()
+        .map_err(st)?
+        .ok_or_else(|| err(ErrorCode::NotFound, "Installazione non trovata."))?;
+    if approval.is_some() || state != "awaiting_approval" {
+        return Err(err(ErrorCode::Conflict, "Questa installazione è già stata confermata o non aspetta conferme."));
+    }
+    if hash != seen_plan_hash {
+        audit(store, Actor::User, "install.approval", installation_id, AuditOutcome::Denied, json!({"reason": "PLAN_HASH_MISMATCH"}))?;
+        return Err(err(ErrorCode::ApprovalMismatch, "Il piano è cambiato da quando l'hai visto: rivedi l'anteprima.").with_details(json!({"adapter_code": "PLAN_HASH_MISMATCH"})));
+    }
+    let now = now_utc(store.conn())?;
+    if now > expires {
+        return Err(err(ErrorCode::ApprovalMismatch, "L'anteprima è scaduta: preparane una nuova.").with_details(json!({"adapter_code": "PLAN_HASH_MISMATCH"})));
+    }
+    let id = ulid::Ulid::generate().to_string();
+    let tx = store.conn_mut().transaction().map_err(st)?;
+    tx.execute(
+        "INSERT INTO approval (id, subject_type, subject_id, plan_hash, decision, decided_by, decided_at, expires_at)
+         VALUES (?1, 'install_plan', ?2, ?3, 'approved', 'user', ?4, ?5)",
+        params![id, plan_id, hash, now, expires],
+    )
+    .map_err(st)?;
+    tx.execute("UPDATE installation SET approval_id = ?1 WHERE id = ?2", params![id, installation_id]).map_err(st)?;
+    tx.commit().map_err(st)?;
+    audit(store, Actor::User, "install.approval", installation_id, AuditOutcome::Ok, json!({"approval_id": id, "plan_hash": hash}))?;
+    Ok(id)
+}
+
+fn set_state(store: &Store, id: &str, state: &str) -> Result<()> {
+    store.conn().execute("UPDATE installation SET state = ?1 WHERE id = ?2", params![state, id]).map_err(|e| {
+        err(ErrorCode::InvalidTransition, format!("Passaggio di stato non ammesso verso «{state}»: {e}"))
+    })?;
+    Ok(())
+}
+
+fn step(store: &Store, id: &str, seq: i64, kind: &str, status: &str, out: Option<&CliOutput>) -> Result<()> {
+    let masker = store.masker();
+    let result = out.map(|o| {
+        json_line(o).map(|v| masker.mask_value(&v).to_string()).unwrap_or_else(|| masker.mask_text(o.stdout.trim().lines().next().unwrap_or("")))
+    });
+    let now = now_utc(store.conn())?;
+    store
+        .conn()
+        .execute(
+            "INSERT INTO installation_step (installation_id, seq, kind, status, exit_code, result_json, started_at, finished_at)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?7)
+             ON CONFLICT(installation_id, seq) DO UPDATE SET status = excluded.status, exit_code = COALESCE(excluded.exit_code, exit_code),
+               result_json = COALESCE(excluded.result_json, result_json), finished_at = excluded.finished_at",
+            params![id, seq, kind, status, out.and_then(|o| o.code), result, now],
+        )
+        .map_err(st)?;
+    Ok(())
+}
+
+/// Copia di sicurezza di un file di impostazioni, verificata rileggendola.
+struct Backup {
+    kind: &'static str,
+    path: PathBuf,
+    before: Option<Vec<u8>>,
+    before_value: Option<Value>,
+}
+
+fn backup_file(store: &Store, plan_id: &str, kind: &'static str, path: &Path) -> Result<Backup> {
+    let id = ulid::Ulid::generate().to_string();
+    let now = now_utc(store.conn())?;
+    let (before, value) = match read_json(path) {
+        FileState::Absent => (None, None),
+        FileState::Json { bytes, value, .. } => (Some(bytes), Some(value)),
+        FileState::Unreadable { reason } => return Err(err(ErrorCode::BackupFailed, format!("Copia di sicurezza impossibile: {reason}"))),
+    };
+    match &before {
+        None => {
+            store.conn().execute(
+                "INSERT INTO settings_backup (id, plan_id, file_kind, existed, verified, created_at) VALUES (?1,?2,?3,0,1,?4)",
+                params![id, plan_id, kind, now],
+            ).map_err(st)?;
+        }
+        Some(bytes) => {
+            let rel = format!("{BACKUP_DIR}/{plan_id}/{kind}.json");
+            let dest = store.data_dir().join(&rel);
+            std::fs::create_dir_all(dest.parent().unwrap()).map_err(AppError::io)?;
+            std::fs::write(&dest, bytes).map_err(|e| err(ErrorCode::BackupFailed, e.to_string()))?;
+            let again = std::fs::read(&dest).map_err(|e| err(ErrorCode::BackupFailed, e.to_string()))?;
+            if &again != bytes {
+                return Err(err(ErrorCode::BackupUnverified, "La copia di sicurezza non coincide con l'originale."));
+            }
+            store.conn().execute(
+                "INSERT INTO settings_backup (id, plan_id, file_kind, existed, sha256, blob_path, verified, created_at) VALUES (?1,?2,?3,1,?4,?5,1,?6)",
+                params![id, plan_id, kind, sha256_hex(bytes), rel, now],
+            ).map_err(st)?;
+        }
+    }
+    Ok(Backup { kind, path: path.to_path_buf(), before, before_value: value })
+}
+
+fn copy_tree(from: &Path, to: &Path, files: &[(String, String)]) -> std::result::Result<(), String> {
+    for (rel, want) in files {
+        let src = from.join(rel);
+        let bytes = std::fs::read(&src).map_err(|e| format!("{rel}: {e}"))?;
+        if &sha256_hex(&bytes) != want {
+            return Err(format!("{rel} è cambiato dopo la verifica"));
+        }
+        let dst = to.join(rel);
+        std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&dst).map_err(|e| format!("{rel}: {e}"))?;
+        std::io::Write::write_all(&mut f, &bytes).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Indice del marketplace di Plutonio: un plugin per ogni cartella in `plugins/`.
+pub fn write_marketplace_index(mk: &Path) -> std::io::Result<()> {
+    let mut plugins = vec![];
+    if let Ok(rd) = std::fs::read_dir(mk.join("plugins")) {
+        let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.join(".claude-plugin/plugin.json").is_file()).collect();
+        dirs.sort();
+        for d in dirs {
+            let m = read_json(&d.join(".claude-plugin/plugin.json"));
+            let Some(m) = m.value() else { continue };
+            let Some(name) = m["name"].as_str() else { continue };
+            let desc = m["description"].as_str().unwrap_or("Plugin creato con Plutonio");
+            plugins.push(json!({"name": name, "source": format!("./plugins/{name}"), "description": desc}));
+        }
+    }
+    std::fs::create_dir_all(mk.join(".claude-plugin"))?;
+    let manifest = json!({
+        "name": MARKETPLACE,
+        "description": "Elenco locale dei plugin installati da Plutonio. Gestito da Plutonio: non modificare a mano.",
+        "owner": {"name": "Plutonio"},
+        "plugins": plugins,
+    });
+    std::fs::write(mk.join(".claude-plugin/marketplace.json"), serde_json::to_vec_pretty(&manifest)?)
+}
+
+fn remove_owned(dir: &Path, files: &[(String, String)]) -> Vec<String> {
+    let mut kept = vec![];
+    for (rel, want) in files {
+        let p = dir.join(rel);
+        match std::fs::read(&p) {
+            Ok(b) if &sha256_hex(&b) == want => {
+                let _ = std::fs::remove_file(&p);
+            }
+            Ok(_) => kept.push(format!("{rel} (modificato, lasciato)")),
+            Err(_) => {}
+        }
+    }
+    // Cartelle rimaste vuote, dalla più profonda, fino alla cartella del plugin compresa.
+    let mut dirs: Vec<PathBuf> = files.iter().filter_map(|(r, _)| dir.join(r).parent().map(Path::to_path_buf)).collect();
+    dirs.sort_by_key(|d| std::cmp::Reverse(d.components().count()));
+    for d in dirs {
+        let mut cur = d.as_path();
+        while cur.starts_with(dir) {
+            if std::fs::remove_dir(cur).is_err() || cur == dir {
+                break;
+            }
+            cur = match cur.parent() {
+                Some(p) => p,
+                None => break,
+            };
+        }
+    }
+    kept
+}
+
+/// Riga `--json` della risposta di Claude Code (la prima riga di stdout che è un oggetto JSON).
+fn json_line(out: &CliOutput) -> Option<Value> {
+    out.stdout.lines().find_map(|l| serde_json::from_str::<Value>(l.trim()).ok().filter(Value::is_object))
+}
+
+fn ok_json(out: &CliOutput) -> bool {
+    out.code == Some(0) && !out.timed_out && json_line(out).is_some_and(|v| v["outcome"] == "ok")
+}
+
+/// Un contrario è riuscito anche se trova la cosa già tolta («not_installed»).
+fn undone(out: &CliOutput) -> bool {
+    ok_json(out) || (!out.timed_out && json_line(out).is_some_and(|v| v["failureCode"] == "not_installed"))
+}
+
+/// id, piano, impronta, pacchetto, ambito, progetto, approvazione, stato.
+type PlanRow = (String, String, String, Option<String>, String, Option<String>, Option<String>, String);
+
+/// Esegue un'installazione approvata. Restituisce lo stato finale e i dettagli.
+pub fn execute(store: &mut Store, env: &Env, installation_id: &str) -> Result<Value> {
+    let (plan_id, plan_json, hash, package_id, scope, project_id, approval, state): PlanRow = store
+        .conn()
+        .query_row(
+            "SELECT p.id, p.plan_json, p.plan_hash, p.package_id, p.scope, p.project_id, i.approval_id, i.state
+             FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE i.id = ?1",
+            [installation_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)),
+        )
+        .optional()
+        .map_err(st)?
+        .ok_or_else(|| err(ErrorCode::NotFound, "Installazione non trovata."))?;
+    if state != "awaiting_approval" {
+        return Err(err(ErrorCode::Conflict, "Questa installazione non è in attesa."));
+    }
+    if approval.is_none() {
+        return Err(err(ErrorCode::ApprovalRequired, "Serve la tua conferma."));
+    }
+    let scope = scope_of(&scope);
+    let pkg = load_package(store, package_id.as_deref().unwrap_or(""))?;
+    let plan: Value = serde_json::from_str(&plan_json).map_err(|e| err(ErrorCode::Internal, e.to_string()))?;
+
+    // Il mondo è ancora quello del piano? Si ricalcola il piano e si confronta l'impronta.
+    let fail = |store: &mut Store, code: &str, msg: String| -> Result<Value> {
+        let e = json!({"code": code, "message": msg});
+        store.conn().execute("UPDATE installation SET state = 'failed', error_json = ?1, finished_at = ?2 WHERE id = ?3",
+            params![e.to_string(), now_utc(store.conn())?, installation_id]).map_err(st)?;
+        audit(store, Actor::Plutonio, "install.failed", installation_id, AuditOutcome::Failed, e.clone())?;
+        Ok(json!({"state": "failed", "error": e}))
+    };
+    let recomputed = plan_input(store, env, &pkg, scope, project_id.as_deref(), &plan_id).and_then(|(input, _)| {
+        plan::build(&input).map_err(|e| err(ErrorCode::ValidationFailed, e.message))
+    });
+    match recomputed {
+        Ok((p, _)) if p["plan_hash"] == hash.as_str() => {}
+        Ok(_) => return fail(store, "PLAN_HASH_MISMATCH", "Qualcosa è cambiato dopo la tua conferma (impostazioni di Claude Code o pacchetto): serve una nuova anteprima.".into()),
+        Err(e) => return fail(store, "VALIDATION_FAILED", e.message),
+    }
+    let project_path = match &project_id {
+        Some(p) => Some(project_dir(store, p)?.1),
+        None => None,
+    };
+
+    // Copia di sicurezza.
+    set_state(store, installation_id, "staging")?;
+    let mut backups = vec![backup_file(store, &plan_id, "user_settings", &user_settings_path(env)?)?];
+    if let Some(p) = &project_path {
+        backups.push(backup_file(store, &plan_id, "project_local_settings", &p.join(".claude/settings.local.json"))?);
+    }
+    store.conn().execute("UPDATE installation SET backup_verified = 1 WHERE id = ?1", [installation_id]).map_err(st)?;
+
+    // Preparazione e verifica nel profilo separato.
+    let staging = store.data_dir().join(STAGING_DIR).join(installation_id);
+    let staged = staging.join(&pkg.plugin_name);
+    if let Err(e) = copy_tree(&pkg.root, &staged, &pkg.files) {
+        let _ = std::fs::remove_dir_all(&staging);
+        return fail_after(store, installation_id, "VALIDATION_FAILED", e, vec![]);
+    }
+    set_state(store, installation_id, "validating")?;
+    let work = staging.join("work");
+    let v = validate(env.cli, &staged, &work, env.timeout);
+    let t = trial_install(env.cli, &staged, &pkg.plugin_name, &pkg.description, &work, env.timeout);
+    let _ = std::fs::remove_dir_all(&staging);
+    if v["status"] != "ok" || t["status"] != "ok" {
+        let mut r = fail_after(store, installation_id, "VALIDATION_FAILED", "Il controllo ufficiale o la prova nel profilo separato non sono riusciti.".into(), vec![])?;
+        r["validation"] = json!({"validate": v, "trial_install": t});
+        return Ok(r);
+    }
+
+    // Applicazione passo per passo.
+    set_state(store, installation_id, "applying")?;
+    store.conn().execute("UPDATE approval SET consumed_at = ?1 WHERE id = ?2", params![now_utc(store.conn())?, approval]).map_err(st)?;
+    let mk = marketplace_dir(store);
+    let plugin_dir = mk.join("plugins").join(&pkg.plugin_name);
+    let owned: Vec<(String, String)> = pkg.files.clone();
+    let index_before = std::fs::read(mk.join(".claude-plugin/marketplace.json")).ok();
+    let base = CliTarget { config_dir: env.target.config_dir.clone(), cwd: None };
+    let scoped = target_for(env, scope, project_path.as_deref());
+    let mut done: Vec<(i64, String)> = vec![];
+    let mut failure: Option<String> = None;
+    for o in plan["operations"].as_array().cloned().unwrap_or_default() {
+        let seq = o["seq"].as_i64().unwrap_or(0);
+        let kind = o["kind"].as_str().unwrap_or("").to_string();
+        step(store, installation_id, seq, &kind, "pending", None)?;
+        if env.fail_at == Some(kind.as_str()) {
+            step(store, installation_id, seq, &kind, "failed", None)?;
+            failure = Some(format!("errore simulato al passo {kind}"));
+            break;
+        }
+        let res: std::result::Result<Option<CliOutput>, String> = match kind.as_str() {
+            "write_marketplace_files" => {
+                if plugin_dir.exists() {
+                    Err("nel marketplace di Plutonio esiste già una cartella con questo nome".into())
+                } else {
+                    copy_tree(&pkg.root, &plugin_dir, &owned).map(|_| None)
+                }
+            }
+            "update_marketplace_index" => write_marketplace_index(&mk).map(|_| None).map_err(|e| e.to_string()),
+            "marketplace_add" => run(env, &PluginCommand::MarketplaceAddUser(mk.clone()), &base).map(Some).map_err(|e| e.message),
+            "plugin_install" => run(env, &PluginCommand::InstallScoped { plugin: pkg.plugin_name.clone(), marketplace: MARKETPLACE.into(), scope }, &scoped).map(Some).map_err(|e| e.message),
+            other => Err(format!("operazione non prevista: {other}")),
+        };
+        match res {
+            Ok(Some(out)) if !ok_json(&out) => {
+                step(store, installation_id, seq, &kind, "failed", Some(&out))?;
+                // Il comando è fallito ma potrebbe aver lasciato qualcosa: tentativo prudente di annullarlo.
+                // Che cosa resta davvero lo dice poi il confronto con la copia di sicurezza.
+                let undo = match kind.as_str() {
+                    "plugin_install" => Some((PluginCommand::Uninstall { plugin: pkg.plugin_name.clone(), marketplace: MARKETPLACE.into(), scope }, scoped.clone())),
+                    "marketplace_add" => Some((PluginCommand::MarketplaceRemove(MARKETPLACE.into()), base.clone())),
+                    _ => None,
+                };
+                if let Some((cmd, t)) = undo {
+                    let _ = run(env, &cmd, &t);
+                }
+                failure = Some(format!("{kind}: Claude Code ha risposto con un errore"));
+                break;
+            }
+            Ok(out) => {
+                step(store, installation_id, seq, &kind, "ok", out.as_ref())?;
+                if kind == "write_marketplace_files" {
+                    let now = now_utc(store.conn())?;
+                    for (rel, h) in &owned {
+                        let size = std::fs::metadata(plugin_dir.join(rel)).map(|m| m.len()).unwrap_or(0) as i64;
+                        store.conn().execute(
+                            "INSERT INTO owned_file (installation_id, path, operation, sha256_after, size, recorded_at) VALUES (?1,?2,'created',?3,?4,?5)",
+                            params![installation_id, format!("plugins/{}/{rel}", pkg.plugin_name), h, size, now],
+                        ).map_err(st)?;
+                    }
+                }
+                if kind == "marketplace_add" {
+                    let now = now_utc(store.conn())?;
+                    for (k, v) in [("added_by_plutonio", "1".to_string()), ("added_at", now.clone()), ("path", mk.display().to_string())] {
+                        store.conn().execute("INSERT INTO marketplace_state (key, value, updated_at) VALUES (?1,?2,?3) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", params![k, v, now]).map_err(st)?;
+                    }
+                }
+                done.push((seq, kind));
+            }
+            Err(e) => {
+                step(store, installation_id, seq, &kind, "failed", None)?;
+                if kind == "write_marketplace_files" && !e.contains("esiste già") {
+                    remove_owned(&plugin_dir, &owned);
+                }
+                failure = Some(format!("{kind}: {e}"));
+                break;
+            }
+        }
+    }
+
+    if failure.is_none() {
+        set_state(store, installation_id, "health_check")?;
+        let comps: Vec<String> = pkg.parts.iter().map(|p| p.name.clone()).collect();
+        let want = Expected { plugin: &pkg.plugin_name, version: &pkg.plugin_version, scope, project_dir: project_path.as_deref(), enabled: true, components: &comps, plugin_dir: &plugin_dir, files: &owned };
+        let h = if env.fail_at == Some("health_check") {
+            json!({"status": "failed", "data": {"checks": [{"name": "listed", "ok": false, "detail": "errore simulato"}]}})
+        } else {
+            environment::health_check(env.cli, &scoped, &want, env.timeout)
+        };
+        let health = json!({"status": h["status"], "checks": h["data"]["checks"], "checked_at": now_utc(store.conn())?});
+        store.conn().execute("UPDATE installation SET health_json = ?1, health_status = ?2 WHERE id = ?3",
+            params![health.to_string(), h["status"].as_str(), installation_id]).map_err(st)?;
+        if h["status"] == "ok" {
+            set_state(store, installation_id, "installed")?;
+            store.conn().execute("UPDATE installation SET finished_at = ?1 WHERE id = ?2", params![now_utc(store.conn())?, installation_id]).map_err(st)?;
+            audit(store, Actor::Plutonio, "install.installed", installation_id, AuditOutcome::Ok, json!({"plugin": pkg.plugin_name, "scope": scope.as_str(), "plan_hash": hash}))?;
+            return Ok(json!({"state": "installed", "health": health, "reload_hint": "Le sessioni di Claude Code già aperte vedono il plugin dopo /reload-plugins o un riavvio."}));
+        }
+        failure = Some("il controllo dopo l'installazione non è riuscito".into());
+    }
+
+    // Ritorno indietro: contrari in ordine inverso.
+    let reason = failure.unwrap_or_default();
+    store.conn().execute("UPDATE installation SET state = 'failed', error_json = ?1 WHERE id = ?2",
+        params![json!({"code": "APPLY_FAILED", "message": reason}).to_string(), installation_id]).map_err(st)?;
+    set_state(store, installation_id, "rollback_pending")?;
+    let mut remaining: Vec<String> = vec![];
+    for (seq, kind) in done.iter().rev() {
+        let res: std::result::Result<(), String> = match kind.as_str() {
+            "plugin_install" => run(env, &PluginCommand::Uninstall { plugin: pkg.plugin_name.clone(), marketplace: MARKETPLACE.into(), scope }, &scoped)
+                .map_err(|e| e.message)
+                .and_then(|o| if undone(&o) { Ok(()) } else { Err("disinstallazione non riuscita".into()) }),
+            "marketplace_add" => run(env, &PluginCommand::MarketplaceRemove(MARKETPLACE.into()), &base)
+                .map_err(|e| e.message)
+                .and_then(|o| if ok_json(&o) { Ok(()) } else { Err("rimozione dell'elenco non riuscita".into()) })
+                .map(|_| {
+                    let _ = store.conn().execute("DELETE FROM marketplace_state", []);
+                }),
+            "update_marketplace_index" => match &index_before {
+                Some(b) => std::fs::write(mk.join(".claude-plugin/marketplace.json"), b).map_err(|e| e.to_string()),
+                None => std::fs::remove_file(mk.join(".claude-plugin/marketplace.json")).map_err(|e| e.to_string()),
+            },
+            "write_marketplace_files" => {
+                let kept = remove_owned(&plugin_dir, &owned);
+                if kept.is_empty() { Ok(()) } else { Err(format!("file lasciati: {kept:?}")) }
+            }
+            _ => Ok(()),
+        };
+        match res {
+            Ok(()) => step(store, installation_id, *seq, kind, "compensated", None)?,
+            Err(e) => {
+                step(store, installation_id, *seq, kind, "compensation_failed", None)?;
+                remaining.push(format!("Non è stato possibile annullare «{kind}»: {e}"));
+            }
+        }
+    }
+    // Confronto sul contenuto con le copie di sicurezza.
+    for b in &backups {
+        let now_state = read_json(&b.path);
+        let equivalent = settings_equivalent(b.before_value.as_ref(), now_state.value());
+        if equivalent {
+            // File creato da Claude Code e rimasto con il solo oggetto vuoto: torna com'era (assente).
+            if b.before.is_none() && b.kind == "project_local_settings" && now_state.value() == Some(&json!({"enabledPlugins": {}})) {
+                let _ = std::fs::remove_file(&b.path);
+            }
+            continue;
+        }
+        remaining.push(format!(
+            "Il file {} è diverso da com'era prima dell'operazione: è stato cambiato da qualcun altro nel frattempo, quindi Plutonio non lo sovrascrive. La copia di sicurezza è nei dati di Plutonio ({BACKUP_DIR}/{plan_id}).",
+            b.path.display()
+        ));
+    }
+    let (final_state, code) = if remaining.is_empty() { ("rolled_back", "APPLY_FAILED") } else { ("recovery_required", "ROLLBACK_INCOMPLETE") };
+    let e = json!({"code": code, "message": reason});
+    store.conn().execute(
+        "UPDATE installation SET state = ?1, error_json = ?2, remaining_json = ?3, finished_at = ?4 WHERE id = ?5",
+        params![final_state, e.to_string(), if remaining.is_empty() { None } else { Some(json!(remaining).to_string()) }, now_utc(store.conn())?, installation_id],
+    ).map_err(st)?;
+    audit(store, Actor::Plutonio, &format!("install.{final_state}"), installation_id, AuditOutcome::Failed, json!({"reason": reason, "remaining": remaining}))?;
+    Ok(json!({"state": final_state, "error": e, "remaining": remaining}))
+}
+
+fn fail_after(store: &mut Store, id: &str, code: &str, msg: String, remaining: Vec<String>) -> Result<Value> {
+    let e = json!({"code": code, "message": msg});
+    let cur: String = store.conn().query_row("SELECT state FROM installation WHERE id = ?1", [id], |r| r.get(0)).map_err(st)?;
+    if cur != "failed" {
+        store.conn().execute("UPDATE installation SET state = 'failed', error_json = ?1 WHERE id = ?2", params![e.to_string(), id]).map_err(st)?;
+    }
+    store.conn().execute("UPDATE installation SET error_json = ?1, finished_at = ?2 WHERE id = ?3", params![e.to_string(), now_utc(store.conn())?, id]).map_err(st)?;
+    audit(store, Actor::Plutonio, "install.failed", id, AuditOutcome::Failed, json!({"error": e, "remaining": remaining}))?;
+    Ok(json!({"state": "failed", "error": e}))
+}
+
+/// Stato di un'installazione, per l'interfaccia e le prove (schema `installation`).
+pub fn get(store: &Store, installation_id: &str) -> Result<Value> {
+    let row = store
+        .conn()
+        .query_row(
+            "SELECT i.id, i.plan_id, p.plan_hash, i.action, i.state, i.approval_id, i.backup_verified, i.health_json, i.remaining_json, i.error_json, i.started_at, i.finished_at,
+                    (SELECT id FROM settings_backup b WHERE b.plan_id = p.id ORDER BY created_at LIMIT 1)
+             FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE i.id = ?1",
+            [installation_id],
+            |r| {
+                Ok((
+                    r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?,
+                    r.get::<_, Option<String>>(5)?, r.get::<_, i64>(6)?, r.get::<_, Option<String>>(7)?, r.get::<_, Option<String>>(8)?,
+                    r.get::<_, Option<String>>(9)?, r.get::<_, String>(10)?, r.get::<_, Option<String>>(11)?, r.get::<_, Option<String>>(12)?,
+                ))
+            },
+        )
+        .optional()
+        .map_err(st)?
+        .ok_or_else(|| err(ErrorCode::NotFound, "Installazione non trovata."))?;
+    let mut steps = vec![];
+    let mut s = store.conn().prepare("SELECT seq, kind, status, exit_code FROM installation_step WHERE installation_id = ?1 ORDER BY seq").map_err(st)?;
+    let rows = s.query_map([installation_id], |r| Ok(json!({"seq": r.get::<_, i64>(0)?, "kind": r.get::<_, String>(1)?, "status": r.get::<_, String>(2)?, "exit_code": r.get::<_, Option<i64>>(3)?}))).map_err(st)?;
+    for r in rows {
+        steps.push(r.map_err(st)?);
+    }
+    let mut v = json!({
+        "schema_version": "0.1", "id": row.0, "plan_id": row.1, "plan_hash": row.2, "action": row.3, "state": row.4,
+        "steps": steps, "started_at": row.10,
+    });
+    if let Some(a) = row.5 { v["approval_id"] = json!(a); }
+    if row.6 == 1 { if let Some(b) = row.12 { v["backup_id"] = json!(b); } }
+    if let Some(h) = row.7.and_then(|h| serde_json::from_str::<Value>(&h).ok()) {
+        let checks: Vec<Value> = h["checks"].as_array().cloned().unwrap_or_default().into_iter()
+            .map(|c| json!({"name": c["name"], "ok": c["ok"], "detail": c["detail"].as_str().unwrap_or("")})).collect();
+        v["health"] = json!({"status": h["status"], "checked_at": h["checked_at"], "checks": checks});
+    }
+    if let Some(r) = row.8.and_then(|r| serde_json::from_str::<Value>(&r).ok()) { v["remaining"] = r; }
+    if let Some(e) = row.9.and_then(|e| serde_json::from_str::<Value>(&e).ok()) { v["error"] = json!({"code": e["code"], "message": e["message"]}); }
+    if let Some(f) = row.11 { v["finished_at"] = json!(f); }
+    Ok(v)
+}

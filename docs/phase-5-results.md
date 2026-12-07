@@ -79,3 +79,30 @@ Scoperta con Claude Code 2.1.337 in cloud: `claude plugin details` **non trova i
 P5-01 (T-23) è già garantita nel database dalla migrazione 0005 (tappa 5.0); il rifiuto con errore tipizzato e registro arriva con l'installatore (tappa 5.2).
 
 `cd app && cargo test`: **174/174** (164 + 10). Validatore degli schemi: 138/138 (invariato).
+
+## Tappa 5.2 — installatore: approvazione, copia di sicurezza, applicazione, ritorno indietro
+
+Codice nuovo: crate `app/installer` (`plutonio-installer`). Scostamento dal blueprint (§7 indicava `plutonio-core::install`): l'installatore sta in un crate a parte perché deve avviare `claude` attraverso `plutonio-model`, e il core resta senza processi esterni. Nessuna dipendenza esterna nuova (`docs/dependencies.md` invariato).
+
+- `prepare_install`: controllo T-23 (solo versioni «approvate» o «approvate con limiti», niente parti eseguibili; errore tipizzato `COMPONENT_NOT_APPROVED` / `UNSUPPORTED_COMPONENT_TYPE` e voce nel registro), blocchi dell'organizzazione, lettura delle impostazioni e di `marketplace list` / `plugin list`, piano e anteprima (tappa 5.1), salvataggio del piano immutabile e dell'installazione in `awaiting_approval`. Non cambia nulla.
+- `approve`: approvazione dell'utente legata all'impronta vista, scade con il piano (15 minuti), una volta sola.
+- `execute`: ricalcola il piano e confronta l'impronta (`PLAN_HASH_MISMATCH` se il mondo è cambiato dopo la conferma); copia di sicurezza delle impostazioni toccate (utente e, per l'ambito `local`, `.claude/settings.local.json` del progetto), riletta e confrontata; copia del pacchetto con controllo delle impronte, `claude plugin validate --strict` e prova d'installazione nel profilo separato; poi i passi del piano uno per uno: scrittura dei file in una cartella nuova del marketplace di Plutonio (`<dati>/claude-marketplace`, registrati come file posseduti), indice del marketplace, `marketplace add` (solo la prima volta), `plugin install --scope user|local` (per `local` lanciato dalla cartella del progetto); controllo di salute.
+- In errore: contrari in ordine inverso (`uninstall`, `marketplace remove`, indice di prima, file posseduti tolti solo se ancora con l'impronta registrata). Se un comando di Claude Code fallisce dopo aver già scritto, Plutonio tenta comunque di annullarlo. Poi confronto sul contenuto con la copia di sicurezza: uguale → `rolled_back`; diverso → **nessuna sovrascrittura**, stato `recovery_required` con l'elenco di che cosa resta e dove sta la copia. Un `settings.local.json` creato da Claude Code e rimasto con il solo `{"enabledPlugins": {}}` viene tolto, perché prima non c'era.
+- Plutonio non scrive mai nei file di Claude Code: li cambia solo Claude Code con i suoi comandi.
+
+Formato `--json` verificato in cloud il 2026-12-07 con Claude Code 2.1.337: una riga JSON su stdout con `outcome` `ok` o `failed`, e in errore `failureCode` (per esempio `not_found`, `not_installed`) e uscita 1. Un `uninstall` che trova il plugin già tolto risponde `not_installed`: per il ritorno indietro conta come riuscito. Un plugin senza `author` non passa `validate --strict` (avviso trattato come errore).
+
+| Prova | Esito |
+|---|---|
+| P5-01 componente non approvato → nessun piano, `COMPONENT_NOT_APPROVED`, voce `install.refused` nel registro, nessun comando avviato; il database rifiuta comunque il piano | ok |
+| P5-03 conferma senza impronta giusta rifiutata; seconda conferma rifiutata; senza conferma non parte; dopo la conferma il marketplace risulta aggiunto da altri → `PLAN_HASH_MISMATCH`, nessun comando che cambia qualcosa | ok |
+| P5-04 (Claude Code finto) quattro passi, 3 file posseduti, indice del marketplace, impostazioni con il plugin attivo, approvazione consumata, copia di sicurezza verificata, voce `install.installed` | ok |
+| P5-05 errore simulato a ogni passo (file, indice, `marketplace add`, `install`, controllo finale) → `rolled_back`, impostazioni equivalenti alla copia (altre chiavi conservate), marketplace di Plutonio vuoto, niente installato | ok (5/5) |
+| P5-05 `install` che fallisce dopo aver scritto → annullato, `rolled_back` | ok |
+| P5-06 impostazioni cambiate da altri durante l'operazione → `recovery_required`, il cambiamento altrui resta, copia di sicurezza identica all'originale | ok |
+| P5-10 (Claude Code finto) ambito `local`: cambia solo `settings.local.json`, `settings.json` del progetto identico byte per byte, impostazioni dell'utente senza il plugin; in errore il file locale torna assente | ok |
+| **Claude Code vero 2.1.337**, profili separati: P5-04 installazione in ambito user con controllo di salute tutto ok; P5-05 errore al controllo finale → disinstallato e marketplace tolto, impostazioni equivalenti a quelle di prima; P5-10 ambito `local` con `settings.json` del progetto invariato | ok |
+
+Tutti i risultati di `get` rispettano lo schema `installation`; piano e anteprima gli schemi `install-plan` e `install-preview`.
+
+`cd app && cargo test`: **182/182** (174 + 8), con Claude Code 2.1.337 nel PATH.
