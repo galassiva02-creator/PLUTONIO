@@ -25,21 +25,23 @@
 - Comandi `claude plugin` provati in profilo isolato: 21 passaggi su 21.
 - Risultati in `docs/prototype-results.md`.
 
+## Completato su Windows (7 dicembre 2026, computer di Valerio)
+- Consenso scritto di Valerio; installati Visual Studio Build Tools 2022 (17.14.45) e Rust 1.100.1. Nessun riavvio.
+- Confronto Tauri/Electron misurato: Tauri confermato (ADR-003). Numeri in `docs/prototype-results.md` §5.
+- Comandi `claude plugin` in Git Bash su Windows: 21 passaggi su 21 (ADR-005 confermato anche su Windows).
+- Il push dal PC è stato fermato dal controllo dei permessi di Claude Code; l'ha eseguito Valerio a mano (commit e728758).
+
 ## In corso
-- Confronto Tauri/Electron: in attesa di sapere dove eseguirlo (serve Windows).
+- Nessuna attività in corso.
 
 ## Bloccato in attesa di Valerio
-| Che cosa | Decisione | Perché blocca |
-|---|---|---|
-| Dove eseguire le prove su Windows | — | Il confronto Tauri/Electron e la verifica dell'adapter su Windows non si possono fare in cloud Linux |
-
-Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4).
+Nulla di bloccante. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4).
 
 ## Non fatto, e perché
-- **Prototipo Tauri/Electron non eseguito:** richiede Windows.
 - **Casi di accettazione:** T-01 e T-13 sono stati anticipati in forma ridotta dal prototipo; gli altri restano "non eseguiti" perché l'app non esiste.
-- **Comandi `claude plugin` non provati su Windows**, né con ambiti `project` e `local`.
-- **Nessun accesso al computer di Valerio** oltre al dato "Windows a 64 bit" fornito dal collegamento.
+- **Comandi `claude plugin`** non provati con ambiti `project` e `local`, né chiamati da PowerShell.
+- **Windows Sandbox e WSL** non attivi sul PC (Windows 11 Pro: la Sandbox è attivabile, con consenso).
+- **Dati delle app di prova** rimasti sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Eseguire su Windows il confronto Tauri/Electron e la verifica dell'adapter, dove Valerio indica. Poi aggiornare ADR-003 e scrivere il blueprint della Fase 1 per l'approvazione.
+Leggere le pagine rimanenti della documentazione di Claude Code, poi scrivere il blueprint della Fase 1 e sottoporlo a Valerio. Nessun codice dell'app prima della sua approvazione.

@@ -83,7 +83,7 @@ Vedi `architecture/security-model.md` §12. In sintesi: 6 dei 14 repository hann
 Sono ottimi casi di prova reali per i test T-04 (duplicato) e T-05 (conflitto).
 
 ### 2.9 Ambiente di Valerio
-Il computer collegato risulta Windows a 64 bit (dato fornito dal collegamento del dispositivo). Non è stato letto altro: nessuna cartella, nessuna configurazione di Claude Code. L'edizione di Windows (Home o Pro) non è nota e conta per la sandbox.
+Inventario in sola lettura del 7 dicembre 2026: Windows 11 Pro 26H2 x64, i7-13700K, 32 GB RAM; git 2.56, Node 26, npm 11, Python 3.15, Claude Code 2.1.332, WebView2 158, Git Bash, PowerShell 5.1. Essendo Pro, Windows Sandbox è attivabile (non attiva, come WSL). Dal 7 dicembre 2026 sono installati anche Visual Studio Build Tools 2022 e Rust 1.100.1, con il consenso di Valerio. La configurazione reale di Claude Code non è stata letta né modificata.
 
 ### 2.10 Integrazioni ambigue
 - **Hostinger:** esiste un server MCP documentato da Hostinger stesso (vedi `memory/decisions.md`, nota D-06). Non provato.

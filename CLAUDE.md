@@ -42,7 +42,7 @@ Installare software o modificare il sistema · eseguire codice di terzi fuori da
 - Un requisito nuovo entra prima in `docs/requirements-matrix.md`, con test.
 
 ## Comandi verificati
-Eseguiti e riusciti il 7 dicembre 2026 su Linux (dettagli in `docs/prototype-results.md`):
+Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in Git Bash (dettagli in `docs/prototype-results.md`):
 - `python3 execution/validation/validate_schemas.py` — esempi validi e non validi degli schemi JSON.
 - `python3 prototype/import_trial/run_trial.py <corpus> --all` — prova di importazione in sola lettura.
 - `python3 prototype/db_benchmark/bench.py <corpus>` — misure su SQLite.

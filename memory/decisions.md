@@ -13,7 +13,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 |---|---|---|---|---|---|
 | D-01 | App autonoma o pannello di Claude Code | App desktop autonoma | **Accettata** (U-01) | No | §13 D-001, §31 D-001 |
 | D-02 | Sistema operativo iniziale | Solo Windows nell'MVP | **Accettata** da Valerio il 7 dicembre 2026 | No | §13 D-002, §31 D-002 |
-| D-03 | Framework desktop | Tauri 2, da confermare con prototipo | Proposta (ADR-003) | No | §13 D-003, §31 D-003 |
+| D-03 | Framework desktop | Tauri 2, confermato dal prototipo su Windows del 7 dicembre 2026 | Proposta confermata dalle misure (ADR-003); approvazione con il blueprint di Fase 1 | No | §13 D-003, §31 D-003 |
 | D-04 | Archivio dati, grafo, vettori | SQLite + FTS5 + nodi/archi; vettori rinviati | Proposta (ADR-004) | No | §13 D-004, §31 D-004 |
 | D-05 | "SIGMA MCP" | Chiedere se si intende Figma MCP | **In attesa di risposta** (non urgente: serve solo quando si pianifica l'integrazione design) | **Sì** | §13 D-005, §31 D-005 |
 | D-06 | Hostinger | Esiste un server MCP documentato da Hostinger; integrazione solo se richiesta | Rinviata (vedi nota) | Solo se serve | §13 D-006, §31 D-006 |
@@ -50,13 +50,13 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 
 ## ADR-003 — Shell desktop e linguaggi
 
-- **Stato:** Proposta, da confermare con prototipo
+- **Stato:** Proposta **confermata dalle misure** del 7 dicembre 2026 su Windows (`docs/prototype-results.md` §5)
 - **Contesto:** D-03. Confronto in `docs/architecture-options.md` §2.
 - **Decisione proposta:** Tauri 2, interfaccia React + TypeScript, core in Rust.
 - **Alternative:** Electron (ripiego se l'avvio di processi esterni su Windows o il riuso di codice Node lo richiedono).
 - **Motivazione:** modello di permessi dichiarativo, adatto a un'app che tratta contenuti non fidati e modifica la configurazione di un altro programma.
 - **Conseguenze:** core in Rust; ecosistema più piccolo; alcune librerie JavaScript da riscrivere o eseguire come processo affiancato.
-- **Verifica richiesta:** prototipo comparativo (architecture-options §8). **Non ancora eseguito:** richiede una macchina Windows (`docs/prototype-results.md` §5).
+- **Verifica eseguita** il 7 dicembre 2026 sul computer di Valerio (Windows 11 Pro), Tauri 2.13.0 contro Electron 45.6.1: installer 2,61 MB contro 115,90 MB; app su disco 10,44 MB contro 357,74 MB; avvio 533 ms contro 419 ms; memoria a riposo 360 MB contro 324 MB; ricerca FTS5 sotto i 2 ms in entrambe; `git` e `claude` avviati senza problemi da entrambe. Il motivo previsto per il ripiego su Electron non si è presentato. Costo accettato: compilazione più lenta (70,7 s contro 28,4 s) e circa 100 ms in più all'avvio. Dettagli: `prototype/shell_comparison/RESULTS-windows.md`.
 - **Approvatore:** —
 
 ## ADR-004 — Persistenza
@@ -71,7 +71,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 
 ## ADR-005 — Meccanismo di installazione in Claude Code
 
-- **Stato:** Proposta **confermata in pratica su Linux** il 7 dicembre 2026 con Claude Code 2.1.337 in profilo isolato (`docs/prototype-results.md` §4); da ripetere su Windows
+- **Stato:** Proposta **confermata in pratica su Linux** il 7 dicembre 2026 con Claude Code 2.1.337 in profilo isolato (`docs/prototype-results.md` §4) **e su Windows** con la 2.1.332 in Git Bash (§5)
 - **Contesto:** D-12. La documentazione ufficiale (letta il 7 dicembre 2026) descrive marketplace locali e comandi `claude plugin` non interattivi.
 - **Decisione proposta:** Plutonio mantiene un marketplace locale in una cartella propria e installa, disattiva, aggiorna e rimuove tramite i comandi ufficiali. Non scrive mai nei registri interni di `~/.claude/plugins/`. Le skill singole possono andare in `~/.claude/skills/` o `.claude/skills/` con manifest dei file posseduti.
 - **Alternative:** copia diretta dei file nella cache dei plugin e modifica manuale di `installed_plugins.json` (fragile e non documentata: scartata).

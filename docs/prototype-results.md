@@ -1,6 +1,6 @@
 # Risultati del prototipo e delle verifiche — Fase 0
 
-**Data:** 7 dicembre 2026 · **Ambiente:** macchina cloud Linux (non il computer di Valerio) · **Stato:** eseguito e ripetibile.
+**Data:** 7 dicembre 2026 · **Ambiente:** macchina cloud Linux per i §1–4; computer Windows di Valerio per il §5 · **Stato:** eseguito e ripetibile.
 
 Tutto ciò che segue è stato eseguito davvero; i comandi per ripeterlo sono in fondo. Il codice in `prototype/` è usa-e-getta: serve a misurare, non farà parte dell'app.
 
@@ -13,7 +13,8 @@ Tutto ciò che segue è stato eseguito davvero; i comandi per ripeterlo sono in 
 | Importazione di tutto il corpus (11 repository, 2.196 componenti) | Tutti i record conformi allo schema; il repository più grande (4.951 file, 1.882 componenti) in circa 3 secondi | I volumi reali non sono un problema |
 | Database: ricerca testuale e grafo | Ricerche in 0,1–2,2 millisecondi; grafo fino a 4 livelli in circa 1 millisecondo | SQLite basta, con ampio margine (conferma ADR-004) |
 | Comandi ufficiali di Claude Code in profilo isolato | **21 passaggi su 21**, profilo reale invariato | L'installazione tramite marketplace locale funziona (conferma ADR-005 su Linux) |
-| Confronto Tauri/Electron | **Non eseguito** | Richiede una macchina Windows: vedi §5 |
+| Comandi ufficiali di Claude Code su Windows (Git Bash) | **21 passaggi su 21**, profilo reale invariato | Conferma ADR-005 anche su Windows |
+| Confronto Tauri/Electron su Windows | **Eseguito**: installer 2,6 MB contro 115,9 MB; avvio 533 ms contro 419 ms; memoria e ricerca equivalenti | Conferma Tauri (ADR-003): vedi §5 |
 
 ## 1. Schemi JSON
 
@@ -103,18 +104,32 @@ Fatti nuovi, che correggono o precisano il contratto dell'adapter:
 - **`details` mostra una stima del costo in token** di ogni plugin: utile da mostrare nell'anteprima all'utente.
 - **Risultato JSON di `list`:** `id`, `version`, `scope`, `enabled`, `installPath`, `readFromFolder`, `folderVersion`, `installedAt`, `lastUpdated`, `projectEnabled`.
 
-Non provato: comportamento su Windows (percorsi, PowerShell); ambiti `project` e `local`; uso effettivo della skill in una sessione; plugin con hook o MCP (esclusi per scelta).
+Provato anche su Windows in Git Bash (§5). Non provato: PowerShell come shell chiamante; ambiti `project` e `local`; uso effettivo della skill in una sessione; plugin con hook o MCP (esclusi per scelta).
 
-## 5. Confronto Tauri/Electron: non eseguito
+## 5. Confronto Tauri/Electron e verifica dell'adapter su Windows
 
-Il confronto pratico previsto (dimensione dell'installer, avvio, memoria, avvio di `git` e `claude` da Windows) ha senso solo su Windows. La macchina cloud è Linux e non ha le librerie grafiche per compilare Tauri; misure prese lì non direbbero nulla sul prodotto. Dati verificati oggi: l'ultima versione stabile del comando Tauri è la 2.13.0 ed esiste una 3.0 in versione alpha, quindi Tauri 2 resta la linea stabile.
+Eseguito il 7 dicembre 2026 sul computer di Valerio (Windows 11 Pro 26H2, i7-13700K, 32 GB), con il suo consenso scritto all'installazione di Visual Studio Build Tools 2022 e Rust. Dettagli completi, ambiente, metodo, problemi e limiti: `prototype/shell_comparison/RESULTS-windows.md`.
 
-Opzioni per eseguirlo, da scegliere con Valerio perché toccano il suo account o il suo computer:
+Due app minime ed equivalenti (finestra, SQLite con FTS5 su 2.000 righe, ricerca tramite ponte tipizzato, avvio di `git` e `claude` da un elenco di programmi ammessi), avviate dalla cartella di build senza installarle.
 
-- **macchine Windows di GitHub** (GitHub Actions): nessuna installazione sul computer; consuma minuti gratuiti dell'account GitHub;
-- **computer di Valerio:** richiede di installare strumenti di sviluppo e di tenerlo acceso.
+| Misura | Tauri 2.13.0 | Electron 45.6.1 |
+|---|---|---|
+| Installer NSIS | 2,61 MB | 115,90 MB |
+| App su disco | 10,44 MB | 357,74 MB |
+| Compilazione a freddo | 70,7 s | 28,4 s |
+| Avvio fino a finestra pronta (media di 5) | 533 ms | 419 ms |
+| Memoria a riposo dopo 10 s (working set / privata) | 359,7 / 157,2 MB | 323,7 / 146,0 MB |
+| Ricerca FTS5, andata e ritorno dal frontend | 0,8–1,8 ms | 0,2–0,9 ms |
+| `git --version` / `claude --version` | 63,5 / 73,1 ms | 63,2 / 55,3 ms |
+| Programma fuori elenco (`cmd`) | rifiutato | rifiutato |
 
-La stessa esecuzione su Windows può ripetere anche la verifica del §4.
+Lettura: Tauri è circa 44 volte più leggero da scaricare e occupa circa 34 volte meno spazio; Electron si avvia circa 100 ms prima e compila più in fretta; memoria, ricerca e avvio di processi esterni sono equivalenti per l'utente. Il timore che motivava il ripiego su Electron (avvio di processi esterni su Windows) non si è verificato. **ADR-003 (Tauri 2) è confermato dalle misure.**
+
+Limiti: una sola macchina, molto potente; avvio misurato a caldo; memoria di WebView2 forse in parte condivisa con altre app; nessuna delle due app è firmata.
+
+**Verifica dell'adapter su Windows** (`prototype/adapter_probe/probe.sh` in Git Bash, Claude Code 2.1.332, profilo isolato con `CLAUDE_CONFIG_DIR`): 21 passaggi su 21, profilo reale `~/.claude` invariato. Log: `prototype/adapter_probe/probe-log-windows-2026-12-07.txt`. Fatto nuovo: in un profilo nuovo la 2.1.332 elenca anche un plugin integrato (`cc-plugin-agents-md@builtin`), che su Linux con la 2.1.337 non compariva. Il passo che si aspettava una lista vuota dopo la disinstallazione ora verifica solo l'assenza del plugin di prova. **Conseguenza per l'adapter:** la verifica di rimozione deve cercare il proprio componente, non aspettarsi una lista vuota, e deve ignorare i plugin `@builtin`.
+
+Rimasto sul computer di Valerio: Build Tools e Rust installati; cartella `K:\Claude AI\plutonio` con il progetto e i prodotti di build; dati delle app di prova in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron` (cancellabili, non toccati).
 
 ## 6. Come ripetere
 
