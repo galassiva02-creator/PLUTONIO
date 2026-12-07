@@ -128,6 +128,9 @@ if [ -n "$SP" ] && grep -q "pianificatore di Plutonio" "$SP"; then
   printf '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":%s,"total_cost_usd":0.003}' "$(cat "$D/tasks/$K.json")"
   exit 0
 fi
+if [ -n "$SP" ] && grep -q "pezzi di documento che ricevi" "$SP"; then
+  exec "${process.execPath}" "$D/brain.mjs"
+fi
 if [ -n "$SP" ] && grep -q "controllore indipendente" "$SP"; then
   cat > /dev/null
   printf '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":{"verdict":"pass","notes":"Il risultato corrisponde al criterio."},"total_cost_usd":0.002}'
@@ -271,6 +274,20 @@ for (const a of s.actions) {
   if (a.tool === "Write") writeFileSync(join(cwd, a.path), a.content);
 }
 out({ type: "result", subtype: "success", is_error: false, num_turns: 2, total_cost_usd: 0.01, result: s.result, session_id: "sess-" + n, permission_denials: [] });
+`);
+// Second Brain (P7-16): risponde con una parte citata (il primo pezzo ricevuto), una citazione inventata e una
+// parte senza fonte; salva la richiesta per controllare che cosa sarebbe andato a Claude.
+writeFileSync(join(fakeDir, "brain.mjs"), `
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+const D = dirname(fileURLToPath(import.meta.url));
+const prompt = readFileSync(0, "utf8");
+writeFileSync(join(D, "last-brain-stdin"), prompt);
+const first = (prompt.match(/\\[([0-9A-HJKMNP-TV-Z]{26})\\]/) || [])[1];
+const parts = [{ text: "Prima di installare si fa il backup.", citations: first ? [first] : [] },
+  { text: "Il backup dura dieci minuti.", citations: ["01JG7XXXXXXXXXXXXXXXXXXXXX"] }];
+process.stdout.write(JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "", structured_output: { parts }, total_cost_usd: 0.004 }));
 `);
 const exportDir = `${data}-export`;
 mkdirSync(exportDir, { recursive: true });
@@ -1017,6 +1034,116 @@ try {
     await shot("43-impostazioni-compiti");
   });
 
+  // ------------------------------------------------------------ Fase 7: Second Brain (P7-06, P7-16)
+  const docsDir = `${data}-documenti`;
+  await check("P7-16 Second Brain: aggiungi un documento in due versioni, cerca, apri l'originale giusto (P7-06)", async () => {
+    await nav("Second Brain");
+    await page.getByRole("combobox", { name: "Progetto del Second Brain" }).selectOption({ label: "Sito di prova" });
+    await page.getByRole("tab", { name: "Aggiungi" }).click();
+    await page.getByLabel("Nome").fill("guida.md");
+    await page.getByLabel("Testo").fill("# Guida\n\n## Installare\nPrima si fa il backup.\n");
+    await page.getByRole("button", { name: "Aggiungi" }).first().click();
+    await page.getByText("«guida.md» aggiunto (versione 1).").waitFor();
+    await page.getByLabel("Nome").fill("guida.md");
+    await page.getByLabel("Testo").fill("# Guida\n\n## Installare\nPrima si fa il backup.\n\n## Rimuovere\nPer togliere il plugin review si usa rimozione e ripristino.\n");
+    await page.getByRole("button", { name: "Aggiungi" }).first().click();
+    await page.getByText("«guida.md» aggiunto (versione 2).").waitFor();
+    await page.getByRole("tab", { name: "Cerca" }).click();
+    await page.getByPlaceholder("Parole o una frase").fill("ripristino");
+    await page.getByRole("button", { name: "Cerca", exact: true }).click();
+    const res = page.getByTestId("brain-results");
+    await res.getByText("versione 2 · Rimuovere · righe 6–7", { exact: false }).waitFor();
+    await page.getByTestId("brain-semantic").getByText("Ricerca per parole e per significato.").waitFor();
+    await res.getByText("Trovato per parole e significato").first().waitFor();
+    await res.getByRole("button", { name: "Apri l'originale" }).first().click();
+    await page.getByTestId("brain-original").getByText("rimozione e ripristino", { exact: false }).waitFor();
+    await page.getByTestId("brain-detail").getByText("Il risultato è alle righe 6–7.").waitFor();
+    await res.getByRole("button", { name: "guida.md" }).first().click();
+    await page.getByTestId("brain-detail").getByRole("button", { name: "Versione 1" }).click();
+    await page.getByTestId("brain-detail").getByText("guida.md — versione 1").waitFor();
+    expect(!(await page.getByTestId("brain-original").textContent()).includes("Rimuovere"), "la versione 1 mostra il testo della 2");
+    await page.getByTestId("brain-links").getByText("componente «review»", { exact: false }).waitFor();
+    await shot("50-second-brain-ricerca");
+  });
+
+  await check("P7-16 Second Brain: aggiungi una cartella (il file .env è rifiutato)", async () => {
+    mkdirSync(docsDir, { recursive: true });
+    writeFileSync(join(docsDir, "fornitori.md"), "# Fornitori\nIl fornitore della carta è Rossi.\n");
+    writeFileSync(join(docsDir, ".env"), "TOKEN=non-deve-entrare");
+    await page.getByRole("tab", { name: "Aggiungi" }).click();
+    await page.getByLabel("Percorsi, uno per riga").fill(docsDir);
+    await page.getByRole("button", { name: "Aggiungi" }).last().click();
+    await page.getByTestId("brain-added").getByText("Aggiunti: 1. Rifiutati: 1.").waitFor();
+  });
+
+  await check("P7-16 Second Brain: domanda solo con il consenso, fonti controllate, frasi senza fonte segnate", async () => {
+    await page.getByRole("tab", { name: "Domanda" }).click();
+    await page.getByTestId("brain-consent").waitFor();
+    expect(await page.getByRole("button", { name: "Chiedi" }).isDisabled(), "domanda possibile senza consenso");
+    const pid = await page.getByRole("combobox", { name: "Progetto del Second Brain" }).inputValue();
+    await fetch("http://127.0.0.1:4599/ipc", { method: "POST", body: JSON.stringify({ command: "task_consent_set", args: { project_id: pid, granted: true } }) });
+    await page.getByRole("tab", { name: "Cerca" }).click();
+    await page.getByRole("tab", { name: "Domanda" }).click();
+    await page.getByLabel("Domanda").fill("Che cosa si fa prima di installare?");
+    await page.getByRole("button", { name: "Chiedi" }).click();
+    const ans = page.getByTestId("brain-answer");
+    await ans.getByText("Prima di installare si fa il backup.").waitFor({ timeout: 15000 });
+    await ans.getByRole("button", { name: /guida\.md/ }).waitFor();
+    await ans.getByText("(non sostenuta dalle fonti)").waitFor();
+    await ans.getByText("Fonti citate ma scartate perché non fra quelle del progetto: 1.").waitFor();
+    const sent = readFileSync(join(fakeDir, "last-brain-stdin"), "utf8");
+    expect(sent.includes("<dati>") && !sent.includes("non-deve-entrare") && !sent.includes("SEGRETO="), "a Claude è andato qualcosa che non doveva");
+    await shot("51-second-brain-domanda");
+    await ans.getByRole("button", { name: /guida\.md/ }).click();
+    await page.getByTestId("brain-original").waitFor();
+  });
+
+  await check("P7-16 Second Brain: lezione proposta, ripetibilità, approvazione e pubblicazione con conferma", async () => {
+    await page.getByRole("tab", { name: "Lezioni e procedure" }).click();
+    await page.getByLabel("Titolo").fill("Backup prima di installare");
+    await page.getByLabel("Testo").fill("Prima di ogni installazione fare il backup.");
+    await page.getByRole("button", { name: "Proponi" }).click();
+    const row = page.getByTestId("brain-lessons").locator("tr", { hasText: "Backup prima di installare" });
+    await row.getByText("Proposta", { exact: true }).waitFor();
+    await row.getByRole("button", { name: "Controlla ripetibilità" }).click();
+    await row.getByText("Da confermare", { exact: false }).waitFor();
+    await row.getByRole("button", { name: "Vale lo stesso" }).click();
+    await row.getByText("In revisione").waitFor();
+    await row.getByRole("button", { name: "Approva" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Annulla" }).click();
+    await row.getByText("In revisione").waitFor();
+    await row.getByRole("button", { name: "Approva" }).click();
+    await dialog.getByRole("button", { name: "Conferma: approva" }).click();
+    await row.getByText("Approvata").waitFor();
+    await row.getByRole("button", { name: "Pubblica" }).click();
+    await dialog.getByRole("button", { name: "Conferma: pubblica" }).click();
+    await row.getByText("Pubblicata").waitFor();
+    await shot("52-second-brain-lezioni");
+  });
+
+  await check("P7-16 Second Brain: impostazioni, uso nei compiti con conferma, esportazione e ripristino", async () => {
+    await page.getByRole("tab", { name: "Impostazioni" }).click();
+    await page.getByTestId("brain-model").getByText("Attiva").waitFor();
+    await page.getByTestId("brain-use-in-tasks").click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: attiva" }).click();
+    await page.waitForFunction(() => document.querySelector("[data-testid=brain-use-in-tasks]")?.checked === true);
+    await page.getByLabel("Cartella").fill(exportDir);
+    await page.getByRole("button", { name: "Esporta" }).click();
+    await page.getByText("Esportate", { exact: false }).waitFor();
+    const out = readdirSync(exportDir).find((d) => d.startsWith("plutonio-second-brain-"));
+    expect(out && existsSync(join(exportDir, out, "brain-export.json")), "esportazione mancante");
+    await shot("53-second-brain-impostazioni");
+    await page.getByRole("combobox", { name: "Progetto del Second Brain" }).selectOption({ label: "Sito nuovo" });
+    await page.getByRole("tab", { name: "Impostazioni" }).click();
+    await page.getByLabel("Cartella").fill(join(exportDir, out));
+    await page.getByRole("button", { name: "Ripristina" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: ripristina" }).click();
+    await page.getByText("Ripristinate", { exact: false }).waitFor();
+    await page.getByRole("tab", { name: "Cerca" }).click();
+    await page.getByTestId("brain-items").getByText("guida.md").waitFor();
+  });
+
   await check("P4-17 Builder: «Ferma» chiude Claude Code e la conversazione resta salvata", async () => {
     writeFileSync(join(fakeDir, "slow"), "");
     await nav("Crea");
@@ -1062,6 +1189,7 @@ try {
   rmSync(exportDir, { recursive: true, force: true });
   rmSync(installProfile, { recursive: true, force: true });
   rmSync(projectDir, { recursive: true, force: true });
+  rmSync(`${data}-documenti`, { recursive: true, force: true });
 }
 console.log(`\n${results.length - failed}/${results.length} passaggi superati`);
 process.exit(failed ? 1 : 0);

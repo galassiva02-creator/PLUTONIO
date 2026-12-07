@@ -12,8 +12,9 @@ import { Sources } from "./screens/Sources";
 import { Checks } from "./screens/Checks";
 import { Builder } from "./screens/Builder";
 import { Installed } from "./screens/Installed";
+import { Brain } from "./screens/Brain";
 
-export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "checks" | "projects" | "tasks" | "data" | "audit";
+export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "checks" | "projects" | "tasks" | "brain" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -22,7 +23,7 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "checks", "projects", "tasks", "data", "audit"];
+const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "checks", "projects", "tasks", "brain", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -77,7 +78,7 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account. Il Builder usa il tuo Claude Code, solo con il tuo consenso. Plutonio installa in Claude Code solo ciò che hai approvato, mostrandoti prima che cosa cambia.</p>
+        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account, e verso Hugging Face per scaricare una volta il modello del Second Brain, con la tua conferma. Il Builder usa il tuo Claude Code, solo con il tuo consenso. Plutonio installa in Claude Code solo ciò che hai approvato, mostrandoti prima che cosa cambia.</p>
       </nav>
       <main className="stage">
         {notice && (
@@ -95,6 +96,7 @@ export function App() {
         {screen === "checks" && <Checks shell={shell} onOpenCatalog={showOutcome} onOpenSource={showSource} />}
         {screen === "projects" && <Projects shell={shell} />}
         {screen === "tasks" && <Tasks shell={shell} />}
+        {screen === "brain" && <Brain shell={shell} />}
         {screen === "data" && <DataSettings shell={shell} />}
         {screen === "audit" && <Audit shell={shell} />}
       </main>

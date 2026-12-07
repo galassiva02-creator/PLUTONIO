@@ -68,6 +68,32 @@ fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
     args.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
+/// Nomi leggibili per le estremità dei collegamenti: titolo della voce, nome del componente, tipo dell'oggetto.
+fn label_links(conn: &rusqlite::Connection, pid: &str, links: Vec<graph::Link>) -> Result<Vec<Value>> {
+    let name = |r: &str| -> Result<String> {
+        let (kind, id) = r.split_once(':').unwrap_or(("", r));
+        let found: Option<String> = match kind {
+            "item" => conn
+                .query_row(
+                    "SELECT title FROM knowledge_item ki WHERE id = ?1 AND (project_id = ?2 OR EXISTS (SELECT 1 FROM knowledge_share s WHERE s.item_id = ki.id AND s.to_project_id = ?2 AND s.revoked_at IS NULL))",
+                    params![id, pid],
+                    |x| x.get(0),
+                )
+                .optional()?,
+            "component" => conn.query_row("SELECT 'componente «' || name || '»' FROM component WHERE id = ?1", [id], |x| x.get(0)).optional()?,
+            "task_run" => Some("un compito".into()),
+            "installation" => Some("un'installazione".into()),
+            _ => None,
+        };
+        Ok(found.unwrap_or_else(|| r.to_string()))
+    };
+    links
+        .into_iter()
+        .map(|l| Ok(json!({"id": l.id, "type": l.ty, "from": l.from, "to": l.to, "from_label": name(&l.from)?, "to_label": name(&l.to)?, "origin": l.origin,
+                           "confidence": l.confidence, "method": l.method, "verification_state": l.verification_state, "depth": l.depth})))
+        .collect()
+}
+
 fn busy_err() -> AppError {
     AppError::new(ErrorCode::Conflict, "Il Second Brain sta già lavorando: attendi che finisca o fermalo.")
 }
@@ -240,7 +266,8 @@ impl<I: Inner> BrainHost<I> {
             }
             "brain_graph" => {
                 let depth = args["depth"].as_u64().unwrap_or(1) as u8;
-                Ok(json!({"links": graph::neighbors(self.inner.store().conn(), &pid, arg(args, "node"), depth)?}))
+                let conn = self.inner.store().conn();
+                Ok(json!({"links": label_links(conn, &pid, graph::neighbors(conn, &pid, arg(args, "node"), depth)?)?}))
             }
             "brain_link_verify" => {
                 graph::set_verification(self.inner.store(), &pid, arg(args, "link_id"), args["verified"] == true)?;
@@ -489,7 +516,7 @@ impl<I: Inner> BrainHost<I> {
                 .collect::<rusqlite::Result<_>>()?
         };
         let lesson = lessons::view(conn, pid, item_id).ok();
-        let links = graph::neighbors(conn, pid, &format!("item:{item_id}"), 1)?;
+        let links = label_links(conn, pid, graph::neighbors(conn, pid, &format!("item:{item_id}"), 1)?)?;
         Ok(json!({"item": row, "versions": versions, "shares": shares, "lesson": lesson, "links": links}))
     }
 
