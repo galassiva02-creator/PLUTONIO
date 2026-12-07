@@ -1,5 +1,6 @@
 //! Dati di prova comuni alle prove dell'orchestratore.
 #![allow(dead_code)]
+pub mod task;
 use plutonio_core::{catalog, Store};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};

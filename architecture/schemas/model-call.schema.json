@@ -35,7 +35,8 @@
         "spec",
         "plan",
         "generate",
-        "profile"
+        "profile",
+        "verify"
       ]
     },
     "provider": {

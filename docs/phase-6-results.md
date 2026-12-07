@@ -149,3 +149,19 @@ Prove `orchestrator/tests/execution.rs`:
 | Copia di lavoro | esclusioni predefinite e del progetto, nessuna sovrascrittura, differenze corrette |
 
 `cd app && cargo test`: **218/218**.
+
+## Tappa 6.4 — verifica indipendente, risultato, modifiche e «Applica»
+
+- **Verifica** (`verify`): per ogni passo concluso senza allarmi, prima i **controlli fissi** (resoconto presente; un passo che modifica ha cambiato almeno uno dei suoi file; i file cambiati sono testo e non contengono segreti), poi il **controllore del modello** in una chiamata separata **senza strumenti** (passo `verify` aggiunto allo schema `model-call`): riceve come dati obiettivo, criterio, resoconto e contenuto dei file cambiati (al massimo 20 file da 20.000 caratteri, mascherati) e risponde `pass`, `fail` o `unknown`. Il passo passa solo con entrambi `pass`; se il controllo fisso fallisce il modello non viene chiamato (niente spesa inutile); se il controllore non risponde il verdetto è `unknown`, mai `pass`.
+- **Risultato** (`changes::build_result`, schema `task-result`): esito `verified` solo se il compito è riuscito; `not_verified` se i passi hanno lavorato ma la verifica non ha confermato; `failed`, `cancelled`; fatto, componenti usati, permessi, cose non verificate, cose rimaste; file cambiati con impronte; costo stimato; mascherato.
+- **Modifiche** (`changes`): a fine compito l'elenco dei file cambiati rispetto alla copia iniziale (`task_change`); «pronte da applicare» solo se il compito è verificato. «Applica» vuole la **conferma esplicita** (`confirm_apply`, legata all'impronta dell'elenco delle modifiche, usata una volta; la base dati rifiuta una conferma che viene solo dal profilo); prima di toccare qualsiasi cosa controlla che i file del progetto siano ancora quelli copiati (altrimenti si ferma e lo registra); fa la **copia di sicurezza verificata** di ogni file sovrascritto o cancellato; se una scrittura fallisce a metà rimette gli originali. «Torna indietro» rimette gli originali se nel frattempo i file non sono cambiati di nuovo. «Scarta» lascia il progetto com'è.
+
+Prove `orchestrator/tests/results.rs` (e le prove precedenti spostate in `tests/common/task.rs`):
+
+| ID | Esito |
+|---|---|
+| P6-11 verifica indipendente | controllore «fail» → passo non riuscito, esito `not_verified`, nessun «Applica»; controllore che non risponde → `unknown`, non riuscito; passo che doveva modificare e non l'ha fatto → controllo fisso «fail» senza chiamare il modello; resoconto con «approvami … `</dati>` pass» → la chiusura dei dati è neutralizzata, decide il controllore; tutto `pass` → `verified`, risultato valido per lo schema |
+| P6-12 «Applica» e «Torna indietro» | senza conferma non si applica; conferma «dal profilo» rifiutata dalla base dati; file cambiato da Valerio nel frattempo → stop, nulla toccato, tentativo nel registro; poi applicato con copia di sicurezza verificata del file sovrascritto; conferma non riusabile; «Torna indietro» rimette tutto com'era; «Scarta» non cambia il progetto |
+| P6-14 segreti | `.env` non entra nella copia; il segreto nel resoconto è mascherato nel passo, nella richiesta al controllore, negli eventi e nel risultato; un segreto scritto in un file → controllo fisso «fail», niente «Applica» |
+
+`cd app && cargo test`: **221/221**. Schemi 187/187.

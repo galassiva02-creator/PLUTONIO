@@ -223,6 +223,10 @@ impl Executor<'_> {
                 c.execute("UPDATE task_step SET state = 'cancelled' WHERE run_id = ?1 AND state = 'pending'", [run_id])?;
                 self.fail_run(run_id, &format!("{:?}", e.code), &e.message)?;
                 self.audit("task.finish", run_id, Outcome::Failed, json!({"error": e.message}))?;
+                let has_steps: i64 = c.query_row("SELECT count(*) FROM task_step WHERE run_id = ?1", [run_id], |r| r.get(0))?;
+                if has_steps > 0 {
+                    crate::changes::build_result(self.store, run_id)?;
+                }
             }
         }
         outcome?;
@@ -454,6 +458,8 @@ impl Executor<'_> {
             self.fail_run(run_id, code, msg)?;
             self.audit("task.finish", run_id, Outcome::Failed, json!({"state": "failed", "code": code}))?;
         }
+        crate::changes::record(self.store, run_id)?;
+        crate::changes::build_result(self.store, run_id)?;
         Ok(())
     }
 }
