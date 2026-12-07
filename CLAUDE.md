@@ -6,8 +6,8 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 4 — preparazione del blueprint** (Conversational Builder, Plugin Factory e adapter Claude Code). Fasi 1, 2 e 3 concluse (D-16, D-18, D-20; prove della Fase 3 in `docs/phase-3-results.md`).
-D-08 decisa: il modello è il Claude Code già installato, con l'abbonamento di Valerio. Blueprint proposto in `specs/phase-4-blueprint.md`, in attesa di approvazione: nessun codice della Fase 4 prima. Restano in vigore i limiti delle fasi precedenti: rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa; nessun modello di intelligenza artificiale.
+**Fase 4 — Conversational Builder, Plugin Factory e adapter Claude Code: in corso** (blueprint approvato, D-21). Fasi 1, 2 e 3 concluse (D-16, D-18, D-20; prove della Fase 3 in `docs/phase-3-results.md`).
+D-08 decisa: il modello è il Claude Code già installato, con l'abbonamento di Valerio. Blueprint approvato (`specs/phase-4-blueprint.md`, D-21): Plutonio può avviare solo il comando `claude`, con le regole del §2 del blueprint (ADR-011). Restano in vigore i limiti delle fasi precedenti: rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno oltre a `claude`; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa; nessun modello di intelligenza artificiale oltre al Claude Code di Valerio, solo nel Builder.
 
 ## Ruoli
 - **Valerio** è il product owner. Non è uno sviluppatore: domande semplici, una per volta, solo per scelte funzionali, costi, accessi e rischi.
@@ -71,7 +71,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `specs/phase-1-blueprint.md` | Blueprint della Fase 1 (approvato) |
 | `specs/phase-2-blueprint.md` | Blueprint della Fase 2 (approvato, D-17) |
 | `specs/phase-3-blueprint.md` | Blueprint della Fase 3, verifica dei componenti (approvato, D-19) |
-| `specs/phase-4-blueprint.md` | Blueprint della Fase 4, Builder e Plugin Factory (proposto) |
+| `specs/phase-4-blueprint.md` | Blueprint della Fase 4, Builder e Plugin Factory (approvato, D-21) |
 | `docs/phase-1-results.md` | Prove eseguite della Fase 1, tappa per tappa |
 | `docs/phase-2-results.md` | Prove eseguite della Fase 2, tappa per tappa |
 | `docs/phase-3-results.md` | Prove eseguite della Fase 3, tappa per tappa |

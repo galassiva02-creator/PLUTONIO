@@ -1,6 +1,6 @@
 # Blueprint della Fase 4 — Builder conversazionale, Plugin Factory e adapter Claude Code
 
-**Stato:** proposto, in attesa dell'approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-21) · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§3.2, §3.2.1–§3.2.3, Fase 4 del §10, §11 punti 8–9, scenari 7–8 e 13–14), `docs/requirements-matrix.md` (U-03, U-08, U-10, U-11, FR-007, FR-011, FR-012, FR-013, NFR-10), `specs/acceptance-criteria.md` (T-05, T-07, T-08, T-09, T-13, T-14, T-18, T-22), `architecture/adapter-contract.md`, `architecture/audit-rules.md`, `docs/architecture-options.md` §7, `memory/decisions.md` (D-08, ADR-005, ADR-006, ADR-008, ADR-009), documentazione ufficiale di Claude Code letta il 7 dicembre 2026 (§13).
 
 Finché questo documento non è approvato non si scrive codice della Fase 4 (invariante 1).

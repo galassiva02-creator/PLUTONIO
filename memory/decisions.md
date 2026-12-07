@@ -3,7 +3,7 @@
 **Aggiornato:** 7 dicembre 2026 · Fonte unica delle decisioni di progetto.
 
 Stati: **Accettata** (approvata da Valerio) · **Proposta** (raccomandazione tecnica in attesa di approvazione) · **In attesa di risposta** (serve una scelta di prodotto) · **Rinviata**.
-Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20 e D-08. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
+Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-08 e D-21. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
 
 ## Registro unico
 
@@ -31,6 +31,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 | D-18 | Chiusura della Fase 2 | Plutonio 0.2.0 installato sul PC; alla richiesta «prova a importare un repository; se va bene scrivimi ok e chiudo la Fase 2» Valerio ha risposto «ok». Non è noto quale repository abbia provato. Restano dichiarati: P2-04 non provata su Windows, finestra «Apri» non provata da Claude | **Accettata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 2 §18 |
 | D-19 | Approvazione del blueprint della Fase 3 | `specs/phase-3-blueprint.md` approvato con la scheda «Approvo, inizia la Fase 3». Comprende: nessuna esecuzione di codice importato, nessun modello di intelligenza artificiale, i componenti «bloccati» non si approvano; nessuna rete nuova, nessun costo | **Approvata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 3 §15 |
 | D-20 | Chiusura della Fase 3 | Plutonio 0.3.0 installato sul PC con dati conservati (P3-15 23/23); tutte le prove del blueprint superate, limiti scritti in `docs/phase-3-results.md`. Valerio ha scelto «Sì, chiudi la Fase 3» sulla scheda «Chiudo la Fase 3 e passo a preparare la Fase 4?» | **Accettata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 3 §13–§14 |
+| D-21 | Approvazione del blueprint della Fase 4 | `specs/phase-4-blueprint.md` approvato con la scheda «Approvo, inizia la Fase 4». Comprende: Plutonio avvia solo il comando `claude`, con le regole del §2 (ADR-011); si generano solo skill, agent e comandi; prova nel profilo separato, installazione vera in Fase 5; testo delle richieste mandato a Claude dopo consenso nell'app. Le prove sul PC con l'abbonamento richiedono un sì scritto | **Approvata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 4 §11 |
 
 **Nota D-06 (verificata il 7 dicembre 2026):** il centro assistenza di Hostinger documenta un "Hostinger API MCP Server" (pacchetto npm `@hostinger/mcp`, repository `hostinger/api-mcp-server`, server remoto `https://mcp.hostinger.com`), con autenticazione tramite token API o OAuth. Fonte: https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/ . Non è stato installato né provato. Richiede credenziali: nessuna integrazione senza richiesta e consenso espliciti.
 
@@ -125,9 +126,9 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 
 ## ADR-011 — Come Plutonio usa Claude Code come modello
 
-- **Stato:** Proposta con il blueprint della Fase 4 (`specs/phase-4-blueprint.md` §2), legata a D-08.
+- **Stato:** Accettata con il blueprint della Fase 4 (D-21, Valerio, 2026-12-07); i punti «da provare» restano da verificare alla tappa 4.0.
 - **Contesto:** D-08 sceglie il Claude Code già installato. Senza `--bare`, `claude -p` carica hook e server MCP della cartella in cui gira; `--bare` invece non usa l'abbonamento (https://code.claude.com/docs/en/headless, letto il 7 dicembre 2026).
 - **Decisione proposta:** un solo lanciatore avvia l'eseguibile `claude`, senza shell, in una cartella vuota creata da Plutonio, con `--tools ""`, `--disallowedTools "mcp__*"`, `--permission-mode dontAsk`, `--strict-mcp-config`, `--disable-slash-commands`, `--system-prompt-file`, `--output-format json`, `--json-schema`, `--no-session-persistence`, `--model`; richiesta dallo standard input; `ANTHROPIC_API_KEY` tolta dall'ambiente; controllo preliminare con `claude -v` e `claude auth status`.
 - **Alternative:** `--bare` con chiave API (scartata: contro D-08); chiamare direttamente l'API (scartata: serve una chiave).
 - **Da provare (tappa 4.0):** hook dell'utente in `~/.claude/settings.json`, effetto di `--setting-sources` e `--restricted`, comportamento su Windows.
-- **Approvatore:** —
+- **Approvatore:** Valerio (D-21).

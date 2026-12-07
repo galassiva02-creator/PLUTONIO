@@ -67,4 +67,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Fase 3 completa di prove (tappa 3.7 fatta sul PC il 2026-12-07: P3-15 23/23, Plutonio 0.3.0 installato, dati allo schema 3). D-20: Valerio ha chiuso la Fase 3 il 2026-12-07. D-08 decisa da Valerio il 2026-12-07: Claude Code già installato, con l'abbonamento (costi e condizioni in `docs/architecture-options.md` §7). Blueprint della Fase 4 scritto (`specs/phase-4-blueprint.md`, ramo `fase4-builder`) e presentato: in attesa di approvazione.
+Fase 3 completa di prove (tappa 3.7 fatta sul PC il 2026-12-07: P3-15 23/23, Plutonio 0.3.0 installato, dati allo schema 3). D-20: Valerio ha chiuso la Fase 3 il 2026-12-07. D-08 decisa da Valerio il 2026-12-07: Claude Code già installato, con l'abbonamento (costi e condizioni in `docs/architecture-options.md` §7). Blueprint della Fase 4 scritto (`specs/phase-4-blueprint.md`, ramo `fase4-builder`) e approvato da Valerio il 2026-12-07 (D-21). In corso: tappa 4.0.
