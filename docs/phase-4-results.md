@@ -211,3 +211,9 @@ Scelte di realizzazione (dentro il blueprint, annotate qui):
 | **P4-17** nel browser contro il core vero, con `claude` finto (6 passaggi): consenso richiesto e nessuna chiamata prima; domanda e «Non lo so, scegli tu»; token finto nella richiesta mascherato e assente da ciò che arriva a Claude; riepilogo con scelte e limiti; «Costruisci», cinque controlli passati, file leggibili; salvataggio (da approvare) ed esportazione, seconda esportazione rifiutata; il plugin compare nel catalogo come «Creato da Plutonio»; «Ferma»; impostazioni con versione, consenso ritirato e modello | ok |
 
 `cd app && cargo test`: **158/158**. Prova nel browser: **30/30** (24 di prima + 6 del Builder). Validatore degli schemi: **111/111**. Schermate in `app/ui/e2e/screenshots/22-…27-`.
+
+## Tappa 4.6 — prova vera sul PC (preparata, in attesa del sì di Valerio)
+
+- **Esecutore** `app/builder/examples/p4_18.rs`: usa solo i comandi `builder_*` dell'interfaccia su 5 richieste scritte come le scriverebbe Valerio. Alla prima domanda sceglie la prima opzione, alle altre «Non lo so, scegli tu»; poi piano, conferma, costruzione con le cinque verifiche, esportazione del pacchetto per poterlo leggere. Per ogni richiesta registra domande, chiamate al modello, tempo, esito della verifica e costo stimato.
+- **Script del PC** `execution/scripts/p4_18_windows.ps1`: controlla Claude Code e l'accesso con l'abbonamento, lavora su una **copia** dei dati di Plutonio (i dati veri non si aprono), confronta prima e dopo l'impronta dei file di Claude Code che elencano plugin, marketplace e impostazioni (nulla deve cambiare nel profilo vero).
+- Provato in cloud con il `claude` finto delle prove: 5/5 fino al pacchetto, esportazione ok. La prova vera non è ancora stata fatta.
