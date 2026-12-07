@@ -1,6 +1,6 @@
 # Blueprint della Fase 3 — Verifica dei componenti (Compatibility Auditor)
 
-**Stato:** proposto, in attesa di approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-19) · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§3.3, Fase 3 del §10, §30), `docs/requirements-matrix.md` (FR-005, FR-006, FR-013, NFR-05, NFR-08), `specs/acceptance-criteria.md` (T-04, T-05, T-06, T-14, T-26, T-27), `docs/phase-2-results.md`, `memory/decisions.md` (ADR-006, ADR-008, ADR-009, D-08), documentazione ufficiale di Claude Code letta il 7 dicembre 2026 (§16).
 
 Finché questo documento non è approvato non si scrive codice della Fase 3 (invariante 1).

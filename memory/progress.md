@@ -55,7 +55,7 @@
 - Tappa 2.7 fatta sul PC (consenso scritto «sì, aggiorna»): build riuscita, P2-17 11/11 con GitHub vero (host api.github.com e codeload.github.com), Plutonio 0.2.0 installato, dati passati allo schema 2 con 30 componenti conservati.
 
 ## In corso
-- Fase 2 chiusa (D-18). Blueprint della Fase 3 scritto (`specs/phase-3-blueprint.md`) e presentato a Valerio: in attesa di approvazione.
+- Fase 2 chiusa (D-18). D-19: blueprint della Fase 3 approvato; lavoro sul ramo `fase3-verifica`.
 
 ## Non fatto, e perché
 - Un marketplace con più plugin nella stessa cartella (`strict: false`) diventa un solo plugin: serve una modifica del modello dati, da proporre per la Fase 3.
@@ -63,4 +63,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Approvazione del blueprint della Fase 3; poi tappa 3.0.
+Tappa 3.0: schemi, migrazione 0003, regole con fonti.
