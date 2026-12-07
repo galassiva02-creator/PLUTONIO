@@ -234,3 +234,12 @@ Lanciata da Valerio a mano in PowerShell (`execution\scripts\p5_16_windows.ps1`,
 | `-Step remove`: plugin ancora a posto prima di rimuovere; rimosso; impostazioni equivalenti a prima; elenco di Plutonio non più nelle impostazioni; Claude Code non elenca più plugin di Plutonio; registro integro | 6/6 |
 
 Restano sul PC, in `.tmp\p5-15` e `.tmp\p5-16` (escluse da Git), i dati di prova e la copia di sicurezza delle impostazioni: si cancellano solo con il sì di Valerio.
+
+### Tappa 5.7 sul PC — build e aggiornamento a 0.5.0 (7 dicembre 2026)
+
+Lanciati da Valerio a mano in PowerShell al commit 1676b97; esito incollato nel thread alle 18:25 UTC.
+
+- `build_windows.ps1`: interfaccia, app desktop (Tauri) e 5 avvii di prova riusciti (installer `Plutonio_0.5.0_x64-setup.exe`, 6,47 MB, sha256 `c105d11e…8853`; finestra in 111 ms di media; dati veri non toccati). **Prove del motore: 1 fallita** su Windows, `real_claude_code_inventory_and_health` (adapter-claude, Claude Code 2.1.332 del PC): il controllo di salute in ambito `local` dava `failed`.
+- `p5_17_windows.ps1` (P5-17): 11/11. Plutonio 0.5.0 installato, dati allo schema 5, 91 componenti e 1 progetto conservati, backup automatico 4 → 5, registro integro.
+
+**Causa (dedotta, non vista direttamente: le righe dei singoli controlli non erano nel testo incollato).** Il controllo di salute confrontava la cartella del progetto così come la scrive Claude Code (`C:\…`) con quella data dalla prova, passata da `canonicalize`, che su Windows ha la forma `\\?\C:\…`. Nell'app P5-15 era passata perché lì entrambe le cartelle arrivano scritte allo stesso modo; il difetto avrebbe potuto comparire anche nell'app con una cartella scritta in modo diverso. Correzione: `environment::same_dir` confronta le forme canoniche di entrambe; prova nuova `same_dir_accepts_different_spellings`. `cargo test` in cloud: **192/192**. Da riprovare su Windows.

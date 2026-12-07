@@ -349,6 +349,16 @@ fn file_hashes_ok(dir: &Path, files: &[(String, String)]) -> Result<(), String> 
     Ok(())
 }
 
+/// Stessa cartella anche se scritta in modo diverso: su Windows `canonicalize` dà la forma `\\?\C:\…`
+/// mentre Claude Code riporta `C:\…`, e su macOS `/tmp` è un collegamento a `/private/tmp`.
+/// Si confrontano le forme canoniche quando esistono, altrimenti i percorsi così come sono.
+pub fn same_dir(a: &Path, b: &Path) -> bool {
+    match (a.canonicalize(), b.canonicalize()) {
+        (Ok(x), Ok(y)) => x == y,
+        _ => a == b,
+    }
+}
+
 /// `health_check`: il plugin risulta a Claude Code nell'ambito giusto, nella versione giusta,
 /// attivo o no come previsto, con i componenti attesi; i file del marketplace hanno le impronte
 /// registrate. Limite dichiarato: non prova che Claude usi davvero il plugin in una conversazione.
@@ -367,7 +377,10 @@ pub fn health_check(cli: Option<&dyn PluginCli>, target: &CliTarget, want: &Expe
     let entry = listed.as_ref().and_then(|l| {
         l.iter().find(|p| {
             p.id == id && p.scope == want.scope.as_str()
-                && (want.scope == Scope::User || p.project_path.as_deref().map(Path::new) == want.project_dir)
+                && (want.scope == Scope::User || match (p.project_path.as_deref(), want.project_dir) {
+                    (Some(a), Some(b)) => same_dir(Path::new(a), b),
+                    _ => false,
+                })
         })
     });
     push("listed", entry.is_some(), if entry.is_some() { format!("{id} ({})", want.scope.as_str()) } else { format!("{id} non risulta a Claude Code") });

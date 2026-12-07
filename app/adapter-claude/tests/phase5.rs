@@ -405,3 +405,15 @@ fn real_claude_code_inventory_and_health() {
     check("adapter-result", &env);
     assert!(env["data"]["user_settings"]["plugin_keys"]["extraKnownMarketplaces"][MARKETPLACE].is_object());
 }
+
+/// Su Windows Claude Code riporta la cartella del progetto come `C:\…`, mentre `canonicalize` dà
+/// `\\?\C:\…`: il controllo di salute deve riconoscerle come la stessa cartella (difetto visto sul PC,
+/// prova `real_claude_code_inventory_and_health`, 7 dicembre 2026).
+#[test]
+fn same_dir_accepts_different_spellings() {
+    let dir = tempfile::tempdir().unwrap();
+    let real = dir.path().canonicalize().unwrap();
+    assert!(environment::same_dir(dir.path(), &real));
+    assert!(environment::same_dir(&real.join("."), dir.path()));
+    assert!(!environment::same_dir(dir.path(), &dir.path().join("altra")));
+}
