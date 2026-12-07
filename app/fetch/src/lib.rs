@@ -2,7 +2,8 @@
 //!
 //! Regole, tutte verificate dalle prove:
 //! - solo richieste `GET`, solo HTTPS, nessuna credenziale;
-//! - solo verso gli host di GitHub elencati in [`ALLOWED_HOSTS`];
+//! - solo verso gli host di GitHub elencati in [`ALLOWED_HOSTS`] (e, nel solo sottomodulo
+//!   [`model`], verso Hugging Face per il modello locale del Second Brain, Fase 7);
 //! - i reindirizzamenti non sono seguiti in automatico: ognuno è controllato
 //!   contro la stessa lista prima di essere seguito;
 //! - limiti di dimensione e di tempo su ogni risposta.
@@ -12,6 +13,7 @@
 //! - `GET /repos/{owner}/{repo}/commits/{ref}` con `Accept: application/vnd.github.sha`
 //!   — https://docs.github.com/en/rest/commits/commits
 //! - `GET /repos/{owner}/{repo}/zipball/{ref}` (risposta 302) — https://docs.github.com/en/rest/repos/contents
+pub mod model;
 use plutonio_core::import::{RemoteSource, RepoInfo};
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::{json, Value};

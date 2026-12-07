@@ -5,3 +5,4 @@
 pub mod chunk;
 pub mod docs;
 pub mod search;
+pub mod semantic;
