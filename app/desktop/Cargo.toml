@@ -16,6 +16,8 @@ plutonio-orchestrator = { path = "../orchestrator" }
 plutonio-model = { path = "../model" }
 plutonio-fetch = { path = "../fetch" }
 plutonio-brain = { path = "../brain" }
+plutonio-ecosystem = { path = "../ecosystem" }
+plutonio-adapter-skills = { path = "../adapter-skills" }
 plutonio-embed = { path = "../embed" }
 tauri = { version = "=2.13.0", features = [] }
 tauri-plugin-dialog = "=2.9.0"

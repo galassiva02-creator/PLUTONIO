@@ -4,6 +4,7 @@
 //! `PLUTONIO_CLAUDE` indica un `claude` (anche finto) al posto di quello trovato nel PATH.
 //! `PLUTONIO_INSTALL_PROFILE` indica un profilo di Claude Code di prova per l'installatore: senza,
 //! il ponte rifiuta di partire, perché non deve mai toccare il profilo vero di chi sviluppa.
+//! `PLUTONIO_SKILLS_HOME` indica la cartella utente di prova per Gemini CLI e Codex (Fase 8), con `bin/` come PATH.
 //! Il Second Brain usa un modello finto per la ricerca per significato: nessuno scaricamento.
 use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
@@ -28,7 +29,11 @@ fn main() {
     let app = plutonio_orchestrator::host::TaskHost::new(app, tasks);
     // Second Brain: nelle prove il modello è finto (vettori dalle lettere) e lo scaricamento non c'è.
     let model = app.model();
-    let mut app = plutonio_brain::host::BrainHost::new(app, model, None, plutonio_brain::host::EmbedSource::TestHashing);
+    let app = plutonio_brain::host::BrainHost::new(app, model, None, plutonio_brain::host::EmbedSource::TestHashing);
+    // Fase 8: le cartelle degli altri programmi stanno in una cartella di prova, mai in quella di chi sviluppa.
+    let home = std::path::PathBuf::from(std::env::var_os("PLUTONIO_SKILLS_HOME").expect("manca PLUTONIO_SKILLS_HOME (cartella utente di prova per Gemini CLI e Codex)"));
+    let env = plutonio_adapter_skills::runtime::Env { home: home.clone(), path_var: Some(home.join("bin").into_os_string()), codex_home: None };
+    let mut app = plutonio_ecosystem::EcoHost::new(app, Some(env));
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
     println!("devbridge in ascolto su 127.0.0.1:{port}");
     for stream in listener.incoming().flatten() {

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { t } from "./it";
 import type { AppError } from "./types";
 import { Home } from "./screens/Home";
@@ -13,8 +13,13 @@ import { Checks } from "./screens/Checks";
 import { Builder } from "./screens/Builder";
 import { Installed } from "./screens/Installed";
 import { Brain } from "./screens/Brain";
+import { Programs } from "./screens/Programs";
+import { Collections } from "./screens/Collections";
+import { Automations } from "./screens/Automations";
+import { call } from "./api";
+import type { TickResult } from "./types";
 
-export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "checks" | "projects" | "tasks" | "brain" | "data" | "audit";
+export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "programs" | "collections" | "checks" | "projects" | "tasks" | "automations" | "brain" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -23,7 +28,12 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "checks", "projects", "tasks", "brain", "data", "audit"];
+const TICK_OUTCOME: Record<string, string> = {
+  ok: "fatto", failed: "non riuscita", stopped_budget: "fermata per il tetto di spesa", stopped_plan_changed: "fermata, il piano è cambiato: guarda «Automazioni»",
+  stopped_offline: "fermata, manca la connessione", running: "partita",
+};
+
+const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "programs", "collections", "checks", "projects", "tasks", "automations", "brain", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -40,6 +50,19 @@ export function App() {
   const go = useCallback((s: Screen) => {
     setNotice(null);
     setScreen(s);
+  }, []);
+  // Automazioni (Fase 8): girano solo mentre l'app è aperta; un giro all'avvio e poi ogni minuto.
+  useEffect(() => {
+    const tick = () =>
+      call<TickResult>("automation_tick")
+        .then((r) => {
+          const n = r.notices[0];
+          if (n) setNotice({ kind: n.outcome === "ok" ? "ok" : "error", text: `Automazione «${n.label ?? n.kind}»: ${TICK_OUTCOME[n.outcome] ?? n.outcome}${r.notices.length > 1 ? ` (e altre ${r.notices.length - 1})` : ""}.` });
+        })
+        .catch(() => {});
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(id);
   }, []);
   const navigate = useCallback((s: Screen) => {
     if (s === "catalog") setCatalogOutcome("");
@@ -97,6 +120,9 @@ export function App() {
         {screen === "projects" && <Projects shell={shell} />}
         {screen === "tasks" && <Tasks shell={shell} />}
         {screen === "brain" && <Brain shell={shell} />}
+        {screen === "programs" && <Programs shell={shell} />}
+        {screen === "collections" && <Collections shell={shell} />}
+        {screen === "automations" && <Automations shell={shell} />}
         {screen === "data" && <DataSettings shell={shell} />}
         {screen === "audit" && <Audit shell={shell} />}
       </main>

@@ -13,4 +13,6 @@ plutonio-orchestrator = { path = "../orchestrator" }
 plutonio-model = { path = "../model" }
 plutonio-fetch = { path = "../fetch" }
 plutonio-brain = { path = "../brain" }
+plutonio-ecosystem = { path = "../ecosystem" }
+plutonio-adapter-skills = { path = "../adapter-skills" }
 serde_json = "1"

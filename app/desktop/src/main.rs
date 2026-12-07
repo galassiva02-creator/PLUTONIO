@@ -10,6 +10,7 @@ use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
 use plutonio_installer::host::InstallHost;
 use plutonio_brain::host::{BrainHost, EmbedSource, Getter};
+use plutonio_ecosystem::EcoHost;
 use plutonio_orchestrator::host::{TaskEngine, TaskHost};
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
@@ -20,7 +21,7 @@ use std::sync::Arc;
 use tauri::path::BaseDirectory;
 use tauri::{Manager, State};
 
-struct Core(Mutex<Result<BrainHost<TaskHost>, AppError>>);
+struct Core(Mutex<Result<EcoHost<BrainHost<TaskHost>>, AppError>>);
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -67,7 +68,7 @@ fn model_getter() -> Getter {
     })
 }
 
-fn open_core(runtime: Option<PathBuf>) -> Result<BrainHost<TaskHost>, AppError> {
+fn open_core(runtime: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
     let dir = data_dir()?;
     let mut app = App::open(&dir)?;
     // Rete verso GitHub: in sola lettura, senza credenziali.
@@ -78,7 +79,9 @@ fn open_core(runtime: Option<PathBuf>) -> Result<BrainHost<TaskHost>, AppError> 
     let tasks = exe.map(|exe| TaskEngine::claude(exe, &dir));
     let tasks = TaskHost::new(InstallHost::new(Host::new(app, engine)), tasks);
     let model = tasks.model();
-    Ok(BrainHost::new(tasks, model, Some(model_getter()), EmbedSource::Onnx { runtime }))
+    let brain = BrainHost::new(tasks, model, Some(model_getter()), EmbedSource::Onnx { runtime });
+    // Fase 8: cartelle delle skill di Gemini CLI e Codex nella cartella dell'utente (nessun programma avviato).
+    Ok(EcoHost::new(brain, plutonio_adapter_skills::runtime::Env::from_system()))
 }
 
 fn main() {

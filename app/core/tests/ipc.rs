@@ -23,24 +23,30 @@ fn every_command_in_the_contract_is_implemented() {
     let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/ipc-request.schema.json")).unwrap();
     let commands: Vec<String> = schema["oneOf"].as_array().unwrap().iter()
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
-    assert_eq!(commands.len(), 99);
+    assert_eq!(commands.len(), 116);
     // I comandi del Builder (Fase 4), dell'installatore (Fase 5), dei compiti (Fase 6) e del Second Brain (Fase 7) stanno in crate propri, sopra il core.
     let of = |prefix: &str| commands.iter().filter(|c| c.starts_with(prefix)).collect::<Vec<_>>();
+    // Fase 8: altri programmi, raccolte e automazioni stanno in plutonio-ecosystem.
+    const ECO: [&str; 4] = ["runtime_", "skill_", "collection_", "automation_"];
     let (builder, install, task, brain) = (of("builder_"), of("install_"), of("task_"), of("brain_"));
-    let core: Vec<&String> = commands.iter().filter(|c| !c.starts_with("builder_") && !c.starts_with("install_") && !c.starts_with("task_") && !c.starts_with("brain_")).collect();
-    assert_eq!((core.len(), builder.len(), install.len(), task.len(), brain.len()), (39, 15, 7, 16, 22));
+    let eco: Vec<&String> = commands.iter().filter(|c| ECO.iter().any(|p| c.starts_with(p))).collect();
+    let core: Vec<&String> = commands.iter().filter(|c| !c.starts_with("builder_") && !c.starts_with("install_") && !c.starts_with("task_") && !c.starts_with("brain_") && !ECO.iter().any(|p| c.starts_with(p))).collect();
+    assert_eq!((core.len(), builder.len(), install.len(), task.len(), brain.len(), eco.len()), (39, 15, 7, 16, 22, 17));
     for (source, list) in [
         (include_str!("../src/ipc.rs"), &core),
         (include_str!("../../builder/src/host.rs"), &builder),
         (include_str!("../../installer/src/host.rs"), &install),
         (include_str!("../../orchestrator/src/host.rs"), &task),
         (include_str!("../../brain/src/host.rs"), &brain),
+        (include_str!("../../ecosystem/src/lib.rs"), &eco),
     ] {
         for c in list.iter() {
             assert!(source.contains(&format!("\"{c}\" =>")), "comando senza implementazione: {c}");
         }
         // Nell'installatore ci sono anche i `match` sulle azioni: si contano solo i rami dei comandi.
-        let implemented = if let Some(p) = list.first().and_then(|c| ["install_", "task_", "brain_"].into_iter().find(|p| c.starts_with(p))) {
+        let implemented = if list.first().is_some_and(|c| ECO.iter().any(|p| c.starts_with(p))) {
+            source.lines().filter(|l| ECO.iter().any(|p| l.trim_start().starts_with(&format!("\"{p}"))) && l.contains("\" =>")).count()
+        } else if let Some(p) = list.first().and_then(|c| ["install_", "task_", "brain_"].into_iter().find(|p| c.starts_with(p))) {
             source.lines().filter(|l| l.trim_start().starts_with(&format!("\"{p}")) && l.contains("\" =>")).count()
         } else {
             source.matches("\" =>").count()

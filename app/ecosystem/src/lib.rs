@@ -1,0 +1,243 @@
+//! Comandi della Fase 8 per l'interfaccia (blueprint §6–§7, tappa 8.6).
+//!
+//! `EcoHost` sta sopra l'host del Second Brain: i comandi `runtime_*`, `skill_*`, `collection_*` e
+//! `automation_*` li esegue qui, gli altri li passa sotto. Ogni richiesta è controllata con lo schema
+//! `ipc-request`. Le automazioni girano solo ad app aperta: l'interfaccia chiama `automation_tick` circa ogni
+//! minuto; i controlli usano i comandi che esistono già (sorgenti, verifica, Second Brain), i compiti
+//! ricorrenti partono come compiti normali.
+use plutonio_adapter_skills::export::{self as skill_export, Format};
+use plutonio_adapter_skills::install::{self, Request};
+use plutonio_adapter_skills::runtime::{self, Env, Runtime, Target};
+use plutonio_core::audit_log::now_utc;
+use plutonio_core::ipc::validate_request;
+use plutonio_core::{AppError, ErrorCode, Store};
+use plutonio_dist::{collection, CreateRequest};
+use plutonio_orchestrator::automation::{self, NewAutomation};
+use serde_json::{json, Value};
+use std::path::Path;
+use std::sync::Arc;
+
+type Result<T> = std::result::Result<T, AppError>;
+
+/// Ciò che sta sotto: l'host del Second Brain (o, nelle prove, un altro con gli stessi comandi).
+pub trait Below {
+    fn handle(&mut self, request: &Value) -> Result<Value>;
+    fn store(&self) -> &Store;
+    fn store_mut(&mut self) -> &mut Store;
+    fn log(&self, level: &str, message: &str);
+}
+
+impl<I: plutonio_brain::host::Inner> Below for plutonio_brain::host::BrainHost<I> {
+    fn handle(&mut self, request: &Value) -> Result<Value> {
+        plutonio_brain::host::BrainHost::handle(self, request)
+    }
+    fn store(&self) -> &Store {
+        self.inner().store()
+    }
+    fn store_mut(&mut self) -> &mut Store {
+        self.inner_mut().store_mut()
+    }
+    fn log(&self, level: &str, message: &str) {
+        self.inner().log(level, message)
+    }
+}
+
+pub type Clock = Arc<dyn Fn(&Store) -> Result<String> + Send + Sync>;
+
+pub const PREFIXES: [&str; 4] = ["runtime_", "skill_", "collection_", "automation_"];
+/// Sorgenti GitHub controllate per esecuzione (GitHub concede 60 richieste l'ora senza credenziali).
+pub const MAX_SOURCES_PER_CHECK: usize = 20;
+
+pub struct EcoHost<B: Below> {
+    inner: B,
+    /// Dove stanno le cartelle degli altri programmi; `None` se la cartella dell'utente non si trova.
+    pub env: Option<Env>,
+    /// Ora per le automazioni; nelle prove un orologio finto.
+    pub clock: Clock,
+}
+
+fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
+    args.get(key).and_then(Value::as_str).unwrap_or_default()
+}
+
+fn bad(msg: &str) -> AppError {
+    AppError::new(ErrorCode::ValidationFailed, msg)
+}
+
+impl<B: Below> EcoHost<B> {
+    pub fn new(inner: B, env: Option<Env>) -> Self {
+        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())) }
+    }
+
+    pub fn inner(&self) -> &B {
+        &self.inner
+    }
+
+    pub fn inner_mut(&mut self) -> &mut B {
+        &mut self.inner
+    }
+
+    pub fn handle(&mut self, request: &Value) -> Result<Value> {
+        let command = request.get("command").and_then(Value::as_str).unwrap_or("");
+        if !PREFIXES.iter().any(|p| command.starts_with(p)) {
+            return self.inner.handle(request);
+        }
+        let result = validate_request(request).and_then(|_| self.eco(command, &request["args"]));
+        if let Err(e) = &result {
+            self.inner.log("WARN", &format!("{command}: {e} {}", e.details));
+        }
+        result
+    }
+
+    fn env(&self) -> Result<&Env> {
+        self.env.as_ref().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Plutonio non trova la cartella del tuo utente: le cartelle degli altri programmi non sono raggiungibili."))
+    }
+
+    fn eco(&mut self, command: &str, args: &Value) -> Result<Value> {
+        match command {
+            "runtime_list" => {
+                let env = self.env()?.clone();
+                let runtimes = runtime::detect_all(self.inner.store(), &env)?;
+                Ok(json!({"runtimes": runtimes, "skill_sources": runtime::skill_sources(&env)}))
+            }
+            "skill_check" => {
+                let (_, _, report) = skill_export::check_version(self.inner.store(), arg(args, "version_id"))?;
+                Ok(report)
+            }
+            "skill_export" => {
+                let f = Format::parse(arg(args, "format")).ok_or_else(|| bad("Formato non previsto."))?;
+                skill_export::export(self.inner.store(), arg(args, "version_id"), f)
+            }
+            "skill_plan" => {
+                let req = match arg(args, "action") {
+                    "install" => Request::Install {
+                        version_id: arg(args, "version_id").into(),
+                        runtime: Runtime::parse(arg(args, "runtime")).ok_or_else(|| bad("Programma non previsto."))?,
+                        target: Target::parse(arg(args, "target")).ok_or_else(|| bad("Cartella non prevista."))?,
+                        project_id: args.get("project_id").and_then(Value::as_str).map(String::from),
+                    },
+                    "disable" => Request::Disable { installation_id: arg(args, "installation_id").into() },
+                    "enable" => Request::Enable { installation_id: arg(args, "installation_id").into() },
+                    "remove" => Request::Remove { installation_id: arg(args, "installation_id").into() },
+                    _ => return Err(bad("Operazione non prevista.")),
+                };
+                let env = self.env()?.clone();
+                install::plan(self.inner.store(), &env, &req)
+            }
+            "skill_apply" => install::apply(self.inner.store_mut(), arg(args, "plan_id"), arg(args, "plan_hash"), args["confirmed"] == true),
+            "skill_installations" => Ok(json!({"installations": install::list(self.inner.store())?})),
+            "skill_installation_check" => install::check(self.inner.store(), arg(args, "installation_id")),
+            "collection_key" => plutonio_dist::key_status(self.inner.store()),
+            "collection_key_create" => plutonio_dist::ensure_key(self.inner.store(), args["confirmed"] == true),
+            "collection_list" => collection::list(self.inner.store()),
+            "collection_create" => {
+                let req = CreateRequest {
+                    name: arg(args, "name").into(),
+                    description: arg(args, "description").into(),
+                    version_ids: args["version_ids"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(),
+                };
+                collection::create(self.inner.store(), &req, args["confirmed"] == true)
+            }
+            "collection_import" => collection::import(self.inner.store(), Path::new(arg(args, "path")), args["confirmed"] == true, args["trust_new_key"] == true),
+            "automation_list" => automation::list(self.inner.store()),
+            "automation_runs" => automation::runs(self.inner.store(), arg(args, "automation_id"), args.get("limit").and_then(Value::as_i64).unwrap_or(50)),
+            "automation_create" => {
+                let a = NewAutomation {
+                    kind: arg(args, "kind").into(),
+                    label: arg(args, "label").into(),
+                    every_minutes: args.get("every_minutes").and_then(Value::as_i64).unwrap_or(0),
+                    template_run_id: args.get("template_run_id").and_then(Value::as_str).map(String::from),
+                    max_usd_per_run: args.get("max_usd_per_run").and_then(Value::as_f64),
+                    max_usd_per_month: args.get("max_usd_per_month").and_then(Value::as_f64),
+                };
+                automation::create(self.inner.store(), &a, args["confirmed"] == true)
+            }
+            "automation_update" => automation::update(self.inner.store(), arg(args, "automation_id"), &args["changes"], args["confirmed"] == true),
+            "automation_tick" => self.tick(),
+            _ => Err(bad("Comando non previsto.")),
+        }
+    }
+
+    fn call(&mut self, command: &str, args: Value) -> Result<Value> {
+        self.inner.handle(&json!({"command": command, "args": args}))
+    }
+
+    /// Un giro delle automazioni: chiude i compiti ricorrenti finiti, poi esegue ciò che è in orario.
+    fn tick(&mut self) -> Result<Value> {
+        let now = (self.clock)(self.inner.store())?;
+        let mut notices = vec![];
+        for done in automation::settle(self.inner.store())? {
+            notices.push(json!({"kind": "recurring_task", "outcome": done["outcome"], "task_run_id": done["task_run_id"], "cost_usd": done["cost_usd"]}));
+        }
+        let due = automation::tick(self.inner.store(), &now)?;
+        let mut ran = vec![];
+        for d in due {
+            let label = self.inner.store().conn().query_row("SELECT label FROM automation WHERE id = ?1", [&d.automation_id], |r| r.get::<_, String>(0)).unwrap_or_default();
+            let result = match d.kind.as_str() {
+                "source_updates" => self.check_sources(),
+                "reaudit" => self.reaudit(),
+                "brain_reindex" => self.call("brain_sync", json!({})).map(|v| (true, json!({"synced": v}))),
+                "recurring_task" => match automation::prepare_task(self.inner.store(), &d.automation_run_id)? {
+                    None => {
+                        let r = automation::runs(self.inner.store(), &d.automation_id, 1)?;
+                        notices.push(json!({"kind": d.kind, "automation_id": d.automation_id, "label": label, "outcome": r["runs"][0]["outcome"], "summary": r["runs"][0]["summary"]}));
+                        continue;
+                    }
+                    Some(run) => match self.call("task_start", json!({"run_id": run})) {
+                        Ok(_) => {
+                            ran.push(json!({"automation_id": d.automation_id, "kind": d.kind, "label": label, "task_run_id": run, "outcome": "running"}));
+                            continue;
+                        }
+                        Err(e) => {
+                            automation::abandon(self.inner.store(), &d.automation_run_id, &e.message)?;
+                            notices.push(json!({"kind": d.kind, "automation_id": d.automation_id, "label": label, "outcome": "failed", "summary": {"reason": e.message}}));
+                            continue;
+                        }
+                    },
+                },
+                _ => Err(bad("Tipo di automazione non previsto.")),
+            };
+            let (ok, summary) = match result {
+                Ok(x) => x,
+                Err(e) => (false, json!({"error": e.message})),
+            };
+            automation::finish_check(self.inner.store(), &d.automation_run_id, ok, &summary)?;
+            let n = json!({"automation_id": d.automation_id, "kind": d.kind, "label": label, "outcome": if ok { "ok" } else { "failed" }, "summary": summary});
+            ran.push(n.clone());
+            notices.push(n);
+        }
+        Ok(json!({"now": now, "ran": ran, "notices": notices}))
+    }
+
+    /// Aggiornamenti delle sorgenti GitHub: solo lettura, come «Controlla aggiornamenti» della Fase 2.
+    fn check_sources(&mut self) -> Result<(bool, Value)> {
+        let list = self.call("source_list", json!({}))?;
+        let github: Vec<(String, String)> = list["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|s| s["kind"] == "github")
+            .map(|s| (s["id"].as_str().unwrap_or_default().to_string(), s["display_name"].as_str().or(s["url"].as_str()).unwrap_or_default().to_string()))
+            .collect();
+        let (mut updates, mut errors) = (vec![], vec![]);
+        for (id, name) in github.iter().take(MAX_SOURCES_PER_CHECK) {
+            match self.call("source_check_update", json!({"id": id})) {
+                Ok(v) if v["update_available"] == true => updates.push(json!({"id": id, "name": name})),
+                Ok(_) => {}
+                Err(e) => errors.push(json!({"id": id, "name": name, "error": e.message})),
+            }
+        }
+        let skipped = github.len().saturating_sub(MAX_SOURCES_PER_CHECK);
+        Ok((errors.is_empty(), json!({"checked": github.len() - skipped, "skipped": skipped, "updates": updates, "errors": errors})))
+    }
+
+    /// Nuova verifica solo se le regole sono cambiate da quella fatta (esiti «superati»).
+    fn reaudit(&mut self) -> Result<(bool, Value)> {
+        let stale: i64 = self.inner.store().conn().query_row("SELECT count(*) FROM audit_result WHERE stale = 1", [], |r| r.get(0)).map_err(AppError::storage)?;
+        if stale == 0 {
+            return Ok((true, json!({"stale": 0, "started": false})));
+        }
+        let run = self.call("audit_start", json!({"scope": {"kind": "all"}}))?;
+        Ok((true, json!({"stale": stale, "started": true, "audit_run_id": run["id"]})))
+    }
+}

@@ -5,6 +5,53 @@ import type { Attributed, ComponentDetail, ComponentFile, FileText, Finding, Fin
 import type { Shell } from "../App";
 import { VerificationSection } from "./Verification";
 import { InstallFlow } from "./InstallFlow";
+import { SkillFlow } from "./SkillFlow";
+import type { AppError, PortReport } from "../types";
+
+const VERDICT: Record<string, string> = { cross_agent: "Si porta agli altri programmi", host_specific: "Usa parti solo di Claude Code", unknown: "Portabilità non nota" };
+const FORMATS: [string, string][] = [["agent_skill", "Cartella nel formato aperto"], ["gemini_extension", "Estensione di Gemini CLI"], ["codex_plugin", "Plugin di Codex"]];
+
+/** Fase 8: una skill approvata verso Gemini CLI e Codex (portabilità, esportazione, installazione). */
+function OtherPrograms({ versionId, name, shell }: { versionId: string; name: string; shell: Shell }) {
+  const [report, setReport] = useState<PortReport | null>(null);
+  const [format, setFormat] = useState("agent_skill");
+  const [flow, setFlow] = useState(false);
+  async function check() {
+    try {
+      setReport(await call<PortReport>("skill_check", { version_id: versionId }));
+    } catch (e) {
+      shell.fail(e);
+    }
+  }
+  async function exportTo() {
+    try {
+      const r = await call<{ path: string }>("skill_export", { version_id: versionId, format });
+      shell.say(`Esportata in ${r.path}. Nulla è stato installato.`);
+    } catch (e) {
+      shell.fail(e as AppError);
+    }
+  }
+  return (
+    <div className="bar" data-testid="card-other">
+      <p className="muted small">Altri programmi: la skill si può usare anche in Gemini CLI e Codex.</p>
+      <button type="button" className="quiet" onClick={check}>Controlla la portabilità</button>
+      <select aria-label="Formato di esportazione" value={format} onChange={(e) => setFormat(e.target.value)}>
+        {FORMATS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      <button type="button" className="quiet" onClick={exportTo}>Esporta</button>
+      <button type="button" onClick={() => setFlow(true)}>Installa in un altro programma…</button>
+      {report && (
+        <div data-testid="portability">
+          <p><strong>{VERDICT[report.verdict] ?? report.verdict}</strong></p>
+          {report.findings.filter((f) => f.severity !== "info").length > 0 && (
+            <ul>{report.findings.filter((f) => f.severity !== "info").map((f, i) => <li key={i}>{f.rule}: {f.message}</li>)}</ul>
+          )}
+        </div>
+      )}
+      {flow && <SkillFlow shell={shell} request={{ action: "install", name, version_id: versionId }} onClose={() => setFlow(false)} />}
+    </div>
+  );
+}
 
 /** Segno dell'origine di un dato: è il modo in cui Plutonio distingue ciò che ha letto da ciò che ha dedotto. */
 function OriginMark({ origin, detail }: { origin?: Origin | null; detail?: Attributed }) {
@@ -83,6 +130,9 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
           <p className="muted small">Approvato: puoi installarlo nel tuo Claude Code. Vedrai prima che cosa cambia.</p>
           <button type="button" onClick={() => setInstalling(true)}>Installa in Claude Code…</button>
         </div>
+      )}
+      {r.component_type === "skill" && (detail.state === "approved" || detail.state === "restricted") && (
+        <OtherPrograms versionId={detail.version_id} name={r.name} shell={shell} />
       )}
       {installing && <InstallFlow shell={shell} request={{ action: "install", name: r.name, version_id: detail.version_id }} onClose={() => setInstalling(false)} />}
 

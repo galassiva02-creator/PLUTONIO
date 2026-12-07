@@ -3165,9 +3165,11 @@ dependencies = [
 name = "plutonio-desktop"
 version = "0.7.0"
 dependencies = [
+ "plutonio-adapter-skills",
  "plutonio-brain",
  "plutonio-builder",
  "plutonio-core",
+ "plutonio-ecosystem",
  "plutonio-embed",
  "plutonio-fetch",
  "plutonio-installer",
@@ -3183,9 +3185,11 @@ dependencies = [
 name = "plutonio-devbridge"
 version = "0.7.0"
 dependencies = [
+ "plutonio-adapter-skills",
  "plutonio-brain",
  "plutonio-builder",
  "plutonio-core",
+ "plutonio-ecosystem",
  "plutonio-fetch",
  "plutonio-installer",
  "plutonio-model",
@@ -3209,6 +3213,23 @@ dependencies = [
  "serde_json",
  "tempfile",
  "ulid",
+]
+
+[[package]]
+name = "plutonio-ecosystem"
+version = "0.7.0"
+dependencies = [
+ "jsonschema",
+ "plutonio-adapter-skills",
+ "plutonio-brain",
+ "plutonio-builder",
+ "plutonio-core",
+ "plutonio-dist",
+ "plutonio-installer",
+ "plutonio-orchestrator",
+ "rusqlite",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

@@ -1,0 +1,21 @@
+[package]
+name = "plutonio-ecosystem"
+version = "0.7.0"
+edition.workspace = true
+publish.workspace = true
+description = "Comandi della Fase 8 per l'interfaccia (runtime_*, skill_*, collection_*, automation_*): altri programmi, raccolte firmate, automazioni ad app aperta. Sta sopra l'host del Second Brain e usa i comandi esistenti."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-adapter-skills = { path = "../adapter-skills" }
+plutonio-dist = { path = "../dist" }
+plutonio-orchestrator = { path = "../orchestrator" }
+plutonio-brain = { path = "../brain" }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+plutonio-builder = { path = "../builder" }
+plutonio-installer = { path = "../installer" }
+jsonschema = { version = "0.64.1", default-features = false }
+tempfile = "3.27.0"

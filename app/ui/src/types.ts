@@ -732,3 +732,53 @@ export interface SettingsBackupEntry {
   action: InstallAction;
   plugin_name: string;
 }
+
+// ---------------------------------------------------------------- Fase 8: altri programmi, raccolte, automazioni
+export interface RuntimeInfo {
+  runtime: "gemini_cli" | "codex" | "claude_code";
+  found: boolean;
+  version: string | null;
+  skill_dirs: { target: string; scope: string; path: string; exists: boolean }[];
+  capabilities: Record<string, string>;
+}
+export interface SkillSource { target: string; readers: string[]; path: string; skills: number }
+export interface RuntimeList { runtimes: RuntimeInfo[]; skill_sources: SkillSource[] }
+export interface PortFinding { rule: string; severity: "error" | "warning" | "info"; message: string; path?: string | null }
+export interface PortReport { skill_name: string; verdict: "cross_agent" | "host_specific" | "unknown"; findings: PortFinding[]; changes?: unknown[] }
+export interface SkillPlan {
+  plan_id: string;
+  plan_hash: string;
+  needs_confirmation: boolean;
+  preview: { what: string; readers: string[]; readers_found: string[]; files: number; changes: string[]; warnings: string[]; profile: string };
+}
+export interface SkillInstallation {
+  installation_id: string;
+  state: "installed" | "disabled";
+  runtime: string;
+  target: string;
+  scope: string;
+  skill_name: string;
+  dest_dir: string;
+  version_id: string;
+  readers: string[];
+  health: string | null;
+  at: string | null;
+}
+export interface KeyStatus { exists: boolean; fingerprint?: string; protected: boolean }
+export interface CollectionRow { collection_id: string; direction: "created" | "imported"; name: string; path: string; fingerprint: string; signature_state: string; created_at: string; items: number }
+export interface CollectionItemPreview { name: string; format: string; license: string; files?: number }
+export interface Automation {
+  id: string;
+  kind: "source_updates" | "reaudit" | "brain_reindex" | "recurring_task";
+  label: string;
+  every_minutes: number;
+  project_id: string | null;
+  task_plan_id: string | null;
+  max_usd_per_run: number | null;
+  max_usd_per_month: number | null;
+  state: "active" | "paused" | "needs_approval";
+  next_due_at: string;
+  status: { last: { outcome: string; due_at: string; cost_usd: number; summary: Record<string, unknown> | null } | null; missed_last_30_days: number; spent_this_month_usd: number };
+}
+export interface AutomationRun { run_id: string; due_at: string; outcome: string; task_run_id: string | null; cost_usd: number; summary: Record<string, unknown> | null }
+export interface TickResult { now: string; ran: Record<string, unknown>[]; notices: { kind: string; label?: string; outcome: string; summary?: Record<string, unknown> }[] }

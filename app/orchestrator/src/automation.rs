@@ -442,3 +442,33 @@ pub fn finish_task(store: &Store, automation_run_id: &str) -> Result<Value> {
     Ok(json!({"outcome": outcome, "cost_usd": cost, "task_run_id": task, "changes_state": changes}))
 }
 
+
+/// Chiude le esecuzioni dei compiti ricorrenti il cui compito è finito (chiamato a ogni `tick`).
+pub fn settle(store: &Store) -> Result<Vec<Value>> {
+    let ids: Vec<String> = store
+        .conn()
+        .prepare(
+            "SELECT r.id FROM automation_run r JOIN task_run t ON t.id = r.task_run_id
+             WHERE r.outcome = 'running' AND t.state IN ('succeeded','failed','cancelled') ORDER BY r.started_at",
+        )?
+        .query_map([], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    let mut out = vec![];
+    for id in ids {
+        let mut v = finish_task(store, &id)?;
+        v["automation_run_id"] = json!(id);
+        out.push(v);
+    }
+    Ok(out)
+}
+
+/// Esecuzione aperta che non può partire (per esempio un altro compito sta lavorando): si chiude come non
+/// riuscita, e il compito preparato si annulla.
+pub fn abandon(store: &Store, automation_run_id: &str, reason: &str) -> Result<()> {
+    let conn = store.conn();
+    let task: Option<String> = conn.query_row("SELECT task_run_id FROM automation_run WHERE id = ?1", [automation_run_id], |r| r.get(0)).optional()?.flatten();
+    if let Some(t) = task {
+        conn.execute("UPDATE task_run SET state = 'cancelled', finished_at = ?1 WHERE id = ?2 AND state IN ('planned','awaiting_approval','queued')", params![now_utc(conn)?, t])?;
+    }
+    finish_check(store, automation_run_id, false, &json!({"reason": reason}))
+}

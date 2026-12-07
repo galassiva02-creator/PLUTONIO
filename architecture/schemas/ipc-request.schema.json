@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://plutonio.local/schemas/ipc-request/0.6.0",
+  "$id": "https://plutonio.local/schemas/ipc-request/0.7.0",
   "title": "Plutonio IPC Request",
-  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova. Fase 5 (specs/phase-5-blueprint.md §5): comandi install_*; l'ambito è solo user o local (project e managed non esistono); install_run senza confirmed_plan_hash parte solo se il piano non chiede conferme, altrimenti serve l'impronta dell'anteprima vista. Fase 6 (specs/phase-6-blueprint.md §5–§7): comandi task_*; pianificazione ed esecuzione partono in un lavoro in sottofondo e si seguono con task_job; task_apply vuole sempre confirmed: true (conferma esplicita, mai dal profilo); le esclusioni della copia di lavoro sono nomi, non percorsi. Fase 7 (specs/phase-7-blueprint.md §6–§7): comandi brain_*; scaricamento del modello, calcolo dei vettori e domande partono in un lavoro in sottofondo e si seguono con brain_job; scaricare il modello, condividere, approvare o pubblicare una lezione, usare le procedure nei compiti e ripristinare vogliono sempre confirmed: true; i documenti si aggiungono come testo o con i percorsi scelti con la finestra di sistema.",
+  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova. Fase 5 (specs/phase-5-blueprint.md §5): comandi install_*; l'ambito è solo user o local (project e managed non esistono); install_run senza confirmed_plan_hash parte solo se il piano non chiede conferme, altrimenti serve l'impronta dell'anteprima vista. Fase 6 (specs/phase-6-blueprint.md §5–§7): comandi task_*; pianificazione ed esecuzione partono in un lavoro in sottofondo e si seguono con task_job; task_apply vuole sempre confirmed: true (conferma esplicita, mai dal profilo); le esclusioni della copia di lavoro sono nomi, non percorsi. Fase 7 (specs/phase-7-blueprint.md §6–§7): comandi brain_*; scaricamento del modello, calcolo dei vettori e domande partono in un lavoro in sottofondo e si seguono con brain_job; scaricare il modello, condividere, approvare o pubblicare una lezione, usare le procedure nei compiti e ripristinare vogliono sempre confirmed: true; i documenti si aggiungono come testo o con i percorsi scelti con la finestra di sistema. Fase 8 (specs/phase-8-blueprint.md §6–§7): comandi runtime_*, skill_*, collection_*, automation_*; le cartelle degli altri programmi le decide Plutonio (programma e cartella sono nomi, non percorsi); collection_import riceve la cartella scelta con la finestra di sistema; automation_tick la chiama l'app aperta, nessun servizio in sottofondo.",
   "oneOf": [
     {
       "type": "object",
@@ -3155,6 +3155,529 @@
       "properties": {
         "command": {
           "const": "brain_cancel"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "runtime_list"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "skill_check"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "version_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "skill_export"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "format": {
+              "enum": [
+                "agent_skill",
+                "gemini_extension",
+                "codex_plugin"
+              ]
+            }
+          },
+          "required": [
+            "version_id",
+            "format"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "skill_plan"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "install",
+                "disable",
+                "enable",
+                "remove"
+              ]
+            },
+            "version_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "runtime": {
+              "enum": [
+                "gemini_cli",
+                "codex"
+              ]
+            },
+            "target": {
+              "enum": [
+                "shared_agents",
+                "gemini_own",
+                "codex_own"
+              ]
+            },
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "installation_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "skill_apply"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "plan_hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "plan_id",
+            "plan_hash"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "skill_installations"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "skill_installation_check"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "installation_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "installation_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "collection_key"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "collection_key_create"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "confirmed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "collection_list"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "collection_create"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9](?:[a-z0-9]|-(?!-))*$",
+              "maxLength": 64
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "version_ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/ulid"
+              }
+            },
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "version_ids"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "collection_import"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "trust_new_key": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "automation_list"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "automation_runs"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "automation_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          "required": [
+            "automation_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "automation_create"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "source_updates",
+                "reaudit",
+                "brain_reindex",
+                "recurring_task"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "every_minutes": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 43200
+            },
+            "template_run_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "max_usd_per_run": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5
+            },
+            "max_usd_per_month": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 50
+            },
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "label",
+            "every_minutes"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "automation_update"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "automation_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "changes": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "every_minutes": {
+                  "type": "integer",
+                  "minimum": 60,
+                  "maximum": 43200
+                },
+                "max_usd_per_run": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 5
+                },
+                "max_usd_per_month": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 50
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "paused"
+                  ]
+                }
+              }
+            },
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "automation_id",
+            "changes"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "automation_tick"
         },
         "args": {
           "type": "object",

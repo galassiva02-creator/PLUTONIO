@@ -1,6 +1,6 @@
 // Testi dell'interfaccia in italiano. Tenerli qui permette di aggiungere altre lingue.
 export const t = {
-  nav: { home: "Inizio", builder: "Crea", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", installed: "Installati", projects: "Progetti", tasks: "Compiti", brain: "Second Brain", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
+  nav: { home: "Inizio", builder: "Crea", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", installed: "Installati", programs: "Altri programmi", collections: "Raccolte", automations: "Automazioni", projects: "Progetti", tasks: "Compiti", brain: "Second Brain", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
   unknown: "non noto",
   origin: {
     extracted: "letto dalla fonte",

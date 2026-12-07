@@ -120,7 +120,8 @@ case "$1" in
   auth) echo '{"loggedIn":true,"authMethod":"claude.ai"}'; exit 0;;
   plugin) exec "${process.execPath}" "$D/plugin.mjs" "$@";;
 esac
-case " $* " in *" stream-json "*) exec "${process.execPath}" "$D/step.mjs" "$@";; esac
+# Dalla Fase 8 anche le chiamate al modello usano stream-json: i passi dei compiti sono quelle senza --json-schema.
+case " $* " in *" --json-schema "*) ;; *" stream-json "*) exec "${process.execPath}" "$D/step.mjs" "$@";; esac
 SP=""; PREV=""; for A in "$@"; do [ "$PREV" = "--system-prompt-file" ] && SP="$A"; PREV="$A"; done
 if [ -n "$SP" ] && grep -q "pianificatore di Plutonio" "$SP"; then
   cat > "$D/last-task-stdin"
@@ -300,7 +301,12 @@ const projectDir = `${data}-progetto`;
 mkdirSync(projectDir, { recursive: true });
 const profileSettings = () => JSON.parse(readFileSync(join(installProfile, "settings.json"), "utf8"));
 
-const bridge = spawn(join(ui, "..", "target", "debug", "plutonio-devbridge"), [data, "4599", fakeGithub], { stdio: "ignore", env: { ...process.env, PLUTONIO_CLAUDE: join(fakeDir, "claude"), PLUTONIO_INSTALL_PROFILE: installProfile } });
+// Fase 8: cartella utente di prova per Gemini CLI e Codex (mai quella vera).
+const skillsHome = `${data}-home`;
+mkdirSync(join(skillsHome, ".gemini", "skills"), { recursive: true });
+mkdirSync(join(skillsHome, "bin"), { recursive: true });
+
+const bridge = spawn(join(ui, "..", "target", "debug", "plutonio-devbridge"), [data, "4599", fakeGithub], { stdio: "ignore", env: { ...process.env, PLUTONIO_CLAUDE: join(fakeDir, "claude"), PLUTONIO_INSTALL_PROFILE: installProfile, PLUTONIO_SKILLS_HOME: skillsHome } });
 const vite = spawn("npx", ["vite", "--host", "127.0.0.1"], { cwd: ui, stdio: "ignore" });
 let browser;
 try {
@@ -1172,6 +1178,135 @@ try {
     await page.getByTestId("consent").waitFor();
   });
 
+  // ------------------------------------------------------------ Fase 8: altri programmi, raccolte, automazioni (P8-13)
+  const sflow = () => page.getByTestId("skill-dialog");
+  await check("P8-13 Altri programmi: rilevamento senza avviare nulla, nessuna skill installata", async () => {
+    await nav("Altri programmi");
+    await page.getByTestId("runtime-gemini_cli").getByText("Non trovato").waitFor();
+    await page.getByTestId("runtime-codex").getByText("Non trovato").waitFor();
+    await page.getByTestId("skills-empty").waitFor();
+    await page.getByTestId("skill-sources").getByText(join(skillsHome, ".gemini", "skills")).waitFor();
+    await shot("40-altri-programmi");
+  });
+
+  await check("P8-13 Scheda della skill: portabilità, esportazione, installazione in Gemini CLI con anteprima", async () => {
+    await nav("Catalogo");
+    await page.getByLabel("Cerca").fill("deploy");
+    await page.getByRole("button", { name: "deploy", exact: true }).click();
+    const card = page.getByRole("complementary");
+    const v = card.getByTestId("verification");
+    // «deploy» è già stata verificata (compatibile) quando è stata importata la sorgente owner/demo.
+    await v.getByText("Compatibile").first().waitFor();
+    await v.getByRole("button", { name: "Approva", exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: /^Conferma: approva/ }).click();
+    await page.getByText("Decisione registrata: approvato.").waitFor();
+    const other = card.getByTestId("card-other");
+    await other.getByRole("button", { name: "Controlla la portabilità" }).click();
+    await other.getByTestId("portability").getByText("Si porta agli altri programmi").waitFor();
+    await other.getByLabel("Formato di esportazione").selectOption("gemini_extension");
+    await other.getByRole("button", { name: "Esporta" }).click();
+    await page.getByText(/^Esportata in .*Nulla è stato installato\.$/).waitFor();
+    expect(!existsSync(join(skillsHome, ".gemini", "skills", "deploy")), "l'esportazione ha installato");
+    await other.getByRole("button", { name: "Installa in un altro programma…" }).click();
+    await sflow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    await sflow().getByTestId("skill-preview").getByText(/Copia la skill «deploy»/).waitFor();
+    await shot("41-installa-in-gemini");
+    await sflow().getByTestId("skill-go").click();
+    await sflow().getByTestId("skill-done").waitFor();
+    await sflow().getByTestId("skill-close").click();
+    expect(existsSync(join(skillsHome, ".gemini", "skills", "deploy", "SKILL.md")), "skill non copiata");
+    await card.getByRole("button", { name: "Chiudi la scheda" }).click();
+    await page.getByLabel("Cerca").fill("");
+  });
+
+  await check("P8-13 Altri programmi: controlla, disattiva e rimuovi con anteprima", async () => {
+    await nav("Altri programmi");
+    const row = page.getByTestId("skill-deploy");
+    await row.getByText("Attiva", { exact: true }).waitFor();
+    await row.getByRole("button", { name: "Controlla" }).click();
+    await page.getByText("«deploy» è a posto.").waitFor();
+    await row.getByRole("button", { name: "Disattiva" }).click();
+    await sflow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    await sflow().getByTestId("skill-go").click();
+    await sflow().getByTestId("skill-done").waitFor();
+    await sflow().getByTestId("skill-close").click();
+    await row.getByText("Messa da parte").waitFor();
+    expect(!existsSync(join(skillsHome, ".gemini", "skills", "deploy")), "la skill disattivata è ancora visibile a Gemini");
+    await row.getByRole("button", { name: "Riattiva" }).click();
+    await sflow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    await sflow().getByTestId("skill-go").click();
+    await sflow().getByTestId("skill-close").click();
+    await row.getByRole("button", { name: "Rimuovi" }).click();
+    await sflow().getByRole("button", { name: "Mostra l'anteprima" }).click();
+    await sflow().getByTestId("skill-go").getByText("Conferma").waitFor();
+    await sflow().getByTestId("skill-go").click();
+    await sflow().getByTestId("skill-done").waitFor();
+    await sflow().getByTestId("skill-close").click();
+    await page.getByTestId("skills-empty").waitFor();
+    expect(!existsSync(join(skillsHome, ".gemini", "skills", "deploy")), "la skill non è stata tolta");
+  });
+
+  await check("P8-13 Raccolte: chiave con conferma, raccolta firmata, reimportazione, firma non valida rifiutata", async () => {
+    await nav("Raccolte");
+    await page.getByTestId("collection-key").getByRole("button", { name: "Crea la chiave…" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: crea la chiave" }).click();
+    await page.getByTestId("collection-key").getByText(/sha256:/).waitFor();
+    await page.getByLabel("Nome della raccolta").fill("prova-e2e");
+    await page.getByTestId("collection-choose").getByLabel(/deploy/).check();
+    await page.getByRole("button", { name: "Mostra che cosa entra" }).click();
+    await page.getByRole("alertdialog").getByText(/deploy: skill nel formato aperto, licenza MIT/).waitFor();
+    await shot("42-raccolta-anteprima");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: crea e firma" }).click();
+    await page.getByText(/^Raccolta «prova-e2e» creata e firmata/).waitFor();
+    const made = join(data, "collections", readdirSync(join(data, "collections")).find((n) => n.startsWith("prova-e2e")));
+    expect(existsSync(join(made, "plutonio-collection.json")) && existsSync(join(made, ".claude-plugin", "marketplace.json")), "raccolta incompleta");
+    await page.getByLabel("Cartella della raccolta").fill(made);
+    await page.getByRole("button", { name: "Controlla la firma" }).click();
+    await page.getByTestId("collection-signature").getByText("Firmata da te").waitFor();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: importa" }).click();
+    await page.getByText(/^Raccolta controllata/).waitFor();
+    // Un byte cambiato in una copia: rifiutata prima di tutto il resto.
+    const bad = `${data}-raccolta-cambiata`;
+    mkdirSync(bad, { recursive: true });
+    const copy = (from, to) => { for (const e of readdirSync(from, { withFileTypes: true })) { const a = join(from, e.name), b = join(to, e.name); if (e.isDirectory()) { mkdirSync(b, { recursive: true }); copy(a, b); } else writeFileSync(b, readFileSync(a)); } };
+    copy(made, bad);
+    const skill = join(bad, "skills", "deploy", "SKILL.md");
+    writeFileSync(skill, readFileSync(skill, "utf8").replace("Deploy.", "Deploy!"));
+    await page.getByLabel("Cartella della raccolta").fill(bad);
+    await page.getByRole("button", { name: "Controlla la firma" }).click();
+    await page.getByTestId("collection-problem").getByText(/Firma non valida/).waitFor();
+    await page.getByTestId("collections").getByText("Firma non valida: rifiutata").waitFor();
+    await shot("43-raccolte");
+    rmSync(bad, { recursive: true, force: true });
+  });
+
+  await check("P8-13 Automazioni: controllo ad app aperta, pausa e ripresa; compito ricorrente solo con conferma e tetti", async () => {
+    await nav("Automazioni");
+    await page.getByTestId("automations-empty").waitFor();
+    await page.getByLabel("Che cosa").selectOption("brain_reindex");
+    await page.getByRole("button", { name: "Attiva" }).click();
+    await page.getByText("Automazione attiva: gira solo mentre Plutonio è aperto.").waitFor();
+    const row = page.getByTestId("automation-brain_reindex");
+    await row.getByText("Ogni giorno").waitFor();
+    await row.getByRole("button", { name: "Pausa" }).click();
+    await row.getByText(/In pausa/).waitFor();
+    await row.getByRole("button", { name: "Riprendi" }).click();
+    await row.getByText(/Attiva/).waitFor();
+    await page.getByLabel("Che cosa").selectOption("recurring_task");
+    const options = await page.getByLabel("Compito da ripetere").locator("option").allTextContents();
+    expect(options.length > 1, "nessun compito riuscito da ripetere");
+    await page.getByLabel("Compito da ripetere").selectOption({ index: 1 });
+    await page.getByLabel("Ogni quanto").selectOption("10080");
+    await page.getByRole("button", { name: "Attiva" }).click();
+    await page.getByRole("alertdialog").getByText(/Al massimo 0,50 \$ a volta e 2,00 \$ al mese/).waitFor();
+    await shot("44-compito-ricorrente");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: attiva" }).click();
+    const rec = page.getByTestId("automation-recurring_task");
+    await rec.getByText("0,00 $ su 2,00 $").waitFor();
+    await rec.getByRole("button", { name: "Esecuzioni" }).click();
+    await shot("45-automazioni");
+  });
+
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {
     expect(errors.length === 0, `errori: ${errors.slice(0, 2).join(" | ")}`);
     expect(external.length === 0, `richieste esterne: ${external.slice(0, 2).join(" ")}`);
@@ -1189,6 +1324,7 @@ try {
   rmSync(exportDir, { recursive: true, force: true });
   rmSync(installProfile, { recursive: true, force: true });
   rmSync(projectDir, { recursive: true, force: true });
+  rmSync(skillsHome, { recursive: true, force: true });
   rmSync(`${data}-documenti`, { recursive: true, force: true });
 }
 console.log(`\n${results.length - failed}/${results.length} passaggi superati`);
