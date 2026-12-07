@@ -46,17 +46,19 @@
 - Tappa 1.5, seconda parte: consenso scritto di Valerio; T-19 con 25 controlli su 25. Corretto un difetto (dati nella cartella del programma). Plutonio 0.1.0 è installato sul PC con dati di prova.
 - Tappa 1.6: riepilogo di fase in `docs/phase-1-results.md`.
 
-## In corso
-- In attesa che Valerio provi l'app installata.
+## Fase 2 (dal 7 dicembre 2026)
+- D-17: blueprint di Fase 2 approvato da Valerio. Codice sul ramo `fase2-importazione`.
+- Tappe 2.0–2.4 fatte in cloud: dipendenze (saphyr, zip, ureq), schemi (52/52), migrazione 0002, importazione da cartella, .zip e GitHub; 90 prove Rust su 90.
+- Tappa 2.5 fatta: schermate Importa e Sorgenti, scheda e catalogo ampliati; prova nel browser 19/19 con un GitHub finto locale.
+- Tappa 2.6 fatta: corpus di 11 repository reali, 4.356 componenti, differenze col prototipo spiegate; ricerca sotto i 13 ms (`docs/phase-2-results.md`).
 
-## Bloccato in attesa di Valerio
-| Che cosa | Perché blocca |
-|---|---|
-| Prova diretta dell'app e approvazione della chiusura della Fase 1 | Blueprint §15 punto 5 |
+## In corso
+- Tappa 2.7: build sul PC di Valerio e prova vera con GitHub (P2-17). L'aggiornamento dell'app installata richiede il suo sì scritto.
 
 ## Non fatto, e perché
-- Le prove del core girano su Linux in cloud; su Windows verranno ripetute alla tappa 1.5.
+- Un marketplace con più plugin nella stessa cartella (`strict: false`) diventa un solo plugin: serve una modifica del modello dati, da proporre per la Fase 3.
+- La finestra «Apri» e la build desktop con il nuovo plugin non sono provabili in cloud: si provano sul PC.
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Fase 1 chiusa (D-16). Blueprint della Fase 2 scritto in `specs/phase-2-blueprint.md` e presentato a Valerio il 7 dicembre 2026: in attesa di approvazione. Dopo l'approvazione: tappa 2.0 (dipendenze, schemi, migrazione). Resta da proporre l'unione dei rami `fase0-prototipo` e `fase1-fondamenta` in `main`.
+Build e prova sul PC (tappa 2.7), poi riepilogo della Fase 2 e richiesta di chiusura a Valerio.

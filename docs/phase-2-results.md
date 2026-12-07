@@ -62,7 +62,36 @@ Ambiente di tutte le prove qui sotto: macchina cloud Linux, Rust 1.97.0, 7 dicem
 - Prova end-to-end nel browser contro il core vero e un «GitHub» finto su 127.0.0.1: **19 passaggi su 19** (12 della Fase 1, 7 nuovi). Verificati tra l'altro: nessun file sentinella creato da `install.sh` o `postinstall`; credenziale mai visibile nella pagina; stelle assenti dall'anteprima e presenti solo in Sorgenti; errori chiari per repository inesistente e indirizzo non valido; nessuna richiesta fuori dal computer. Schermate in `app/ui/e2e/screenshots/11`–`16`.
 - Non provato in cloud: la finestra «Apri» (esiste solo nell'app desktop) e la compilazione dell'app desktop con il nuovo plugin. Si provano alla tappa 2.7 sul PC.
 
+## Tappa 2.6 — Corpus reale, misure (2026-12-07)
+
+Corpus della Fase 0: 11 repository pubblici scaricati in sola lettura ai commit fissati (`git fetch --depth 1 <url> <commit>`, come nella Fase 0; nulla eseguito), importati come cartelle attraverso l'app vera. Strumento: `cargo run --release -p plutonio-core --example corpus -- <corpus> <rapporto>`; numeri completi in `docs/phase-2-corpus.json`. Macchina cloud Linux, build release.
+
+| Repository | File | Componenti | di cui skill | Secondi |
+|---|---|---|---|---|
+| anthropics/claude-plugins-official (`plugins/plugin-dev`) | 60 | 13 | 7 | 0.12 |
+| cloudflare/security-audit-skill | 22 | 2 | 1 | 0.04 |
+| obra/superpowers | 236 | 62 | 15 | 0.28 |
+| nextlevelbuilder/ui-ux-pro-max-skill | 789 | 61 | 13 | 1.2 |
+| anthropics/skills | 469 | 23 | 20 | 0.58 |
+| mattpocock/skills | 221 | 86 | 40 | 0.22 |
+| addyosmani/agent-skills | 289 | 97 | 26 | 0.27 |
+| DietrichGebert/ponytail | 219 | 51 | 12 | 0.24 |
+| pbakaus/impeccable | 5250 | 137 | 27 | 5.78 |
+| garrytan/gstack | 5674 | 488 | 75 | 6.22 |
+| affaan-m/ECC | 4951 | 2770 | 1089 | 5.68 |
+| anthropics/claude-plugins-official | 953 | 566 | 62 | 1.49 |
+
+- In tutto: 12 importazioni, 4.356 componenti nel catalogo, nessuno script eseguito, il commit letto da `.git` coincide con quello fissato in ogni repository (dove l'importazione parte da una sottocartella resta `unknown`, come previsto).
+- **P2-14, confronto con il prototipo (stesse cartelle, stessi commit).** Skill, plugin e server MCP coincidono. Le differenze, tutte spiegate:
+  - tipi nuovi (documentazione, eseguibili, contesto, workflow): il prototipo non li produceva;
+  - hook: ora ogni gestore è un componente, il prototipo contava i file `hooks.json` (gstack 1→14, ponytail 0→4, impeccable 5→6);
+  - agent e comandi in meno in ECC (310→72 e 453→102) e impeccable (35→10, 1→0): il prototipo contava ogni `agents/*.md` e `commands/*.md` ovunque, comprese le traduzioni in `docs/<lingua>/` e le cartelle di altri host (`.kiro`, `.cursor`, `.opencode`). Ora vale la regola ufficiale del §6: solo nei plugin e in `.claude/`;
+  - un file in meno in tre repository: il prototipo contava i collegamenti simbolici come file; ora sono registrati come «non seguiti»;
+  - anthropics/skills, plugin 0→1: il marketplace ha 5 voci che puntano tutte alla radice (`source: "./"`, `strict: false`, ciascuna con il suo elenco di skill). **Limite:** Plutonio registra un solo plugin per cartella e conserva le 5 voci nella schermata Sorgenti. Per rappresentarle come 5 plugin distinti una skill dovrebbe poter appartenere a più plugin: è una modifica al modello dei dati, da proporre per la Fase 3.
+- **P2-15, tempi.** Repository più grande (gstack, 5.674 file): 7,0 secondi la prima volta, 6,5 secondi la reimportazione (488 componenti invariati, nessuna versione nuova). Il prototipo impiegava meno (0,5 s) perché non salvava i file né scriveva nella base dati. Ricerca nel catalogo con 4.356 componenti, mediana di 21 ripetizioni: 2–6 ms con testo o filtri, 12 ms per la prima pagina dell'elenco completo. Obiettivo della Fase 1: sotto i 50 ms.
+- **Qualità delle segnalazioni.** 316 segnalazioni sul corpus. Su un campione di 24 (8 per credenziali, istruzioni all'agente, invio di dati) nessuna è una minaccia reale: sono testi che spiegano la sicurezza, esempi di intestazioni `Authorization` e istruzioni d'installazione con `curl … | bash`. Le segnalazioni restano indizi da rivedere, come previsto dal §17; un affinamento delle regole va proposto e provato sul corpus prima di cambiarle.
+- P2-16 è nella tappa 2.1–2.4.
+
 ## Da fare
 
-- Tappa 2.6: P2-14 (corpus della Fase 0) e P2-15 (tempi).
 - Tappa 2.7: build e prova sul PC (P2-17), aggiornamento dell'app installata con il sì di Valerio.
