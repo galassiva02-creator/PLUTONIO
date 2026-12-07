@@ -2775,7 +2775,9 @@ version = "0.4.0"
 dependencies = [
  "jsonschema",
  "plutonio-adapter-claude",
+ "plutonio-builder",
  "plutonio-core",
+ "plutonio-import",
  "plutonio-model",
  "rusqlite",
  "serde_json",

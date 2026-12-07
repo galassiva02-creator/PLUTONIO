@@ -33,12 +33,23 @@ fn component(c: &Connection, id: &str, executable: bool, approve: bool) {
     c.execute("UPDATE component_version SET state = 'approved' WHERE id = ?1", [&format!("V{id}")]).unwrap();
 }
 
-fn plan(c: &Connection, id: &str, version: &str, hash: &str) -> rusqlite::Result<usize> {
+/// Pacchetto preparato per una versione (serve a ogni piano con target `component_version`).
+fn wrapped(c: &Connection, version: &str) -> String {
+    let id = format!("W{version}");
     c.execute(
-        "INSERT INTO install_plan (id, action, target_kind, version_id, plugin_name, plugin_version, scope,
+        "INSERT OR IGNORE INTO wrapped_package (id, version_id, kind, plugin_name, plugin_version, staging_path, files_json, content_hash, created_at)
+         VALUES (?1, ?2, 'wrapped_component', 'plutonio-x', '0.1.0', 'install-packages/x', '[]', ?3, ?4)",
+        rusqlite::params![id, version, H, T]).unwrap();
+    id
+}
+
+fn plan(c: &Connection, id: &str, version: &str, hash: &str) -> rusqlite::Result<usize> {
+    let w = wrapped(c, version);
+    c.execute(
+        "INSERT INTO install_plan (id, action, target_kind, version_id, wrapped_id, plugin_name, plugin_version, scope,
            plan_json, preview_json, plan_hash, needs_confirmation, created_at, expires_at)
-         VALUES (?1, 'install', 'component_version', ?2, 'plutonio-x', '0.1.0', 'user', '{}', '{}', ?3, 1, ?4, ?4)",
-        rusqlite::params![id, version, hash, T])
+         VALUES (?1, 'install', 'component_version', ?2, ?5, 'plutonio-x', '0.1.0', 'user', '{}', '{}', ?3, 1, ?4, ?4)",
+        rusqlite::params![id, version, hash, T, w])
 }
 
 /// I dati della Fase 4 restano dopo il passaggio dallo schema 4 allo schema 5.
@@ -77,14 +88,14 @@ fn p5_00_plan_rules() {
     plan(c, "P1", "Vok", H).unwrap();
     assert!(c.execute("UPDATE install_plan SET plan_hash = ?1", [P]).is_err(), "piano immutabile");
     assert!(c.execute(
-        "INSERT INTO install_plan (id, action, target_kind, version_id, plugin_name, plugin_version, scope,
+        "INSERT INTO install_plan (id, action, target_kind, version_id, wrapped_id, plugin_name, plugin_version, scope,
            plan_json, preview_json, plan_hash, needs_confirmation, created_at, expires_at)
-         VALUES ('P2','install','component_version','Vok','plutonio-x','0.1.0','project','{}','{}',?1,1,?2,?2)",
+         VALUES ('P2','install','component_version','Vok','WVok','plutonio-x','0.1.0','project','{}','{}',?1,1,?2,?2)",
         [P, T]).is_err(), "ambito project fuori dalla Fase 5");
     assert!(c.execute(
-        "INSERT INTO install_plan (id, action, target_kind, version_id, plugin_name, plugin_version, scope,
+        "INSERT INTO install_plan (id, action, target_kind, version_id, wrapped_id, plugin_name, plugin_version, scope,
            plan_json, preview_json, plan_hash, needs_confirmation, created_at, expires_at)
-         VALUES ('P3','install','component_version','Vok','plutonio-x','0.1.0','local','{}','{}',?1,1,?2,?2)",
+         VALUES ('P3','install','component_version','Vok','WVok','plutonio-x','0.1.0','local','{}','{}',?1,1,?2,?2)",
         [P, T]).is_err(), "ambito local senza progetto");
 }
 

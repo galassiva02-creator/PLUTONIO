@@ -44,7 +44,10 @@ pub enum Effect {
 }
 
 /// Azioni che chiedono sempre conferma, con qualunque profilo.
-pub const NEVER_SILENT: &[&str] = &["backup.restore", "backup.delete", "data.reset"];
+pub const NEVER_SILENT: &[&str] = &["backup.restore", "backup.delete", "data.reset", "install.remove", "install.rollback_version"];
+/// Azioni dell'installatore che procedono dopo il gesto dell'utente solo con «Autonomo controllato»
+/// (blueprint della Fase 5, §6): per gli altri profili serve una conferma in più.
+pub const CONTROLLED_ONLY: &[&str] = &["install.install", "install.enable", "install.update"];
 /// Azioni che Plutonio può fare da solo perché non cambiano i dati dell'utente.
 const READ_ONLY: &[&str] = &["catalog.search", "component.get", "audit.list", "audit.verify", "backup.create"];
 
@@ -56,6 +59,9 @@ pub fn effect_for(profile: Profile, action: &str) -> Effect {
     }
     if READ_ONLY.contains(&action) {
         return Effect::Allow;
+    }
+    if CONTROLLED_ONLY.contains(&action) {
+        return if profile == Profile::ControlledAutonomy { Effect::Allow } else { Effect::Ask };
     }
     match profile {
         Profile::Assisted => Effect::Ask,

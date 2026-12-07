@@ -86,6 +86,8 @@ pub struct PlanInput {
     pub user_limits: Vec<String>,
     /// File del marketplace cambiati a mano rispetto alle impronte registrate (T-11).
     pub manually_changed: Vec<String>,
+    /// Il profilo di autonomia in vigore chiede una conferma anche per questa azione (blueprint §6).
+    pub profile_confirm: bool,
     pub created_at: String,
     pub expires_at: String,
 }
@@ -156,6 +158,9 @@ pub fn build(input: &PlanInput) -> Result<(Value, Value), PlanError> {
         n
     };
     let mut approvals: Vec<&str> = vec![];
+    if input.profile_confirm {
+        approvals.push("install");
+    }
     match input.action {
         Action::Install => {
             ops.push(op(next(), "write_marketplace_files", None, Some("remove_marketplace_files")));

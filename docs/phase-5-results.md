@@ -134,4 +134,28 @@ Verificato in cloud il 2026-12-07 con Claude Code 2.1.337: `update --json` rispo
 
 `cd app && cargo test`: **187/187** (182 + 5), con Claude Code 2.1.337 nel PATH.
 
-Non ancora fatto, previsto dal blueprint §3 (b, c): impacchettare skill, agent e comandi importati e approvati, e i plugin importati approvati. Per ora si installano i pacchetti creati con il Builder; il resto entra con la tappa 5.4.
+## Tappa 5.4 — autonomia, permessi per azione, componenti importati
+
+**Autonomia (blueprint §6, T-17).** Il profilo in vigore (quello generale, o quello del progetto se più prudente) decide se, dopo il gesto dell'utente, serve una conferma in più:
+
+- `plutonio-core::policy`: azioni `install.install`, `install.enable`, `install.update` libere solo con «Autonomo controllato»; `install.disable` libera con «Bilanciato» e «Autonomo controllato»; `install.remove` e `install.rollback_version` mai silenziose.
+- Il piano riporta la conferma chiesta dal profilo (`install` in `required_approvals`), accanto a quelle sempre obbligatorie (`first_install`, `new_permission`, `manual_change`, `remove`, `rollback_version`). Cambiare profilo dopo l'anteprima cambia l'impronta: serve un'anteprima nuova.
+- `run_if_allowed`: se il piano non chiede conferme, il gesto («Installa», «Disattiva»…) è registrato come approvazione dell'utente e l'operazione parte; altrimenti si ferma con l'elenco delle conferme che servono, e l'attesa finisce nel registro (`install.confirmation_required`).
+
+**Componenti importati (blueprint §3 b, c).** `wrap_component` prepara un pacchetto installabile da un componente importato e approvato (tabella nuova `wrapped_package` nella migrazione 0005, piano con `target.kind = component_version`):
+
+- skill, agent, comandi: impacchettati in un plugin di Plutonio (`plutonio-<nome>`, versione 0.1.0) con le stesse funzioni del Builder in modalità «trova»: file originali copiati byte per byte al commit dell'importazione, testo della licenza in `licenses/`, README con fonte e commit, `plutonio.json` con le impronte;
+- plugin: copiato com'è, solo se contiene skill, agent, comandi, documenti e licenze; rifiutato se ha file eseguibili o di configurazione attiva (hook, `.mcp.json`, `.lsp.json`, script…), la sintassi che esegue comandi, elementi non importati, oppure se non dichiara nome e versione `x.y.z`.
+
+Scoperta: il campo `has_executable_surface` della **versione del plugin** non copre gli hook contenuti nel plugin (il plugin di prova con `hooks/hooks.json` ha 0). Per i plugin copiati il controllo che conta è quindi quello sui file, fatto qui; il rifiuto è provato.
+
+Limiti dichiarati: un plugin importato che non passa `claude plugin validate --strict` (per esempio senza `author` o senza `version`) non si installa, e Plutonio lo dice; un componente impacchettato ha sempre versione 0.1.0, quindi una versione nuova dello stesso componente si installa togliendo la precedente (l'aggiornamento diretto vale per i pacchetti del Builder).
+
+| Prova | Esito |
+|---|---|
+| P5-11 «Autonomo controllato»: prima installazione ferma (`first_install`) e nessun comando partito; dopo la conferma installato; disattiva, riattiva, aggiornamento senza permessi nuovi e seconda installazione procedono dopo il gesto; aggiornamento con permesso nuovo, ritorno alla versione precedente e rimozione aspettano la conferma; 8 operazioni = 8 approvazioni dell'utente consumate, 4 attese annotate, catena del registro integra | ok |
+| P5-11 «Bilanciato»: riattivare chiede conferma, disattivare no; «Assistito»: anche disattivare chiede conferma; progetto «Assistito» con profilo generale «Autonomo controllato»: l'installazione in quel progetto chiede conferma | ok |
+| componente non approvato → nessun pacchetto (`COMPONENT_NOT_APPROVED`); skill impacchettata con manifest, README, provenienza, file originali e licenza; preparata una volta sola; agent impacchettato; plugin copiato com'è (5 file); plugin con hook approvato → rifiutato (`UNSUPPORTED_COMPONENT_TYPE`, indica `hooks/hooks.json`) | ok |
+| **Claude Code vero 2.1.337**, profilo separato: skill importata e plugin importato installati (piano e anteprima conformi agli schemi, attivi nelle impostazioni), poi rimossi; marketplace di Plutonio vuoto alla fine | ok |
+
+`cd app && cargo test`: **190/190** (187 + 3). Validatore degli schemi: 138/138.

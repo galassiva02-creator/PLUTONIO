@@ -14,7 +14,9 @@ use plutonio_adapter_claude::environment::{self, read_json, settings_equivalent,
 use plutonio_adapter_claude::plan::{self, Action, Part, Permission, PlanInput};
 use plutonio_adapter_claude::{trial_install, validate, MARKETPLACE};
 use plutonio_core::audit_log::{self, now_utc, Actor, NewEvent, Outcome as AuditOutcome};
+use plutonio_builder::package as builder_pkg;
 use plutonio_core::error::{AppError, ErrorCode, Result};
+use plutonio_core::policy;
 use plutonio_core::store::Store;
 use plutonio_model::{CliOutput, CliTarget, PluginCli, PluginCommand, Scope};
 use rusqlite::{params, OptionalExtension};
@@ -85,8 +87,13 @@ fn load_package(store: &Store, package_id: &str) -> Result<Package> {
     let row: Option<(String, String, String, String, Option<String>)> = store
         .conn()
         .query_row(
-            "SELECT plugin_name, plugin_version, staging_path, files_json, version_id FROM generated_package WHERE id = ?1",
-            [package_id],
+            // Un identificativo «w:…» indica un pacchetto preparato da un componente importato (wrapped_package).
+            if package_id.starts_with("w:") {
+                "SELECT plugin_name, plugin_version, staging_path, files_json, version_id FROM wrapped_package WHERE id = ?1"
+            } else {
+                "SELECT plugin_name, plugin_version, staging_path, files_json, version_id FROM generated_package WHERE id = ?1"
+            },
+            [package_id.trim_start_matches("w:")],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
         )
         .optional()
@@ -233,6 +240,9 @@ pub struct Prepared {
 #[derive(Debug, Clone, Copy)]
 pub enum Request<'r> {
     Install { package_id: &'r str, scope: Scope, project_id: Option<&'r str> },
+    /// Installa un componente importato e approvato (skill, agent, comando o plugin senza parti eseguibili):
+    /// Plutonio lo prepara come plugin nel proprio marketplace.
+    InstallComponent { version_id: &'r str, scope: Scope, project_id: Option<&'r str> },
     Update { current: &'r str, package_id: &'r str },
     RollbackVersion { current: &'r str },
     Enable { current: &'r str },
@@ -285,7 +295,7 @@ fn row_of(store: &Store, id: &str) -> Result<InstRow> {
     store
         .conn()
         .query_row(
-            "SELECT i.state, i.action, i.previous_installation_id, p.version_id, p.plugin_name, p.plugin_version, p.scope, p.project_id, p.package_id
+            "SELECT i.state, i.action, i.previous_installation_id, p.version_id, p.plugin_name, p.plugin_version, p.scope, p.project_id, COALESCE(p.package_id, 'w:' || p.wrapped_id)
              FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE i.id = ?1",
             [id],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?)),
@@ -372,6 +382,10 @@ fn to_req(store: &Store, r: Request) -> Result<Req> {
         Request::Install { package_id, scope, project_id } => {
             Ok(Req { action: Action::Install, package_id: Some(package_id.into()), current: None, scope, project_id: project_id.map(str::to_string) })
         }
+        Request::InstallComponent { version_id, scope, project_id } => {
+            let wrapped = wrap_component(store, version_id)?;
+            Ok(Req { action: Action::Install, package_id: Some(format!("w:{wrapped}")), current: None, scope, project_id: project_id.map(str::to_string) })
+        }
         Request::Update { current, package_id } => from_live(Action::Update, current, Some(package_id.into())),
         Request::RollbackVersion { current } => {
             let l = live(store, current)?;
@@ -382,6 +396,104 @@ fn to_req(store: &Store, r: Request) -> Result<Req> {
         Request::Disable { current } => from_live(Action::Disable, current, None),
         Request::Remove { current } => from_live(Action::Remove, current, None),
     }
+}
+
+/// Prepara un componente importato e approvato come plugin installabile (blueprint §3 b, c).
+/// Skill, agent e comandi: impacchettati in un plugin di Plutonio copiando i file originali al commit
+/// dell'importazione, con il testo della licenza (le stesse regole del Builder in modalità «trova»).
+/// Plugin: copiato com'è, solo se composto da skill, agent, comandi e documenti.
+/// Restituisce l'identificativo in `wrapped_package`; se esiste già ed è integro lo riusa.
+pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
+    check_installable(store, version_id, version_id)?;
+    let conn = store.conn();
+    let existing: Option<(String, String, String)> = conn
+        .query_row("SELECT id, staging_path, files_json FROM wrapped_package WHERE version_id = ?1 ORDER BY created_at DESC LIMIT 1", [version_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .optional()
+        .map_err(st)?;
+    if let Some((id, staging, files)) = existing {
+        let files: Vec<Value> = serde_json::from_str(&files).unwrap_or_default();
+        let root = store.data_dir().join(staging);
+        let intact = files.iter().all(|f| std::fs::read(root.join(f["path"].as_str().unwrap_or(""))).map(|b| Some(sha256_hex(&b).as_str()) == f["sha256"].as_str()).unwrap_or(false));
+        if intact && !files.is_empty() {
+            return Ok(id);
+        }
+    }
+    let (kind, name, description, license, import_id, root_path, record): (String, String, String, String, Option<String>, Option<String>, String) = conn
+        .query_row(
+            "SELECT c.component_type, c.name, v.description, v.license_value, v.import_id, c.path_in_source, v.record_json
+             FROM component_version v JOIN component c ON c.id = v.component_id WHERE v.id = ?1",
+            [version_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
+        )
+        .map_err(st)?;
+    let unsupported = |why: &str| err(ErrorCode::DecisionBlocked, why.to_string()).with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"}));
+    type Wrap = (&'static str, String, String, Vec<(String, Vec<u8>)>);
+    let (wrap_kind, plugin_name, plugin_version, files): Wrap = match kind.as_str() {
+        "skill" | "agent" | "command" => {
+            let plan = json!({"reuse": [{"version_id": version_id, "role": "", "license": license}], "generate": []});
+            let reused = builder_pkg::load_reused(conn, store.data_dir(), &plan)?;
+            let spec = json!({"title": name, "goal": description});
+            let ids = builder_pkg::BuildIds { session_id: "catalog".into(), spec_id: "catalog".into(), plan_id: version_id.into() };
+            let built = builder_pkg::build_files(&ids, &spec, &plan, &json!({"components": []}), &reused)?;
+            ("wrapped_component", built.plugin_name, builder_pkg::FIRST_VERSION.to_string(), built.files.into_iter().map(|f| (f.path, f.bytes)).collect())
+        }
+        "plugin" => {
+            let import_id = import_id.ok_or_else(|| unsupported("Di questo plugin Plutonio non ha i file originali."))?;
+            let record: Value = serde_json::from_str(&record).unwrap_or_default();
+            let root = root_path.or_else(|| record["source"]["path"].as_str().map(str::to_string)).unwrap_or_default();
+            let root = root.trim_end_matches(".claude-plugin/plugin.json").trim_matches('/').to_string();
+            let prefix = if root.is_empty() { String::new() } else { format!("{root}/") };
+            let mut st_ = conn.prepare("SELECT path, entry_kind, blob_hash FROM source_file WHERE import_id = ?1 ORDER BY path").map_err(st)?;
+            let rows: Vec<(String, String, Option<String>)> = st_
+                .query_map([&import_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .map_err(st)?
+                .collect::<std::result::Result<_, _>>()
+                .map_err(st)?;
+            let blobs = plutonio_import::blobs::BlobStore::new(&store.data_dir().join("blobs"));
+            let mut files = vec![];
+            for (path, entry, hash) in rows {
+                let Some(rel) = path.strip_prefix(&prefix) else { continue };
+                if rel.starts_with(".git/") {
+                    continue;
+                }
+                let Some(hash) = hash.filter(|_| entry == "file") else {
+                    return Err(unsupported(&format!("Il plugin contiene un elemento che Plutonio non ha importato ({rel}): non si può copiare com'è.")));
+                };
+                let bytes = blobs.read(&hash, 8 * 1024 * 1024).map_err(|_| err(ErrorCode::StorageError, "Un file del plugin non è più nell'archivio di Plutonio."))?;
+                files.push((rel.to_string(), bytes));
+            }
+            builder_pkg::check_copied_plugin(&files).map_err(|e| unsupported(&e.message))?;
+            let manifest: Value = files.iter().find(|(p, _)| p == ".claude-plugin/plugin.json").and_then(|(_, b)| serde_json::from_slice(b).ok())
+                .ok_or_else(|| unsupported("Il plugin non ha un file .claude-plugin/plugin.json leggibile."))?;
+            let pname = manifest["name"].as_str().unwrap_or("").to_string();
+            let pver = manifest["version"].as_str().unwrap_or("").to_string();
+            let kebab = !pname.is_empty() && pname.len() <= 64 && pname.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') && !pname.starts_with('-');
+            let semver = pver.split('.').count() == 3 && pver.split('.').all(|x| !x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()));
+            if !kebab || !semver {
+                return Err(unsupported("Il plugin non dichiara un nome e una versione nel formato che serve a Plutonio (nome-con-trattini, versione x.y.z): non si può installare com'è."));
+            }
+            ("plugin_copy", pname, pver, files)
+        }
+        _ => return Err(unsupported("In questa versione Plutonio installa skill, agent, comandi e plugin senza parti eseguibili.")),
+    };
+    let id = ulid::Ulid::generate().to_string();
+    let staging = format!("install-packages/{id}/{plugin_name}");
+    let root = store.data_dir().join(&staging);
+    let mut listing = vec![];
+    for (rel, bytes) in &files {
+        let dst = root.join(rel);
+        std::fs::create_dir_all(dst.parent().unwrap()).map_err(AppError::io)?;
+        std::fs::write(&dst, bytes).map_err(AppError::io)?;
+        listing.push(json!({"path": rel, "sha256": sha256_hex(bytes)}));
+    }
+    let content_hash = sha256_hex(Value::from(listing.clone()).to_string().as_bytes());
+    conn.execute(
+        "INSERT INTO wrapped_package (id, version_id, kind, plugin_name, plugin_version, staging_path, files_json, content_hash, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+        params![id, version_id, wrap_kind, plugin_name, plugin_version, staging, Value::from(listing).to_string(), content_hash, now_utc(conn)?],
+    )
+    .map_err(st)?;
+    audit(store, Actor::Plutonio, "install.package_prepared", &id, AuditOutcome::Ok, json!({"version_id": version_id, "kind": wrap_kind, "plugin": plugin_name, "files": files.len()}))?;
+    Ok(id)
 }
 
 /// Contesto di un piano: il pacchetto (nuovo o attuale), l'installazione attiva, la cartella del progetto.
@@ -445,9 +557,9 @@ fn plan_input(store: &Store, env: &Env, req: &Req, id: &str) -> Result<(PlanInpu
     let input = PlanInput {
         id: id.into(),
         action: req.action,
-        target_kind: "generated_package",
+        target_kind: if pkg.id.starts_with("w:") { "component_version" } else { "generated_package" },
         version_id: pkg.version_id.clone(),
-        package_id: Some(pkg.id.clone()),
+        package_id: Some(pkg.id.clone()).filter(|p| !p.starts_with("w:")),
         plugin_name: pkg.plugin_name.clone(),
         plugin_version: pkg.plugin_version.clone(),
         previous_version: live.as_ref().filter(|_| matches!(req.action, Action::Update | Action::RollbackVersion)).map(|l| l.plugin_version.clone()),
@@ -469,10 +581,23 @@ fn plan_input(store: &Store, env: &Env, req: &Req, id: &str) -> Result<(PlanInpu
         license_unknown,
         user_limits: limits,
         manually_changed: manual.iter().map(|r| prefix(r)).collect(),
+        profile_confirm: profile_confirm(store, req)?,
         created_at: now,
         expires_at: expires,
     };
     Ok((input, Ctx { pkg, live, project_path, manual }))
+}
+
+/// Il profilo di autonomia in vigore (generale, o del progetto se più prudente) chiede una conferma
+/// in più per questa azione? Rimozione e ritorno alla versione precedente la chiedono comunque.
+fn profile_confirm(store: &Store, req: &Req) -> Result<bool> {
+    let profile = policy::effective_profile(store.conn(), req.project_id.as_deref())?;
+    Ok(match req.action {
+        Action::Install | Action::Enable | Action::Update | Action::Disable => {
+            policy::effect_for(profile, &format!("install.{}", req.action.as_str())) == policy::Effect::Ask
+        }
+        Action::Remove | Action::RollbackVersion => false,
+    })
 }
 
 /// Permessi dichiarati dal pacchetto: strumenti degli agent e host di rete del manifest.
@@ -508,11 +633,12 @@ pub fn prepare(store: &mut Store, env: &Env, request: Request) -> Result<Prepare
     let action = req.action.as_str();
     let tx = store.conn_mut().transaction().map_err(st)?;
     tx.execute(
-        "INSERT INTO install_plan (id, action, target_kind, version_id, package_id, plugin_name, plugin_version, scope, project_id,
+        "INSERT INTO install_plan (id, action, target_kind, version_id, package_id, wrapped_id, plugin_name, plugin_version, scope, project_id,
            plan_json, preview_json, plan_hash, needs_confirmation, created_at, expires_at)
-         VALUES (?1,?2,'generated_package',?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)",
-        params![id, action, ctx.pkg.version_id, ctx.pkg.id, ctx.pkg.plugin_name, ctx.pkg.plugin_version, req.scope.as_str(), req.project_id, plan.to_string(), preview.to_string(),
-            plan["plan_hash"].as_str(), needs as i64, plan["created_at"].as_str(), plan["expires_at"].as_str()],
+         VALUES (?1,?2,?15,?3,?4,?16,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)",
+        params![id, action, ctx.pkg.version_id, Some(&ctx.pkg.id).filter(|p| !p.starts_with("w:")), ctx.pkg.plugin_name, ctx.pkg.plugin_version, req.scope.as_str(), req.project_id, plan.to_string(), preview.to_string(),
+            plan["plan_hash"].as_str(), needs as i64, plan["created_at"].as_str(), plan["expires_at"].as_str(),
+            if ctx.pkg.id.starts_with("w:") { "component_version" } else { "generated_package" }, ctx.pkg.id.strip_prefix("w:")],
     )
     .map_err(st)?;
     let inst_id = ulid::Ulid::generate().to_string();
@@ -568,6 +694,29 @@ pub fn approve(store: &mut Store, installation_id: &str, seen_plan_hash: &str) -
     tx.commit().map_err(st)?;
     audit(store, Actor::User, "install.approval", installation_id, AuditOutcome::Ok, json!({"approval_id": id, "plan_hash": hash}))?;
     Ok(id)
+}
+
+/// Dopo il gesto dell'utente («Installa», «Disattiva»…): se il piano non richiede conferme, il gesto
+/// stesso vale come approvazione e l'operazione parte; altrimenti si ferma e dice quali conferme servono.
+pub fn run_if_allowed(store: &mut Store, env: &Env, installation_id: &str) -> Result<Value> {
+    let (hash, needs, preview): (String, i64, String) = store
+        .conn()
+        .query_row(
+            "SELECT p.plan_hash, p.needs_confirmation, p.preview_json FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE i.id = ?1",
+            [installation_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()
+        .map_err(st)?
+        .ok_or_else(|| err(ErrorCode::NotFound, "Installazione non trovata."))?;
+    if needs == 1 {
+        let preview: Value = serde_json::from_str(&preview).unwrap_or_default();
+        let reasons = preview["confirmation"]["reasons"].clone();
+        audit(store, Actor::Plutonio, "install.confirmation_required", installation_id, AuditOutcome::Denied, json!({"reasons": reasons}))?;
+        return Err(err(ErrorCode::ApprovalRequired, "Questa operazione aspetta la tua conferma.").with_details(json!({"reasons": reasons, "plan_hash": hash})));
+    }
+    approve(store, installation_id, &hash)?;
+    execute(store, env, installation_id)
 }
 
 fn set_state(store: &Store, id: &str, state: &str) -> Result<()> {
@@ -732,7 +881,7 @@ pub fn execute(store: &mut Store, env: &Env, installation_id: &str) -> Result<Va
     let (plan_id, plan_json, hash, action, scope, project_id, approval, state, previous, package_id): PlanRow = store
         .conn()
         .query_row(
-            "SELECT p.id, p.plan_json, p.plan_hash, p.action, p.scope, p.project_id, i.approval_id, i.state, i.previous_installation_id, p.package_id
+            "SELECT p.id, p.plan_json, p.plan_hash, p.action, p.scope, p.project_id, i.approval_id, i.state, i.previous_installation_id, COALESCE(p.package_id, 'w:' || p.wrapped_id)
              FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE i.id = ?1",
             [installation_id],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?, r.get(9)?)),

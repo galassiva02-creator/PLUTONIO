@@ -2,6 +2,21 @@
 -- Le migrazioni 0001–0004 non vengono modificate. Orari in UTC ISO-8601.
 -- Schemi: install-plan, installation, owned-file, install-preview.
 
+-- Pacchetto preparato da Plutonio a partire da un componente importato e approvato (blueprint §3 b, c):
+-- una skill, un agent o un comando impacchettati in un plugin di Plutonio, oppure un plugin copiato com'era.
+CREATE TABLE wrapped_package (
+  id             TEXT PRIMARY KEY,
+  version_id     TEXT NOT NULL REFERENCES component_version(id),
+  kind           TEXT NOT NULL CHECK (kind IN ('wrapped_component','plugin_copy')),
+  plugin_name    TEXT NOT NULL,
+  plugin_version TEXT NOT NULL,
+  staging_path   TEXT NOT NULL,             -- relativo alla cartella dati di Plutonio
+  files_json     TEXT NOT NULL,             -- [{path, sha256}]
+  content_hash   TEXT NOT NULL CHECK (content_hash LIKE 'sha256:%'),
+  created_at     TEXT NOT NULL
+) STRICT;
+CREATE INDEX wrapped_package_version ON wrapped_package(version_id);
+
 -- Piano di un'operazione sul Claude Code vero. Calcolato senza modificare nulla; immutabile.
 CREATE TABLE install_plan (
   id              TEXT PRIMARY KEY,
@@ -9,6 +24,7 @@ CREATE TABLE install_plan (
   target_kind     TEXT NOT NULL CHECK (target_kind IN ('generated_package','component_version')),
   version_id      TEXT NOT NULL REFERENCES component_version(id),
   package_id      TEXT REFERENCES generated_package(id),
+  wrapped_id      TEXT REFERENCES wrapped_package(id),
   plugin_name     TEXT NOT NULL,
   plugin_version  TEXT NOT NULL,
   scope           TEXT NOT NULL CHECK (scope IN ('user','local')),       -- project e managed fuori dalla Fase 5
@@ -20,7 +36,8 @@ CREATE TABLE install_plan (
   created_at      TEXT NOT NULL,
   expires_at      TEXT NOT NULL,
   CHECK ((scope = 'local') = (project_id IS NOT NULL)),
-  CHECK (target_kind <> 'generated_package' OR package_id IS NOT NULL)
+  CHECK ((target_kind = 'generated_package') = (package_id IS NOT NULL)),
+  CHECK ((target_kind = 'component_version') = (wrapped_id IS NOT NULL))
 ) STRICT;
 
 CREATE INDEX install_plan_hash ON install_plan(plan_hash);

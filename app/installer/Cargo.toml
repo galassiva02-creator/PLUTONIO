@@ -9,6 +9,8 @@ description = "Installatore sicuro di PLUTONIO (blueprint della Fase 5): piano, 
 plutonio-core = { path = "../core" }
 plutonio-model = { path = "../model" }
 plutonio-adapter-claude = { path = "../adapter-claude" }
+plutonio-builder = { path = "../builder" }
+plutonio-import = { path = "../import" }
 rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 serde_json = "1.0.157"
 ulid = "3.0.0"

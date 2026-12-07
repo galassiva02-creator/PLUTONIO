@@ -453,6 +453,42 @@ fn check_layout(files: &[PackageFile]) -> Result<()> {
     Ok(())
 }
 
+/// Controllo di un plugin importato da copiare com'è (Fase 5, blueprint §3 c): solo skill, agent e comandi,
+/// più documenti e licenze; nessun file eseguibile o di configurazione attiva; nessuna sintassi che esegue comandi.
+pub fn check_copied_plugin(files: &[(String, Vec<u8>)]) -> Result<()> {
+    for (p, bytes) in files {
+        let p = p.as_str();
+        if p.contains("..") || p.starts_with('/') || p.contains('\\') {
+            return Err(build_error("G-03", format!("Percorso non ammesso: {p}")));
+        }
+        let base = p.rsplit('/').next().unwrap_or(p);
+        let lower = base.to_ascii_lowercase();
+        let root_doc = !p.contains('/') && (lower.ends_with(".md") || lower.ends_with(".txt") || lower.starts_with("license") || lower.starts_with("notice") || lower.starts_with("copying"));
+        let allowed = p == ".claude-plugin/plugin.json" || root_doc || p.starts_with("skills/") || p.starts_with("licenses/")
+            || (p.starts_with("agents/") && p.ends_with(".md"))
+            || (p.starts_with("commands/") && p.ends_with(".md"));
+        if !allowed {
+            return Err(build_error("G-03", format!("Il plugin contiene un file che Plutonio non installa in questa versione: {p}")));
+        }
+        if base.eq_ignore_ascii_case("CLAUDE.md") && !p.contains('/') {
+            return Err(build_error("G-09", "Il plugin ha un CLAUDE.md nella radice."));
+        }
+        let forbidden = plutonio_import::rules::is_script(p)
+            || ["hooks.json", ".mcp.json", ".lsp.json", "settings.json", "marketplace.json"].contains(&lower.as_str())
+            || [".exe", ".dll", ".so", ".dylib", ".bat", ".cmd", ".ps1", ".sh", ".py", ".js", ".mjs", ".cjs", ".ts", ".jar", ".msi", ".com", ".scr", ".vbs"].iter().any(|e| lower.ends_with(e))
+            || bytes.starts_with(b"#!")
+            || bytes.starts_with(b"MZ")
+            || bytes.starts_with(b"\x7fELF");
+        if forbidden {
+            return Err(build_error("G-03", format!("Il plugin contiene un file eseguibile o di configurazione attiva: {p}")));
+        }
+        if lower.ends_with(".md") && exec_re().is_match(&String::from_utf8_lossy(bytes)) {
+            return Err(build_error("G-05", format!("{p} contiene la sintassi che esegue comandi: il plugin non si installa.")));
+        }
+    }
+    Ok(())
+}
+
 /// Schema per il modello: solo le parti del piano, con i loro nomi.
 fn file_set_schema_for_model(plan: &Value) -> Value {
     let mut s = plutonio_model::model_schema(&schemas::parse(GENERATED_FILE_SET));
