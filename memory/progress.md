@@ -44,4 +44,4 @@ Nulla di bloccante. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, p
 - **Dati delle app di prova** rimasti sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Leggere le pagine rimanenti della documentazione di Claude Code, poi scrivere il blueprint della Fase 1 e sottoporlo a Valerio. Nessun codice dell'app prima della sua approvazione.
+Blueprint della Fase 1 scritto (`specs/phase-1-blueprint.md`) e sottoposto a Valerio il 7 dicembre 2026: in attesa di approvazione. Nessun codice dell'app prima. Le pagine rimanenti della documentazione di Claude Code servono dalla Fase 2 e vanno lette prima del suo blueprint.
