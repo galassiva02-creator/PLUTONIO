@@ -24,6 +24,8 @@ PURPOSE = {
     "saphyr": "lettura delle intestazioni YAML (solo plutonio-import)",
     "zip": "lettura degli archivi .zip, solo decompressione deflate (plutonio-import; nelle prove anche scrittura)",
     "ureq": "richieste HTTPS in sola lettura verso GitHub (solo plutonio-fetch)",
+    "fastembed": "vettori del modello locale per la ricerca per significato, senza funzioni di rete (solo plutonio-embed, Fase 7)",
+    "ort": "ONNX Runtime caricato a runtime dalla libreria ufficiale di Microsoft (solo plutonio-embed, Fase 7)",
 }
 
 

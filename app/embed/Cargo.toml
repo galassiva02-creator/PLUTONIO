@@ -1,0 +1,18 @@
+[package]
+name = "plutonio-embed"
+version = "0.6.0"
+edition.workspace = true
+publish.workspace = true
+description = "Ricerca per significato di PLUTONIO: l'unico modulo che carica il modello locale di vettori (Fase 7). Niente rete: i file del modello e la libreria ONNX Runtime arrivano già scaricati e controllati."
+
+[dependencies]
+# Senza le funzioni predefinite: niente scaricamenti durante la build (cdn.pyke.io) né da Hugging Face a runtime.
+fastembed = { version = "=7.8.0", default-features = false, features = ["onnx", "fancy-regex"] }
+# ONNX Runtime ufficiale di Microsoft caricato a runtime da un percorso scelto da Plutonio.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3.27.0"

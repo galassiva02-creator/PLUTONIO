@@ -1,0 +1,32 @@
+# Risultati della Fase 7 — Second Brain
+
+Blueprint: `specs/phase-7-blueprint.md` (approvato da Valerio il 7 dicembre 2026, D-27). Ramo `claude/project-thread-lnm4iz`.
+
+## Tappa 7.0 — verifiche alla fonte e prova del modello (7 dicembre 2026, in corso)
+
+### Verificato alla fonte (7 dicembre 2026)
+
+| Che cosa | Esito | Fonte |
+|---|---|---|
+| `fastembed` (Rust) | versione più recente **7.8.0**, licenza Apache-2.0, Rust ≥ 1.88. Le funzioni predefinite scaricano ONNX Runtime durante la build (`ort/download-binaries`, da `cdn.pyke.io`) e i modelli da Hugging Face (`hf-hub`). **Si usano senza funzioni predefinite** (`onnx`, `fancy-regex`): niente rete né in build né a runtime; il modello si passa in byte (`UserDefinedEmbeddingModel`) | `cargo info fastembed` (crates.io), sorgente del pacchetto 7.8.0 |
+| `ort` | **2.0.0-rc.15**, licenza MIT OR Apache-2.0, ONNX Runtime 1.31. Con `load-dynamic` la libreria si carica a runtime da un percorso scelto da Plutonio (`ort::init_from`) | `cargo info ort`, sorgente del pacchetto |
+| Libreria ONNX Runtime | si usa quella **ufficiale di Microsoft** dalle release GitHub (`microsoft/onnxruntime`, tag v1.31.1 presente; licenza MIT letta nel pacchetto), non quella ricompilata da pyke | `git ls-remote --tags`, pacchetto `onnxruntime-linux-x64-1.31.1.tgz` (sha256 `c849e36a…bdc9`, 11.413.655 byte) |
+| Modello `intfloat/multilingual-e5-small` | licenza MIT; cartella `onnx/`: `model.onnx` 470 MB (sha256 mostrato da Hugging Face `ca456c06…8665`, da confermare con lo scaricamento vero), `tokenizer.json` 17,1 MB, `model_O4.onnx` 235 MB, `model_qint8_avx512_vnni.onnx` 118 MB. Si usa `model.onnx` (precisione piena): la versione ridotta è pensata per processori AVX-512, che l'i7-13700K non ha | https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx (letto il 7 dicembre 2026) |
+| `fastembed` e il modello | `fastembed` 7.8.0 elenca `intfloat/multilingual-e5-small`, 384 numeri per vettore, file `onnx/model.onnx`, media dei vettori delle parole (`Pooling::Mean`) | sorgente `src/models/text_embedding.rs` |
+
+### Che cosa non si è potuto fare in cloud
+
+L'ambiente cloud **non raggiunge Hugging Face** (`huggingface.co` rifiutato dal proxy) né `cdn.pyke.io`; GitHub sì. Quindi il modello vero non si può provare in cloud. La prova del modello si sposta sul PC di Valerio (P7-00, con il suo sì), come la P6-00 nella Fase 6. Le prove in cloud della ricerca per significato useranno un fornitore finto e deterministico (`HashingProvider`), dichiarato come tale: prova indice, isolamento e fusione, non la qualità.
+
+### Fatto
+
+- Nuovo crate `app/embed` (`plutonio-embed`): interfaccia `EmbeddingProvider` (con `leaves_device`), modello E5 via `fastembed` con impronta dei file controllata prima del caricamento, ONNX Runtime caricato dinamicamente dal percorso dato, fornitore finto per le prove, vettori in byte per il database. Prove 4/4; `cargo test` dell'intero progetto 227/227.
+- ONNX Runtime ufficiale 1.31.1 caricato davvero in cloud (Linux) con `ort` 2.0.0-rc.15 `load-dynamic`: ok in 20 ms.
+- Prova `embed/examples/p7_00.rs`: 16 testi e 16 domande in italiano scritte con parole diverse; confronta la ricerca per significato con quella per parole in comune; scrive dimensioni, impronte, tempi.
+- Script `execution/scripts/p7_00_windows.ps1`: scarica ONNX Runtime da GitHub e i 5 file del modello da Hugging Face a una revisione fissata, annota host finali, dimensioni e impronte, esegue la prova senza rete. Tutto in `.tmp\p7-00-<ora>`.
+- Dipendenze nuove in `docs/dependencies.md` (547 pacchetti in tutto, licenze permissive).
+
+### Da fare in questa tappa
+
+- P7-00 sul PC (con il sì di Valerio); poi fissare in `E5_SMALL` revisione e impronte vere.
+- Schemi JSON della Fase 7 e migrazione `0007`.
