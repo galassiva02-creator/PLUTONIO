@@ -6,7 +6,7 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 2 — Importazione e parser, conclusa il 7 dicembre 2026 (D-18)**; prove in `docs/phase-2-results.md`. Prossimo passo: blueprint della Fase 3, da approvare prima di nuovo codice.
+**Fase 2 — Importazione e parser, conclusa il 7 dicembre 2026 (D-18)**; prove in `docs/phase-2-results.md`. Blueprint della Fase 3 proposto in `specs/phase-3-blueprint.md`, in attesa di approvazione.
 Codice autorizzato: nessun codice nuovo fino all'approvazione del blueprint della Fase 3. Restano in vigore i limiti della Fase 2: Rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa.
 
 ## Ruoli
@@ -68,6 +68,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `specs/acceptance-criteria.md` | 27 casi di test |
 | `specs/phase-1-blueprint.md` | Blueprint della Fase 1 (approvato) |
 | `specs/phase-2-blueprint.md` | Blueprint della Fase 2 (approvato, D-17) |
+| `specs/phase-3-blueprint.md` | Blueprint della Fase 3, verifica dei componenti (proposto) |
 | `docs/phase-1-results.md` | Prove eseguite della Fase 1, tappa per tappa |
 | `docs/phase-2-results.md` | Prove eseguite della Fase 2, tappa per tappa |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
