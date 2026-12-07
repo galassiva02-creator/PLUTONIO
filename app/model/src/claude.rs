@@ -269,11 +269,69 @@ pub enum PluginCommand {
     Install { plugin: String, marketplace: String },
     /// `claude plugin list --json`
     List,
+    // ---- Fase 5 (blueprint §2): operazioni sul profilo indicato da `CliTarget`, sempre con `--json`. ----
+    /// `claude plugin marketplace add <cartella> --scope user --json`
+    MarketplaceAddUser(PathBuf),
+    /// `claude plugin marketplace remove <nome> --scope user --json`
+    MarketplaceRemove(String),
+    /// `claude plugin marketplace list --json`
+    MarketplaceList,
+    /// `claude plugin install <plugin>@<marketplace> --scope <ambito> --json`
+    InstallScoped { plugin: String, marketplace: String, scope: Scope },
+    /// `claude plugin uninstall <plugin>@<marketplace> --scope <ambito> --json`
+    Uninstall { plugin: String, marketplace: String, scope: Scope },
+    /// `claude plugin enable <plugin>@<marketplace> --scope <ambito> --json`
+    Enable { plugin: String, marketplace: String, scope: Scope },
+    /// `claude plugin disable <plugin>@<marketplace> --scope <ambito> --json`
+    Disable { plugin: String, marketplace: String, scope: Scope },
+    /// `claude plugin update <plugin>@<marketplace> --scope <ambito> --json`
+    Update { plugin: String, marketplace: String, scope: Scope },
+    /// `claude plugin details <plugin>@<marketplace>` (non ha `--json`)
+    Details { plugin: String, marketplace: String },
+}
+
+/// Ambiti ammessi in Fase 5: `project` e `managed` sono esclusi (blueprint §3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Scope {
+    User,
+    Local,
+}
+
+impl Scope {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Scope::User => "user",
+            Scope::Local => "local",
+        }
+    }
+}
+
+/// Dove gira un sottocomando: profilo di Claude Code e cartella di lavoro.
+/// `config_dir: None` = profilo vero dell'utente (non si imposta `CLAUDE_CONFIG_DIR`);
+/// `cwd: None` = cartella vuota creata da Plutonio; per l'ambito `local` è la cartella del progetto.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CliTarget {
+    pub config_dir: Option<PathBuf>,
+    pub cwd: Option<PathBuf>,
 }
 
 /// Nomi accettati per plugin e marketplace: minuscole, cifre e trattini.
 fn is_kebab(s: &str) -> bool {
     !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') && !s.starts_with('-')
+}
+
+fn check_names(plugin: &str, marketplace: &str) -> Result<(), ModelError> {
+    if is_kebab(plugin) && is_kebab(marketplace) {
+        Ok(())
+    } else {
+        Err(ModelError::new(Outcome::ProcessError, "Nome del plugin non ammesso.", format!("{plugin}@{marketplace}")))
+    }
+}
+
+fn scoped(a: &mut Vec<OsString>, verb: &str, plugin: &str, marketplace: &str, scope: Scope) -> Result<(), ModelError> {
+    check_names(plugin, marketplace)?;
+    a.extend([verb.into(), format!("{plugin}@{marketplace}").into(), "--scope".into(), scope.as_str().into(), "--json".into()]);
+    Ok(())
 }
 
 impl PluginCommand {
@@ -295,6 +353,25 @@ impl PluginCommand {
             PluginCommand::List => {
                 a.extend(["list".into(), "--json".into()]);
             }
+            PluginCommand::MarketplaceAddUser(dir) => {
+                a.extend(["marketplace".into(), "add".into(), dir.as_os_str().to_owned(), "--scope".into(), "user".into(), "--json".into()]);
+            }
+            PluginCommand::MarketplaceRemove(name) => {
+                check_names(name, name)?;
+                a.extend(["marketplace".into(), "remove".into(), name.into(), "--scope".into(), "user".into(), "--json".into()]);
+            }
+            PluginCommand::MarketplaceList => {
+                a.extend(["marketplace".into(), "list".into(), "--json".into()]);
+            }
+            PluginCommand::InstallScoped { plugin, marketplace, scope } => scoped(&mut a, "install", plugin, marketplace, *scope)?,
+            PluginCommand::Uninstall { plugin, marketplace, scope } => scoped(&mut a, "uninstall", plugin, marketplace, *scope)?,
+            PluginCommand::Enable { plugin, marketplace, scope } => scoped(&mut a, "enable", plugin, marketplace, *scope)?,
+            PluginCommand::Disable { plugin, marketplace, scope } => scoped(&mut a, "disable", plugin, marketplace, *scope)?,
+            PluginCommand::Update { plugin, marketplace, scope } => scoped(&mut a, "update", plugin, marketplace, *scope)?,
+            PluginCommand::Details { plugin, marketplace } => {
+                check_names(plugin, marketplace)?;
+                a.extend(["details".into(), format!("{plugin}@{marketplace}").into()]);
+            }
         }
         Ok(a)
     }
@@ -314,6 +391,14 @@ pub struct CliOutput {
 pub trait PluginCli {
     fn version(&self) -> Option<String>;
     fn plugin(&self, cmd: &PluginCommand, config_dir: &Path, timeout: Duration) -> Result<CliOutput, ModelError>;
+    /// Come [`PluginCli::plugin`], ma con profilo e cartella di lavoro scelti (Fase 5).
+    /// L'implementazione predefinita accetta solo un profilo separato senza cartella di lavoro.
+    fn plugin_at(&self, cmd: &PluginCommand, target: &CliTarget, timeout: Duration) -> Result<CliOutput, ModelError> {
+        match (&target.config_dir, &target.cwd) {
+            (Some(dir), None) => self.plugin(cmd, dir, timeout),
+            _ => Err(ModelError::new(Outcome::ProcessError, "Operazione non disponibile.", "plugin_at")),
+        }
+    }
 }
 
 impl PluginCli for ClaudeCodeProvider {
@@ -331,9 +416,24 @@ impl PluginCli for ClaudeCodeProvider {
         if !self.exe.is_file() {
             return Err(ModelError::new(Outcome::NotInstalled, "Claude Code non è installato su questo computer.", self.exe.display().to_string()));
         }
+        self.plugin_at(cmd, &CliTarget { config_dir: Some(config_dir.to_path_buf()), cwd: None }, timeout)
+    }
+
+    fn plugin_at(&self, cmd: &PluginCommand, target: &CliTarget, timeout: Duration) -> Result<CliOutput, ModelError> {
+        if !self.exe.is_file() {
+            return Err(ModelError::new(Outcome::NotInstalled, "Claude Code non è installato su questo computer.", self.exe.display().to_string()));
+        }
         let args = cmd.args()?;
         let dir = self.fresh_dir()?;
-        let out = self.run_env(&args, b"", &dir.join("cwd"), timeout, Some(config_dir));
+        let cwd = match &target.cwd {
+            Some(project) if project.is_dir() => project.clone(),
+            Some(project) => {
+                let _ = std::fs::remove_dir_all(&dir);
+                return Err(ModelError::new(Outcome::ProcessError, "La cartella del progetto non esiste.", project.display().to_string()));
+            }
+            None => dir.join("cwd"),
+        };
+        let out = self.run_env(&args, b"", &cwd, timeout, target.config_dir.as_deref());
         let _ = std::fs::remove_dir_all(&dir);
         let out = out?;
         Ok(CliOutput { code: out.code, stdout: out.stdout, stderr: out.stderr, timed_out: out.timed_out, duration_ms: out.duration_ms })

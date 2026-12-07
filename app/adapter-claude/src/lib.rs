@@ -43,27 +43,30 @@ fn clip(text: &str) -> String {
     }
 }
 
-struct Op {
+pub mod environment;
+pub mod plan;
+
+pub(crate) struct Op {
     operation: &'static str,
     runtime: String,
     started: String,
-    evidence: Vec<Value>,
+    pub(crate) evidence: Vec<Value>,
     errors: Vec<Value>,
-    data: serde_json::Map<String, Value>,
+    pub(crate) data: serde_json::Map<String, Value>,
 }
 
 impl Op {
-    fn new(operation: &'static str, runtime: Option<String>) -> Op {
+    pub(crate) fn new(operation: &'static str, runtime: Option<String>) -> Op {
         Op { operation, runtime: runtime.unwrap_or_else(|| "unknown".into()), started: utc_now(), evidence: vec![], errors: vec![], data: Default::default() }
     }
-    fn error(&mut self, code: &str, message: &str, recoverable: bool) {
+    pub(crate) fn error(&mut self, code: &str, message: &str, recoverable: bool) {
         self.errors.push(json!({"code": code, "message": message, "recoverable": recoverable}));
     }
-    fn output(&mut self, label: &str, cmd: &str, out: &CliOutput) {
+    pub(crate) fn output(&mut self, label: &str, cmd: &str, out: &CliOutput) {
         self.evidence.push(json!({"kind": "command_output", "ref": format!("{cmd}: exit {}", out.code.map(|c| c.to_string()).unwrap_or_else(|| "nessuno".into()))}));
         self.data.insert(label.into(), json!({"command": cmd, "exit_code": out.code, "timed_out": out.timed_out, "duration_ms": out.duration_ms, "output": clip(&format!("{}\n{}", out.stdout, out.stderr))}));
     }
-    fn finish(self, status: &str) -> Value {
+    pub(crate) fn finish(self, status: &str) -> Value {
         json!({
             "operation": self.operation,
             "status": status,
@@ -77,7 +80,7 @@ impl Op {
     }
 }
 
-fn not_verified(mut op: Op, why: &str) -> Value {
+pub(crate) fn not_verified(mut op: Op, why: &str) -> Value {
     op.data.insert("reason".into(), json!(why));
     op.finish("not_verified")
 }

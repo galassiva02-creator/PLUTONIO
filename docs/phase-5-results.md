@@ -52,3 +52,30 @@ Prove nuove in `app/core/tests/install_store.rs` (4): passaggio dallo schema 4 a
 `cd app && cargo test`: **164/164** (160 + 4), con Claude Code 2.1.337 nel PATH.
 
 **Tappa 5.0 conclusa.** Restano da verificare sul PC (tappa 5.6): percorsi con spazi e barre rovesciate su Windows, cartella di configurazione in uso, impostazioni gestite, se l'app desktop di Claude usa gli stessi file del comando `claude`.
+
+## Tappa 5.1 — adapter: rilevamento, inventario, piano, anteprima, controllo di salute
+
+Codice nuovo o esteso:
+
+- `app/model/src/claude.rs`: elenco chiuso dei sottocomandi ampliato come nel blueprint §2 (`marketplace add --scope user`, `marketplace remove --scope user`, `marketplace list`, `install`/`uninstall`/`enable`/`disable`/`update` con `--scope user|local`, `details`), sempre con `--json` dove esiste; ambiti solo `user` e `local` (tipo `Scope`); nomi solo in kebab-case. Nuova destinazione `CliTarget`: profilo (nessun `CLAUDE_CONFIG_DIR` = profilo vero dell'utente) e cartella di lavoro (vuota, oppure la cartella del progetto per l'ambito `local`). Nessun processo nuovo: sempre e solo `claude`, senza shell, senza `ANTHROPIC_API_KEY`.
+- `app/adapter-claude/src/environment.rs` (solo lettura): cartella di configurazione (`CLAUDE_CONFIG_DIR` o `~/.claude`), lettura dei file JSON di Claude Code senza modificarli, confronto sul contenuto delle impostazioni (formattazione, ordine e oggetti vuoti lasciati da Claude Code non contano), impostazioni gestite dai file di sistema (`managed-settings.json` e `managed-settings.d/`: `strictKnownMarketplaces`, `blockedMarketplaces`, `enabledPlugins` a `false`; registro di Windows e impostazioni dal server: `not_verified`, fa fede il rifiuto del comando ufficiale), `inspect_environment`, `list_installed_components`, `health_check`.
+- `app/adapter-claude/src/plan.rs` (funzioni pure): piano (`install-plan`) e anteprima (`install-preview`) per installare, aggiornare, riattivare, disattivare, rimuovere, tornare alla versione precedente; operazioni con il loro contrario; cambi attesi nelle sole chiavi `enabledPlugins` ed `extraKnownMarketplaces`; conferme richieste (`first_install`, `remove`, `rollback_version`, `new_permission`, `manual_change`); impronta su JSON canonico (chiavi ordinate a ogni livello), senza identificativo e orari.
+
+Scoperta con Claude Code 2.1.337 in cloud: `claude plugin details` **non trova i plugin installati in ambito `local`**, nemmeno se lanciato dalla cartella del progetto («Plugin … not found»), mentre `list --json` li elenca. Per l'ambito `local` il controllo dei componenti si fa quindi sui file del marketplace di Plutonio (con le impronte), e il risultato lo dice. Inferenza non verificata: potrebbe dipendere dalla fiducia della cartella del progetto, che Plutonio non concede.
+
+| Prova | Esito |
+|---|---|
+| P5-02 piano e anteprima conformi agli schemi; prima installazione con `marketplace_add` e conferma `first_install`; stessa impronta con altro identificativo e orari; impronta diversa se cambia un file o se il marketplace è già noto | ok |
+| P5-02 ambito `local` (file personale del progetto, argomento `--scope local`), rimozione (conferma `remove`, voce tolta), aggiornamento con permesso di rete nuovo (conferma `new_permission`, «NUOVO» nell'anteprima, T-12), disattivazione (contrario `plugin_enable`), file cambiato a mano (conferma `manual_change`, T-11) | ok |
+| piano rifiutato: già installato, non installato, `local` senza progetto, percorsi `../x`, `/abs`, `C:/x`, `a\b`, `a//b`, nome non in kebab-case | ok |
+| regola della cartella di configurazione; confronto sul contenuto; file assente, illeggibile, con BOM | ok |
+| P5-12 impostazioni gestite: elenco ammesso senza cartelle locali → blocco; con cartelle locali → nessun blocco; plugin spento dall'organizzazione; file illeggibile → ci si ferma | ok |
+| P5-12 / P5-13 ispezione senza Claude Code → `not_verified`; impostazioni illeggibili → `failed`; organizzazione che blocca → `BLOCKED_BY_MANAGED_POLICY`; un token finto nelle impostazioni non compare nel risultato (escono solo le chiavi dei plugin); nessun comando avviato | ok |
+| inventario: plugin di Plutonio riconosciuti, gli altri con provenienza `unknown`, skill sciolte elencate; profilo vero senza `CLAUDE_CONFIG_DIR` | ok |
+| controllo di salute: ok; file cambiato a mano → `failed` con «modificato»; versione e stato diversi → solo quei controlli falliti; senza Claude Code → `not_verified` | ok |
+| elenco chiuso ampliato: argomenti esatti, `project` impossibile, nomi non ammessi rifiutati | ok |
+| **con Claude Code vero 2.1.337**, profilo separato: marketplace locale, installazione in ambito `local` lanciata dalla cartella del progetto (`.claude/settings.local.json` creato, `.claude/settings.json` assente), inventario, controllo di salute `ok`, ispezione con la dichiarazione del marketplace | ok |
+
+P5-01 (T-23) è già garantita nel database dalla migrazione 0005 (tappa 5.0); il rifiuto con errore tipizzato e registro arriva con l'installatore (tappa 5.2).
+
+`cd app && cargo test`: **174/174** (164 + 10). Validatore degli schemi: 138/138 (invariato).

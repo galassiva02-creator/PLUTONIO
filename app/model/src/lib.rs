@@ -9,7 +9,7 @@
 mod claude;
 mod scripted;
 
-pub use claude::{find_claude, model_schema, ClaudeCodeProvider, CliOutput, PluginCli, PluginCommand, Version, MIN_VERSION};
+pub use claude::{find_claude, model_schema, ClaudeCodeProvider, CliOutput, CliTarget, PluginCli, PluginCommand, Scope, Version, MIN_VERSION};
 pub use scripted::ScriptedProvider;
 
 use serde::Serialize;
