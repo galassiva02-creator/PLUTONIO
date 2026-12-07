@@ -1,0 +1,29 @@
+# Segreti e configurazioni locali
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+# Temporanei e artefatti
+/.tmp/*
+!/.tmp/.gitkeep
+node_modules/
+target/
+dist/
+build/
+out/
+*.log
+# Dati locali dell'app
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+/data/
+/backups/
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

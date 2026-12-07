@@ -1,0 +1,92 @@
+# Matrice dei requisiti — PLUTONIO
+
+**Versione:** 0.1 · **Data:** 7 dicembre 2026 · **Fonte:** `PLUTONIO_Progetto_Master_v0.3.md` (§17.1, §19, §12, §28, §30)
+**Stato del documento:** bozza di discovery, in attesa di approvazione del product owner.
+
+Legenda stato: **Confermato** = già deciso dall'utente nel master · **Proposto** = derivato dal master, da approvare con il blueprint di Fase 0 · **Rinviato** = fuori MVP.
+I test `T-xx` rimandano agli scenari di `specs/acceptance-criteria.md` (corrispondono ai 18 casi del §28 del master).
+Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella del §10.
+
+## 1. Requisiti utente (U)
+
+| ID | Requisito | Modulo | Fase | Stato | Test |
+|---|---|---|---|---|---|
+| U-01 | App desktop autonoma | AI Workspace / Desktop Shell | 1 | Confermato | T-19 |
+| U-02 | Second Brain ibrido (documenti + semantica + grafo) | Second Brain | 1 (schema) → 7 | Confermato | T-15, T-16 |
+| U-03 | Claude Code primo ambiente supportato | Adapter Claude Code | 4 | Confermato | T-09 |
+| U-04 | Architettura estendibile ad altri runtime, non implementati nell'MVP | Canonical Registry / Adapters | 1 → 8 | Confermato | revisione contratto adapter |
+| U-05 | Ricerca autonoma su GitHub; stelle come segnale tra molti | Ecosystem Library | 2 | Confermato | T-20 |
+| U-06 | Distinguere harness / trasversale / dominio | Library, Auditor | 2 | Confermato | T-02, T-03 |
+| U-07 | Importare, catalogare, analizzare, confrontare, gestire | Library, Import Center, Auditor | 2–3 | Confermato | T-01, T-02, T-04 |
+| U-08 | Creare plugin selezionando, componendo o generando | Plugin Factory | 4 | Confermato | T-07 |
+| U-09 | Installare e configurare automaticamente | Component Installer | 5 | Confermato | T-09, T-10 |
+| U-10 | Richiesta in linguaggio naturale, domande minime | Guided Builder | 4 | Confermato | T-07, T-08 |
+| U-11 | Nessuna competenza tecnica richiesta all'utente | Guided Builder, UI | 4 | Confermato | T-07, T-08 |
+| U-12 | Verifica, spiegazione, update, disattivazione, rimozione, rollback | Installer, Control Center | 5 | Confermato | T-09…T-12 |
+| U-13 | BLAST metodo di delivery, A.N.T. modello organizzativo | Governance di progetto | 0 | Confermato | struttura workspace |
+| U-14 | Discovery, schema dati, architettura e approvazione prima del codice | Governance di progetto | 0 | Confermato | questo gate |
+
+## 2. Requisiti funzionali (FR)
+
+| ID | Pri. | Requisito | Modulo | Fase | Stato | Test |
+|---|---|---|---|---|---|---|
+| FR-001 | P0 | Import GitHub e cartelle locali in sola lettura | Import Center | 2 | Proposto | T-01 |
+| FR-002 | P0 | Inventario file e rilevamento componenti senza eseguire script | Import Center / Parser | 2 | Proposto | T-01, T-02 |
+| FR-003 | P0 | Distinguere tipo tecnico e ruolo funzionale | Library / Classificatore | 2 | Proposto | T-02, T-03 |
+| FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | Proposto | T-06, T-16 |
+| FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Proposto | T-21 |
+| FR-006 | P0 | Duplicati e sovrapposizioni di base con evidenze | Compatibility Auditor | 3 | Proposto | T-04, T-05 |
+| FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Proposto | T-09 |
+| FR-008 | P0 | Piano di installazione con anteprima modifiche | Installer | 5 | Proposto | T-09, T-17 |
+| FR-009 | P0 | Installare in staging componenti approvate | Installer | 5 | Proposto | T-09 |
+| FR-010 | P0 | Backup, applicazione, verifica, ripristino su errore | Installer | 5 | Proposto | T-10 |
+| FR-011 | P0 | Guida in linguaggio naturale | Guided Builder | 4 | Proposto | T-07, T-08 |
+| FR-012 | P0 | Generare almeno una skill e un plugin Claude Code da specifica approvata | Plugin Factory | 4 | Proposto | T-07, T-22 |
+| FR-013 | P0 | Validare manifest, struttura, dipendenze, contenuti generati | Auditor / Adapter | 3–4 | Proposto | T-22 |
+| FR-014 | P0 | Audit log delle operazioni | Control Center | 1 | Proposto | T-14, T-17 |
+| FR-015 | P0 | Approvazioni e permessi per azione | Control Center | 1 → 5 | Proposto | T-17 |
+| FR-016 | P0 | Separare non approvate da installabili | Library / Installer | 2 → 5 | Proposto | T-23 |
+| FR-017 | P1 | MCP server, hook e dipendenze esterne nei casi supportati | Installer | post-MVP | Rinviato | T-12 |
+| FR-018 | P1 | Update, downgrade, disattivazione, rimozione con protezione modifiche manuali | Installer | 5 (base) | Proposto (rimozione e disattivazione in MVP; downgrade P1) | T-11, T-12 |
+| FR-019 | P1 | Analisi semantica avanzata di conflitti e duplicati | Auditor | post-MVP | Rinviato | T-04, T-05 |
+| FR-020 | P1 | Memoria documentale e full-text con permessi per progetto | Second Brain | 1 (base) → 7 | Proposto (base in MVP) | T-15, T-16 |
+| FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | Rinviato (schema già in Fase 1) | T-16 |
+| FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | Rinviato | T-17 |
+| FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | Rinviato | T-24 |
+| FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | Rinviato | — |
+| FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | Rinviato | — |
+| FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | Rinviato | — |
+
+## 3. Requisiti non funzionali e invarianti (NFR)
+
+Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (§24) e regole inderogabili (§27.2).
+
+| ID | Requisito | Origine | Modulo | Fase | Test |
+|---|---|---|---|---|---|
+| NFR-01 | Nessuna esecuzione di codice del repository durante import e scansione statica | §6.2, §12 | Import Center | 2 | T-01 |
+| NFR-02 | Campi sconosciuti restano `unknown`; le inferenze sono marcate con metodo e confidenza | §4.3, §20.2 | Registry | 1 | T-06 |
+| NFR-03 | Local-first: catalogo, dati e ricerca funzionano senza rete | §1.3 | Persistence | 1 | T-25 |
+| NFR-04 | Nessun segreto in log, report, prompt, file di progetto | §8.3 | Control Center | 1 | T-14 |
+| NFR-05 | Esecuzione di codice non fidato solo in sandbox imposta dal sistema operativo; altrimenti stato "non verificato" | §8.2, D-008 | Sandbox Layer | 3 | T-26 |
+| NFR-06 | Ogni transizione di stato è tracciata e non può saltare i controlli obbligatori | §20.4 | Registry | 1 | T-23 |
+| NFR-07 | Rimozione solo dei file posseduti da Plutonio; stop su modifica manuale | §22.1 | Installer | 5 | T-11 |
+| NFR-08 | Nessun componente può auto-approvarsi o modificare la propria policy di fiducia | §22.4 | Control Center | 3 | T-27 |
+| NFR-09 | Retrieval filtrato prima per permessi e confini di progetto | §24 | Second Brain | 1 | T-15 |
+| NFR-10 | Dichiarazione onesta: "non verificato / non supportato", mai "riuscito" simulato | §4.4, §21.1 | Adapter, UI | 4 | T-18 |
+| NFR-11 | Le stelle GitHub non sono criterio di approvazione o sicurezza; metriche con timestamp e fonte | §5, §32 | Library | 2 | T-20 |
+| NFR-12 | Nessun apprendimento automatico di regole permanenti | §1.3, §26.7 | Second Brain | 7 | T-24 |
+| NFR-13 | Nessuna spesa, piano o invio dati a terzi senza consenso esplicito | §17.2, §27.2 | Control Center | sempre | T-17 |
+| NFR-14 | Licenza registrata a livello di repository e, dove serve, di singolo file/skill | §8.4 | Library | 2 | T-06 |
+| NFR-15 | Build installabile, aggiornabile e disinstallabile su Windows; backup ripristinabile | §29 | Desktop Shell | 1 → release | T-19 |
+
+## 4. Copertura
+
+- Tutti i 14 requisiti U, i 26 FR e i 15 NFR hanno modulo, fase e almeno un test (esclusi i tre FR P2 rinviati alla Fase 8, per cui i test saranno definiti all'apertura della fase).
+- I 18 scenari del §28 sono tutti assegnati ad almeno un requisito; sono stati aggiunti T-19…T-27 per coprire requisiti che il §28 non testava esplicitamente (build reale, metriche, ricerca, validazione dell'host, blocco dei non approvati, lezioni, funzionamento offline, sandbox, auto-approvazione).
+
+## 5. Incongruenze trovate nel master (da sanare nella v0.4)
+
+1. **Numerazione:** esistono due sezioni "3.3" (Component Installer e Compatibility Auditor); i moduli successivi sono sfalsati di uno.
+2. **ID delle decisioni:** §13 e §31 usano gli stessi ID per decisioni diverse (per esempio D-007 è "secondo provider" nel §13 e "profilo di autonomia" nel §31; D-008 è "sandbox" nel §13 e "modello AI e costi" nel §31). `memory/decisions.md` propone un registro unico rinumerato.
+3. **Roadmap:** §10 ha le fasi 0–7, §30 le fasi 0–8 con ordine diverso (adapter Claude prima dell'Installer; Orchestrator prima del Second Brain completo). Questa matrice adotta §30.
+4. **FR-018 e FR-020** sono P1 nel §19 ma il §11 (MVP) chiede già rollback, storico e ricerca full-text: qui la parte base è portata nell'MVP e la parte avanzata resta P1.

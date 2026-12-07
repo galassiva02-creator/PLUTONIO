@@ -1,0 +1,51 @@
+# PLUTONIO — AI Ecosystem Manager
+
+Applicazione desktop per costruire, organizzare, verificare e orchestrare ecosistemi di strumenti per agenti AI. Primo runtime supportato: Claude Code.
+
+## Stato (7 dicembre 2026)
+**Fase 0 — Discovery e blueprint: documenti pronti, in attesa di approvazione.**
+Non esiste ancora codice. Nulla è stato installato, eseguito o pubblicato.
+
+## Documenti di Fase 0
+| # | Documento | A che cosa serve |
+|---|---|---|
+| 1 | [`docs/requirements-matrix.md`](docs/requirements-matrix.md) | Tutti i requisiti con priorità, modulo, fase e test |
+| 2 | [`docs/repository-research.md`](docs/repository-research.md) e [`.csv`](docs/repository-research.csv) | I 37 repository del master, con dati verificati |
+| 3 | [`docs/architecture-options.md`](docs/architecture-options.md) | Confronto e raccomandazioni tecniche |
+| 4 | [`architecture/canonical-data-model.md`](architecture/canonical-data-model.md) | Il modello dei dati |
+| 5 | [`architecture/security-model.md`](architecture/security-model.md) | Rischi e protezioni |
+| 6 | [`architecture/adapter-contract.md`](architecture/adapter-contract.md) | Come Plutonio parlerà con Claude Code |
+| 7 | [`specs/mvp-scope.md`](specs/mvp-scope.md) | Che cosa entra nella prima versione |
+| 8 | [`specs/acceptance-criteria.md`](specs/acceptance-criteria.md) | Come si verifica che funzioni |
+| 9 | [`memory/decisions.md`](memory/decisions.md) | Decisioni prese e da prendere |
+| 10 | [`memory/progress.md`](memory/progress.md) | Avanzamento |
+
+Altri: [`CLAUDE.md`](CLAUDE.md) (regole del progetto), [`memory/findings.md`](memory/findings.md) (risultati della ricerca), [`memory/task_plan.md`](memory/task_plan.md) (piano).
+
+## Decisioni prese
+- **D-02** — Prima versione solo per Windows (7 dicembre 2026).
+- **D-07** — Profilo di autonomia predefinito: Autonomo controllato (7 dicembre 2026).
+
+- **D-13** — Il progetto vive nel repository privato `galassiva02-creator/plutonio` (7 dicembre 2026).
+
+## Decisioni in attesa del product owner
+4. **D-14** — Approvazione dei documenti di Fase 0.
+
+Più avanti: D-05 ("SIGMA MCP" è Figma?) e D-08 (modello AI e costi, prima della Fase 4).
+
+## Istruzioni verificate
+Nessuna istruzione di installazione o di build: non c'è ancora nulla da installare.
+
+## Struttura
+```
+PLUTONIO/
+├── CLAUDE.md            regole e invarianti del progetto
+├── README.md
+├── memory/              piano, risultati, avanzamento, decisioni
+├── architecture/        modello dati, sicurezza, adapter, ADR
+├── specs/               perimetro MVP, criteri di accettazione
+├── docs/                matrice requisiti, ricerca, opzioni
+├── execution/           procedure, script, validazione (vuoto)
+├── tests/               (vuoto)
+└── .tmp/                file temporanei, esclusi da Git
+```

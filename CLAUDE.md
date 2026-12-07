@@ -1,0 +1,62 @@
+# PLUTONIO — Costituzione del progetto
+
+> Da leggere all'inizio di ogni sessione di lavoro. Le specifiche di dettaglio stanno nei documenti dedicati: questo file contiene solo scopo, invarianti, limiti, convenzioni e mappa.
+
+## Scopo
+PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
+
+## Fase corrente
+**Fase 0 — Discovery e blueprint. In attesa di approvazione del product owner.**
+Fasi approvate per la scrittura di codice: **nessuna**.
+
+## Ruoli
+- **Valerio** è il product owner. Non è uno sviluppatore: domande semplici, una per volta, solo per scelte funzionali, costi, accessi e rischi.
+- **Claude** svolge il lavoro tecnico e propone le scelte tecniche motivate.
+
+## Invarianti (non negoziabili)
+1. Niente codice applicativo prima dell'approvazione del blueprint della fase.
+2. Niente API, comandi, formati, stelle, licenze o capacità inventati: si verifica alla fonte e si annotano data e link.
+3. Niente esecuzione o installazione di componenti di terze parti: prima import in sola lettura, versione fissata, licenza e rischio valutati.
+4. Niente deploy, pubblicazioni, acquisti, attivazioni di piani, accessi ad account, invio di dati o operazioni distruttive senza consenso esplicito.
+5. Niente segreti in prompt, repository, log o documenti.
+6. Nessun compito è "completato" senza test eseguiti e prove consultabili; se non si è potuto testare, lo si dichiara.
+7. I campi ignoti restano `unknown`; le inferenze sono marcate come tali.
+8. Le stelle GitHub non sono mai un criterio di approvazione o di sicurezza.
+9. Un errore isolato non diventa una regola permanente: proposta, verifica, approvazione.
+10. Non si sovrascrivono file preesistenti senza ispezione e backup.
+
+## Serve sempre il consenso di Valerio per
+Installare software o modificare il sistema · eseguire codice di terzi fuori da una sandbox · usare credenziali, account o API a pagamento · aprire porte o avviare servizi persistenti · cancellare o sovrascrivere dati preesistenti · pubblicare, distribuire, fare deploy · modificare policy di sicurezza o concedere permessi.
+
+## Metodo
+- **BLAST:** Blueprint → Link → Architect → Stylize → Trigger.
+- **A.N.T.:** Architecture (procedure in `execution/procedures/`), Navigation (routing), Tools (script piccoli, deterministici, testabili in `execution/scripts/`).
+- **Data-first:** schema, input, output, errori, invarianti ed esempi validi e non validi prima dell'implementazione.
+
+## Convenzioni
+- Documenti in italiano; identificatori, nomi di campo e codice in inglese.
+- Date in formato ISO; orari in UTC nei dati.
+- Ogni affermazione su fonti esterne riporta la data di verifica.
+- File temporanei in `.tmp/` (escluso da Git).
+- Le decisioni si registrano in `memory/decisions.md` quando vengono approvate, con approvatore e data.
+- Un requisito nuovo entra prima in `docs/requirements-matrix.md`, con test.
+
+## Comandi verificati
+Nessuno. Non esiste ancora codice, né una procedura di build. Questa sezione si riempie solo con comandi realmente eseguiti e riusciti.
+
+## Mappa dei documenti
+| Documento | Contenuto |
+|---|---|
+| `README.md` | Stato e indice |
+| `docs/requirements-matrix.md` | Requisiti → modulo → fase → test |
+| `docs/repository-research.csv` / `.md` | Ricerca dei repository |
+| `docs/architecture-options.md` | Confronto delle scelte tecniche |
+| `architecture/canonical-data-model.md` | Entità, relazioni, stati, invarianti |
+| `architecture/security-model.md` | Threat model, confini di fiducia, permessi |
+| `architecture/adapter-contract.md` | Contratto degli adapter e strategia per Claude Code |
+| `specs/mvp-scope.md` | Dentro e fuori dall'MVP |
+| `specs/acceptance-criteria.md` | 27 casi di test |
+| `memory/decisions.md` | Registro delle decisioni e ADR |
+| `memory/findings.md` | Risultati della ricerca con fonti |
+| `memory/progress.md` | Fatto, in corso, bloccato, prossima azione |
+| `memory/task_plan.md` | Piano delle attività |
