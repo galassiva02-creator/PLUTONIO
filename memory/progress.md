@@ -38,8 +38,10 @@
 
 - Tappa 1.2 fatta: catalogo, caricamento da JSON, ricerca; 8 prove su 8 (19 in tutto).
 
+- Tappa 1.3 fatta: progetti, impostazioni, permessi e approvazioni, backup e ripristino, log; 9 prove su 9 (28 in tutto). Il core della Fase 1 è completo.
+
 ## In corso
-- Tappa 1.3: progetti, impostazioni, permessi, backup.
+- Tappa 1.4: shell Tauri e schermate. L'interfaccia si costruisce e si prova in cloud; la shell Tauri si compila solo su Windows (PC di Valerio).
 
 ## Bloccato in attesa di Valerio
 Nulla. Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4). Alla tappa 1.5 servirà il suo consenso a installare l'app di prova sul PC.

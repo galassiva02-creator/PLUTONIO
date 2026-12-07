@@ -53,3 +53,30 @@ Differenze e limiti:
 - Il filtro «rischio» in Fase 1 è la presenza di superfici eseguibili (hook, script, comandi MCP): è un fatto letto, non un giudizio. Il livello di rischio vero è compito dell'auditor (Fase 3).
 - `catalog_search` non riceve più `project_id`: il catalogo è globale; il confine di progetto riguarda la conoscenza e si prova alla tappa 1.3.
 - Nuova dipendenza: `jsonschema` 0.64.1 senza funzioni di rete, per validare i record con lo stesso schema dei documenti.
+
+## Tappa 1.3 — Progetti, impostazioni, permessi, backup, log (2026-12-07)
+
+Ambiente: come sopra. **9 prove su 9** (in tutto 28 prove del core, nessun avviso del controllo statico `cargo clippy`).
+
+| Prova | Che cosa verifica | Esito |
+|---|---|---|
+| — | Progetti: creazione, modifica parziale, archiviazione, nomi vuoti e profili inventati rifiutati, campi sconosciuti rifiutati | Superata |
+| — | Impostazioni: predefinito «Autonomo controllato» (D-07); valori e chiavi inventati rifiutati; un progetto può restringere il profilo generale ma non superarlo | Superata |
+| T-17 + P1-10 | Con il profilo predefinito la creazione di un progetto procede ed è registrata. Il ripristino è rifiutato senza approvazione, con approvazione inventata, rifiutata, di un altro backup, scaduta, già usata, o se il file di backup è cambiato dopo l'approvazione (`approval_mismatch`); un backup alterato non viene usato nemmeno se approvato (`backup_unverified`). Ogni rifiuto è nel registro | Superata |
+| P1-09 | Backup, modifiche (archiviazione, rinomina, nuovo progetto, impostazione), ripristino: i dati tornano identici riga per riga; la ricerca funziona; **il registro non perde eventi** e la catena resta integra; prima del ripristino viene fatta una copia di sicurezza da cui si può tornare indietro | Superata |
+| — | Un backup che viene da altri dati è rifiutato (`conflict`) | Superata |
+| — | Restano gli ultimi 10 backup automatici; quelli manuali non vengono toccati | Superata |
+| T-15 | Confine di progetto a livello di archivio: dal progetto B non si ottiene nulla del progetto A, nemmeno con testo vuoto, caratteri jolly o un frammento etichettato male; senza progetto non si può scrivere conoscenza | Superata |
+| P1-12 (parte 2) | Log tecnici: token e password mai in chiaro, una riga per evento, rotazione entro 5 file | Superata |
+| §10 | Controllo automatico: nel core nessun avvio di processi, nessuna connessione di rete, nessuna dipendenza di rete | Superata |
+
+Scelte fatte in questa tappa, da conoscere:
+- **Il ripristino non cancella il registro delle attività.** Sostituisce catalogo, progetti, impostazioni e conoscenza con quelli del backup; gli eventi successivi al backup vengono conservati e il ripristino stesso è registrato.
+- **Un'approvazione vale per un piano preciso, una volta sola, per 10 minuti.** Il piano del ripristino include l'hash del file di backup.
+- **Il profilo di autonomia regola ciò che Plutonio fa di propria iniziativa.** Le azioni che l'utente compie direttamente nell'interfaccia sono sue; quelle distruttive chiedono comunque conferma con qualunque profilo.
+- Le schede dei backup sono file accanto ai backup (`backups/*.json`), non righe del database: altrimenti un ripristino le farebbe sparire.
+
+Limiti:
+- Tra la sostituzione dei dati e la riscrittura degli eventi successivi c'è un istante in cui un'interruzione di corrente lascerebbe il registro fermo al momento del backup. La copia di sicurezza fatta subito prima contiene il registro completo; il recupero in quel caso è manuale. Non provato.
+- L'archivio dei contenuti (`blobs/`) è vuoto in Fase 1 e non entra ancora nel backup.
+- Eseguito solo su Linux.

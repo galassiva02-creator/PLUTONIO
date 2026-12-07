@@ -51,7 +51,7 @@ impl Masker {
         if secret.len() >= 4 && !self.known.iter().any(|s| s == secret) {
             self.known.push(secret.to_string());
             // I più lunghi prima, così un segreto che ne contiene un altro è coperto per intero.
-            self.known.sort_by(|a, b| b.len().cmp(&a.len()));
+            self.known.sort_by_key(|s| std::cmp::Reverse(s.len()));
         }
     }
 

@@ -14,10 +14,16 @@ fn v1() -> Migration {
     Migration { version: 1, name: "init", sql: MIGRATIONS[0].sql }
 }
 
+/// L'archivio vuole un elenco di migrazioni che viva quanto il programma.
+fn leak(list: Vec<Migration>) -> &'static [Migration] {
+    Box::leak(list.into_boxed_slice())
+}
+
 fn backups(dir: &std::path::Path) -> Vec<String> {
     let mut v: Vec<String> = std::fs::read_dir(dir.join("backups"))
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|n| n.ends_with(".db"))
         .collect();
     v.sort();
     v
@@ -52,12 +58,12 @@ fn p1_01_first_start_creates_database() {
 fn p1_02_migration_keeps_data_and_makes_backup() {
     let dir = tempfile::tempdir().unwrap();
     {
-        let store = Store::open_with(dir.path(), &[v1()]).unwrap();
+        let store = Store::open_with(dir.path(), leak(vec![v1()])).unwrap();
         store.conn().execute(
             "INSERT INTO project (id, name, created_at) VALUES ('01TESTPROJECT0000000000000', 'Progetto A', '2026-12-07T00:00:00.000Z')", []).unwrap();
     }
     let v2 = Migration { version: 2, name: "add_note", sql: "ALTER TABLE project ADD COLUMN note TEXT;" };
-    let store = Store::open_with(dir.path(), &[v1(), v2]).unwrap();
+    let store = Store::open_with(dir.path(), leak(vec![v1(), v2])).unwrap();
     assert_eq!(store.schema_version().unwrap(), 2);
     let name: String = store.conn().query_row("SELECT name FROM project", [], |r| r.get(0)).unwrap();
     assert_eq!(name, "Progetto A");
@@ -81,7 +87,7 @@ fn p1_02_migration_keeps_data_and_makes_backup() {
 fn p1_03_failed_migration_leaves_database_unchanged() {
     let dir = tempfile::tempdir().unwrap();
     let before = {
-        let store = Store::open_with(dir.path(), &[v1()]).unwrap();
+        let store = Store::open_with(dir.path(), leak(vec![v1()])).unwrap();
         store.conn().execute(
             "INSERT INTO project (id, name, created_at) VALUES ('01TESTPROJECT0000000000000', 'Progetto A', '2026-12-07T00:00:00.000Z')", []).unwrap();
         store.content_fingerprint().unwrap()
@@ -91,10 +97,10 @@ fn p1_03_failed_migration_leaves_database_unchanged() {
         name: "broken",
         sql: "ALTER TABLE project ADD COLUMN note TEXT; DELETE FROM project; INSERT INTO tabella_inesistente VALUES (1);",
     };
-    let err = Store::open_with(dir.path(), &[v1(), bad]).err().expect("deve fallire");
+    let err = Store::open_with(dir.path(), leak(vec![v1(), bad])).err().expect("deve fallire");
     assert_eq!(err.code, ErrorCode::MigrationFailed);
 
-    let store = Store::open_with(dir.path(), &[v1()]).unwrap();
+    let store = Store::open_with(dir.path(), leak(vec![v1()])).unwrap();
     assert_eq!(store.schema_version().unwrap(), 1);
     let n: i64 = store.conn().query_row("SELECT count(*) FROM project", [], |r| r.get(0)).unwrap();
     assert_eq!(n, 1, "i dati non sono stati cancellati");
@@ -131,9 +137,9 @@ fn p1_04_newer_schema_is_refused() {
 #[test]
 fn applied_migration_checksum_is_enforced() {
     let dir = tempfile::tempdir().unwrap();
-    drop(Store::open_with(dir.path(), &[v1()]).unwrap());
+    drop(Store::open_with(dir.path(), leak(vec![v1()])).unwrap());
     let altered = Migration { version: 1, name: "init", sql: "CREATE TABLE altra (x TEXT);" };
-    let err = Store::open_with(dir.path(), &[altered]).err().expect("deve fallire");
+    let err = Store::open_with(dir.path(), leak(vec![altered])).err().expect("deve fallire");
     assert_eq!(err.code, ErrorCode::MigrationFailed);
 }
 

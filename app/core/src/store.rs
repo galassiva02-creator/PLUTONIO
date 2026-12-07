@@ -17,7 +17,7 @@ pub struct Migration {
 }
 
 /// Migrazioni dell'app, in ordine. Non si modifica mai una migrazione già rilasciata.
-pub const MIGRATIONS: &[Migration] = &[Migration {
+pub static MIGRATIONS: &[Migration] = &[Migration {
     version: 1,
     name: "init",
     sql: include_str!("../migrations/0001_init.sql"),
@@ -47,6 +47,7 @@ pub struct Store {
     conn: Connection,
     data_dir: PathBuf,
     masker: Masker,
+    migrations: &'static [Migration],
 }
 
 impl Store {
@@ -56,7 +57,7 @@ impl Store {
     }
 
     /// Come `open`, con un elenco di migrazioni esplicito (serve alle prove).
-    pub fn open_with(data_dir: &Path, migrations: &[Migration]) -> Result<Store> {
+    pub fn open_with(data_dir: &Path, migrations: &'static [Migration]) -> Result<Store> {
         for sub in ["", "blobs", "backups", "logs"] {
             std::fs::create_dir_all(data_dir.join(sub)).map_err(AppError::io)?;
         }
@@ -88,12 +89,14 @@ impl Store {
              ) STRICT;",
         )?;
 
-        let mut store = Store { conn, data_dir: data_dir.to_path_buf(), masker: Masker::default() };
-        store.migrate(migrations)?;
+        let mut store = Store { conn, data_dir: data_dir.to_path_buf(), masker: Masker::default(), migrations };
+        store.migrate()?;
         Ok(store)
     }
 
-    fn migrate(&mut self, migrations: &[Migration]) -> Result<()> {
+    /// Applica le migrazioni mancanti. Chiamata all'apertura e dopo un ripristino.
+    pub(crate) fn migrate(&mut self) -> Result<()> {
+        let migrations = self.migrations;
         let from = current_version(&self.conn)?;
         // Una migrazione già applicata non deve essere cambiata dopo.
         for m in migrations.iter().filter(|m| m.version <= from) {
@@ -115,7 +118,7 @@ impl Store {
             return Ok(());
         }
         // Prima di toccare dati esistenti: copia verificata.
-        let backup = if from > 0 { Some(self.snapshot(&format!("pre-migration-v{from}"))?) } else { None };
+        let backup = if from > 0 { Some(self.snapshot("auto", &format!("pre-migration-v{from}"))?) } else { None };
 
         for m in pending {
             let tx = self.conn.transaction()?;
@@ -159,12 +162,11 @@ impl Store {
         Ok(())
     }
 
-    /// Copia coerente e verificata del database nella cartella dei backup.
-    pub(crate) fn snapshot(&self, label: &str) -> Result<Snapshot> {
-        let stamp: String = self
-            .conn
-            .query_row("SELECT strftime('%Y%m%dT%H%M%fZ','now')", [], |r| r.get(0))?;
-        let file_name = format!("{}-{}-{}.db", stamp.replace('.', ""), label, &ulid::Ulid::generate().to_string()[20..]);
+    /// Copia coerente e verificata del database nella cartella dei backup, con la sua scheda.
+    pub(crate) fn snapshot(&self, kind: &str, label: &str) -> Result<Snapshot> {
+        let created_at = audit_log::now_utc(&self.conn)?;
+        let stamp: String = created_at.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+        let file_name = format!("{}-{}-{}.db", stamp, label, &ulid::Ulid::generate().to_string()[20..]);
         let path = self.data_dir.join("backups").join(&file_name);
         let fail = |cause: String| {
             AppError::new(ErrorCode::BackupFailed, "Non è stato possibile creare la copia di sicurezza.")
@@ -174,22 +176,46 @@ impl Store {
             .execute("VACUUM INTO ?1", [path.to_string_lossy().as_ref()])
             .map_err(|e| fail(e.to_string()))?;
         // Verifica: la copia si apre, è integra e ha lo stesso contenuto dell'originale.
-        let copy = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
-            .map_err(|e| fail(e.to_string()))?;
-        let integrity: String = copy
-            .query_row("PRAGMA integrity_check", [], |r| r.get(0))
-            .map_err(|e| fail(e.to_string()))?;
-        let fingerprint = content_fingerprint(&copy)?;
-        if integrity != "ok" || fingerprint != content_fingerprint(&self.conn)? {
-            let _ = std::fs::remove_file(&path);
-            return Err(AppError::new(
-                ErrorCode::BackupUnverified,
-                "La copia di sicurezza non ha superato la verifica ed è stata scartata.",
-            ));
-        }
-        drop(copy);
+        let fingerprint = match verify_database_file(&path) {
+            Ok(f) if f == content_fingerprint(&self.conn)? => f,
+            _ => {
+                let _ = std::fs::remove_file(&path);
+                return Err(AppError::new(
+                    ErrorCode::BackupUnverified,
+                    "La copia di sicurezza non ha superato la verifica ed è stata scartata.",
+                ));
+            }
+        };
         let bytes = std::fs::read(&path).map_err(AppError::io)?;
-        Ok(Snapshot { file_name, path, file_sha256: sha256_hex(&bytes), content_fingerprint: fingerprint, size: bytes.len() as u64 })
+        let snap = Snapshot {
+            id: file_name.clone(),
+            file_name,
+            kind: kind.to_string(),
+            label: label.to_string(),
+            created_at,
+            schema_version: current_version(&self.conn)?,
+            file_sha256: sha256_hex(&bytes),
+            content_fingerprint: fingerprint,
+            size: bytes.len() as u64,
+            verified: true,
+            path: path.clone(),
+        };
+        let sidecar = serde_json::to_vec_pretty(&snap).expect("JSON");
+        std::fs::write(path.with_extension("json"), sidecar).map_err(AppError::io)?;
+        Ok(snap)
+    }
+
+    /// Sostituisce il contenuto del database con quello di un file, tramite il meccanismo di SQLite.
+    pub(crate) fn restore_from_file(&mut self, file: &Path) -> Result<()> {
+        self.conn
+            .restore(rusqlite::MAIN_DB, file, None::<fn(rusqlite::backup::Progress)>)
+            .map_err(|e| {
+                AppError::new(ErrorCode::BackupFailed, "Il ripristino non è riuscito.")
+                    .with_details(json!({ "cause": e.to_string() }))
+            })?;
+        self.conn.pragma_update(None, "journal_mode", "WAL")?;
+        self.conn.pragma_update(None, "foreign_keys", "ON")?;
+        Ok(())
     }
 
     pub fn conn(&self) -> &Connection {
@@ -250,17 +276,34 @@ impl Store {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 pub struct Snapshot {
+    pub id: String,
     pub file_name: String,
-    #[serde(skip)]
-    pub path: PathBuf,
+    /// `manual` (chiesto dall'utente) o `auto` (prima di migrazioni e ripristini).
+    pub kind: String,
+    pub label: String,
+    pub created_at: String,
+    pub schema_version: u32,
     pub file_sha256: String,
     pub content_fingerprint: String,
     pub size: u64,
+    pub verified: bool,
+    #[serde(skip)]
+    pub path: PathBuf,
 }
 
-fn current_version(conn: &Connection) -> Result<u32> {
+/// Apre un file di database in sola lettura, ne controlla l'integrità e ne calcola l'impronta.
+pub fn verify_database_file(path: &Path) -> Result<String> {
+    let copy = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let integrity: String = copy.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
+    if integrity != "ok" {
+        return Err(AppError::new(ErrorCode::BackupUnverified, "Il file di backup è danneggiato."));
+    }
+    content_fingerprint(&copy)
+}
+
+pub(crate) fn current_version(conn: &Connection) -> Result<u32> {
     let has_table: i64 = conn.query_row(
         "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='schema_migrations'",
         [],
