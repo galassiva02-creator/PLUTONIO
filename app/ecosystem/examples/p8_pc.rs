@@ -102,7 +102,9 @@ struct Ctx {
 }
 
 fn open(data: &Path, claude: Option<&str>, steps: Vec<ScriptedStep>) -> Ctx {
-    let app = App::open(data).expect("apertura della copia dei dati");
+    let mut app = App::open(data).expect("apertura della copia dei dati");
+    // Come l'app desktop: rete verso GitHub in sola lettura, senza credenziali.
+    app.set_remote(Arc::new(plutonio_fetch::GithubFetcher::new()));
     let inner = claude.filter(|c| *c != "--fake").map(|c| {
         std::fs::create_dir_all(data.join("tasks").join("calls")).unwrap();
         Arc::new(ClaudeCodeProvider::new(PathBuf::from(c), data.join("tasks").join("calls")))
@@ -513,7 +515,7 @@ fn automation(claude: &str, dir: &Path, report: &Path) -> ! {
     let aid = a["id"].as_str().unwrap_or_default().to_string();
     let src = call(&mut h, "automation_create", json!({"kind": "source_updates", "label": "Prova P8-16: aggiornamenti delle sorgenti", "every_minutes": 60})).expect("controllo delle sorgenti");
     let sid = src["id"].as_str().unwrap_or_default().to_string();
-    let github: i64 = conn(&h).query_row("SELECT count(*) FROM source WHERE kind = 'github'", [], |r| r.get(0)).unwrap_or(0);
+    let github: i64 = conn(&h).query_row("SELECT count(*) FROM source_repository WHERE kind = 'github'", [], |r| r.get(0)).unwrap_or(0);
     set_due_now(&h, &aid);
     set_due_now(&h, &sid);
     const OTHER_APPROVALS: &str = "SELECT CAST(count(*) AS TEXT) FROM approval WHERE subject_type <> 'automation' AND COALESCE(conditions, '') NOT LIKE 'automation:%'";
@@ -556,7 +558,7 @@ fn automation_offline(claude: &str, dir: &Path, report: &Path) -> ! {
     let tick = call(&mut h, "automation_tick", json!({}));
     let ran = tick.as_ref().ok().and_then(|t| t["ran"].as_array().cloned()).unwrap_or_default();
     let s = ran.iter().find(|r| r["kind"] == "source_updates").cloned().unwrap_or_default();
-    let github: i64 = conn(&h).query_row("SELECT count(*) FROM source WHERE kind = 'github'", [], |r| r.get(0)).unwrap_or(0);
+    let github: i64 = conn(&h).query_row("SELECT count(*) FROM source_repository WHERE kind = 'github'", [], |r| r.get(0)).unwrap_or(0);
     let src_ok = if github == 0 { s["outcome"] == "ok" } else { s["outcome"] == "failed" && s["summary"]["errors"].as_array().is_some_and(|e| !e.is_empty()) };
     ck.add("senza rete: il controllo delle sorgenti fallisce con un messaggio, senza bloccarsi", tick.is_ok() && src_ok, format!("{github} sorgenti GitHub; {} in {:.1} s", s["summary"], t0.elapsed().as_secs_f64()));
     let rec = ran.iter().find(|r| r["kind"] == "recurring_task").cloned().unwrap_or_default();

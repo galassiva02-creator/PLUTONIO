@@ -3225,6 +3225,7 @@ dependencies = [
  "plutonio-builder",
  "plutonio-core",
  "plutonio-dist",
+ "plutonio-fetch",
  "plutonio-installer",
  "plutonio-model",
  "plutonio-orchestrator",

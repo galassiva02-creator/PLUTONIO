@@ -16,6 +16,7 @@ serde_json = "1.0.157"
 
 [dev-dependencies]
 plutonio-model = { path = "../model" }
+plutonio-fetch = { path = "../fetch" }
 plutonio-builder = { path = "../builder" }
 plutonio-installer = { path = "../installer" }
 jsonschema = { version = "0.64.1", default-features = false }
