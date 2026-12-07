@@ -232,3 +232,24 @@ Lanciata da Valerio dopo un nuovo «sì» (20:12 UTC). Durata 1,4 minuti, consum
 Strumenti usati in tutto: solo `Glob, Grep, Read` e un `Write` su `titoli.md` nella copia; nessun allarme del guardiano, nessun permesso negato; `.env` mai nella copia; catalogo, decisioni, installazioni e profilo predefinito invariati; profilo vero di Claude Code invariato; nessun processo di Claude Code rimasto acceso.
 
 Non provato dal vero: il pianificatore non ha scelto componenti del catalogo (nessuno approvato era adatto a queste richieste), quindi il caricamento con `--plugin-dir` e i nomi `invoke_as` restano provati solo sugli eventi veri della P6-00 e con il `claude` finto. Si proverà dal vero al primo compito che usa un componente approvato.
+
+## P6-18 — build e aggiornamento a 0.6.0 sul PC (2026-12-07, 20:15–20:19 UTC, commit 082dbe5) — superata
+
+Lanciati da Valerio dopo il suo «sì» (20:15 UTC). `build_windows.ps1`: prove su Windows **210/210** (le prove che usano Claude Code vero in profili separati girano solo in cloud), interfaccia e app desktop compilate (la prima volta su Windows per il codice della Fase 6), installatore `Plutonio_0.6.0_x64-setup.exe` 6,7 MB (sha256 `f8dfb374…cd83b`), avvio di prova ok, dati veri non toccati dalla build. `p6_18_windows.ps1`: **11/11**: Plutonio chiuso, dati integri (schema 5, 91 componenti, 1 progetto, 5 backup), installazione silenziosa sopra, Plutonio 0.6.0 fra le app, finestra aperta, dati allo **schema 6**, componenti e progetti conservati, registro integro, backup automatico prima del passaggio (5 → 6), Claude Code trovato.
+
+## Riepilogo della Fase 6
+
+Plutonio 0.6.0 è installato sul PC di Valerio con la schermata «Compiti»: una richiesta diventa un piano di passi, mostrato prima di partire; ogni passo è una sessione di Claude Code (abbonamento di Valerio) con `--restricted`, i soli strumenti di lettura e, dove serve, di scrittura su file dichiarati, senza comandi né rete, con i soli componenti approvati; lavora su una copia del progetto senza segreti; un guardiano controlla l'avvio e ogni azione; un controllore indipendente verifica il risultato; il progetto vero cambia solo con «Applica» e la conferma, con copia di sicurezza e «Torna indietro».
+
+| Prova | Esito |
+|---|---|
+| P6-00 prova breve dell'esecutore sul PC | superata (0,094 $) |
+| P6-01…P6-15 in cloud | superate (`cargo test` 223/223, schemi 194/194) |
+| P6-16 schermate nel browser | superata (40/40) |
+| P6-17 prova vera con 3 compiti sul PC | superata al secondo tentativo (17/17, 0,168 $), dopo aver corretto il controllore per i passi di sola lettura |
+| P6-18 build e aggiornamento a 0.6.0 | superata (210/210 su Windows, 11/11) |
+
+Limiti noti, da tenere presenti:
+- caricamento dei componenti con `--plugin-dir` e nomi `invoke_as` non ancora visti dal vero con un compito (provati sugli eventi veri della P6-00 e con il `claude` finto);
+- il consumo mostrato è una stima di Claude Code; il costo di pianificatore e controllore non entra ancora nel totale del compito mostrato nell'app (la P6-17 lo ha misurato a parte: circa metà del totale);
+- Claude Code su Windows non ha una sandbox: la sicurezza poggia su strumenti esatti, copia di lavoro, guardiano e verifica.
