@@ -43,17 +43,20 @@
 - Tappa 1.4 fatta: punto d'ingresso unico, sei schermate, shell Tauri; 31 prove del core, 13 passaggi end-to-end.
 - Tappa 1.5, prima parte: sul PC di Valerio 31 prove su 31, build Tauri riuscita, installer 4,23 MB, 5 avvii di prova riusciti.
 
+- Tappa 1.5, seconda parte: consenso scritto di Valerio; T-19 con 25 controlli su 25. Corretto un difetto (dati nella cartella del programma). Plutonio 0.1.0 è installato sul PC con dati di prova.
+- Tappa 1.6: riepilogo di fase in `docs/phase-1-results.md`.
+
 ## In corso
-- Tappa 1.5, seconda parte: installazione vera e prove T-19 e T-25.
+- In attesa che Valerio provi l'app installata.
 
 ## Bloccato in attesa di Valerio
 | Che cosa | Perché blocca |
 |---|---|
-| Consenso a installare l'app di prova sul PC (chiesto il 7 dicembre 2026) | Installare software richiede sempre il suo sì esplicito |
+| Prova diretta dell'app e approvazione della chiusura della Fase 1 | Blueprint §15 punto 5 |
 
 ## Non fatto, e perché
 - Le prove del core girano su Linux in cloud; su Windows verranno ripetute alla tappa 1.5.
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Tappe 1.2 e 1.3 del blueprint (core), poi shell Tauri (1.4) e installer sul PC (1.5). Modo di lavoro: codice scritto e caricato dal cloud sul ramo `fase1-fondamenta`; il PC scarica e compila soltanto.
+Dopo l'esito della prova di Valerio: correggere ciò che segnala; poi leggere le pagine rimanenti della documentazione di Claude Code e scrivere il blueprint della Fase 2 (importazione e parser) da far approvare. Proporre anche l'unione dei rami `fase0-prototipo` e `fase1-fondamenta` in `main`.

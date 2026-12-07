@@ -11,7 +11,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 
 | ID | Requisito | Modulo | Fase | Stato | Test |
 |---|---|---|---|---|---|
-| U-01 | App desktop autonoma | AI Workspace / Desktop Shell | 1 | Confermato | T-19 |
+| U-01 | App desktop autonoma | AI Workspace / Desktop Shell | 1 | Confermato; realizzato e installato il 2026-12-07 (`docs/phase-1-results.md`) | T-19 |
 | U-02 | Second Brain ibrido (documenti + semantica + grafo) | Second Brain | 1 (schema) → 7 | Confermato | T-15, T-16 |
 | U-03 | Claude Code primo ambiente supportato | Adapter Claude Code | 4 | Confermato | T-09 |
 | U-04 | Architettura estendibile ad altri runtime, non implementati nell'MVP | Canonical Registry / Adapters | 1 → 8 | Confermato | revisione contratto adapter |
@@ -34,7 +34,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-002 | P0 | Inventario file e rilevamento componenti senza eseguire script | Import Center / Parser | 2 | Proposto | T-01, T-02 |
 | FR-003 | P0 | Distinguere tipo tecnico e ruolo funzionale | Library / Classificatore | 2 | Proposto | T-02, T-03 |
 | FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | Proposto | T-06, T-16 |
-| FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Proposto | T-21 |
+| FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Realizzato e provato il 2026-12-07 (rischio = presenza di superfici eseguibili; compatibilità in Fase 3) | T-21 |
 | FR-006 | P0 | Duplicati e sovrapposizioni di base con evidenze | Compatibility Auditor | 3 | Proposto | T-04, T-05 |
 | FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Proposto | T-09 |
 | FR-008 | P0 | Piano di installazione con anteprima modifiche | Installer | 5 | Proposto | T-09, T-17 |
@@ -43,7 +43,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-011 | P0 | Guida in linguaggio naturale | Guided Builder | 4 | Proposto | T-07, T-08 |
 | FR-012 | P0 | Generare almeno una skill e un plugin Claude Code da specifica approvata | Plugin Factory | 4 | Proposto | T-07, T-22 |
 | FR-013 | P0 | Validare manifest, struttura, dipendenze, contenuti generati | Auditor / Adapter | 3–4 | Proposto | T-22 |
-| FR-014 | P0 | Audit log delle operazioni | Control Center | 1 | Proposto | T-14, T-17 |
+| FR-014 | P0 | Audit log delle operazioni | Control Center | 1 | Realizzato e provato il 2026-12-07 per le operazioni della Fase 1 | T-14, T-17 |
 | FR-015 | P0 | Approvazioni e permessi per azione | Control Center | 1 → 5 | Proposto | T-17 |
 | FR-016 | P0 | Separare non approvate da installabili | Library / Installer | 2 → 5 | Proposto | T-23 |
 | FR-017 | P1 | MCP server, hook e dipendenze esterne nei casi supportati | Installer | post-MVP | Rinviato | T-12 |

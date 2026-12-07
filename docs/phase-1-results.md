@@ -136,3 +136,53 @@ Limiti:
 - La memoria conta solo il processo dell'app e i suoi figli diretti; nel prototipo, contando tutti i processi di WebView2, erano 360 MB. I due numeri non sono confrontabili.
 - Dopo le chiusure forzate è stato verificato che l'app riparte e che il database c'è, non l'integrità riga per riga (quella è coperta da P1-11 nel core).
 - **Non ancora fatto:** installazione vera, uso, aggiornamento sopra, disinstallazione (T-19) e prova senza rete sull'app installata (T-25). Richiedono il consenso di Valerio all'installazione.
+
+## Tappa 1.5 — Installazione reale su Windows, T-19 (2026-12-07, seconda parte)
+
+Consenso di Valerio all'installazione: scritto nel thread il 7 dicembre 2026 («sì, installa»). Commit `7aec3e7`. Script `execution/scripts/t19_install_test.ps1`: **25 controlli su 25**.
+
+Prima della prova è emerso un difetto, corretto: l'installer per utente di Tauri mette il programma in `%LOCALAPPDATA%\Plutonio`, la stessa cartella che il blueprint indicava per i dati. **I dati ora stanno in `%LOCALAPPDATA%\dev.plutonio.app\data`**, separati dal programma. La prima versione installata (commit `5e0edc4`) non era mai stata aperta e non conteneva dati; è stata disinstallata.
+
+| Controllo | Esito |
+|---|---|
+| Build ripetuta sul commit corretto: 31 prove del core su 31, installer 4,23 MB (sha256 `a12fc4c35f5cfc0f032564af62bed77b8e65006d0a07a7b5d933225b3ad10334`), 5 avvii di prova (288, 45, 46, 46, 46 ms) | Superato |
+| Installazione silenziosa per utente, senza amministratore; «Plutonio 0.1.0» tra le app installate | Superato |
+| Programma in `%LOCALAPPDATA%\Plutonio\plutonio-desktop.exe`; dati in una cartella separata; nessun database nella cartella del programma | Superato |
+| Primo avvio dell'app installata: finestra aperta, database creato | Superato |
+| Uso: 30 componenti, 1 progetto, 1 backup caricati; archivio integro | Superato |
+| Aggiornamento (reinstallazione sopra) e nuovo avvio: **impronta dei dati identica** prima e dopo | Superato |
+| Ripristino del backup: rifiutato senza approvazione valida; riuscito con approvazione; registro integro | Superato |
+| Disinstallazione: voce tra le app, eseguibile, cartella del programma e collegamenti rimossi; nessun processo, servizio, avvio automatico o attività pianificata | Superato |
+| I dati dell'utente restano dopo la disinstallazione | Superato |
+| Reinstallazione finale: app installata e pronta | Superato |
+
+Stato lasciato sul PC: Plutonio 0.1.0 installato, con collegamenti nel menu Start e sul Desktop; dati di prova in `%LOCALAPPDATA%\dev.plutonio.app\data` (30 componenti, 1 progetto, 1 backup). Resta anche `%LOCALAPPDATA%\dev.plutonio.app\EBWebView`, la cartella di lavoro di WebView2.
+
+Limiti e differenze, dichiarati:
+- **«Aggiornamento» è una reinstallazione della stessa versione sopra quella esistente**, non il passaggio a una versione con numero più alto né un aggiornamento automatico (fuori dalla Fase 1). Il passaggio tra schemi di dati diversi è coperto da P1-02 nel core.
+- **I dati di prova sono stati caricati con uno strumento di prova** (`cargo run --example t19`), non cliccando nell'interfaccia installata; l'approvazione del ripristino in quella prova l'ha data lo script, su dati di prova. Le schermate sono state provate nel browser (tappa 1.4), non dentro la finestra installata: **la prova d'uso della finestra vera spetta a Valerio**.
+- **T-25 (senza rete) non è stata eseguita staccando la rete dal PC**: disattivare la rete è una modifica al sistema. Prove indirette: l'app non ha permessi né codice di rete (controllo automatico sul core, CSP di Tauri, nessuna richiesta esterna nella prova nel browser).
+- La disinstallazione lascia i dati dell'utente e la cartella di WebView2: è il comportamento voluto per i dati; per cancellarli serve una scelta esplicita, non ancora offerta dall'app.
+- L'app non è firmata.
+- Nei rapporti prodotti sul PC le lettere accentate dei nomi dei controlli risultavano storpiate (script salvati senza BOM, letti come ANSI da PowerShell 5.1): corretto dopo la prova, non riverificato.
+
+## Riepilogo della Fase 1 rispetto al blueprint (§11 e §15)
+
+| Caso | Dove è provato | Esito |
+|---|---|---|
+| T-21 Ricerca | core + interfaccia | Superato |
+| T-25 Offline | prove indirette (vedi limiti) | **Parziale** |
+| T-19 Build reale | PC di Valerio, 25 controlli | Superato, con «aggiornamento» = reinstallazione |
+| T-15 Confine di progetto | core, livello archivio | Superato |
+| T-14 Segreti (log, registro, errori) | core, P1-12 | Superato |
+| T-17 Autonomia e approvazione | core + interfaccia | Superato |
+| T-23 Blocco dei non approvati (transizioni) | core, P1-07 | Superato |
+| T-06 Licenza ignota | core + interfaccia | Superato |
+| P1-01 … P1-05, P1-07 … P1-12 | core (anche su Windows) | Superati |
+| P1-06 Volume | core, dati sintetici | Superato; dati reali in Fase 2 |
+| P1-13 Avvio | PC, misura esterna | Superato entro soglia; misura grossolana |
+| P1-14 Installer | PC | 4,23 MB, soglia 15 MB |
+
+Conteggi: 31 prove automatiche del core (Linux e Windows), 27 casi di schema, 13 passaggi end-to-end nel browser, 25 controlli di installazione su Windows.
+
+Manca per chiudere la fase (blueprint §15, punto 5): la prova diretta di Valerio e la sua approvazione.

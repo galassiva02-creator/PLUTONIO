@@ -79,7 +79,7 @@ Regole:
 
 ## 5. Dati
 
-**Dove:** `%LOCALAPPDATA%\Plutonio\` (per utente, senza diritti di amministratore).
+**Dove:** `%LOCALAPPDATA%\dev.plutonio.app\data\` (per utente, senza diritti di amministratore). Corretto il 2026-12-07: la proposta iniziale `%LOCALAPPDATA%\Plutonio\` coincideva con la cartella in cui l'installer mette il programma.
 
 ```
 plutonio.db        database SQLite (WAL)

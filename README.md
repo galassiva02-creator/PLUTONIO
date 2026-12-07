@@ -3,8 +3,8 @@
 Applicazione desktop per costruire, organizzare, verificare e orchestrare ecosistemi di strumenti per agenti AI. Primo runtime supportato: Claude Code.
 
 ## Stato (7 dicembre 2026)
-**Fase 0 — Documenti approvati il 7 dicembre 2026; prototipo e verifiche eseguiti in cloud e, per la parte Windows, sul computer di Valerio.** Il confronto Tauri/Electron conferma Tauri. Prossimo passo: blueprint della Fase 1.
-Il codice presente in `prototype/` è usa-e-getta e serve solo a misurare. L'app non esiste ancora; sul computer di Valerio sono stati installati, con il suo consenso, solo Visual Studio Build Tools e Rust; nulla è stato pubblicato.
+**Fase 1 — Fondamenta desktop e dati: costruita e provata il 7 dicembre 2026, in attesa della prova diretta di Valerio.** L'app Windows (catalogo con ricerca, schede, progetti, backup, registro attività) è in `app/`; prove in `docs/phase-1-results.md`. La Fase 0 è conclusa e approvata.
+Il codice in `prototype/` è usa-e-getta e serve solo a misurare. Sul computer di Valerio sono stati installati, con il suo consenso, Visual Studio Build Tools, Rust e Plutonio 0.1.0; nulla è stato pubblicato.
 
 ## Documenti di Fase 0
 | # | Documento | A che cosa serve |

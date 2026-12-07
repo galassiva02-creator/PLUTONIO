@@ -1,4 +1,4 @@
-# T-19 — Prova di installazione reale su Windows (Fase 1, tappa 1.5).
+﻿# T-19 — Prova di installazione reale su Windows (Fase 1, tappa 1.5).
 # Richiede il consenso esplicito di Valerio all'installazione. Uso, dalla radice del repository, dopo build_windows.ps1:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\t19_install_test.ps1
 # Che cosa fa: installa (per utente, silenzioso), avvia, carica dati di prova, reinstalla sopra, verifica che i dati

@@ -1,4 +1,4 @@
-# Costruisce e prova Plutonio su Windows (Fase 1, tappa 1.5).
+﻿# Costruisce e prova Plutonio su Windows (Fase 1, tappa 1.5).
 # Uso, dalla radice del repository:  powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\build_windows.ps1
 # Non installa nulla nel sistema, non usa la rete oltre al download delle dipendenze fissate, e usa una
 # cartella dati temporanea: i dati veri di Plutonio (%LOCALAPPDATA%\dev.plutonio.app\data) non vengono toccati.
