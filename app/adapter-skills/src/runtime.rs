@@ -202,3 +202,22 @@ pub fn detect_all(store: &plutonio_core::store::Store, env: &Env) -> plutonio_co
     }
     Ok(out)
 }
+
+/// Cartelle delle skill degli altri programmi che esistono sul PC, da importare in sola lettura nel catalogo
+/// (blueprint Fase 8 §3, «Importazione dai programmi»). Per ogni cartella: chi la legge e quante skill contiene.
+pub fn skill_sources(env: &Env) -> Vec<Value> {
+    let mut seen: Vec<PathBuf> = vec![];
+    let mut out = vec![];
+    for (rt, target) in [(Runtime::Gemini, Target::GeminiOwn), (Runtime::Codex, Target::CodexOwn), (Runtime::Gemini, Target::SharedAgents)] {
+        let Some(dir) = env.skills_dir(rt, target, None) else { continue };
+        if !dir.is_dir() || seen.contains(&dir) {
+            continue;
+        }
+        let skills = std::fs::read_dir(&dir)
+            .map(|rd| rd.flatten().filter(|e| e.path().join("SKILL.md").is_file()).count())
+            .unwrap_or(0);
+        out.push(json!({"target": target.as_str(), "readers": target.readers(), "path": dir.display().to_string(), "skills": skills}));
+        seen.push(dir);
+    }
+    out
+}
