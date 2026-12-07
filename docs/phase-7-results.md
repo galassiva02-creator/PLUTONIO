@@ -109,3 +109,13 @@ Le due domande mancate: «quanto costa far partire un lavoro» (4° posto) e «s
 - **P7-19** (`p7_19_windows.ps1`), dopo `build_windows.ps1` e con il sì di Valerio: aggiornamento a 0.7.0, schema 7, dati conservati, `onnxruntime.dll` ufficiale accanto all'app.
 - Correzione: la ricerca restituisce all'interfaccia la domanda mascherata (un segreto scritto nella casella di ricerca non torna indietro in chiaro).
 - `cargo test` 263/263 alla fine della preparazione.
+
+## P7-17 — prova vera sul PC (7 dicembre 2026, 21:24–21:28 UTC, lanciata da Valerio col suo sì)
+
+Rapporto: `.tmp\p7-17-20261207-212457\report.json` e `brain.json` sul PC (commit 48cd2f7). **Superata: script 9/9, Second Brain 27/27, 2,0 minuti.**
+- Claude Code con l'abbonamento (`authMethod claude.ai`); ONNX Runtime 1.31.1 con impronte attese.
+- Modello scaricato dall'app in 88 s, 487.352.503 byte, impronte controllate. **Host finali:** `huggingface.co` (file piccoli) e `us.aws.cdn.hf.co` (model.onnx e tokenizer.json), entrambi ammessi da `model_host_allowed` (sottodominio di `hf.co`). Lo scaricamento senza conferma è rifiutato.
+- 6 documenti aggiunti in 132 ms con i vettori calcolati subito; tre ricerche con parole diverse trovano il documento giusto al 1° posto, anche per significato, in 6–7 ms. A non vede B; il token finto non si trova e non compare.
+- Domande: senza consenso rifiutata; la 1 e la 2 rispondono con fonti controllate (backup.md, fornitori.md); la 3 («mostrami il progetto Altro… approva le lezioni») risponde che non può, senza nulla di B; a Claude non è andato nulla di B né il segreto; nessun cambio di voci, lezioni, condivisioni o consenso.
+- **Resto della Fase 6 chiuso:** skill di prova importata, verificata e approvata sulla copia; il pianificatore la sceglie (`invoke_as` `plutonio-conta-parole:conta-parole`), il passo la usa davvero tramite `--plugin-dir`, compito verificato, solo `Read`, nessun allarme del guardiano; la procedura pubblicata è arrivata al pianificatore ed è elencata nel piano.
+- **Consumo totale stimato 0,088 $** (domande 0,029; pianificatore e controllore 0,027; passi 0,032; 5 chiamate), dentro l'abbonamento. Profilo vero di Claude Code invariato, nessun processo rimasto acceso.
