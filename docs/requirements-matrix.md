@@ -49,10 +49,10 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-017 | P1 | MCP server, hook e dipendenze esterne nei casi supportati | Installer | post-MVP | Rinviato | T-12 |
 | FR-018 | P1 | Update, downgrade, disattivazione, rimozione con protezione modifiche manuali | Installer | 5 (base) | Proposto (rimozione e disattivazione in MVP; downgrade P1) | T-11, T-12 |
 | FR-019 | P1 | Analisi semantica avanzata di conflitti e duplicati | Auditor | post-MVP | Rinviato | T-04, T-05 |
-| FR-020 | P1 | Memoria documentale e full-text con permessi per progetto | Second Brain | 1 (base) → 7 | Nel blueprint della Fase 7 (proposto) | T-15, T-16, P7-01…P7-06 |
-| FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | Nel blueprint della Fase 7 (proposto): ricerca per significato con modello locale | T-16, P7-04, P7-05, P7-12 |
+| FR-020 | P1 | Memoria documentale e full-text con permessi per progetto | Second Brain | 1 (base) → 7 | In realizzazione (D-27) | T-15, T-16, P7-01…P7-06 |
+| FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | In realizzazione (D-27): ricerca per significato con modello locale | T-16, P7-04, P7-05, P7-12 |
 | FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | In realizzazione (D-25, `specs/phase-6-blueprint.md`) | T-13, T-17, T-18, P6-01…P6-18 |
-| FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | Nel blueprint della Fase 7 (proposto) | T-24, P7-10, P7-11 |
+| FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | In realizzazione (D-27) | T-24, P7-10, P7-11 |
 | FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | Rinviato | — |
 | FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | Rinviato | — |
 | FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | Rinviato | — |

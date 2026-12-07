@@ -1,6 +1,6 @@
 # Blueprint della Fase 7 — Second Brain: la memoria dei progetti
 
-**Stato:** proposto, in attesa dell'approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-27) · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§3.6 Second Brain, §3.4 punto 13, §3.7 punto 7, §20, §24, §26.7, §28, §29, §30 «Fase 7 — Second Brain completo: documenti, FTS, semantica, graph, decisioni, SOP, lessons e retrieval filtrato per permessi»), `docs/requirements-matrix.md` (U-02, FR-020, FR-021, FR-023, NFR-09, NFR-12), `specs/acceptance-criteria.md` (T-14, T-15, T-16, T-24, T-25, T-27), `architecture/canonical-data-model.md` §3.5 (KnowledgeItem, KnowledgeVersion, Chunk, KnowledgeEdge, stati della lezione), `docs/architecture-options.md` §4 (SQLite, vettori dietro un'interfaccia, provider cloud non predefinito), `docs/phase-6-results.md`, fonti esterne del §13.
 
 Finché questo documento non è approvato non si scrive codice della Fase 7 (invariante 1).

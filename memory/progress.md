@@ -87,3 +87,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 ## Fase 7 (dal 7 dicembre 2026)
 - Blueprint della Fase 7 (Second Brain, master §30) scritto in `specs/phase-7-blueprint.md`, partendo dal ramo della Fase 6 (commit 7efc951). In attesa dell'approvazione di Valerio: nessun codice della Fase 7 prima.
 - Scelte proposte: tutto sul PC; ricerca per parole (FTS5) e per significato con modello locale `intfloat/multilingual-e5-small` (MIT) scaricato una volta con il sì di Valerio; domande con Claude Code solo con i pezzi scelti e il consenso del progetto; lezioni solo con approvazione.
+- D-27: blueprint della Fase 7 approvato da Valerio il 7 dicembre 2026 (20:25 UTC). Prossimo: tappa 7.0.
