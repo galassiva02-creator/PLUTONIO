@@ -194,3 +194,20 @@ Scelte di realizzazione (dentro il blueprint, annotate qui):
 - Il pacchetto non ha il campo `license` in `plugin.json`: la licenza delle parti generate non è stata scelta (resta `unknown`). Serve solo per pubblicare, che non è in questa fase.
 
 `cd app && cargo test`: **155/155** (con Claude Code 2.1.337 nel PATH; senza, la prova P4-13/P4-14 con Claude Code vero si dichiara saltata). Validatore degli schemi: **106/106**.
+
+## Tappa 4.5 — schermate
+
+- **Comandi per l'interfaccia** (`app/builder/src/host.rs`): 15 comandi `builder_*` aggiunti allo schema `ipc-request` (versione 0.4.0, con esempi validi e non validi: 111/111). `Host` sta sopra il core: esegue i comandi del Builder e passa tutti gli altri al core, dopo il controllo con lo schema. Le azioni che chiamano Claude Code (inizio, risposta, piano, costruzione) partono in un lavoro in sottofondo, uno alla volta, con una connessione propria all'archivio (modalità WAL); l'interfaccia lo segue con `builder_job`. «Ferma» chiude subito il processo di Claude Code (interruttore nel lanciatore) e la conversazione resta salvata come «fermata da te». La lettura dei file del pacchetto accetta solo i percorsi elencati nel pacchetto.
+- **Schermate** (`app/ui/src/screens/Builder.tsx`, voce «Crea»): consenso prima di tutto; richiesta libera; domande una alla volta con le opzioni, risposta scritta o «Non lo so, scegli tu»; dopo la specifica il piano parte da solo; **Riepilogo** con che cosa verrà creato, componenti riusati con decisione e licenza, esclusi, comportamento, scelte fatte al posto di Valerio, limiti e «Costruisci»; **Pacchetto generato** con esito, i cinque controlli, file leggibili e non modificabili, «Salva nel catalogo» ed «Esporta» (nell'app: finestra di sistema per scegliere la cartella, dentro la quale si crea una cartella nuova col nome del plugin). Elenco delle conversazioni, chiamate a Claude e costo stimato.
+- **Impostazioni e dati**: Claude Code trovato e versione, tipo di accesso, consenso ritirabile, modello (Sonnet predefinito, Opus, Haiku).
+- **App desktop**: usa `Host`; cerca `claude` nel PATH e poi in `%USERPROFILE%\.local\bin\claude.exe` (dove è sul PC di Valerio). Il comando `ipc` di Tauri ora è `async`, cioè eseguito fuori dal thread della finestra. **Non compilata in cloud** (la build desktop si fa solo su Windows): si verifica alla tappa 4.7.
+
+| Prova | Esito |
+|---|---|
+| comandi del Builder con un `claude` finto: sessione completa (domanda, «scegli tu», specifica, piano, conferma obbligatoria, pacchetto `ready`, salvataggio, esportazione, nessuna sovrascrittura), consenso obbligatorio, un lavoro alla volta, comandi e argomenti fuori schema rifiutati, percorsi fuori dal pacchetto rifiutati | ok |
+| «Ferma» chiude il processo subito (non dopo 20 s), sessione `cancelled`, cartelle di lavoro cancellate; dopo, controllo e nuova conversazione ripartono | ok |
+| senza Claude Code: il Builder lo dice e non parte (T-18) | ok |
+| contratto: 54 comandi, 39 nel core e 15 nel Builder, nessuno in più | ok |
+| **P4-17** nel browser contro il core vero, con `claude` finto (6 passaggi): consenso richiesto e nessuna chiamata prima; domanda e «Non lo so, scegli tu»; token finto nella richiesta mascherato e assente da ciò che arriva a Claude; riepilogo con scelte e limiti; «Costruisci», cinque controlli passati, file leggibili; salvataggio (da approvare) ed esportazione, seconda esportazione rifiutata; il plugin compare nel catalogo come «Creato da Plutonio»; «Ferma»; impostazioni con versione, consenso ritirato e modello | ok |
+
+`cd app && cargo test`: **158/158**. Prova nel browser: **30/30** (24 di prima + 6 del Builder). Validatore degli schemi: **111/111**. Schermate in `app/ui/e2e/screenshots/22-…27-`.

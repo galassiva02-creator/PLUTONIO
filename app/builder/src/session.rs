@@ -123,6 +123,12 @@ impl<'a> Builder<'a> {
         Builder { conn, provider, limits, masker: Masker::default() }
     }
 
+    /// Usa il mascheramento dell'archivio (segreti registrati dall'utente compresi).
+    pub fn with_masker(mut self, masker: Masker) -> Self {
+        self.masker = masker;
+        self
+    }
+
     pub(crate) fn mask(&self, text: &str) -> (String, i64) {
         // Il conteggio è sul testo che parte: comprende i segreti già mascherati al salvataggio.
         let masked = self.masker.mask_text(text);

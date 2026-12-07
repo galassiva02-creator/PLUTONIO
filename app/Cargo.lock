@@ -2721,8 +2721,10 @@ dependencies = [
 name = "plutonio-desktop"
 version = "0.3.0"
 dependencies = [
+ "plutonio-builder",
  "plutonio-core",
  "plutonio-fetch",
+ "plutonio-model",
  "serde_json",
  "tauri",
  "tauri-build",
@@ -2733,8 +2735,10 @@ dependencies = [
 name = "plutonio-devbridge"
 version = "0.3.0"
 dependencies = [
+ "plutonio-builder",
  "plutonio-core",
  "plutonio-fetch",
+ "plutonio-model",
  "serde_json",
 ]
 

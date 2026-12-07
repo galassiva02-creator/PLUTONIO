@@ -1,6 +1,8 @@
 //! Ponte di sviluppo: POST /ipc con una richiesta JSON, risposta `{ok, data}` oppure `{ok:false, error}`.
 //! Ascolta solo su 127.0.0.1 e non viene mai incluso nell'app: serve alle prove dell'interfaccia in cloud.
 //! Terzo argomento facoltativo: indirizzo di un «GitHub» finto su 127.0.0.1, per le prove senza internet.
+//! `PLUTONIO_CLAUDE` indica un `claude` (anche finto) al posto di quello trovato nel PATH.
+use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
@@ -15,6 +17,9 @@ fn main() {
         Some(base) => app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::for_local_tests(&base, &[]))),
         None => app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new())),
     }
+    let claude = std::env::var_os("PLUTONIO_CLAUDE").map(std::path::PathBuf::from).or_else(|| plutonio_model::find_claude(std::env::var_os("PATH").as_deref()));
+    let engine = claude.map(|exe| Engine::claude(exe, std::path::Path::new(&data_dir)));
+    let mut app = Host::new(app, engine);
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
     println!("devbridge in ascolto su 127.0.0.1:{port}");
     for stream in listener.incoming().flatten() {

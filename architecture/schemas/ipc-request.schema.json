@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://plutonio.local/schemas/ipc-request/0.3.0",
+  "$id": "https://plutonio.local/schemas/ipc-request/0.4.0",
   "title": "Plutonio IPC Request",
-  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo.",
+  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova.",
   "oneOf": [
     {
       "type": "object",
@@ -1287,6 +1287,409 @@
           ]
         }
       }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_runtime"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_settings_get"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_settings_set"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "consent": {
+              "type": "boolean"
+            },
+            "model": {
+              "enum": [
+                "sonnet",
+                "opus",
+                "haiku"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_start"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_answer"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "choose_for_me": {
+              "const": true
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "text"
+              ],
+              "not": {
+                "required": [
+                  "choose_for_me"
+                ]
+              }
+            },
+            {
+              "required": [
+                "choose_for_me"
+              ],
+              "not": {
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_plan"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "session_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_confirm"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "plan_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "session_id",
+            "plan_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_generate"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "plan_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "session_id",
+            "plan_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_job"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_cancel"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_session_list"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_session_get"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "session_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_package_file"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "package_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\.?[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/\\.?[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$"
+            }
+          },
+          "required": [
+            "package_id",
+            "path"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_package_save"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "package_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "package_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "builder_package_export"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "package_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "parent_dir": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "package_id",
+            "parent_dir"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
@@ -1389,6 +1792,10 @@
           }
         }
       ]
+    },
+    "ulid": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
     }
   }
 }

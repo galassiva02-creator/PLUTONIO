@@ -1,0 +1,10 @@
+{
+  "doc": {
+    "command": "builder_answer",
+    "args": {
+      "session_id": "01JF3HHHHHHHHHHHHHHHHHHHHH",
+      "text": "per me",
+      "choose_for_me": true
+    }
+  }
+}

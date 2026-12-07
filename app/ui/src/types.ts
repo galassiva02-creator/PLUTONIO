@@ -7,7 +7,8 @@ export type ErrorCode =
   | "storage_error" | "io_denied" | "internal"
   | "network_unavailable" | "rate_limited" | "source_not_found" | "archive_invalid" | "limit_exceeded"
   | "source_unreadable" | "cancelled"
-  | "decision_blocked" | "audit_missing" | "audit_stale";
+  | "decision_blocked" | "audit_missing" | "audit_stale"
+  | "model_unavailable" | "model_failed";
 
 export interface AppError {
   code: ErrorCode;
@@ -497,4 +498,149 @@ export interface DecidePreview {
   allowed_decisions: Decision[];
   blocked_reason: { code: string; message: string } | null;
   note: string;
+}
+
+// ---------------------------------------------------------------- Builder (Fase 4)
+
+export interface BuilderRuntime {
+  found: boolean;
+  ready: boolean;
+  path?: string | null;
+  version?: string | null;
+  auth_method?: string | null;
+  outcome: string;
+  message: string;
+}
+
+export interface BuilderSettings {
+  consent: boolean;
+  model: "sonnet" | "opus" | "haiku";
+  models?: string[];
+}
+
+export interface QuestionOption {
+  label: string;
+  meaning: string;
+}
+
+export interface BuilderQuestion {
+  text: string;
+  topic: string;
+  why: string;
+  options: QuestionOption[];
+  default_if_unsure?: string;
+}
+
+export interface Understanding {
+  goal: string;
+  expected_result: string;
+}
+
+export interface BuildSpec {
+  id: string;
+  title: string;
+  goal: string;
+  behavior: string[];
+  triggers: string[];
+  outputs: string[];
+  must_not?: string[];
+  completion_criteria: string[];
+  test_cases: { request: string; expected: string }[];
+  assumptions: { topic: string; choice: string; reason: string; by: string }[];
+}
+
+export interface PlanReuse {
+  version_id: string;
+  name: string;
+  role: string;
+  decision: "approved" | "restricted";
+  limits?: string[];
+  license: string;
+}
+
+export interface BuildPlan {
+  id: string;
+  mode: "find" | "configure" | "compose" | "generate" | "hybrid";
+  rationale: string;
+  reuse: PlanReuse[];
+  generate: { kind: "skill" | "agent" | "command"; name: string; purpose: string }[];
+  excluded: { version_id: string; reason: string; detail: string }[];
+  limits: string[];
+}
+
+export interface PackageFileEntry {
+  path: string;
+  sha256: string;
+  provenance: "original" | "derived" | "generated";
+}
+
+export interface AdapterResult {
+  operation: string;
+  status: "ok" | "unsupported" | "not_verified" | "failed";
+  adapter: { host: string; adapter_version: string; runtime_version: string };
+  data?: Record<string, unknown>;
+  errors: { code: string; message: string; recoverable: boolean }[];
+}
+
+export interface PackageVerify {
+  generation_rules: string;
+  rules_version: string;
+  notes: string[];
+  sensitive_data_in: string[];
+  audit: { components: { name: string; component_type: string; path: string; outcome: Outcome; reasons: { rule: string; effect: string; message: string }[] }[]; findings: { rule: string; severity: string; path: string | null; message: string }[] };
+  validate: AdapterResult;
+  trial_install: AdapterResult;
+}
+
+export type VerifyStatus = "pending" | "ready" | "ready_with_limits" | "failed";
+
+export interface GeneratedPackage {
+  id: string;
+  plugin_name: string;
+  plugin_version: string;
+  content_hash: string;
+  verify_status: VerifyStatus;
+  verify: PackageVerify;
+  files: PackageFileEntry[];
+  version_id: string | null;
+  created_at: string;
+}
+
+export type SessionStatus = "understanding" | "asking" | "spec_ready" | "planning" | "plan_ready" | "generating" | "verifying" | "done" | "failed" | "cancelled";
+
+export interface BuilderSessionDetail {
+  session: {
+    id: string;
+    status: SessionStatus;
+    request: string;
+    model: string;
+    cli_version: string | null;
+    questions_asked: number;
+    error: { code: string; message: string } | null;
+    created_at: string;
+    updated_at: string;
+  };
+  turns: { seq: number; question: BuilderQuestion; answer: string | null; answered_by: "user" | "user_said_choose" | "default" | null }[];
+  spec: { id: string; spec: BuildSpec } | null;
+  plan: { id: string; plan: BuildPlan; confirmed_at: string | null } | null;
+  package: GeneratedPackage | null;
+  model_calls: number;
+  cost_usd_estimate: number | null;
+}
+
+export interface BuilderSessionSummary {
+  id: string;
+  status: SessionStatus;
+  request: string;
+  model: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BuilderJob {
+  running: boolean;
+  action: string;
+  session_id: string | null;
+  result: ({ kind?: string; session_id?: string; plan_id?: string; package_id?: string } & Record<string, unknown>) | null;
+  error: AppError | null;
 }

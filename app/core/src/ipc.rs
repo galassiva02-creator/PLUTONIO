@@ -20,6 +20,17 @@ fn validator() -> &'static jsonschema::Validator {
     })
 }
 
+/// Controlla una richiesta con lo schema del contratto. Usata anche dai comandi del Builder,
+/// che stanno in un crate sopra questo.
+pub fn validate_request(request: &Value) -> Result<()> {
+    if let Some(err) = validator().iter_errors(request).next() {
+        let known = request.get("command").and_then(Value::as_str).unwrap_or("");
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Richiesta non prevista o non valida.")
+            .with_details(json!({ "command": known, "cause": err.to_string().chars().take(300).collect::<String>() })));
+    }
+    Ok(())
+}
+
 pub struct App {
     store: Store,
     logger: Logger,
@@ -87,6 +98,11 @@ impl App {
         self.importer.set_limits(limits);
     }
 
+    /// Scrive una riga nel log tecnico, mascherata.
+    pub fn log(&self, level: &str, text: &str) {
+        self.logger.write(self.store.masker(), level, text);
+    }
+
     /// Esegue una richiesta. Gli errori finiscono anche nel log tecnico, mascherati.
     pub fn handle(&mut self, request: &Value) -> Result<Value> {
         let result = self.dispatch(request);
@@ -98,11 +114,7 @@ impl App {
     }
 
     fn dispatch(&mut self, request: &Value) -> Result<Value> {
-        if let Some(err) = validator().iter_errors(request).next() {
-            let known = request.get("command").and_then(Value::as_str).unwrap_or("");
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Richiesta non prevista o non valida.")
-                .with_details(json!({ "command": known, "cause": err.to_string().chars().take(300).collect::<String>() })));
-        }
+        validate_request(request)?;
         let command = request["command"].as_str().unwrap_or_default();
         let args = &request["args"];
         let store = &mut self.store;

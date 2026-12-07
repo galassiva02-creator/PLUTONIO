@@ -4,7 +4,7 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { crc32 } from "node:zlib";
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -107,7 +107,50 @@ const github = createServer((req, res) => {
 await new Promise((r) => github.listen(0, "127.0.0.1", r));
 const fakeGithub = `http://127.0.0.1:${github.address().port}`;
 
-const bridge = spawn(join(ui, "..", "target", "debug", "plutonio-devbridge"), [data, "4599", fakeGithub], { stdio: "ignore" });
+// ---------------------------------------------------------------- «claude» finto per il Builder (P4-17)
+// Stesse regole del lanciatore vero (argomenti, cartella vuota, profilo separato); risposte in coda,
+// nessun modello chiamato. I sottocomandi `claude plugin` rispondono come Claude Code 2.1.337.
+const fakeDir = `${data}-claude`;
+mkdirSync(join(fakeDir, "replies"), { recursive: true });
+writeFileSync(join(fakeDir, "claude"), `#!/bin/sh
+D="$(dirname "$0")"
+case "$1" in
+  -v) echo "2.1.337 (Claude Code)"; exit 0;;
+  auth) echo '{"loggedIn":true,"authMethod":"claude.ai"}'; exit 0;;
+  plugin)
+    case "$2" in
+      validate) echo "Validation passed"; exit 0;;
+      marketplace) cp "$4/.claude-plugin/marketplace.json" "$D/market.json"; echo "Successfully added marketplace"; exit 0;;
+      install) echo "Successfully installed plugin: $3"; exit 0;;
+      list) N=$(grep -o '"name": "plutonio-[a-z0-9-]*"' "$D/market.json" | tail -1 | cut -d'"' -f4)
+            printf '[{"id":"%s@plutonio-local","version":"0.1.0","scope":"user","enabled":true}]' "$N"; exit 0;;
+    esac; exit 2;;
+esac
+cat > "$D/last-stdin"
+N=$(cat "$D/n" 2>/dev/null || echo 0); N=$((N+1)); echo $N > "$D/n"
+if [ -f "$D/slow" ]; then sleep 30; fi
+printf '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":%s,"total_cost_usd":0.004}' "$(cat "$D/replies/$N.json")"
+`);
+chmodSync(join(fakeDir, "claude"), 0o755);
+const builderReplies = [
+  { kind: "question", understanding: { goal: "Riassumere riunioni", expected_result: "Un riassunto" },
+    question: { text: "Per chi sono i riassunti?", topic: "audience", why: "Cambia il tono e il livello di dettaglio.", options: [{ label: "Per me", meaning: "Appunti personali" }, { label: "Per il gruppo", meaning: "Da condividere" }], default_if_unsure: "Per me" } },
+  { kind: "ready", understanding: { goal: "Riassumere riunioni", expected_result: "Un riassunto" } },
+  { title: "Riassunto delle riunioni", goal: "Riassumere gli appunti di una riunione in punti chiari, con le decisioni prese.",
+    behavior: ["Legge gli appunti", "Scrive il riassunto in punti"], triggers: ["Quando la persona chiede un riassunto"], inputs: [],
+    outputs: ["Riassunto in punti"], must_not: ["Inventare decisioni"], completion_criteria: ["Ogni decisione è riportata"],
+    test_cases: [{ request: "Riassumi questi appunti", expected: "Un elenco di punti con le decisioni" }],
+    assumptions: [{ topic: "Pubblico", choice: "Per me", reason: "Hai scelto di lasciar decidere a Plutonio", by: "user_said_choose" }], search_terms: ["meeting", "summary"] },
+  { mode: "generate", rationale: "Nel catalogo non c'è nulla di adatto.", reuse: [],
+    generate: [{ kind: "skill", name: "meeting-summary", purpose: "riassume gli appunti" }], limits: ["Non legge file da solo: gli appunti li incolli tu."] },
+  { components: [{ kind: "skill", name: "meeting-summary", description: "Riassume gli appunti di una riunione.", when_to_use: "Quando la persona chiede di riassumere una riunione.", body: "Leggi gli appunti e scrivi un elenco di punti, con le decisioni prese e chi deve fare che cosa." }],
+    readme: { summary: "Questo plugin riassume gli appunti delle tue riunioni in pochi punti chiari, con le decisioni prese e le cose da fare. Non inventa nulla: usa solo quello che c'è negli appunti che gli dai.", usage_examples: ["Riassumi questi appunti"], limits: [] } },
+];
+builderReplies.forEach((r, i) => writeFileSync(join(fakeDir, "replies", `${i + 1}.json`), JSON.stringify(r)));
+const exportDir = `${data}-export`;
+mkdirSync(exportDir, { recursive: true });
+
+const bridge = spawn(join(ui, "..", "target", "debug", "plutonio-devbridge"), [data, "4599", fakeGithub], { stdio: "ignore", env: { ...process.env, PLUTONIO_CLAUDE: join(fakeDir, "claude") } });
 const vite = spawn("npx", ["vite", "--host", "127.0.0.1"], { cwd: ui, stdio: "ignore" });
 let browser;
 try {
@@ -304,7 +347,10 @@ try {
 
   await check("Navigazione da tastiera e finestra stretta", async () => {
     await page.keyboard.press("Tab"); // dal pulsante «Inizio» appena usato si passa al successivo
-    const focused = await page.evaluate(() => document.activeElement?.textContent);
+    let focused = await page.evaluate(() => document.activeElement?.textContent);
+    expect(focused === "Crea", `elemento a fuoco: ${focused}`);
+    await page.keyboard.press("Tab");
+    focused = await page.evaluate(() => document.activeElement?.textContent);
     expect(focused === "Importa", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Enter");
     await page.getByRole("heading", { name: "Importa" }).waitFor();
@@ -507,6 +553,100 @@ try {
     expect((await page.locator("tr", { hasText: "Decisione su un componente" }).count()) >= 2, "decisioni non registrate");
   });
 
+  // ------------------------------------------------------------ Fase 4: Builder (P4-17)
+  await check("P4-17 Builder: Claude Code trovato, senza consenso non si parte", async () => {
+    await nav("Crea");
+    await page.getByRole("heading", { name: "Crea un plugin" }).waitFor();
+    await page.getByTestId("consent").waitFor();
+    expect(await page.getByRole("button", { name: "Comincia" }).isDisabled(), "«Comincia» attivo senza consenso");
+    await shot("22-builder-consenso");
+    await page.getByRole("button", { name: "Va bene, usa Claude Code" }).click();
+    await page.getByText("Consenso registrato.").waitFor();
+    expect(!existsSync(join(fakeDir, "n")), "chiamata al modello prima del consenso");
+  });
+
+  await check("P4-17 Builder: domanda, «non lo so, scegli tu», riepilogo con scelte e limiti", async () => {
+    await page.getByTestId("builder-request").fill("Voglio che Claude mi riassuma le riunioni. La mia chiave è ghp_abcdefghijklmnopqrstuvwxyz0123456789");
+    await page.getByRole("button", { name: "Comincia" }).click();
+    const q = page.getByTestId("builder-question");
+    await page.getByText("Per chi sono i riassunti?").waitFor();
+    await q.getByRole("button", { name: /Per il gruppo/ }).waitFor();
+    // T-14: il segreto non arriva a Claude.
+    expect(!readFileSync(join(fakeDir, "last-stdin"), "utf8").includes("ghp_abcdef"), "segreto inviato a Claude");
+    await shot("23-builder-domanda");
+    await q.getByRole("button", { name: "Non lo so, scegli tu" }).click();
+    const sum = page.getByTestId("builder-summary");
+    await sum.getByRole("heading", { name: "Riepilogo: Riassunto delle riunioni" }).waitFor({ timeout: 20000 });
+    await sum.getByText("Si crea da zero").waitFor();
+    await sum.getByText("Skill meeting-summary").waitFor();
+    await sum.getByText("Non legge file da solo").waitFor();
+    await sum.getByText("Per me", { exact: false }).first().waitFor();
+    await page.getByText("Non lo so, scegli tu.").waitFor();
+    await shot("24-builder-riepilogo");
+  });
+
+  await check("P4-17 Builder: «Costruisci», pacchetto verificato, file leggibili", async () => {
+    await page.getByTestId("builder-build").click();
+    const pkg = page.getByTestId("builder-package");
+    await pkg.getByRole("heading", { name: "Pacchetto generato: plutonio-riassunto-delle-riunioni" }).waitFor({ timeout: 30000 });
+    await pkg.getByTestId("package-status").getByText("Pronto", { exact: true }).waitFor();
+    await pkg.getByText("Installazione di prova in un profilo separato").waitFor();
+    expect((await pkg.locator(".check-ok").count()) === 5, "non tutti i controlli passati");
+    await pkg.getByRole("button", { name: "skills/meeting-summary/SKILL.md" }).click();
+    await pkg.getByTestId("package-file-text").getByText('name: "meeting-summary"').waitFor();
+    await pkg.getByText("Scritto da Plutonio con Claude").first().waitFor();
+    await shot("25-builder-pacchetto");
+    await page.getByText("Chiamate a Claude: 5").waitFor();
+  });
+
+  await check("P4-17 Builder: salva nel catalogo (da approvare) ed esporta senza sovrascrivere", async () => {
+    const pkg = page.getByTestId("builder-package");
+    await pkg.getByRole("button", { name: "Salva nel catalogo" }).click();
+    await page.getByText("Salvato nel catalogo come «creato da Plutonio»").waitFor();
+    await pkg.getByText("Già nel catalogo, da approvare.").waitFor();
+    await pkg.getByLabel("Cartella di destinazione").fill(exportDir);
+    await pkg.getByRole("button", { name: "Esporta" }).click();
+    await page.getByText(/^Esportato in/).waitFor();
+    expect(existsSync(join(exportDir, "plutonio-riassunto-delle-riunioni", ".claude-plugin", "plugin.json")), "pacchetto non esportato");
+    await pkg.getByRole("button", { name: "Esporta" }).click();
+    await page.getByText("non è vuota").waitFor();
+    await nav("Catalogo");
+    await page.getByLabel("Cerca").fill("riassunto");
+    await page.getByRole("button", { name: "plutonio-riassunto-delle-riunioni" }).click();
+    await page.getByRole("complementary").getByText("Creato da Plutonio").first().waitFor();
+    await shot("26-catalogo-generato");
+    await page.getByRole("complementary").getByRole("button", { name: "Chiudi la scheda" }).click();
+    await page.getByLabel("Cerca").fill("");
+  });
+
+  await check("P4-17 Builder: «Ferma» chiude Claude Code e la conversazione resta salvata", async () => {
+    writeFileSync(join(fakeDir, "slow"), "");
+    await nav("Crea");
+    await page.getByRole("button", { name: "Nuova conversazione" }).click();
+    await page.getByTestId("builder-request").fill("Voglio un aiuto per scrivere le email");
+    await page.getByRole("button", { name: "Comincia" }).click();
+    await page.getByTestId("builder-working").waitFor();
+    const started = Date.now();
+    await page.getByRole("button", { name: "Ferma" }).click();
+    await page.getByTestId("builder-ended").getByText("Hai fermato questa conversazione.").waitFor();
+    expect(Date.now() - started < 8000, "«Ferma» non ha chiuso il processo");
+    await page.getByRole("complementary", { name: "Conversazioni" }).getByText("Fermata da te").waitFor();
+    rmSync(join(fakeDir, "slow"));
+  });
+
+  await check("P4-17 Impostazioni: Claude Code, consenso ritirabile, modello", async () => {
+    await nav("Impostazioni e dati");
+    await page.getByTestId("builder-runtime").getByText("Trovato, versione 2.1.337").waitFor();
+    await page.getByTestId("builder-runtime").getByText("Con il tuo abbonamento Claude").waitFor();
+    await page.getByLabel("Modello usato dal Builder").selectOption("haiku");
+    await page.getByText("Impostazione del Builder salvata.").waitFor();
+    await page.getByTestId("builder-consent").click();
+    await page.getByText("Consenso ritirato").waitFor();
+    await shot("27-impostazioni-builder");
+    await nav("Crea");
+    await page.getByTestId("consent").waitFor();
+  });
+
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {
     expect(errors.length === 0, `errori: ${errors.slice(0, 2).join(" | ")}`);
     expect(external.length === 0, `richieste esterne: ${external.slice(0, 2).join(" ")}`);
@@ -520,6 +660,8 @@ try {
   github.close();
   rmSync(data, { recursive: true, force: true });
   rmSync(folder, { recursive: true, force: true });
+  rmSync(fakeDir, { recursive: true, force: true });
+  rmSync(exportDir, { recursive: true, force: true });
 }
 console.log(`\n${results.length - failed}/${results.length} passaggi superati`);
 process.exit(failed ? 1 : 0);

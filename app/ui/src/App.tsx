@@ -9,8 +9,9 @@ import { Audit } from "./screens/Audit";
 import { ImportScreen } from "./screens/Import";
 import { Sources } from "./screens/Sources";
 import { Checks } from "./screens/Checks";
+import { Builder } from "./screens/Builder";
 
-export type Screen = "home" | "import" | "sources" | "catalog" | "checks" | "projects" | "data" | "audit";
+export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "checks" | "projects" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -19,7 +20,7 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "import", "sources", "catalog", "checks", "projects", "data", "audit"];
+const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "checks", "projects", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -74,7 +75,7 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account.</p>
+        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account. Il Builder usa il tuo Claude Code, solo con il tuo consenso.</p>
       </nav>
       <main className="stage">
         {notice && (
@@ -84,6 +85,7 @@ export function App() {
           </div>
         )}
         {screen === "home" && <Home shell={shell} />}
+        {screen === "builder" && <Builder shell={shell} />}
         {screen === "import" && <ImportScreen shell={shell} onOpenSource={showSource} onOpenCatalog={showCatalog} />}
         {screen === "sources" && <Sources shell={shell} openId={openSource} onOpen={setOpenSource} onOpenCatalog={showCatalog} />}
         {screen === "catalog" && <Catalog key={catalogOutcome} shell={shell} source={catalogSource} outcome={catalogOutcome} onSource={setCatalogSource} onOpenSource={showSource} />}

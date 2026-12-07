@@ -247,6 +247,15 @@ impl Store {
         &mut self.conn
     }
 
+    /// Connessione in più sullo stesso archivio, per un lavoro in sottofondo (archivio in modalità WAL).
+    pub fn open_worker_connection(&self) -> Result<Connection> {
+        let conn = Connection::open(self.data_dir().join(DB_FILE))?;
+        conn.pragma_update(None, "foreign_keys", "ON")?;
+        conn.pragma_update(None, "synchronous", "FULL")?;
+        conn.busy_timeout(std::time::Duration::from_secs(10))?;
+        Ok(conn)
+    }
+
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
     }

@@ -1,7 +1,9 @@
 //! Plutonio — finestra desktop. Strato sottile: un solo comando, `ipc`, che passa la richiesta al core.
-//! Qui non c'è logica di dominio, nessun accesso alla rete e nessun avvio di processi.
+//! Qui non c'è logica di dominio e nessun accesso alla rete. L'unico processo esterno è `claude`,
+//! avviato solo da `plutonio-model` per il Builder (ADR-011).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
@@ -9,7 +11,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::State;
 
-struct Core(Mutex<Result<App, AppError>>);
+struct Core(Mutex<Result<Host, AppError>>);
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -22,7 +24,18 @@ fn data_dir() -> Result<PathBuf, AppError> {
         .ok_or_else(|| AppError::new(ErrorCode::IoDenied, "Non trovo la cartella dei dati dell'utente."))
 }
 
-#[tauri::command]
+/// Claude Code: prima nel PATH, poi nella cartella dove lo mette il suo installatore
+/// (`%USERPROFILE%\\.local\\bin`, vista sul PC di Valerio il 7 dicembre 2026).
+fn claude_exe() -> Option<PathBuf> {
+    plutonio_model::find_claude(std::env::var_os("PATH").as_deref()).or_else(|| {
+        let p = PathBuf::from(std::env::var_os("USERPROFILE")?).join(".local").join("bin").join("claude.exe");
+        p.is_file().then_some(p)
+    })
+}
+
+/// `async`: Tauri la esegue fuori dal thread della finestra, così l'interfaccia non si blocca
+/// mentre il core lavora (le azioni lunghe del Builder sono comunque in sottofondo).
+#[tauri::command(async)]
 fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
     let mut guard = state
         .0
@@ -36,10 +49,12 @@ fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
 }
 
 fn main() {
-    let core = data_dir().and_then(|dir| App::open(&dir)).map(|mut app| {
+    let core = data_dir().and_then(|dir| {
+        let mut app = App::open(&dir)?;
         // L'unico accesso alla rete: GitHub, in sola lettura, senza credenziali.
         app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new()));
-        app
+        let engine = claude_exe().map(|exe| Engine::claude(exe, &dir));
+        Ok(Host::new(app, engine))
     });
     tauri::Builder::default()
         // Solo la finestra «Apri» del sistema, per scegliere cartella o .zip (permesso dialog:allow-open).

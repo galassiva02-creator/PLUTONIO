@@ -4,7 +4,8 @@ use std::ffi::{OsStr, OsString};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// Versione più vecchia di Claude Code con cui gli argomenti di ADR-011 sono stati provati.
@@ -51,6 +52,8 @@ pub struct ClaudeCodeProvider {
     /// Cartella di Plutonio dove crea, per ogni chiamata, una cartella vuota e la poi cancella.
     work_root: PathBuf,
     counter: AtomicU64,
+    /// «Ferma»: se diventa vero, il processo in corso viene chiuso.
+    cancel: Arc<AtomicBool>,
 }
 
 /// Risultato grezzo di un processo.
@@ -64,7 +67,16 @@ struct RunOutput {
 
 impl ClaudeCodeProvider {
     pub fn new(exe: PathBuf, work_root: PathBuf) -> Self {
-        ClaudeCodeProvider { exe, work_root, counter: AtomicU64::new(0) }
+        ClaudeCodeProvider { exe, work_root, counter: AtomicU64::new(0), cancel: Arc::new(AtomicBool::new(false)) }
+    }
+
+    /// Interruttore condiviso con l'interfaccia: vero = chiudi il processo in corso.
+    pub fn cancel_flag(&self) -> Arc<AtomicBool> {
+        self.cancel.clone()
+    }
+
+    pub fn exe(&self) -> &Path {
+        &self.exe
     }
 
     /// Argomenti fissi di ADR-011, nell'ordine in cui vengono passati. Nessun testo dell'utente
@@ -138,6 +150,11 @@ impl ClaudeCodeProvider {
         let code = loop {
             match child.try_wait() {
                 Ok(Some(status)) => break status.code(),
+                Ok(None) if self.cancel.load(Ordering::Relaxed) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(ModelError::new(Outcome::ProcessError, "Fermato da te.", "cancelled"));
+                }
                 Ok(None) if start.elapsed() >= timeout => {
                     timed_out = true;
                     let _ = child.kill();

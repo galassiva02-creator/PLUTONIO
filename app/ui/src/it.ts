@@ -1,6 +1,6 @@
 // Testi dell'interfaccia in italiano. Tenerli qui permette di aggiungere altre lingue.
 export const t = {
-  nav: { home: "Inizio", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", projects: "Progetti", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
+  nav: { home: "Inizio", builder: "Crea", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", projects: "Progetti", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
   unknown: "non noto",
   origin: {
     extracted: "letto dalla fonte",
@@ -51,6 +51,7 @@ export const t = {
     "verification.started": "Verifica avviata", "verification.completed": "Verifica conclusa",
     "verification.cancelled": "Verifica annullata", "verification.failed": "Verifica non riuscita",
     "component.decided": "Decisione su un componente",
+    "builder.package_saved": "Pacchetto generato salvato nel catalogo", "builder.package_exported": "Pacchetto generato esportato",
   } as Record<string, string>,
   outcome: { ok: "Riuscito", denied: "Non autorizzato", failed: "Non riuscito" } as Record<string, string>,
   actor: { user: "Tu", plutonio: "Plutonio", adapter: "Adapter" } as Record<string, string>,
@@ -58,7 +59,25 @@ export const t = {
     hook: "Hook", script: "Script", mcp_command: "Comando di un server MCP", monitor: "Monitor in background",
     bin: "Eseguibile", install_script: "Script di installazione", package_lifecycle: "Script del pacchetto",
   } as Record<string, string>,
-  sourceKind: { github: "GitHub", local_dir: "Cartella", archive: "File .zip" } as Record<string, string>,
+  sourceKind: { github: "GitHub", local_dir: "Cartella", archive: "File .zip", generated: "Creato da Plutonio" } as Record<string, string>,
+  builderStatus: {
+    understanding: "Sta capendo", asking: "Aspetta la tua risposta", spec_ready: "Richiesta chiara", planning: "Prepara il piano",
+    plan_ready: "Piano pronto", generating: "Sta costruendo", verifying: "Sta verificando", done: "Pacchetto pronto",
+    failed: "Interrotta", cancelled: "Fermata da te",
+  } as Record<string, string>,
+  buildMode: {
+    find: "Basta un componente che c'è già", configure: "Si adatta un componente che c'è già", compose: "Si uniscono componenti che ci sono già",
+    generate: "Si crea da zero", hybrid: "Si riusano componenti e si crea il resto",
+  } as Record<string, string>,
+  verifyStatus: { pending: "Verifica in corso", ready: "Pronto", ready_with_limits: "Pronto, con limiti", failed: "Non ha superato la verifica" } as Record<string, string>,
+  verifyStatusHelp: {
+    pending: "",
+    ready: "Tutti i controlli sono passati. Puoi salvarlo nel catalogo o esportarlo.",
+    ready_with_limits: "Si può usare, ma qualche controllo ha dato condizioni o non si è potuto fare: leggi i dettagli qui sotto.",
+    failed: "Non si salva e non si esporta. Leggi il motivo qui sotto e prova a riformulare la richiesta.",
+  } as Record<string, string>,
+  checkStatus: { ok: "Passato", limits: "Con limiti", not_verified: "Non fatto", failed: "Non passato", unsupported: "Non previsto" } as Record<string, string>,
+  provenance: { original: "Copiato dal catalogo, senza modifiche", derived: "Derivato", generated: "Scritto da Plutonio con Claude" } as Record<string, string>,
   rule: {
     prompt_injection: "Istruzioni che cercano di comandare l'agente",
     data_exfiltration: "Possibile invio di dati all'esterno",
