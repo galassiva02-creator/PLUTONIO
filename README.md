@@ -36,7 +36,7 @@ Altri: [`CLAUDE.md`](CLAUDE.md) (regole del progetto), [`memory/findings.md`](me
 ## Decisioni in attesa del product owner
 1. Dove eseguire le prove su Windows (macchine di GitHub o computer di Valerio).
 
-Più avanti: D-05 ("SIGMA MCP" è Figma?) . D-08 è decisa: Claude Code già installato, con l'abbonamento.
+Più avanti: D-05 ("SIGMA MCP" è Figma?). D-08 è decisa: Claude Code già installato, con l'abbonamento.
 
 ## Istruzioni verificate
 Non c'è ancora nulla da installare. Le verifiche di Fase 0 si ripetono con i comandi elencati in `docs/prototype-results.md` §6.
