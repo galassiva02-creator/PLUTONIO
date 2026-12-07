@@ -19,6 +19,8 @@ PURPOSE = {
     "regex": "modelli per il mascheramento dei segreti",
     "jsonschema": "validazione dei record con gli schemi JSON (senza funzioni di rete)",
     "tempfile": "cartelle temporanee nelle prove (solo sviluppo)",
+    "tauri": "finestra desktop (solo crate plutonio-desktop)",
+    "tauri-build": "preparazione della build di Tauri (solo crate plutonio-desktop)",
 }
 
 
@@ -42,8 +44,12 @@ def main() -> None:
     out += ["", "## Tutte (dirette e indirette)", "", f"{len(pkgs)} pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.", "",
             "| Licenza dichiarata | Pacchetti |", "|---|---|"]
     out += [f"| {k} | {v} |" for k, v in counts.most_common()]
-    out += ["", "Tutte permissive. Dove compare LGPL è solo un'alternativa a MIT/Apache, a scelta di chi usa il pacchetto. "
-            "SQLite, incluso tramite `libsqlite3-sys`, è di pubblico dominio secondo il suo autore (inferenza dalla documentazione di SQLite, non riverificata).",
+    weak = [f"{p['name']} {p['version']}" for p in pkgs if "MPL" in (p.get("license") or "")]
+    out += ["", "Quasi tutte permissive (MIT, Apache, BSD e simili). Dove compare LGPL è solo un'alternativa a MIT/Apache, a scelta di chi usa il pacchetto.",
+            "", f"**Licenza MPL-2.0** (copyleft debole, a livello di singolo file): {', '.join(weak) or 'nessun pacchetto'}. "
+            "Arrivano con Tauri. Lettura di Claude, non parere legale: si possono usare in un'app non open source; l'obbligo riguarda la "
+            "pubblicazione delle modifiche fatte ai loro file, e Plutonio non li modifica. Da riconsiderare prima di distribuire l'app ad altri.",
+            "", "SQLite, incluso tramite `libsqlite3-sys`, è di pubblico dominio secondo il suo autore (inferenza dalla documentazione di SQLite, non riverificata).",
             "", "## Elenco completo", "", "```"]
     out += [f"{p['name']} {p['version']} | {p.get('license') or 'unknown'}" for p in pkgs]
     out += ["```", ""]

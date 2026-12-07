@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["core"]
+members = ["core", "devbridge", "desktop"]
+default-members = ["core"]
 
 [workspace.package]
 edition = "2021"

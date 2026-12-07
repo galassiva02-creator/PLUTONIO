@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { call } from "../api";
+import { label, t } from "../it";
+import type { Filters, LoadReport, SearchResult } from "../types";
+import type { Shell } from "../App";
+import { ComponentCard } from "./ComponentCard";
+
+const TYPES = ["skill", "agent", "command", "hook", "mcp_server", "plugin", "documentation", "rule_context"];
+const STATES = ["imported", "parsed", "reviewed", "approved", "restricted", "rejected"];
+const PAGE = 25;
+
+export function Catalog({ shell }: { shell: Shell }) {
+  const [text, setText] = useState("");
+  const [type, setType] = useState("");
+  const [state, setState] = useState("");
+  const [host, setHost] = useState("");
+  const [license, setLicense] = useState("");
+  const [risk, setRisk] = useState("");
+  const [page, setPage] = useState(0);
+  const [result, setResult] = useState<SearchResult | null>(null);
+  const [report, setReport] = useState<LoadReport | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const file = useRef<HTMLInputElement>(null);
+  const { fail, say } = shell;
+
+  useEffect(() => {
+    const filters: Filters = {};
+    if (type) filters.component_type = [type];
+    if (state) filters.state = [state];
+    if (host.trim()) filters.host = [host.trim()];
+    if (license.trim()) filters.license = [license.trim()];
+    if (risk) filters.has_executable_surface = risk === "yes";
+    let current = true;
+    const timer = setTimeout(() => {
+      call<SearchResult>("catalog_search", { text, filters, limit: PAGE, offset: page * PAGE })
+        .then((r) => current && setResult(r))
+        .catch(fail);
+    }, 120);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [text, type, state, host, license, risk, page, reload, fail]);
+
+  const refresh = useCallback(() => setReload((n) => n + 1), []);
+  const changed = <T,>(set: (v: T) => void) => (v: T) => {
+    setPage(0);
+    set(v);
+  };
+
+  async function loadFixtures() {
+    try {
+      const r = await call<LoadReport>("catalog_load_fixtures");
+      setReport(r);
+      say(`Dati di prova caricati: ${r.accepted} nuovi, ${r.unchanged} già presenti.`);
+      refresh();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function loadFile(f: File | undefined) {
+    if (!f) return;
+    try {
+      const r = await call<LoadReport>("catalog_load_json", { file_name: f.name, text: await f.text() });
+      setReport(r);
+      say(`File letto: ${r.accepted} componenti caricati, ${r.unchanged} già presenti, ${r.rejected.length} rifiutati.`);
+      refresh();
+    } catch (e) {
+      fail(e);
+    } finally {
+      if (file.current) file.current.value = "";
+    }
+  }
+
+  const total = result?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE));
+  const filtered = Boolean(text || type || state || host || license || risk);
+
+  return (
+    <section aria-labelledby="catalog-title" className="split">
+      <div className="split-main">
+        <header className="bar">
+          <h1 id="catalog-title">Catalogo</h1>
+          <div className="bar-actions">
+            <button type="button" onClick={() => file.current?.click()}>Carica da file JSON</button>
+            <button type="button" className="quiet" onClick={loadFixtures}>Carica i dati di prova</button>
+            <input ref={file} type="file" accept=".json,application/json" hidden aria-label="File JSON da caricare"
+              onChange={(e) => loadFile(e.target.files?.[0])} />
+          </div>
+        </header>
+
+        <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
+          <label className="grow">
+            <span>Cerca</span>
+            <input type="search" value={text} placeholder="Nome, descrizione, argomento" onChange={(e) => changed(setText)(e.target.value)} />
+          </label>
+          <label>
+            <span>Tipo</span>
+            <select value={type} onChange={(e) => changed(setType)(e.target.value)}>
+              <option value="">Tutti</option>
+              {TYPES.map((v) => <option key={v} value={v}>{label(t.type, v)}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Stato</span>
+            <select value={state} onChange={(e) => changed(setState)(e.target.value)}>
+              <option value="">Tutti</option>
+              {STATES.map((v) => <option key={v} value={v}>{label(t.state, v)}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Può eseguire codice</span>
+            <select value={risk} onChange={(e) => changed(setRisk)(e.target.value)}>
+              <option value="">Indifferente</option>
+              <option value="yes">Sì</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label>
+            <span>Host</span>
+            <input type="text" value={host} placeholder="claude-code" onChange={(e) => changed(setHost)(e.target.value)} />
+          </label>
+          <label>
+            <span>Licenza</span>
+            <input type="text" value={license} placeholder="MIT, unknown" onChange={(e) => changed(setLicense)(e.target.value)} />
+          </label>
+        </form>
+
+        {report && report.rejected.length > 0 && (
+          <details className="rejected" open>
+            <summary>{report.rejected.length} record rifiutati dall'ultimo file</summary>
+            <ol>
+              {report.rejected.slice(0, 20).map((r) => (
+                <li key={r.index}>Record {r.index + 1}: {r.reason}</li>
+              ))}
+            </ol>
+          </details>
+        )}
+
+        <p className="muted small" aria-live="polite" data-testid="result-count">
+          {result === null ? "Cerco…" : total === 1 ? "1 componente" : `${total} componenti`}
+        </p>
+
+        {result && total === 0 && (
+          <p className="empty">
+            {filtered
+              ? "Nessun componente corrisponde a questa ricerca. Togli un filtro o cambia le parole."
+              : "Il catalogo è vuoto. Carica un file JSON di componenti, oppure i dati di prova per vedere come funziona."}
+          </p>
+        )}
+
+        {result && total > 0 && (
+          <table className="grid">
+            <thead>
+              <tr><th>Nome</th><th>Tipo</th><th>Host</th><th>Licenza</th><th>Stato</th></tr>
+            </thead>
+            <tbody>
+              {result.items.map((c) => (
+                <tr key={c.id} className={openId === c.id ? "selected" : undefined}>
+                  <td>
+                    <button type="button" className="row-link" onClick={() => setOpenId(c.id)}>{c.name}</button>
+                    <span className="row-sub">{c.description}</span>
+                  </td>
+                  <td>
+                    {label(t.type, c.component_type)}
+                    {c.has_executable_surface && <span className="flag" title="Contiene qualcosa che può eseguire codice">esegue codice</span>}
+                  </td>
+                  <td>{c.hosts.map((h) => (h === "unknown" ? t.unknown : h)).join(", ")}</td>
+                  <td>{c.license === "unknown" ? <em>{t.unknown}</em> : c.license}</td>
+                  <td>{label(t.state, c.state)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {pages > 1 && (
+          <div className="pager">
+            <button type="button" className="quiet" disabled={page === 0} onClick={() => setPage(page - 1)}>Pagina precedente</button>
+            <span>Pagina {page + 1} di {pages}</span>
+            <button type="button" className="quiet" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Pagina successiva</button>
+          </div>
+        )}
+      </div>
+
+      {openId && (
+        <ComponentCard id={openId} shell={shell} onClose={() => setOpenId(null)}
+          onArchived={() => { setOpenId(null); refresh(); }} />
+      )}
+    </section>
+  );
+}

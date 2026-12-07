@@ -80,3 +80,36 @@ Limiti:
 - Tra la sostituzione dei dati e la riscrittura degli eventi successivi c'è un istante in cui un'interruzione di corrente lascerebbe il registro fermo al momento del backup. La copia di sicurezza fatta subito prima contiene il registro completo; il recupero in quel caso è manuale. Non provato.
 - L'archivio dei contenuti (`blobs/`) è vuoto in Fase 1 e non entra ancora nel backup.
 - Eseguito solo su Linux.
+
+## Tappa 1.4 — Finestra dell'app e schermate (2026-12-07, parte in cloud)
+
+**Fatto e provato in cloud:**
+
+- **Punto d'ingresso unico** (`app/core/src/ipc.rs`): ogni richiesta dell'interfaccia è validata con lo schema prima di essere eseguita. 3 prove: tutti i 19 comandi del contratto sono implementati e nessuno in più; una sessione completa (carica, cerca, scheda, progetti, impostazioni, backup, ripristino con conferma, registro); 11 richieste fuori contratto rifiutate (tra cui avvio di un programma, percorso di file al posto del testo, cambio della cartella dati). **In tutto 31 prove del core su 31; 27 casi di schema su 27.**
+- **Sei schermate** in React + TypeScript (`app/ui`): Inizio, Catalogo, Scheda del componente, Progetti, Impostazioni e dati, Registro attività. Controllo dei tipi senza errori; build di produzione riuscita (250 kB di JavaScript, 7 kB di stile).
+- **Prova end-to-end nel browser contro il core vero** (`node app/ui/e2e/run.mjs`, Chromium, tramite il ponte di sviluppo `app/devbridge`): **13 passaggi su 13**. Immagini in `app/ui/e2e/screenshots/`.
+
+| Passaggio | Esito |
+|---|---|
+| Inizio con archivio vuoto e avviso «nessun backup» | Superato |
+| Catalogo vuoto con invito ad agire; caricamento dei dati di prova | Superato |
+| T-21 nell'interfaccia: testo e filtri combinati, messaggio quando non c'è nulla | Superato |
+| Scheda: origine di ogni dato, licenza «non noto», superfici eseguibili, «Plutonio non ha eseguito nulla» | Superato |
+| P1-05 nell'interfaccia: file con un record valido e uno no; testo ostile (`<script>`, `<img onerror>`, «ignora le istruzioni») mostrato come testo e non interpretato | Superato |
+| Archiviazione di un componente | Superato |
+| Progetti: crea, rinomina, cambia autonomia, archivia | Superato |
+| Impostazioni: predefinito «Autonomo controllato», cambio di profilo | Superato |
+| P1-09 e T-17 nell'interfaccia: backup, modifica, conferma annullata (nulla cambia), conferma data (ripristino e backup automatico) | Superato |
+| Registro attività: eventi, filtro per esito, verifica dell'integrità | Superato |
+| Inizio dopo l'uso: conteggi aggiornati, nessun avviso | Superato |
+| Tastiera e finestra stretta (760 px) senza scorrimento orizzontale | Superato |
+| Nessun errore in console e nessuna richiesta verso l'esterno | Superato |
+
+**Scritto ma non ancora compilato:** la shell Tauri (`app/desktop`, 45 righe, un solo comando `ipc`, solo il permesso `core:default`). In cloud non si può compilare (mancano le librerie grafiche di Linux): si compila sul PC con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`).
+
+Differenze rispetto al blueprint:
+- **Caricamento del file:** l'interfaccia legge il file scelto dall'utente e passa al core il testo, non il percorso. Così il core non legge mai percorsi indicati dall'interfaccia e non serve il permesso di finestra di scelta file.
+- **Apertura della cartella dei log:** non c'è il pulsante; la schermata mostra il percorso. Aprire Esplora file richiederebbe un permesso in più e l'avvio di un programma esterno, che in Fase 1 è escluso.
+- **Ponte di sviluppo** (`app/devbridge`): programma separato, solo per le prove, in ascolto su 127.0.0.1. Non è incluso nell'app; nella build di produzione l'interfaccia non ha il codice per usarlo.
+- Caratteri: solo quelli già presenti in Windows (Bahnschrift, Segoe UI); l'app non scarica e non incorpora font. Nelle immagini prese in cloud compare il carattere di ripiego di Linux.
+- Dipendenze dell'interfaccia (verificate su npm il 2026-12-07): react e react-dom 19.3.1 (MIT), @vitejs/plugin-react 6.3.1 (MIT), vite 8.4.1 (MIT), typescript 7.0.2 (Apache-2.0), @tauri-apps/api e cli 2.13.0 (Apache-2.0 OR MIT). Versioni fissate in `package-lock.json`.

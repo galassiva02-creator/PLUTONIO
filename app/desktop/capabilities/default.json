@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Solo i permessi di base di Tauri. Nessun plugin: niente shell, niente rete, niente accesso ai file dall'interfaccia.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

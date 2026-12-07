@@ -1,0 +1,46 @@
+//! Ponte di sviluppo: POST /ipc con una richiesta JSON, risposta `{ok, data}` oppure `{ok:false, error}`.
+//! Ascolta solo su 127.0.0.1 e non viene mai incluso nell'app: serve alle prove dell'interfaccia in cloud.
+use plutonio_core::ipc::App;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let data_dir = args.next().expect("uso: plutonio-devbridge <cartella-dati> [porta]");
+    let port: u16 = args.next().and_then(|p| p.parse().ok()).unwrap_or(4599);
+    let mut app = App::open(std::path::Path::new(&data_dir)).expect("apertura dell'archivio");
+    let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
+    println!("devbridge in ascolto su 127.0.0.1:{port}");
+    for stream in listener.incoming().flatten() {
+        let mut reader = BufReader::new(stream);
+        let mut line = String::new();
+        if reader.read_line(&mut line).is_err() {
+            continue;
+        }
+        let mut length = 0usize;
+        loop {
+            let mut header = String::new();
+            if reader.read_line(&mut header).unwrap_or(0) == 0 || header == "\r\n" {
+                break;
+            }
+            if let Some(v) = header.to_ascii_lowercase().strip_prefix("content-length:") {
+                length = v.trim().parse().unwrap_or(0);
+            }
+        }
+        let mut body = vec![0u8; length];
+        let payload = if line.starts_with("POST /ipc") && reader.read_exact(&mut body).is_ok() {
+            match serde_json::from_slice::<serde_json::Value>(&body) {
+                Ok(request) => match app.handle(&request) {
+                    Ok(data) => serde_json::json!({ "ok": true, "data": data }),
+                    Err(error) => serde_json::json!({ "ok": false, "error": error }),
+                },
+                Err(_) => serde_json::json!({ "ok": false, "error": { "code": "validation_failed", "message": "JSON non valido", "details": {}, "retryable": false } }),
+            }
+        } else {
+            serde_json::json!({ "ok": false, "error": { "code": "not_found", "message": "Solo POST /ipc", "details": {}, "retryable": false } })
+        };
+        let text = payload.to_string();
+        let mut stream = reader.into_inner();
+        let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", text.len(), text);
+    }
+}
