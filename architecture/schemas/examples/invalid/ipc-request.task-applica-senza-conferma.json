@@ -1,0 +1,10 @@
+{
+  "why": "«Applica» vuole sempre la conferma esplicita: confirmed deve essere true.",
+  "doc": {
+    "command": "task_apply",
+    "args": {
+      "run_id": "01JG6R00000000000000000002",
+      "confirmed": false
+    }
+  }
+}

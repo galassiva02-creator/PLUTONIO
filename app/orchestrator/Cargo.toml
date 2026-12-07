@@ -9,6 +9,7 @@ description = "Orchestratore di PLUTONIO (blueprint della Fase 6): profili di ca
 plutonio-core = { path = "../core" }
 plutonio-model = { path = "../model" }
 plutonio-builder = { path = "../builder" }
+plutonio-installer = { path = "../installer" }
 ulid = "3.0.0"
 rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 serde = { version = "1", features = ["derive"] }

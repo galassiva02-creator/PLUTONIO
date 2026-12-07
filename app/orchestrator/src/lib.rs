@@ -8,6 +8,7 @@
 pub mod changes;
 pub mod exec;
 pub mod guard;
+pub mod host;
 pub mod plan;
 pub mod profile;
 pub mod route;

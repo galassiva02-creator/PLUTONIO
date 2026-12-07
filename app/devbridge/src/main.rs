@@ -20,9 +20,11 @@ fn main() {
         None => app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new())),
     }
     let claude = std::env::var_os("PLUTONIO_CLAUDE").map(std::path::PathBuf::from).or_else(|| plutonio_model::find_claude(std::env::var_os("PATH").as_deref()));
-    let engine = claude.map(|exe| Engine::claude(exe, std::path::Path::new(&data_dir)));
+    let engine = claude.clone().map(|exe| Engine::claude(exe, std::path::Path::new(&data_dir)));
+    let tasks = claude.map(|exe| plutonio_orchestrator::host::TaskEngine::claude(exe, std::path::Path::new(&data_dir)));
     let mut app = plutonio_installer::host::InstallHost::new(Host::new(app, engine));
     app.profile_override = Some(std::path::PathBuf::from(std::env::var_os("PLUTONIO_INSTALL_PROFILE").expect("manca PLUTONIO_INSTALL_PROFILE (profilo di prova per l'installatore)")));
+    let mut app = plutonio_orchestrator::host::TaskHost::new(app, tasks);
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
     println!("devbridge in ascolto su 127.0.0.1:{port}");
     for stream in listener.incoming().flatten() {

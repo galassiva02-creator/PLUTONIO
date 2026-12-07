@@ -266,6 +266,12 @@ impl Store {
         Ok(conn)
     }
 
+    /// Un `Store` con una connessione in più, da spostare in un filo di lavoro (compiti della Fase 6).
+    /// Le migrazioni sono già applicate dall'archivio principale.
+    pub fn worker(&self) -> Result<Store> {
+        Ok(Store { conn: self.open_worker_connection()?, data_dir: self.data_dir.clone(), masker: self.masker.clone(), migrations: self.migrations })
+    }
+
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
     }

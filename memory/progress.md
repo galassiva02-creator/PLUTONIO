@@ -76,3 +76,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 - 2026-12-07: tappa 6.2 fatta (pianificatore, controllo del piano, approvazione), cargo 207/207. Prossima: 6.3 esecutore.
 - 2026-12-07: tappa 6.3 fatta (esecutore, copia di lavoro, guardiano, limiti, Ferma), cargo 218/218. Prossima: 6.4 verifica e Applica.
 - 2026-12-07: tappa 6.4 fatta (verifica indipendente, risultato, Applica/Torna indietro/Scarta), cargo 221/221. Prossima: 6.5 autonomia, consenso, centro di controllo.
+- 2026-12-07: tappa 6.5 fatta (comandi task_*, autonomia, consenso, centro di controllo), cargo 223/223, schemi 194/194. Prossima: 6.6 schermate + e2e.

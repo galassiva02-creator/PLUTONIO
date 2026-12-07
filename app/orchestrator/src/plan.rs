@@ -14,7 +14,7 @@ use plutonio_core::store::sha256_hex;
 use plutonio_core::{AppError, ErrorCode};
 use plutonio_model::{ModelProvider, ModelRequest, Step};
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -27,7 +27,8 @@ pub const PLAN_TTL_MIN: i64 = 15;
 pub const EST_USD_PER_STEP: f64 = 0.15;
 
 /// Limiti predefiniti dei compiti (blueprint §3, centro di controllo). Valerio li può cambiare nelle impostazioni.
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
 pub struct Limits {
     pub max_parallel_read: u32,
     pub max_turns_per_step: u32,

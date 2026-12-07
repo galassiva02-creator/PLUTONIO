@@ -1,0 +1,11 @@
+{
+  "command": "task_consent_set",
+  "args": {
+    "project_id": "01JG6R00000000000000000001",
+    "granted": true,
+    "excluded": [
+      "dist",
+      "*.sqlite"
+    ]
+  }
+}

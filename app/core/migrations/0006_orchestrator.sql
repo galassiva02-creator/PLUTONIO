@@ -274,3 +274,10 @@ CREATE TABLE task_change (
   CHECK ((change = 'deleted') = (sha_after IS NULL)),
   CHECK (backup_verified = 0 OR backup_path IS NOT NULL)
 ) STRICT;
+
+-- Impostazioni dei compiti (centro di controllo, blueprint Fase 6 §3): limiti predefiniti e modello.
+CREATE TABLE task_setting (
+  key        TEXT PRIMARY KEY CHECK (key IN ('limits','model')),
+  value      TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+) STRICT, WITHOUT ROWID;

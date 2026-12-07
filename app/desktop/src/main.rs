@@ -1,18 +1,20 @@
 //! Plutonio — finestra desktop. Strato sottile: un solo comando, `ipc`, che passa la richiesta al core.
 //! Qui non c'è logica di dominio e nessun accesso alla rete. L'unico processo esterno è `claude`,
-//! avviato solo da `plutonio-model`, per il Builder (ADR-011) e per l'installatore (Fase 5, comandi `claude plugin`).
+//! avviato solo da `plutonio-model`, per il Builder (ADR-011), per l'installatore (Fase 5, comandi `claude plugin`)
+//! e per i compiti dell'orchestratore (Fase 6, sessioni `claude -p --restricted`).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
 use plutonio_installer::host::InstallHost;
+use plutonio_orchestrator::host::{TaskEngine, TaskHost};
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::State;
 
-struct Core(Mutex<Result<InstallHost, AppError>>);
+struct Core(Mutex<Result<TaskHost, AppError>>);
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -54,8 +56,11 @@ fn main() {
         let mut app = App::open(&dir)?;
         // L'unico accesso alla rete: GitHub, in sola lettura, senza credenziali.
         app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new()));
-        let engine = claude_exe().map(|exe| Engine::claude(exe, &dir));
-        Ok(InstallHost::new(Host::new(app, engine)))
+        let exe = claude_exe();
+        let engine = exe.clone().map(|exe| Engine::claude(exe, &dir));
+        // Compiti (Fase 6): un'istanza a parte, con il proprio «Ferma».
+        let tasks = exe.map(|exe| TaskEngine::claude(exe, &dir));
+        Ok(TaskHost::new(InstallHost::new(Host::new(app, engine)), tasks))
     });
     tauri::Builder::default()
         // Solo la finestra «Apri» del sistema, per scegliere cartella o .zip (permesso dialog:allow-open).

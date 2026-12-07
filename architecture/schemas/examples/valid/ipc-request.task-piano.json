@@ -1,0 +1,10 @@
+{
+  "command": "task_plan",
+  "args": {
+    "project_id": "01JG6R00000000000000000001",
+    "request": "Controlla i link del sito",
+    "answers": [
+      "Solo la cartella docs"
+    ]
+  }
+}
