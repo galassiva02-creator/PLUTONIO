@@ -9,6 +9,7 @@ description = "Second Brain di PLUTONIO (blueprint della Fase 7): archivio dei d
 plutonio-core = { path = "../core" }
 plutonio-import = { path = "../import" }
 plutonio-embed = { path = "../embed" }
+plutonio-model = { path = "../model" }
 rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.157"

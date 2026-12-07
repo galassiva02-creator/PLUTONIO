@@ -2,6 +2,7 @@
 //!
 //! Tutto resta sul PC: archivio degli originali, pezzi, indice per parole e vettori del modello
 //! locale. Ogni lettura richiede un progetto; nessuna ricerca «in tutti i progetti».
+pub mod ask;
 pub mod chunk;
 pub mod docs;
 pub mod search;

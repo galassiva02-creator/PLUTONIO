@@ -29,6 +29,8 @@ pub enum Step {
     Profile,
     /// Orchestratore (Fase 6): verifica indipendente di un passo.
     Verify,
+    /// Second Brain (Fase 7): risposta a una domanda con i soli pezzi del progetto.
+    Answer,
 }
 
 /// Esito di una chiamata o del controllo iniziale (schema `model-call`, campo `outcome`).

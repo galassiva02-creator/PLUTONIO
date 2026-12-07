@@ -36,7 +36,8 @@
         "plan",
         "generate",
         "profile",
-        "verify"
+        "verify",
+        "answer"
       ]
     },
     "provider": {

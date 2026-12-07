@@ -3047,6 +3047,7 @@ dependencies = [
  "plutonio-core",
  "plutonio-embed",
  "plutonio-import",
+ "plutonio-model",
  "rusqlite",
  "serde",
  "serde_json",
