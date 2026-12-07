@@ -1,0 +1,22 @@
+[package]
+name = "plutonio-dist"
+version = "0.8.0"
+edition.workspace = true
+publish.workspace = true
+description = "Raccolte firmate di PLUTONIO (blueprint della Fase 8, FR-025): chiave Ed25519 creata sul PC e protetta da Windows, manifesto con impronte, firma e controllo all'importazione. Nessuna rete, nessuna pubblicazione."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-keyprotect = { path = "../keyprotect" }
+plutonio-adapter-skills = { path = "../adapter-skills" }
+plutonio-installer = { path = "../installer" }
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["fast", "zeroize"] }
+getrandom = "=0.3.4"
+base64 = "=0.23.1"
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde_json = "1.0.157"
+ulid = "3.0.0"
+
+[dev-dependencies]
+jsonschema = { version = "0.64.1", default-features = false }
+tempfile = "3.27.0"

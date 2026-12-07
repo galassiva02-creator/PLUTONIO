@@ -11,6 +11,7 @@ secrets/
 node_modules/
 target/
 dist/
+!/app/dist/
 build/
 out/
 *.log
