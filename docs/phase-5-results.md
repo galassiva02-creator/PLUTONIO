@@ -243,3 +243,24 @@ Lanciati da Valerio a mano in PowerShell al commit 1676b97; esito incollato nel 
 - `p5_17_windows.ps1` (P5-17): 11/11. Plutonio 0.5.0 installato, dati allo schema 5, 91 componenti e 1 progetto conservati, backup automatico 4 → 5, registro integro.
 
 **Causa (dedotta, non vista direttamente: le righe dei singoli controlli non erano nel testo incollato).** Il controllo di salute confrontava la cartella del progetto così come la scrive Claude Code (`C:\…`) con quella data dalla prova, passata da `canonicalize`, che su Windows ha la forma `\\?\C:\…`. Nell'app P5-15 era passata perché lì entrambe le cartelle arrivano scritte allo stesso modo; il difetto avrebbe potuto comparire anche nell'app con una cartella scritta in modo diverso. Correzione: `environment::same_dir` confronta le forme canoniche di entrambe; prova nuova `same_dir_accepts_different_spellings`. `cargo test` in cloud: **192/192**. Da riprovare su Windows.
+
+**Riprova su Windows (18:30 UTC, commit ae259dd, lanciata da Valerio):** `cargo test --locked` sul PC tutto verde, **180/180** (le 12 prove che usano un `claude` finto scritto come script di shell sono solo per Linux e su Windows contano 0), compresa `real_claude_code_inventory_and_health` con Claude Code 2.1.332 e le prove con Claude Code vero dell'installatore (installazione, ciclo di vita, componenti importati). Causa confermata nei fatti: con la correzione la prova passa.
+
+Limite: Plutonio 0.5.0 installato sul PC è stato costruito al commit 1676b97, **senza** questa correzione. Per averla serve ricostruire e reinstallare (stessa versione, dati già allo schema 5).
+
+## Riepilogo della Fase 5
+
+| Tappa | Esito | Prove |
+|---|---|---|
+| 5.0 schemi, dati, verifiche alla fonte | fatta | schemi 138/138, migrazione 0005 |
+| 5.1 adapter in sola lettura, piano, anteprima, controllo di salute | fatta | P5-01, P5-02, P5-12, P5-13 |
+| 5.2 installatore con approvazione legata all'impronta, copia di sicurezza, ritorno indietro | fatta | P5-03…P5-06, P5-10, anche con Claude Code vero |
+| 5.3 ciclo di vita, modifiche a mano, permessi nuovi | fatta | P5-07, P5-08, P5-09 |
+| 5.4 autonomia, componenti importati | fatta | P5-11 |
+| 5.5 schermate | fatta | P5-14, browser 36/36 |
+| 5.6 prove sul PC | fatta | P5-15 23/23; P5-16 installazione vera 4/4, visto, rimozione 6/6 |
+| 5.7 build e aggiornamento | fatta | P5-17 11/11; cargo su Windows 180/180 dopo una correzione |
+
+Numeri finali: `cargo test` 192/192 in cloud, 180/180 su Windows; prova nel browser 36/36; schemi 151/151.
+
+Limiti dichiarati: «Aggiorna» non compare nelle schermate perché il Builder dà sempre la versione 0.1.0 (l'aggiornamento è provato nel motore e sul PC in P5-15); un componente importato impacchettato ha sempre 0.1.0; un plugin importato che non passa `validate --strict` non si installa; il controllo di salute è strutturale e non prova che Claude usi il plugin in una conversazione; il plugin di prova di P5-16 non è stato creato col Builder; l'installatore è un crate proprio (`app/installer`) e non un modulo del core. Sul PC restano `.tmp\p5-15` e `.tmp\p5-16` con dati di prova e una copia delle impostazioni di Claude Code.
