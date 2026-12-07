@@ -2797,6 +2797,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-orchestrator"
+version = "0.5.0"
+dependencies = [
+ "jsonschema",
+ "plutonio-core",
+ "plutonio-model",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

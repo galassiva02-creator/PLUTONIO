@@ -81,3 +81,22 @@ Scoperte che cambiano il dettaglio del codice (dentro il blueprint):
 5. Costo e tempo misurati: circa 0,015–0,027 $ e 6–11 s per un passo minimo; utile per le stime dell'anteprima.
 
 Tappa 6.0 conclusa.
+
+## Tappa 6.1 — profili di capacità e scelta dei candidati
+
+Crate nuovo `app/orchestrator` (`plutonio-orchestrator`), fuori dal core come l'installatore; non avvia processi da sé e non apre connessioni (prova `no_side_channels`). Moduli:
+
+- `profile`: calcola e salva il profilo di ogni componente (schema `capability-profile`). **Certo** (`declared`): capacità richieste dai permessi dichiarati (`filesystem.read.project`, `filesystem.write.project`, `process.execute`, `network.access`, …), strumenti dell'agent. **Dedotto** (`inferred`, con confidenza): dalle parole chiave e dai ruoli dell'importazione (0,5) e, se richiesto, dal modello (`infer`: manda a Claude solo nome, tipo e descrizione mascherati dei componenti **ammessi**, mai il contenuto dei file; chiavi fuori formato scartate). **Corretto da Valerio** (`user`): aggiunge o toglie una capacità, prevale sulle deduzioni e resta ai ricalcoli; i fatti scritti nei file non si tolgono a mano. Ammesso solo se approvato (o approvato con limiti), non bloccato dalla verifica, senza parti eseguibili e di tipo skill, agent o comando; altrimenti i motivi (`not_approved`, `blocked`, `executable_surface`, `unsupported_kind`).
+- `route`: candidati per un bisogno (capacità richieste + testo). Punteggio: 1 per capacità certa o corretta, la confidenza per quella dedotta, più la pertinenza della **descrizione e delle parole chiave** (ricerca FTS solo su quelle colonne: il nome da solo non basta, master §3.4). I non ammessi che corrisponderebbero sono elencati con il motivo; fra due componenti in conflitto (Fase 3) resta il più pertinente.
+
+Migrazione `0006` ritoccata (mai uscita sul PC): colonna `present` in `component_capability` per ricordare le capacità tolte da Valerio.
+
+Prove `orchestrator/tests/routing.rs`:
+
+| ID | Esito |
+|---|---|
+| P6-01 profili | 8 componenti, 5 ammessi; campi certi e dedotti come atteso; ogni profilo valido per lo schema `capability-profile`; correzioni di Valerio che restano dopo il ricalcolo; fatto dichiarato non rimovibile; chiave scritta male rifiutata |
+| P6-01 deduzione col modello (`claude` finto) | solo i 5 ammessi nella richiesta, senza permessi né file; chiave fuori formato scartata; la capacità tolta da Valerio non ricompare |
+| P6-02 candidati | il componente con la capacità giusta è primo; «Miglioramenti del progetto», che traduce documenti, **non** è scelto per il nome; non approvato e con parti eseguibili esclusi con il motivo; conflitto: resta il più pertinente; testo con sintassi di ricerca non fa danni |
+
+`cd app && cargo test`: **202/202**. Schemi 187/187 (aggiunto `profile` ai passi dello schema `model-call`).

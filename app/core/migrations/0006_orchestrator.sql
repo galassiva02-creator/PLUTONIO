@@ -19,8 +19,10 @@ CREATE TABLE component_capability (
   origin       TEXT NOT NULL CHECK (origin IN ('declared','inferred','user')),
   confidence   REAL CHECK (confidence IS NULL OR (confidence >= 0 AND confidence <= 1)),
   evidence     TEXT,
+  present      INTEGER NOT NULL DEFAULT 1 CHECK (present IN (0,1)),   -- 0: tolta da Valerio (solo origin user)
   recorded_at  TEXT NOT NULL,
   PRIMARY KEY (version_id, capability, direction),
+  CHECK (present = 1 OR origin = 'user'),
   CHECK ((origin = 'inferred') = (confidence IS NOT NULL))        -- invariante 7: le deduzioni sono marcate
 ) STRICT;
 CREATE INDEX component_capability_key ON component_capability(capability, direction);

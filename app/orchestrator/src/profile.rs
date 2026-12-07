@@ -9,7 +9,8 @@
 //! non bloccate dalla verifica, senza parti eseguibili, di tipo skill, agent o comando.
 use plutonio_core::audit_log::now_utc;
 use plutonio_core::mask::Masker;
-use plutonio_core::{AppError, ErrorCode, Result};
+use plutonio_core::error::Result;
+use plutonio_core::{AppError, ErrorCode};
 use plutonio_model::{ModelProvider, ModelRequest, Step};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
@@ -95,13 +96,15 @@ fn entry(key: &str, origin: &str, confidence: Option<f64>, evidence: &str) -> Va
 }
 
 /// Righe già registrate (deduzioni del modello e correzioni di Valerio) per la versione.
-fn stored(conn: &Connection, version_id: &str) -> Result<Vec<(String, String, String, Option<f64>, Option<String>)>> {
+type Stored = (String, String, String, Option<f64>, Option<String>, bool);
+
+fn stored(conn: &Connection, version_id: &str) -> Result<Vec<Stored>> {
     let mut st = conn.prepare(
-        "SELECT capability, direction, origin, confidence, evidence FROM component_capability
+        "SELECT capability, direction, origin, confidence, evidence, present FROM component_capability
          WHERE version_id = ?1 AND origin IN ('inferred','user') ORDER BY capability, direction",
     )?;
     let rows = st
-        .query_map([version_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))?
+        .query_map([version_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get::<_, i64>(5)? != 0)))?
         .collect::<std::result::Result<Vec<_>, _>>()?;
     Ok(rows)
 }
@@ -133,12 +136,16 @@ pub fn compute(conn: &Connection, version_id: &str) -> Result<Value> {
     }
     // Deduzioni del modello già salvate, poi correzioni di Valerio, che prevalgono su tutto tranne i fatti dichiarati.
     let saved = stored(conn, version_id)?;
-    for (key, dir, origin, conf, ev) in saved.iter().filter(|r| r.2 == "inferred").chain(saved.iter().filter(|r| r.2 == "user")) {
+    for (key, dir, origin, conf, ev, present) in saved.iter().filter(|r| r.2 == "inferred").chain(saved.iter().filter(|r| r.2 == "user")) {
         let map = if dir == "provides" { &mut provides } else { &mut requires };
         if map.get(key).is_some_and(|e| e.0 == "declared") {
             continue;
         }
-        map.insert(key.clone(), (origin.clone(), *conf, ev.clone().unwrap_or_default()));
+        if *present {
+            map.insert(key.clone(), (origin.clone(), *conf, ev.clone().unwrap_or_default()));
+        } else {
+            map.remove(key); // tolta da Valerio: non ricompare con un ricalcolo
+        }
     }
     let to_list = |m: &BTreeMap<String, (String, Option<f64>, String)>| -> Vec<Value> {
         m.iter().map(|(k, (o, c, e))| entry(k, o, if o == "inferred" { *c } else { None }, e)).collect()
@@ -254,54 +261,30 @@ pub fn refresh_all(conn: &Connection) -> Result<(usize, usize)> {
     Ok((ids.len(), eligible))
 }
 
-/// Correzione di Valerio: aggiunge (`present`) o toglie una capacità. Prevale sulle deduzioni.
+/// Correzione di Valerio: aggiunge (`present`) o toglie una capacità. Prevale sulle deduzioni (delle
+/// regole e del modello) e resta valida ai ricalcoli; i fatti scritti nei file non si tolgono.
 pub fn set_user_capability(conn: &Connection, version_id: &str, key: &str, direction: &str, present: bool) -> Result<Value> {
     if !valid_key(key) || !matches!(direction, "provides" | "requires") {
         return Err(AppError::new(ErrorCode::ValidationFailed, "Capacità non valida: usa parole minuscole separate da punti."));
     }
+    let declared: bool = conn.query_row(
+        "SELECT count(*) FROM component_capability WHERE version_id = ?1 AND capability = ?2 AND direction = ?3 AND origin = 'declared'",
+        params![version_id, key, direction],
+        |r| r.get::<_, i64>(0),
+    )? > 0;
+    if declared && !present {
+        return Err(AppError::new(ErrorCode::Conflict, "Questa capacità è scritta nei file del componente: non si toglie a mano."));
+    }
     let now = now_utc(conn)?;
-    if present {
-        conn.execute("INSERT OR IGNORE INTO capability (key, created_at) VALUES (?1, ?2)", params![key, now])?;
+    conn.execute("INSERT OR IGNORE INTO capability (key, created_at) VALUES (?1, ?2)", params![key, now])?;
+    if !declared {
         conn.execute(
-            "INSERT OR REPLACE INTO component_capability (version_id, capability, direction, origin, confidence, evidence, recorded_at)
-             VALUES (?1, ?2, ?3, 'user', NULL, 'corretto da te', ?4)",
-            params![version_id, key, direction, now],
+            "INSERT OR REPLACE INTO component_capability (version_id, capability, direction, origin, confidence, evidence, present, recorded_at)
+             VALUES (?1, ?2, ?3, 'user', NULL, ?4, ?5, ?6)",
+            params![version_id, key, direction, if present { "aggiunta da te" } else { "tolta da te" }, present as i64, now],
         )?;
-    } else {
-        let declared: bool = conn
-            .query_row(
-                "SELECT count(*) FROM component_capability WHERE version_id = ?1 AND capability = ?2 AND direction = ?3 AND origin = 'declared'",
-                params![version_id, key, direction],
-                |r| r.get::<_, i64>(0),
-            )
-            .map(|n| n > 0)?;
-        if declared {
-            return Err(AppError::new(ErrorCode::Conflict, "Questa capacità è scritta nei file del componente: non si toglie a mano."));
-        }
-        conn.execute(
-            "DELETE FROM component_capability WHERE version_id = ?1 AND capability = ?2 AND direction = ?3",
-            params![version_id, key, direction],
-        )?;
-        // Una deduzione delle regole tolta da Valerio non deve ricomparire: la si segna come tolta.
-        conn.execute("INSERT OR IGNORE INTO capability (key, created_at) VALUES ('removed.by_user', ?1)", [&now])?;
     }
-    refresh_keeping_removed(conn, version_id, key, direction, present)
-}
-
-fn refresh_keeping_removed(conn: &Connection, version_id: &str, key: &str, direction: &str, present: bool) -> Result<Value> {
-    let mut profile = refresh(conn, version_id)?;
-    if !present {
-        // Il ricalcolo può rimettere una deduzione delle regole: la si toglie di nuovo e si salva il profilo così.
-        conn.execute(
-            "DELETE FROM component_capability WHERE version_id = ?1 AND capability = ?2 AND direction = ?3 AND origin = 'inferred'",
-            params![version_id, key, direction],
-        )?;
-        if let Some(list) = profile[direction].as_array_mut() {
-            list.retain(|e| e["key"] != key);
-        }
-        conn.execute("UPDATE capability_profile SET profile_json = ?2 WHERE version_id = ?1", params![version_id, profile.to_string()])?;
-    }
-    Ok(profile)
+    refresh(conn, version_id)
 }
 
 /// Schema della risposta del modello per la deduzione delle capacità.
