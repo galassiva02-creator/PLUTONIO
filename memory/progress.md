@@ -59,4 +59,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Dopo l'esito della prova di Valerio: correggere ciò che segnala; poi leggere le pagine rimanenti della documentazione di Claude Code e scrivere il blueprint della Fase 2 (importazione e parser) da far approvare. Proporre anche l'unione dei rami `fase0-prototipo` e `fase1-fondamenta` in `main`.
+Fase 1 chiusa (D-16). Blueprint della Fase 2 scritto in `specs/phase-2-blueprint.md` e presentato a Valerio il 7 dicembre 2026: in attesa di approvazione. Dopo l'approvazione: tappa 2.0 (dipendenze, schemi, migrazione). Resta da proporre l'unione dei rami `fase0-prototipo` e `fase1-fondamenta` in `main`.

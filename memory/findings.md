@@ -100,3 +100,4 @@ Elencate in `docs/requirements-matrix.md` §5: doppia sezione 3.3, ID delle deci
 - https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/
 - https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/
 - Repository elencati al §2.6, ai commit indicati.
+- Formati di Claude Code e API di GitHub letti il 7 dicembre 2026 per la Fase 2: elenco, con ciò che resta da verificare, in `specs/phase-2-blueprint.md` §16.
