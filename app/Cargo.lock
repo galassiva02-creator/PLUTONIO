@@ -2660,7 +2660,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-adapter-claude"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "plutonio-model",
@@ -2671,7 +2671,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-audit"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "plutonio-import",
@@ -2684,7 +2684,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-builder"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "plutonio-adapter-claude",
@@ -2703,7 +2703,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-core"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "plutonio-audit",
@@ -2720,7 +2720,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-desktop"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "plutonio-builder",
  "plutonio-core",
@@ -2736,7 +2736,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-devbridge"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "plutonio-builder",
  "plutonio-core",
@@ -2749,7 +2749,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-fetch"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "aws-lc-rs",
  "plutonio-core",
@@ -2761,7 +2761,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-import"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "regex",
@@ -2775,7 +2775,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-installer"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "plutonio-adapter-claude",
@@ -2791,7 +2791,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-model"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2800,7 +2800,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-orchestrator"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jsonschema",
  "plutonio-builder",

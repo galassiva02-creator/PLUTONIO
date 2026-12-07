@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-installer"
-version = "0.5.0"
+version = "0.6.0"
 edition.workspace = true
 publish.workspace = true
 description = "Installatore sicuro di PLUTONIO (blueprint della Fase 5): piano, approvazione, copia di sicurezza, applicazione con i comandi ufficiali di Claude Code, controllo e ritorno indietro. Avvia i processi solo attraverso plutonio-model."
