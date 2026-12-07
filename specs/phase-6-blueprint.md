@@ -1,6 +1,6 @@
 # Blueprint della Fase 6 — Orchestratore: dal compito al risultato verificato
 
-**Stato:** proposto, in attesa di approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-25) · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§3.4 Ecosystem Orchestrator, §3.5 Control Center, §7.1–§7.4, §8.2, §18.1, §23, §28 scenari 13, 14, 17, 18, §29, §30 «Fase 6 — Orchestrator: capability routing, task graph, agent execution, verifica indipendente e audit»), `docs/requirements-matrix.md` (FR-022, FR-014, FR-015, NFR-04, NFR-05, NFR-08, NFR-10, NFR-13), `specs/acceptance-criteria.md` (T-13, T-14, T-17, T-18, T-26, T-27), `architecture/canonical-data-model.md` (Capability, ComponentCapability, segnaposto Workflow/Task/Run e stati di `Run`), `architecture/security-model.md` §3, §5, §8, `docs/phase-4-results.md`, `docs/phase-5-results.md`, documentazione ufficiale di Claude Code e prova dal vero del 7 dicembre 2026 (§13).
 
 Finché questo documento non è approvato non si scrive codice della Fase 6 (invariante 1).
