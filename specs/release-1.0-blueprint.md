@@ -1,6 +1,6 @@
 # Blueprint della rifinitura — Plutonio 1.0
 
-**Versione:** 0.1 · **Data:** 2026-12-07 · **Stato:** bozza, da approvare (D-31).
+**Versione:** 0.1 · **Data:** 2026-12-07 · **Stato:** approvato da Valerio il 2026-12-07 alle 23:43 UTC (D-31).
 **Ramo:** `claude/project-thread-a7h0u9`, partito da `claude/project-thread-jupagp` (76fe716, D-30).
 
 ## 1. Perché non è una "Fase 9"
