@@ -86,3 +86,20 @@ Ambiente: macchina cloud Linux, Rust 1.97.0, 7 dicembre 2026.
 | T-14 (parte verifica) | Token finto in uno script: mai in chiaro in base dati, registro e log | `verify.rs` | Superata |
 
 `cargo test`: **118 prove su 118**.
+
+## Tappa 3.5 — Schermata «Verifiche» e scheda del componente (2026-12-07)
+
+- Nuova sezione **Verifiche** (`app/ui/src/screens/Checks.tsx`): avvio della verifica su tutto il catalogo, solo sui non verificati o su una sorgente; avanzamento con annullamento; esiti per tipo con collegamento al catalogo già filtrato; copertura («38 di 38 componenti verificati», «da verificare», «da rifare»); doppioni e conflitti con spiegazione, conseguenza in Claude Code, prove e collegamento alla scheda di ciascun componente.
+- La **scheda del componente** apre con la sezione «Verifica» (`screens/Verification.tsx`): esito, motivi con regola, effetto e prove, condizioni, ridistribuzione, regole applicate e controlli **non** fatti (prova di esecuzione, confronto del significato, garanzia di sicurezza), componenti collegati, decisione. Approva, Approva con limiti e Rifiuta chiedono sempre conferma; i limiti sono obbligatori; un componente bloccato, non verificato o da rifare mostra il motivo e lascia solo «Rifiuta».
+- **Catalogo**: filtri «Verifica» (ogni esito, più «non ancora verificato» e «da rifare») e «Decisione»; colonna con l'esito.
+- Testi in italiano in `it.ts` (esiti, effetti, regole, condizioni, decisioni, nuove voci del registro).
+
+| Prova | Che cosa verifica | Dove | Esito |
+|---|---|---|---|
+| P3-14 | Verifica di tutto il catalogo dall'interfaccia (38 componenti: 30 di prova e 8 importati), nessun file sentinella creato; agent senza descrizione «bloccato» con motivo F-05 e prova, controlli non fatti mostrati, Approva e Approva con limiti disattivati, rifiuto con conferma; nessuna stella tra i motivi | `app/ui/e2e/run.mjs` | Superata |
+| P3-14 | Approvazione con conferma: «Annulla» non cambia lo stato; «Approva con limiti» non si conferma senza limiti; dopo la conferma lo stato nel catalogo è «Approvato con limiti» | `run.mjs` | Superata |
+| P3-14 | Filtri per decisione ed esito nel catalogo; schede «Conflitti» e «Doppioni»; registro con «Verifica conclusa» e due decisioni | `run.mjs` | Superata |
+
+Prova end-to-end completa (core vero tramite `plutonio-devbridge`, GitHub finto locale): **24 passaggi su 24**, nessun errore in console, nessuna richiesta fuori dal computer. Schermate in `app/ui/e2e/screenshots/17-…21-*.png`.
+
+Nota per la tappa 3.6: 21 dei 30 componenti di prova risultano «non verificabili» perché sono record caricati da file JSON senza i file originali; lo stesso conteggio sul corpus reale si misura nella prossima tappa.

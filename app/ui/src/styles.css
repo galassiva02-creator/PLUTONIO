@@ -168,3 +168,37 @@ progress { width: 100%; height: 10px; accent-color: var(--oxide); }
 @media (prefers-reduced-motion: no-preference) {
   .rail-link, button { transition: background-color 120ms; }
 }
+
+/* Fase 3: verifica. L'esito si legge dal testo; il colore lo ripete soltanto. */
+.verdict-mark { display: inline-block; white-space: nowrap; padding: 0 7px; font: 600 12.5px/1.7 var(--display); border: 1px solid var(--line); color: var(--slate); background: var(--sheet); }
+.verdict-mark.verdict-compatible { color: var(--oxide); border-color: #b9c47c; background: var(--oxide-soft); }
+.verdict-mark.verdict-compatible_with_conditions { color: #4a5710; border-color: #b9c47c; background: repeating-linear-gradient(135deg, var(--oxide-soft) 0 6px, #f3f5e6 6px 12px); }
+.verdict-mark.verdict-redundant, .verdict-mark.verdict-not_verifiable { color: var(--lead); border-color: #9aa8a8; background: #e3e8e7; }
+.verdict-mark.verdict-conflicting { color: var(--rust); border-color: #e3b9a6; background: var(--sheet); }
+.verdict-mark.verdict-blocked { color: #fff; border-color: var(--rust); background: var(--rust); }
+.verdict-mark.verdict-not_audited { border-style: dashed; }
+.verdict-stale { font-weight: 400; }
+.verification { margin: 4px 0 22px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.verification h4 { font: 600 14px var(--display); margin: 16px 0 4px; }
+.verdict-box { margin: 10px 0; padding: 10px 14px; border-left: 4px solid var(--line); background: #f5f7f6; }
+.verdict-box.verdict-compatible, .verdict-box.verdict-compatible_with_conditions { border-left-color: var(--oxide); }
+.verdict-box.verdict-conflicting, .verdict-box.verdict-blocked { border-left-color: var(--rust); background: var(--rust-soft); }
+.verdict-box p { margin: 6px 0 0; }
+.finding.effect-block, .finding.rel-conflicts_with { border-left-color: var(--rust); }
+.finding.effect-condition, .finding.effect-conflict, .finding.effect-not_verifiable { border-left-color: #c47a1c; }
+.finding.effect-info, .finding.rel-duplicates { border-left-color: #9aa8a8; }
+.field { display: grid; gap: 3px; font-size: 13px; color: var(--slate); margin: 10px 0; }
+.field input { width: 100%; }
+.section-title { margin: 28px 0 8px; font-size: 18px; }
+.outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 10px 0; background: var(--sheet); border: 1px solid var(--line); }
+.outcome-cell { padding: 12px 14px; border-right: 1px solid var(--line); border-top: 4px solid var(--line); display: grid; gap: 2px; align-content: start; }
+.outcome-cell dt { font-size: 13px; color: var(--slate); }
+.outcome-cell dd { margin: 0; font: 600 30px/1.1 var(--display); }
+.outcome-cell.verdict-compatible, .outcome-cell.verdict-compatible_with_conditions { border-top-color: var(--oxide); }
+.outcome-cell.verdict-conflicting { border-top-color: #c9a27a; }
+.outcome-cell.verdict-blocked { border-top-color: var(--rust); }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.tab { background: none; color: var(--slate); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 8px 14px; }
+.tab[aria-selected="true"] { color: var(--lead); border-bottom-color: var(--lead); font-weight: 600; }
+.grid .verdict-mark { white-space: normal; }
+.outcome-cell .link { justify-self: start; }

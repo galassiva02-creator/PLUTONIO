@@ -3,6 +3,7 @@ import { call } from "../api";
 import { label, size, t, when } from "../it";
 import type { Attributed, ComponentDetail, ComponentFile, FileText, Finding, FindingPage, Origin } from "../types";
 import type { Shell } from "../App";
+import { VerificationSection } from "./Verification";
 
 /** Segno dell'origine di un dato: è il modo in cui Plutonio distingue ciò che ha letto da ciò che ha dedotto. */
 function OriginMark({ origin, detail }: { origin?: Origin | null; detail?: Attributed }) {
@@ -36,8 +37,9 @@ function tri(v: boolean | string): string {
 
 const ROLES = ["agent_harness", "cross_cutting", "domain", "host_specific", "integration"];
 
-export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource }: {
+export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, onOpenComponent, onChanged }: {
   id: string; shell: Shell; onClose: () => void; onArchived: () => void; onOpenSource?: (id: string) => void;
+  onOpenComponent?: (id: string) => void; onChanged?: () => void;
 }) {
   const [detail, setDetail] = useState<ComponentDetail | null>(null);
   const { fail, say } = shell;
@@ -70,6 +72,9 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource }: 
         <button type="button" className="quiet" onClick={onClose}>Chiudi la scheda</button>
       </header>
       <p className="card-lead">{v.description.value || <Unknown />}</p>
+
+      <VerificationSection componentId={detail.id} versionId={detail.version_id} shell={shell} onOpenComponent={onOpenComponent}
+        onChanged={() => { setReload((n) => n + 1); onChanged?.(); }} />
 
       <table className="facts">
         <thead><tr><th>Dato</th><th>Valore</th><th>Da dove viene</th></tr></thead>

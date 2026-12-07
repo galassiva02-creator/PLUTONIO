@@ -4,13 +4,16 @@ import { label, t } from "../it";
 import type { Filters, LoadReport, SearchResult, SourceSummary } from "../types";
 import type { Shell } from "../App";
 import { ComponentCard } from "./ComponentCard";
+import { OutcomeMark } from "./Verification";
 
 const TYPES = ["skill", "agent", "command", "hook", "mcp_server", "plugin", "output_style", "lsp_server", "monitor", "workflow", "executable", "documentation", "rule_context"];
 const STATES = ["imported", "parsed", "reviewed", "approved", "restricted", "rejected"];
+const OUTCOMES = ["compatible", "compatible_with_conditions", "redundant", "conflicting", "not_verifiable", "blocked", "not_audited", "stale"];
+const DECISIONS = ["approved", "restricted", "rejected", "none"];
 const PAGE = 25;
 
-export function Catalog({ shell, source, onSource, onOpenSource }: {
-  shell: Shell; source: string; onSource: (id: string) => void; onOpenSource: (id: string) => void;
+export function Catalog({ shell, source, onSource, onOpenSource, outcome: initialOutcome = "" }: {
+  shell: Shell; source: string; onSource: (id: string) => void; onOpenSource: (id: string) => void; outcome?: string;
 }) {
   const [sources, setSources] = useState<SourceSummary[]>([]);
   const [text, setText] = useState("");
@@ -19,6 +22,8 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
   const [host, setHost] = useState("");
   const [license, setLicense] = useState("");
   const [risk, setRisk] = useState("");
+  const [outcome, setOutcome] = useState(initialOutcome);
+  const [decision, setDecision] = useState("");
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<SearchResult | null>(null);
   const [report, setReport] = useState<LoadReport | null>(null);
@@ -39,6 +44,8 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
     if (host.trim()) filters.host = [host.trim()];
     if (license.trim()) filters.license = [license.trim()];
     if (risk) filters.has_executable_surface = risk === "yes";
+    if (outcome) filters.audit_outcome = [outcome];
+    if (decision) filters.decision = [decision];
     let current = true;
     const timer = setTimeout(() => {
       call<SearchResult>("catalog_search", { text, filters, limit: PAGE, offset: page * PAGE })
@@ -49,7 +56,7 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
       current = false;
       clearTimeout(timer);
     };
-  }, [text, type, state, host, license, risk, source, page, reload, fail]);
+  }, [text, type, state, host, license, risk, outcome, decision, source, page, reload, fail]);
 
   const refresh = useCallback(() => setReload((n) => n + 1), []);
   const changed = <T,>(set: (v: T) => void) => (v: T) => {
@@ -84,7 +91,7 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
 
   const total = result?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
-  const filtered = Boolean(text || type || state || host || license || risk || source);
+  const filtered = Boolean(text || type || state || host || license || risk || outcome || decision || source);
 
   return (
     <section aria-labelledby="catalog-title" className="split">
@@ -125,6 +132,20 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
             <select value={state} onChange={(e) => changed(setState)(e.target.value)}>
               <option value="">Tutti</option>
               {STATES.map((v) => <option key={v} value={v}>{label(t.state, v)}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Verifica</span>
+            <select value={outcome} onChange={(e) => changed(setOutcome)(e.target.value)} data-testid="filter-outcome">
+              <option value="">Tutti gli esiti</option>
+              {OUTCOMES.map((v) => <option key={v} value={v}>{label(t.verdict, v)}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Decisione</span>
+            <select value={decision} onChange={(e) => changed(setDecision)(e.target.value)}>
+              <option value="">Tutte</option>
+              {DECISIONS.map((v) => <option key={v} value={v}>{label(t.decision, v)}</option>)}
             </select>
           </label>
           <label>
@@ -171,7 +192,7 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
         {result && total > 0 && (
           <table className="grid">
             <thead>
-              <tr><th>Nome</th><th>Tipo</th><th>Host</th><th>Licenza</th><th>Stato</th></tr>
+              <tr><th>Nome</th><th>Tipo</th><th>Host</th><th>Licenza</th><th>Verifica</th><th>Stato</th></tr>
             </thead>
             <tbody>
               {result.items.map((c) => (
@@ -186,6 +207,7 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
                   </td>
                   <td>{c.hosts.map((h) => (h === "unknown" ? t.unknown : h)).join(", ")}</td>
                   <td>{c.license === "unknown" ? <em>{t.unknown}</em> : c.license}</td>
+                  <td><OutcomeMark outcome={c.audit_outcome} stale={c.audit_stale} /></td>
                   <td>{label(t.state, c.state)}</td>
                 </tr>
               ))}
@@ -204,6 +226,7 @@ export function Catalog({ shell, source, onSource, onOpenSource }: {
 
       {openId && (
         <ComponentCard id={openId} shell={shell} onClose={() => setOpenId(null)} onOpenSource={onOpenSource}
+          onOpenComponent={setOpenId} onChanged={refresh}
           onArchived={() => { setOpenId(null); refresh(); }} />
       )}
     </section>

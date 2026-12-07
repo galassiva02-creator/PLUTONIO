@@ -8,8 +8,9 @@ import { DataSettings } from "./screens/DataSettings";
 import { Audit } from "./screens/Audit";
 import { ImportScreen } from "./screens/Import";
 import { Sources } from "./screens/Sources";
+import { Checks } from "./screens/Checks";
 
-export type Screen = "home" | "import" | "sources" | "catalog" | "projects" | "data" | "audit";
+export type Screen = "home" | "import" | "sources" | "catalog" | "checks" | "projects" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -18,12 +19,13 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "import", "sources", "catalog", "projects", "data", "audit"];
+const SCREENS: Screen[] = ["home", "import", "sources", "catalog", "checks", "projects", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [notice, setNotice] = useState<Notice>(null);
   const [catalogSource, setCatalogSource] = useState<string>("");
+  const [catalogOutcome, setCatalogOutcome] = useState<string>("");
   const [openSource, setOpenSource] = useState<string | null>(null);
 
   const say = useCallback((text: string) => setNotice({ kind: "ok", text }), []);
@@ -35,6 +37,10 @@ export function App() {
     setNotice(null);
     setScreen(s);
   }, []);
+  const navigate = useCallback((s: Screen) => {
+    if (s === "catalog") setCatalogOutcome("");
+    go(s);
+  }, [go]);
   const shell: Shell = { go, say, fail };
   const showSource = useCallback((id: string | null) => {
     setOpenSource(id);
@@ -42,6 +48,12 @@ export function App() {
   }, [go]);
   const showCatalog = useCallback((sourceId: string) => {
     setCatalogSource(sourceId);
+    setCatalogOutcome("");
+    go("catalog");
+  }, [go]);
+  const showOutcome = useCallback((outcome: string) => {
+    setCatalogSource("");
+    setCatalogOutcome(outcome);
     go("catalog");
   }, [go]);
 
@@ -56,7 +68,7 @@ export function App() {
         <ul>
           {SCREENS.map((s) => (
             <li key={s}>
-              <button type="button" className="rail-link" aria-current={screen === s ? "page" : undefined} onClick={() => go(s)}>
+              <button type="button" className="rail-link" aria-current={screen === s ? "page" : undefined} onClick={() => navigate(s)}>
                 {t.nav[s]}
               </button>
             </li>
@@ -74,7 +86,8 @@ export function App() {
         {screen === "home" && <Home shell={shell} />}
         {screen === "import" && <ImportScreen shell={shell} onOpenSource={showSource} onOpenCatalog={showCatalog} />}
         {screen === "sources" && <Sources shell={shell} openId={openSource} onOpen={setOpenSource} onOpenCatalog={showCatalog} />}
-        {screen === "catalog" && <Catalog shell={shell} source={catalogSource} onSource={setCatalogSource} onOpenSource={showSource} />}
+        {screen === "catalog" && <Catalog key={catalogOutcome} shell={shell} source={catalogSource} outcome={catalogOutcome} onSource={setCatalogSource} onOpenSource={showSource} />}
+        {screen === "checks" && <Checks shell={shell} onOpenCatalog={showOutcome} onOpenSource={showSource} />}
         {screen === "projects" && <Projects shell={shell} />}
         {screen === "data" && <DataSettings shell={shell} />}
         {screen === "audit" && <Audit shell={shell} />}

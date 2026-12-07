@@ -6,7 +6,8 @@ export type ErrorCode =
   | "approval_mismatch" | "schema_too_new" | "migration_failed" | "backup_failed" | "backup_unverified"
   | "storage_error" | "io_denied" | "internal"
   | "network_unavailable" | "rate_limited" | "source_not_found" | "archive_invalid" | "limit_exceeded"
-  | "source_unreadable" | "cancelled";
+  | "source_unreadable" | "cancelled"
+  | "decision_blocked" | "audit_missing" | "audit_stale";
 
 export interface AppError {
   code: ErrorCode;
@@ -43,6 +44,8 @@ export interface ComponentSummary {
   trust_level: string;
   has_executable_surface: boolean;
   archived: boolean;
+  audit_outcome: Outcome | null;
+  audit_stale: boolean;
 }
 
 export interface SearchResult {
@@ -60,6 +63,8 @@ export interface Filters {
   has_executable_surface?: boolean;
   include_archived?: boolean;
   source_repository_id?: string;
+  audit_outcome?: string[];
+  decision?: string[];
 }
 
 export interface Attributed {
@@ -346,4 +351,150 @@ export interface Finding {
 export interface FindingPage {
   total: number;
   items: Finding[];
+}
+
+// ------------------------------------------------------------------ Fase 3: verifica
+
+export type Outcome = "compatible" | "compatible_with_conditions" | "redundant" | "conflicting" | "not_verifiable" | "blocked";
+export type Effect = "info" | "condition" | "redundant" | "conflict" | "not_verifiable" | "block";
+export type Decision = "approved" | "restricted" | "rejected";
+
+export interface AuditScope {
+  kind: "all" | "source" | "component" | "unverified";
+  ref?: string;
+}
+
+export interface Evidence {
+  path: string;
+  line?: number | null;
+  excerpt?: string;
+}
+
+export interface AuditReason {
+  rule: string;
+  rule_version: number;
+  effect: Effect;
+  message: string;
+  evidence: Evidence[];
+  origin: "extracted" | "declared" | "inferred";
+  confidence?: number;
+  method?: string;
+  finding_id?: string;
+  related_version_id?: string;
+}
+
+export interface AuditCondition {
+  kind: string;
+  value: string;
+  rule: string;
+}
+
+export interface Redistribution {
+  status: "allowed" | "allowed_with_conditions" | "blocked";
+  reasons: string[];
+}
+
+export interface NotPerformed {
+  check: string;
+  reason: string;
+}
+
+export interface AuditResult {
+  id: string;
+  audit_run_id: string;
+  version_id: string;
+  component_id: string;
+  content_hash: string;
+  analyzer_version: string;
+  rules_version: string;
+  outcome: Outcome;
+  reasons: AuditReason[];
+  conditions: AuditCondition[];
+  checks_performed: string[];
+  checks_not_performed: NotPerformed[];
+  redistribution: Redistribution;
+  trust_level: string;
+  report_hash: string;
+  stale: boolean;
+  created_at: string;
+}
+
+export interface RelationEnd {
+  component_id?: string;
+  name?: string;
+  component_type?: string;
+}
+
+export interface Relation {
+  id: string;
+  type: "duplicates" | "conflicts_with" | "contains";
+  from_version_id: string;
+  to_version_id: string;
+  origin: string;
+  confidence?: number;
+  score?: number;
+  method?: string;
+  rule: string;
+  explanation?: string;
+  consequence?: string;
+  evidence: Evidence[];
+  created_at: string;
+  from: RelationEnd;
+  to: RelationEnd;
+}
+
+export interface RelationPage {
+  total: number;
+  items: Relation[];
+}
+
+export interface AuditRun {
+  id: string;
+  scope: AuditScope;
+  analyzer_version: string;
+  rules_version: string;
+  status: "running" | "completed" | "failed" | "cancelled";
+  phase: string;
+  done_units: number;
+  total_units: number;
+  started_at: string;
+  finished_at: string | null;
+  summary?: { by_outcome: Record<string, number>; duplicates: number; conflicts: number };
+  error?: AppError;
+  cancel_requested?: boolean;
+}
+
+export interface AuditSummary {
+  total: number;
+  by_outcome: Record<Outcome, number>;
+  not_audited: number;
+  stale: number;
+  duplicates: number;
+  conflicts: number;
+  rules_version: string;
+  analyzer_version: string;
+  last_run: AuditRun | null;
+}
+
+export interface AuditGet {
+  version_id: string;
+  result: AuditResult | null;
+  relations: Relation[];
+}
+
+export interface DecidePreview {
+  version_id: string;
+  name: string;
+  component_type: string;
+  plan_hash: string;
+  state: string;
+  trust_level: string;
+  outcome: Outcome | null;
+  stale: boolean;
+  conditions: AuditCondition[] | null;
+  redistribution: Redistribution | null;
+  checks_not_performed: NotPerformed[] | null;
+  allowed_decisions: Decision[];
+  blocked_reason: { code: string; message: string } | null;
+  note: string;
 }

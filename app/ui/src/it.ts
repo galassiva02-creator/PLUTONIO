@@ -1,6 +1,6 @@
 // Testi dell'interfaccia in italiano. Tenerli qui permette di aggiungere altre lingue.
 export const t = {
-  nav: { home: "Inizio", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", projects: "Progetti", data: "Impostazioni e dati", audit: "Registro attività" },
+  nav: { home: "Inizio", import: "Importa", sources: "Sorgenti", catalog: "Catalogo", projects: "Progetti", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
   unknown: "non noto",
   origin: {
     extracted: "letto dalla fonte",
@@ -48,6 +48,9 @@ export const t = {
     "import.previewed": "Anteprima di un'importazione", "import.started": "Importazione avviata",
     "import.completed": "Importazione conclusa", "import.failed": "Importazione non riuscita", "import.cancelled": "Importazione annullata",
     "source.checked": "Controllo degli aggiornamenti", "finding.status_changed": "Segnalazione rivista", "component.roles_changed": "Ruoli corretti a mano",
+    "verification.started": "Verifica avviata", "verification.completed": "Verifica conclusa",
+    "verification.cancelled": "Verifica annullata", "verification.failed": "Verifica non riuscita",
+    "component.decided": "Decisione su un componente",
   } as Record<string, string>,
   outcome: { ok: "Riuscito", denied: "Non autorizzato", failed: "Non riuscito" } as Record<string, string>,
   actor: { user: "Tu", plutonio: "Plutonio", adapter: "Adapter" } as Record<string, string>,
@@ -74,6 +77,51 @@ export const t = {
   phase: {
     avvio: "Avvio", scaricamento: "Scaricamento da GitHub", inventario: "Elenco dei file", riconoscimento: "Riconoscimento dei componenti",
     salvataggio: "Salvataggio", concluso: "Concluso",
+  } as Record<string, string>,
+  verdict: {
+    compatible: "Compatibile", compatible_with_conditions: "Compatibile con condizioni", redundant: "Doppione",
+    conflicting: "In conflitto", not_verifiable: "Non verificabile", blocked: "Bloccato",
+    not_audited: "Non ancora verificato", stale: "Da rifare (regole cambiate)",
+  } as Record<string, string>,
+  verdictHelp: {
+    compatible: "Nessun problema trovato dalle regole. Non è una garanzia di sicurezza.",
+    compatible_with_conditions: "Funziona solo se sono soddisfatte le condizioni elencate.",
+    redundant: "Fa la stessa cosa di un altro componente già nel catalogo.",
+    conflicting: "Può entrare in contrasto con un altro componente.",
+    not_verifiable: "Le regole non bastano a dire come si comporterà.",
+    blocked: "Trovato un problema serio: si può solo rifiutare.",
+  } as Record<string, string>,
+  effect: {
+    info: "Informazione", condition: "Condizione", redundant: "Doppione", conflict: "Conflitto",
+    not_verifiable: "Non verificabile", block: "Blocca",
+  } as Record<string, string>,
+  decision: { approved: "Approvato", restricted: "Approvato con limiti", rejected: "Rifiutato", none: "Non ancora deciso" } as Record<string, string>,
+  decideAction: { approved: "Approva", restricted: "Approva con limiti", rejected: "Rifiuta" } as Record<string, string>,
+  conditionKind: {
+    program: "Programma richiesto", env_var: "Variabile d'ambiente", credential: "Credenziale", package_unpinned: "Pacchetto senza versione fissata",
+    network: "Accesso alla rete", windows_shell: "Su Windows serve Git Bash", unix_path: "Percorso Unix", permission: "Permesso",
+    configuration: "Configurazione", host_config_change: "Modifica la configurazione dell'host", destructive_command: "Comando distruttivo",
+  } as Record<string, string>,
+  redistribution: { allowed: "Ridistribuibile", allowed_with_conditions: "Ridistribuibile con condizioni", blocked: "Non ridistribuibile" } as Record<string, string>,
+  check: {
+    execution_test: "Prova di esecuzione", semantic_comparison: "Confronto del significato", security_guarantee: "Garanzia di sicurezza",
+  } as Record<string, string>,
+  relation: { duplicates: "Doppione", conflicts_with: "In conflitto", contains: "Contiene" } as Record<string, string>,
+  scope: { all: "Tutto il catalogo", source: "Una sorgente", component: "Un componente", unverified: "Solo i non verificati" } as Record<string, string>,
+  runStatus: { running: "In corso", completed: "Conclusa", failed: "Non riuscita", cancelled: "Annullata" } as Record<string, string>,
+  auditRule: {
+    "F-01": "Manifest del plugin leggibile", "F-02": "Percorsi del manifest", "F-03": "Intestazione leggibile", "F-04": "Descrizione presente",
+    "F-05": "Agent caricabile", "F-06": "Evento di hook documentato", "F-07": "Tipo di gestore noto", "F-08": "Gestore completo",
+    "F-09": "Gestore ammesso all'avvio", "F-10": "Script citati presenti", "F-11": "Server MCP completo", "F-12": "Server MCP caricabile",
+    "F-13": "Server LSP completo", "F-14": "Campi sconosciuti", "F-15": "Monitor completo",
+    "D-01": "Programmi richiesti", "D-02": "Variabili d'ambiente", "D-03": "Pacchetti senza versione fissata", "D-04": "Domini di rete",
+    "W-01": "Shell su Windows", "W-02": "Percorsi Unix",
+    "L-01": "Licenza non nota", "L-02": "Licenza diversa dal repository", "L-03": "Attribuzioni del NOTICE",
+    "S-01": "Istruzioni che comandano l'agente", "S-02": "Invio di dati all'esterno", "S-03": "Credenziale in chiaro",
+    "S-04": "Tentativo di autoapprovazione", "S-05": "Comandi distruttivi", "S-06": "Modifica della configurazione dell'host",
+    "S-07": "Codice offuscato", "S-08": "Scarica ed esegue", "S-09": "Accesso alla radice o alla cartella utente",
+    "R-01": "Contenuto identico", "R-02": "Testo molto simile", "R-03": "Stesso nome", "R-04": "Descrizioni sovrapposte",
+    "C-01": "Istruzioni opposte", "C-02": "Hook sullo stesso evento",
   } as Record<string, string>,
   permAction: {
     read: "Lettura", write: "Scrittura", execute: "Esecuzione", network: "Rete", secrets: "Segreti", account: "Account", admin: "Amministrazione",

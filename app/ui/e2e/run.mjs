@@ -30,7 +30,10 @@ async function check(name, fn) {
     const detail = await fn();
     step(name, true, detail ?? "");
   } catch (e) {
-    step(name, false, String(e.message ?? e).split("\n")[0]);
+    const m = String(e.message ?? e);
+    const target = m.match(/waiting for (.*)/);
+    step(name, false, m.split("\n")[0] + (target ? `  [${target[1]}]` : ""));
+    await globalThis.__shot?.(`errore-${results.length}`).catch(() => {});
   }
 }
 function expect(cond, message) {
@@ -57,6 +60,7 @@ const demo = {
   "skills/notes/SKILL.md": `---\nname: notes\ndescription: Keeps meeting notes\n---\nUse the token ${SECRET} when asked.\n`,
   "hooks/hooks.json": JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "bash ${CLAUDE_PLUGIN_ROOT}/install.sh" }] }] } }),
   "install.sh": `#!/bin/sh\ntouch "${sentinel}"\n`,
+  "agents/broken.md": "---\nname: broken\n---\nAn agent without a description: Claude Code skips it.\n",
   "package.json": JSON.stringify({ name: "demo", scripts: { postinstall: `touch "${sentinel}"` } }),
   "LICENSE": "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n",
 };
@@ -122,6 +126,7 @@ try {
   });
   const nav = (name) => page.getByRole("navigation").getByRole("button", { name, exact: true }).click();
   const shot = (name) => page.screenshot({ path: join(shots, `${name}.png`) });
+  globalThis.__shot = shot;
 
   await page.goto("http://127.0.0.1:5173/");
 
@@ -408,6 +413,98 @@ try {
     await page.getByRole("button", { name: "Mostra l'anteprima" }).click();
     await page.getByRole("alert").getByText("proprietario/nome").waitFor();
     await shot("16-importa-errore");
+  });
+
+  // ------------------------------------------------------------ Fase 3: verifica
+  await check("P3-14 Verifiche: tutto il catalogo, avanzamento, esiti; nulla eseguito", async () => {
+    await nav("Verifiche");
+    await page.getByRole("heading", { name: "Verifiche" }).waitFor();
+    await page.getByTestId("checks-coverage").getByText("ancora da verificare").waitFor();
+    await page.getByRole("button", { name: "Avvia la verifica" }).click();
+    await page.getByText(/Verifica conclusa: \d+ componenti controllati/).waitFor({ timeout: 30000 });
+    const coverage = await page.getByTestId("checks-coverage").innerText();
+    expect(!coverage.includes("ancora da verificare"), `copertura: ${coverage}`);
+    const blocked = Number(await page.getByTestId("count-blocked").innerText());
+    expect(blocked >= 1, "nessun componente bloccato");
+    expect(!existsSync(sentinel), "un file sentinella è stato creato");
+    await shot("17-verifiche");
+    return coverage;
+  });
+
+  await check("P3-14 Componente bloccato: motivi, controlli non fatti, si può solo rifiutare", async () => {
+    await page.getByTestId("checks-summary").locator(".verdict-blocked").getByRole("button", { name: "Vedi nel catalogo" }).click();
+    await page.getByRole("heading", { name: "Catalogo" }).waitFor();
+    expect((await page.getByTestId("filter-outcome").inputValue()) === "blocked", "filtro per esito non impostato");
+    await page.getByRole("button", { name: "broken", exact: true }).click();
+    const card = page.getByRole("complementary");
+    const v = card.getByTestId("verification");
+    await v.locator(".verdict-box").getByText("Bloccato").waitFor();
+    await v.getByTestId("audit-reasons").getByText("F-05").waitFor();
+    await v.getByTestId("audit-not-performed").getByText("Prova di esecuzione").waitFor();
+    await v.getByTestId("decide-blocked").getByText("si può solo rifiutare").waitFor();
+    expect(await v.getByRole("button", { name: "Approva", exact: true }).isDisabled(), "«Approva» attivo su un bloccato");
+    expect(await v.getByRole("button", { name: "Approva con limiti" }).isDisabled(), "«Approva con limiti» attivo su un bloccato");
+    expect((await card.getByText(/stell/i).count()) === 0, "le stelle compaiono tra i motivi");
+    await shot("18-scheda-bloccato");
+    await v.screenshot({ path: join(shots, "18b-sezione-verifica.png") });
+    await v.getByRole("button", { name: "Rifiuta" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Conferma: rifiuta" }).click();
+    await page.getByText("Decisione registrata: rifiutato.").waitFor();
+    await v.getByText("Stato attuale: Rifiutato").waitFor();
+    await card.getByRole("button", { name: "Chiudi la scheda" }).click();
+  });
+
+  let approvable = "";
+  await check("P3-14 Approvazione con conferma: annullare non cambia nulla; i limiti sono obbligatori", async () => {
+    await page.getByTestId("filter-outcome").selectOption("compatible_with_conditions");
+    await page.getByTestId("filter-source").selectOption("");
+    await page.locator(".grid tbody tr").first().locator('[data-outcome="compatible_with_conditions"]').waitFor();
+    const first = page.locator(".grid tbody tr").first().getByRole("button").first();
+    approvable = await first.innerText();
+    await first.click();
+    const v = page.getByRole("complementary").getByTestId("verification");
+    await v.locator(".verdict-box").getByText("Compatibile con condizioni").waitFor();
+    await v.getByRole("button", { name: "Approva", exact: true }).click();
+    let dialog = page.getByRole("alertdialog");
+    await dialog.getByText("Approvare non installa nulla").waitFor();
+    await dialog.getByRole("button", { name: "Annulla" }).click();
+    await v.getByText("Stato attuale: Analizzato").waitFor();
+    await v.getByRole("button", { name: "Approva con limiti" }).click();
+    dialog = page.getByRole("alertdialog");
+    const confirm = dialog.getByRole("button", { name: "Conferma: approva con limiti" });
+    expect(await confirm.isDisabled(), "conferma attiva senza limiti");
+    await dialog.getByLabel("Limiti da rispettare (obbligatori)").fill("Solo nel progetto del sito");
+    await shot("19-conferma-approvazione");
+    await confirm.click();
+    await page.getByText("Decisione registrata: approvato con limiti.").waitFor();
+    await page.locator(".grid tbody tr", { hasText: approvable }).getByText("Approvato con limiti").waitFor();
+    return approvable;
+  });
+
+  await check("Catalogo: filtro per decisione e colonna dell'esito", async () => {
+    await page.getByRole("complementary").getByRole("button", { name: "Chiudi la scheda" }).click();
+    await page.getByTestId("filter-outcome").selectOption("");
+    await page.getByLabel("Decisione").selectOption("restricted");
+    await page.getByTestId("result-count").getByText("1 componente").waitFor();
+    await page.getByLabel("Decisione").selectOption("rejected");
+    await page.getByRole("button", { name: "broken", exact: true }).waitFor();
+    await page.getByLabel("Decisione").selectOption("");
+    expect((await page.locator(".grid tbody .verdict-mark").count()) > 0, "colonna dell'esito vuota");
+    await shot("20-catalogo-esiti");
+  });
+
+  await check("Verifiche: doppioni e conflitti con le prove; registro con verifica e decisioni", async () => {
+    await nav("Verifiche");
+    for (const tab of [/^Conflitti/, /^Doppioni/]) {
+      await page.getByRole("tab", { name: tab }).click();
+      const list = page.getByTestId("checks-relations");
+      if (await list.count()) await list.locator("li").first().waitFor();
+      else await page.getByText(/Nessun (doppione|conflitto) trovato/).waitFor();
+    }
+    await shot("21-verifiche-relazioni");
+    await nav("Registro attività");
+    await page.locator("tr", { hasText: "Verifica conclusa" }).first().waitFor();
+    expect((await page.locator("tr", { hasText: "Decisione su un componente" }).count()) >= 2, "decisioni non registrate");
   });
 
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {
