@@ -1,5 +1,5 @@
 //! Avvio di Claude Code (ADR-011). Unico punto di PLUTONIO che crea un processo.
-use crate::{parse_result, Control, ModelError, ModelProvider, ModelReply, ModelRequest, Outcome, RuntimeInfo, StepEnd, StepRun, StepRunner, StepSpec, STEP_TOOLS};
+use crate::{is_offline_retry, parse_result, Control, OFFLINE_MESSAGE, OFFLINE_RETRIES, ModelError, ModelProvider, ModelReply, ModelRequest, Outcome, RuntimeInfo, StepEnd, StepRun, StepRunner, StepSpec, STEP_TOOLS};
 use std::io::BufRead;
 use std::ffi::{OsStr, OsString};
 use std::io::{Read, Write};
@@ -63,6 +63,8 @@ struct RunOutput {
     stdout: String,
     stderr: String,
     timed_out: bool,
+    /// Chiuso perché Claude Code ha segnalato tentativi senza risposta dalla rete.
+    offline: bool,
     duration_ms: u64,
 }
 
@@ -84,7 +86,7 @@ impl ClaudeCodeProvider {
     /// finisce sulla riga di comando: la richiesta arriva dallo standard input.
     pub fn call_args(schema: &str, system_prompt_file: &Path, model: &str) -> Vec<OsString> {
         let mut a: Vec<OsString> = [
-            "-p", "--output-format", "json", "--json-schema", schema,
+            "-p", "--output-format", "stream-json", "--verbose", "--json-schema", schema,
             "--tools", "", "--disallowedTools", "mcp__*",
             "--permission-mode", "dontAsk", "--strict-mcp-config", "--disable-slash-commands",
             "--setting-sources", "", "--no-session-persistence", "--model", model,
@@ -135,11 +137,26 @@ impl ClaudeCodeProvider {
         let writer = std::thread::spawn(move || {
             let _ = input.write_all(&data);
         });
-        let mut out = child.stdout.take().expect("stdout piped");
+        // L'uscita arriva riga per riga: così si vede subito se Claude Code non raggiunge la rete.
+        let out = child.stdout.take().expect("stdout piped");
+        let offline_seen = Arc::new(AtomicU64::new(0));
+        let seen = offline_seen.clone();
         let reader = std::thread::spawn(move || {
-            let mut buf = Vec::new();
-            let _ = out.read_to_end(&mut buf);
-            buf
+            let mut r = std::io::BufReader::new(out);
+            let mut all = Vec::new();
+            loop {
+                let mut line = Vec::new();
+                match r.read_until(b'\n', &mut line) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) => {
+                        if is_offline_retry(&String::from_utf8_lossy(&line)) {
+                            seen.fetch_add(1, Ordering::SeqCst);
+                        }
+                        all.extend_from_slice(&line);
+                    }
+                }
+            }
+            all
         });
         let mut err = child.stderr.take().expect("stderr piped");
         let err_reader = std::thread::spawn(move || {
@@ -162,18 +179,23 @@ impl ClaudeCodeProvider {
                     let _ = child.wait();
                     break None;
                 }
+                Ok(None) if offline_seen.load(Ordering::SeqCst) >= OFFLINE_RETRIES as u64 => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Ok(RunOutput { code: None, stdout: String::new(), stderr: String::new(), timed_out: false, offline: true, duration_ms: start.elapsed().as_millis() as u64 });
+                }
                 Ok(None) => std::thread::sleep(Duration::from_millis(20)),
                 Err(e) => return Err(ModelError::new(Outcome::ProcessError, "Claude Code si è interrotto in modo imprevisto.", e.to_string())),
             }
         };
         if timed_out {
             // Un processo figlio di Claude Code può tenere aperti i canali: non si aspetta oltre.
-            return Ok(RunOutput { code, stdout: String::new(), stderr: String::new(), timed_out, duration_ms: start.elapsed().as_millis() as u64 });
+            return Ok(RunOutput { code, stdout: String::new(), stderr: String::new(), timed_out, offline: false, duration_ms: start.elapsed().as_millis() as u64 });
         }
         let _ = writer.join();
         let stdout = String::from_utf8_lossy(&reader.join().unwrap_or_default()).into_owned();
         let stderr = String::from_utf8_lossy(&err_reader.join().unwrap_or_default()).into_owned();
-        Ok(RunOutput { code, stdout, stderr, timed_out, duration_ms: start.elapsed().as_millis() as u64 })
+        Ok(RunOutput { code, stdout, stderr, timed_out, offline: false, duration_ms: start.elapsed().as_millis() as u64 })
     }
 }
 
@@ -227,6 +249,9 @@ impl ModelProvider for ClaudeCodeProvider {
             let schema = serde_json::to_string(&model_schema(&req.schema)).unwrap_or_default();
             let args = Self::call_args(&schema, &sys, &req.model);
             let out = self.run(&args, req.prompt.as_bytes(), &dir.join("cwd"), req.timeout)?;
+            if out.offline {
+                return Err(ModelError::new(Outcome::Offline, OFFLINE_MESSAGE, format!("{} ms", out.duration_ms)));
+            }
             if out.timed_out {
                 return Err(ModelError::new(Outcome::Timeout, "Claude ci sta mettendo troppo a rispondere. Riprova tra poco.", format!("{} ms", out.duration_ms)));
             }
@@ -533,6 +558,7 @@ impl StepRunner for ClaudeCodeProvider {
             }
         });
         let mut bytes: u64 = 0;
+        let mut offline: u32 = 0;
         let mut end = StepEnd::Exited;
         loop {
             if self.cancel.load(Ordering::Relaxed) {
@@ -555,6 +581,13 @@ impl StepRunner for ClaudeCodeProvider {
                     if !text.trim().is_empty() && on_line(text.trim_end()) == Control::Stop {
                         end = StepEnd::Stopped;
                         break;
+                    }
+                    if is_offline_retry(&text) {
+                        offline += 1;
+                        if offline >= OFFLINE_RETRIES {
+                            end = StepEnd::Offline;
+                            break;
+                        }
                     }
                 }
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}

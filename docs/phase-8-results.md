@@ -1,0 +1,32 @@
+# Risultati della Fase 8 — altri programmi, raccolte firmate, automazioni
+
+Blueprint: `specs/phase-8-blueprint.md` (approvato da Valerio il 7 dicembre 2026, D-29, prova vera con Gemini CLI).
+Ramo: `claude/project-thread-jupagp` (partito dal ramo della Fase 7, commit 2845a6d).
+
+## Tappa 8.0 — verifiche alla fonte e «manca la connessione» (7 dicembre 2026, in cloud)
+
+### Verifiche alla fonte (§13 del blueprint)
+
+Ispezione in **sola lettura** dei sorgenti, scaricati con `git fetch --depth 1` in `.tmp/` (esclusa da Git), senza installare né avviare nulla.
+
+| Che cosa | Risultato | Fonte |
+|---|---|---|
+| Gemini CLI, versione corrente | `@google/gemini-cli` **0.72.1**, licenza Apache-2.0, eseguibile `bundle/gemini.js` (si installa con `npm`) | `npm view`, 7 dicembre 2026 |
+| Gemini CLI, comandi delle skill da terminale | Oltre a `install`, `link`, `uninstall` (documentati), il sorgente della 0.72.1 ha anche **`gemini skills list [--all]`**, **`gemini skills enable <name>`** e **`gemini skills disable <name> [--scope user\|workspace]`**: la pagina ufficiale li cita solo come comandi interni alla sessione. `list` stampa testo (nome, `[Enabled]`/`[Disabled]`, descrizione, `Location:`), non JSON. `disable` scrive nelle impostazioni di Gemini (comando ufficiale). | https://github.com/google-gemini/gemini-cli tag `v0.72.1`, `packages/cli/src/commands/skills/*.ts` |
+| Gemini CLI, cartelle delle skill | Utente `~/.gemini/skills` più l'alias `~/.agents/skills`; progetto `.gemini/skills` più `.agents/skills` (confermato in `packages/core/src/skills/skillManager.ts`) | stesso tag |
+| Gemini CLI, da verificare alla P8-14 | `gemini skills list` carica la configurazione e le estensioni (`config.initialize()`): da controllare sul PC che non avvii server MCP né chieda l'accesso | — |
+| Codex, versione corrente | `@openai/codex` **0.174.0**, Apache-2.0 | `npm view`, 7 dicembre 2026 |
+| Codex, cartelle delle skill | `$CODEX_HOME/skills` (di solito `~/.codex/skills`) e `~/.agents/skills` | https://github.com/openai/codex tag `rust-v0.174.0`, `codex-rs/exec-server/src/discoverV2/capability_locations.rs` |
+| Codex, comandi | Nessun comando `codex skills`. Esistono invece, non ancora nella pagina ufficiale, `codex plugin add <plugin@marketplace> [--json]`, `codex plugin list [--json]`, `codex plugin remove [--json]` e `codex plugin marketplace add\|list\|upgrade\|remove`. Nel blueprint i plugin Codex restano **solo esportati**: la loro installazione si potrà proporre dopo, con una nuova scheda. | `codex-rs/cli/src/plugin_cmd.rs`, stesso tag |
+| `ed25519-dalek` | **3.0.0**, licenza **BSD-3-Clause** (verificata), Rust ≥ 1.85, solo Rust | `cargo info`, crates.io, 7 dicembre 2026 |
+| Protezione della chiave (DPAPI) | `windows-sys` (MIT OR Apache-2.0) è già nel `Cargo.lock` (0.61.2); la funzione `CryptProtectData` si abilita con la funzione `Win32_Security_Cryptography`: da compilare e provare sul PC alla P8-15 | `cargo info`, 7 dicembre 2026 |
+
+### «Manca la connessione» invece di 3 minuti di attesa (limite della P7-18)
+
+- La pagina ufficiale «headless» (https://code.claude.com/docs/en/headless, «Handle API retries», letta il 7 dicembre 2026) documenta l'evento `system/api_retry` nell'uscita `stream-json`, con `error_status` **nullo** quando il tentativo non ha avuto nessuna risposta HTTP e il campo `no_response` quando la risposta è solo lenta.
+- Le chiamate al modello (Builder, domande del Second Brain, pianificatore e controllore) passano da `--output-format json` a `--output-format stream-json --verbose`, lette riga per riga; il risultato finale è la riga `type: result`, letta come prima (sono accettate entrambe le forme).
+- Dopo **due** tentativi senza risposta HTTP la chiamata si chiude subito con l'esito nuovo `offline` e il messaggio «Manca la connessione a internet: Claude non è raggiungibile. Collegati e riprova.»; un sovraccarico (`error_status` 529) o intestazioni lente non contano come rete assente. Stessa regola per i passi dei compiti (nuova fine `offline`).
+- Schema `model-call`: aggiunto l'esito `offline`.
+- Prove nuove con un `claude` finto: `p8_12_offline_is_reported_at_once` (chiusa in circa 1 s invece di aspettare il tempo massimo), `p8_12_offline_step_ends_at_once`, `p8_12_stream_with_http_retry_still_answers`, `p8_12_slow_headers_are_not_offline`, `p8_12_offline_retry_recognition`.
+- **Da provare sul PC** (P8-16, a rete staccata): che Claude Code 2.1.3xx emetta davvero `api_retry` con `error_status` nullo senza rete. Se non lo facesse, resta il comportamento di prima (tempo massimo) e lo si scrive qui.
+- `cargo test` **268/268** in cloud.

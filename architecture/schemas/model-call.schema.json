@@ -68,7 +68,8 @@
         "api_key_auth",
         "process_error",
         "refused",
-        "limit_reached"
+        "limit_reached",
+        "offline"
       ]
     },
     "input_sha256": {

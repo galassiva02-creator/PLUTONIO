@@ -107,7 +107,7 @@ pub(crate) fn model_error(e: &ModelError) -> AppError {
         _ => ErrorCode::ModelFailed,
     };
     let mut err = AppError::new(code, e.message.clone()).with_details(json!({ "outcome": e.outcome, "detail": e.detail }));
-    err.retryable = matches!(e.outcome, Outcome::Timeout | Outcome::ProcessError | Outcome::Refused | Outcome::SchemaError);
+    err.retryable = matches!(e.outcome, Outcome::Timeout | Outcome::Offline | Outcome::ProcessError | Outcome::Refused | Outcome::SchemaError);
     err
 }
 

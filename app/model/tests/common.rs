@@ -21,6 +21,9 @@ case "$(cat "$D/mode")" in
   notlogged) printf '%s' '{"type":"result","subtype":"success","is_error":true,"result":"Not logged in · Please run /login"}';;
   garbage) echo "Error: something"; exit 3;;
   sleep) sleep 20;;
+  stream) printf '%s\n' '{"type":"system","subtype":"init","tools":[]}' '{"type":"system","subtype":"api_retry","attempt":1,"max_retries":10,"retry_delay_ms":500,"error_status":529,"error":"overloaded"}' '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":{"kind":"ready"},"total_cost_usd":0.0123}';;
+  slowheaders) printf '%s\n' '{"type":"system","subtype":"api_retry","attempt":1,"max_retries":10,"retry_delay_ms":500,"error_status":null,"no_response":{"waited_ms":60000,"retry_wait_ms":60000},"error":"unknown"}' '{"type":"system","subtype":"api_retry","attempt":2,"max_retries":10,"retry_delay_ms":500,"error_status":null,"no_response":{"waited_ms":60000,"retry_wait_ms":60000},"error":"unknown"}'; sleep 3; printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":{"kind":"ready"},"total_cost_usd":0.0123}';;
+  offline) printf '%s\n' '{"type":"system","subtype":"init","tools":[]}' '{"type":"system","subtype":"api_retry","attempt":1,"max_retries":10,"retry_delay_ms":600,"error_status":null,"error":"unknown"}'; sleep 1; printf '%s\n' '{"type":"system","subtype":"api_retry","attempt":2,"max_retries":10,"retry_delay_ms":1200,"error_status":null,"error":"unknown"}'; sleep 20;;
 esac
 "#;
 

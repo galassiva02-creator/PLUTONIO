@@ -400,6 +400,7 @@ impl Executor<'_> {
                     failure = Some(match end {
                         Some(StepEnd::TimedOut) => "tempo massimo superato".into(),
                         Some(StepEnd::OutputTooLarge) => "risposta troppo lunga".into(),
+                        Some(StepEnd::Offline) => plutonio_model::OFFLINE_MESSAGE.into(),
                         _ if result.is_null() => "Claude Code non ha dato un risultato".into(),
                         _ => format!("sessione non riuscita ({subtype})"),
                     });

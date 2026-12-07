@@ -47,6 +47,8 @@ pub enum Outcome {
     ProcessError,
     Refused,
     LimitReached,
+    /// Claude non è raggiungibile: nessuna risposta dalla rete (Fase 8, miglioria della P7-18).
+    Offline,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -99,11 +101,34 @@ pub trait ModelProvider {
     fn call(&self, request: &ModelRequest) -> Result<ModelReply, ModelError>;
 }
 
-/// Legge la risposta di `claude -p --output-format json` (pagina ufficiale «headless», letta il 7 dicembre 2026).
+/// Messaggio unico per l'assenza di rete, uguale in Builder, Second Brain e compiti.
+pub const OFFLINE_MESSAGE: &str = "Manca la connessione a internet: Claude non è raggiungibile. Collegati e riprova.";
+
+/// Quanti tentativi senza risposta dalla rete aspettare prima di dire «manca la connessione».
+/// Due, per non scambiare un singolo intoppo per un'assenza di rete.
+pub const OFFLINE_RETRIES: u32 = 2;
+
+/// Vero se la riga di `stream-json` è un evento `system/api_retry` di un tentativo che non ha avuto
+/// nessuna risposta HTTP (`error_status` nullo) e non è solo lento (`no_response` assente).
+/// Fonte: https://code.claude.com/docs/en/headless, «Handle API retries», letta il 7 dicembre 2026.
+pub fn is_offline_retry(line: &str) -> bool {
+    let Ok(v) = serde_json::from_str::<Value>(line.trim()) else { return false };
+    v["type"] == "system" && v["subtype"] == "api_retry" && v.get("error_status").is_some_and(Value::is_null) && v.get("no_response").is_none()
+}
+
+/// Legge la risposta di `claude -p --output-format json` o `stream-json` (pagina ufficiale «headless», letta il 7 dicembre 2026).
 pub fn parse_result(stdout: &str, duration_ms: u64) -> Result<ModelReply, ModelError> {
-    let v: Value = serde_json::from_str(stdout.trim()).map_err(|_| {
-        ModelError::new(Outcome::ProcessError, "Claude Code ha risposto in un formato che Plutonio non riconosce.", "stdout non JSON")
-    })?;
+    let whole = serde_json::from_str::<Value>(stdout.trim()).ok();
+    // Con `stream-json` ogni riga è un evento: si prende l'ultima di tipo «result».
+    let v: Value = match whole {
+        Some(v) => v,
+        None => stdout
+            .lines()
+            .rev()
+            .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
+            .find(|m| m["type"] == "result")
+            .ok_or_else(|| ModelError::new(Outcome::ProcessError, "Claude Code ha risposto in un formato che Plutonio non riconosce.", "stdout non JSON"))?,
+    };
     // Con alcune opzioni l'uscita è un elenco di messaggi: si prende l'ultimo di tipo «result».
     let v = match v {
         Value::Array(items) => items.into_iter().rev().find(|m| m["type"] == "result").unwrap_or(Value::Null),
@@ -169,6 +194,8 @@ pub enum StepEnd {
     Cancelled,
     TimedOut,
     OutputTooLarge,
+    /// Chiuso perché Claude Code segnala che la rete non risponde (Fase 8).
+    Offline,
 }
 
 #[derive(Debug, Clone, PartialEq)]

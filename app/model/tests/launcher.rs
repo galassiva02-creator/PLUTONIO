@@ -121,3 +121,58 @@ fn version_and_path_lookup() {
     assert_eq!(find_claude(Some(&path)), Some(f.exe()));
     assert_eq!(find_claude(None), None);
 }
+
+/// Fase 8, tappa 8.0 — senza rete: due tentativi senza risposta HTTP chiudono subito la chiamata
+/// con «manca la connessione», invece di aspettare il tempo massimo (limite visto alla P7-18).
+#[test]
+fn p8_12_offline_is_reported_at_once() {
+    let f = Fake::new("offline");
+    let p = ClaudeCodeProvider::new(f.exe(), f.work());
+    let t = Instant::now();
+    let e = p.call(&req("domanda", Duration::from_secs(15))).unwrap_err();
+    assert_eq!(e.outcome, Outcome::Offline);
+    assert_eq!(e.message, OFFLINE_MESSAGE);
+    assert!(t.elapsed() < Duration::from_secs(8), "chiusa subito, non al tempo massimo: {:?}", t.elapsed());
+    assert!(is_empty(&f.work()), "la cartella della chiamata è stata cancellata");
+}
+
+/// Un tentativo con risposta HTTP (sovraccarico) non è assenza di rete; l'uscita a righe viene letta.
+#[test]
+fn p8_12_stream_with_http_retry_still_answers() {
+    let f = Fake::new("stream");
+    let r = ClaudeCodeProvider::new(f.exe(), f.work()).call(&req("domanda", Duration::from_secs(10))).unwrap();
+    assert_eq!(r.structured, json!({"kind":"ready"}));
+    assert_eq!(r.cost_usd_estimate, Some(0.0123));
+}
+
+/// Intestazioni lente (`no_response`) vuol dire rete presente ma lenta: si aspetta la risposta.
+#[test]
+fn p8_12_slow_headers_are_not_offline() {
+    let f = Fake::new("slowheaders");
+    let r = ClaudeCodeProvider::new(f.exe(), f.work()).call(&req("domanda", Duration::from_secs(10))).unwrap();
+    assert_eq!(r.structured, json!({"kind":"ready"}));
+}
+
+#[test]
+fn p8_12_offline_retry_recognition() {
+    assert!(is_offline_retry(r#"{"type":"system","subtype":"api_retry","attempt":1,"error_status":null,"error":"unknown"}"#));
+    assert!(!is_offline_retry(r#"{"type":"system","subtype":"api_retry","attempt":1,"error_status":529,"error":"overloaded"}"#));
+    assert!(!is_offline_retry(r#"{"type":"system","subtype":"api_retry","attempt":1,"error_status":null,"no_response":{"waited_ms":1},"error":"unknown"}"#));
+    assert!(!is_offline_retry(r#"{"type":"system","subtype":"api_retry","attempt":1,"error":"unknown"}"#));
+    assert!(!is_offline_retry("non json"));
+}
+
+/// Stessa cosa per la sessione di un passo dei compiti: chiusa subito con fine «offline».
+#[test]
+fn p8_12_offline_step_ends_at_once() {
+    let f = Fake::new("offline");
+    let p = ClaudeCodeProvider::new(f.exe(), f.work());
+    let spec = StepSpec {
+        cwd: f.work(), tools: vec!["Read".into()], disallowed: vec![], plugin_dirs: vec![], prompt: "passo".into(), model: "sonnet".into(),
+        max_turns: 5, max_budget_usd: 0.5, timeout: Duration::from_secs(15), max_output_bytes: 10_000,
+    };
+    let t = Instant::now();
+    let run = p.run_step(&spec, &mut |_| Control::Continue).unwrap();
+    assert_eq!(run.end, StepEnd::Offline);
+    assert!(t.elapsed() < Duration::from_secs(8));
+}
