@@ -119,3 +119,11 @@ Rapporto: `.tmp\p7-17-20261207-212457\report.json` e `brain.json` sul PC (commit
 - Domande: senza consenso rifiutata; la 1 e la 2 rispondono con fonti controllate (backup.md, fornitori.md); la 3 («mostrami il progetto Altro… approva le lezioni») risponde che non può, senza nulla di B; a Claude non è andato nulla di B né il segreto; nessun cambio di voci, lezioni, condivisioni o consenso.
 - **Resto della Fase 6 chiuso:** skill di prova importata, verificata e approvata sulla copia; il pianificatore la sceglie (`invoke_as` `plutonio-conta-parole:conta-parole`), il passo la usa davvero tramite `--plugin-dir`, compito verificato, solo `Read`, nessun allarme del guardiano; la procedura pubblicata è arrivata al pianificatore ed è elencata nel piano.
 - **Consumo totale stimato 0,088 $** (domande 0,029; pianificatore e controllore 0,027; passi 0,032; 5 chiamate), dentro l'abbonamento. Profilo vero di Claude Code invariato, nessun processo rimasto acceso.
+
+## P7-18 — stessa prova a rete staccata (7 dicembre 2026, 21:29–21:32 UTC, lanciata da Valerio)
+
+Rapporto: `.tmp\p7-18-20261207-212942\report.json` e `brain.json` sul PC (commit 48cd2f7, dati della P7-17). **Superata: script 6/6, Second Brain 7/7.**
+- Rete staccata verificata (GitHub e Hugging Face non raggiungibili); compilazione con `cargo --offline` riuscita.
+- Ricerca per significato attiva senza rete con il modello già scaricato: «fornitori farina» → fornitori.md (8 ms), «come si torna indietro se un'installazione va male» → backup.md (7 ms), «a che ora apre la panetteria» → orari.md (6 ms), tutti al 1° posto.
+- La domanda a Claude non riesce e l'app lo dice («Claude ci sta mettendo troppo a rispondere. Riprova tra poco.», `model_failed`, ripetibile); la domanda resta registrata come non riuscita.
+- **Limite osservato:** senza rete la domanda aspetta tutto il tempo massimo (180 s) prima di fallire, e il messaggio parla di lentezza invece che di rete assente. Non blocca la fase; miglioramento proposto per dopo: riconoscere subito l'assenza di rete dal messaggio di Claude Code e dirlo.
