@@ -86,6 +86,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `docs/phase-7-results.md` | Prove eseguite della Fase 7, tappa per tappa, e riepilogo |
 | `docs/phase-8-results.md` | Prove eseguite della Fase 8, tappa per tappa |
 | `specs/phase-8-blueprint.md` | Blueprint della Fase 8, altri programmi, raccolte firmate, automazioni (approvato, D-29) |
+| `specs/release-1.0-blueprint.md` | Bozza della rifinitura verso la 1.0, dopo la Fase 8 (in attesa, D-31) |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
 | `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
 | `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |
