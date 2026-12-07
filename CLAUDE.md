@@ -6,7 +6,7 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 4 — Conversational Builder, Plugin Factory e adapter Claude Code: conclusa** (D-22, 7 dicembre 2026; prove in `docs/phase-4-results.md`, Plutonio 0.4.0 sul PC). Fasi 1, 2 e 3 concluse (D-16, D-18, D-20). **Fase 5 — Installazione sicura in Claude Code: in corso.** Blueprint `specs/phase-5-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-23): il codice della Fase 5 resta nel perimetro del blueprint (solo comandi ufficiali `claude plugin`, solo componenti approvati senza codice eseguibile, ambiti `user` e `local`, prove sul PC solo con un sì scritto).
+**Fase 5 — Installazione sicura in Claude Code: conclusa** (D-24, 7 dicembre 2026; prove in `docs/phase-5-results.md`, Plutonio 0.5.0 sul PC). Fasi 1, 2, 3 e 4 concluse (D-16, D-18, D-20, D-22). Prossima: blueprint della Fase 6 (orchestratore, master §30), da approvare prima di qualunque codice. Restano in vigore i limiti della Fase 5: Plutonio cambia Claude Code solo con i comandi ufficiali `claude plugin`, solo per componenti approvati senza codice eseguibile, ambiti `user` e `local`.
 D-08 decisa: il modello è il Claude Code già installato, con l'abbonamento di Valerio. Blueprint approvato (`specs/phase-4-blueprint.md`, D-21): Plutonio può avviare solo il comando `claude`, con le regole del §2 del blueprint (ADR-011). Restano in vigore i limiti delle fasi precedenti: rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno oltre a `claude`; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa; nessun modello di intelligenza artificiale oltre al Claude Code di Valerio, solo nel Builder.
 
 ## Ruoli
@@ -79,7 +79,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `architecture/generation-rules.md` | Regole di generazione dei plugin (Fase 4), con fonti |
 | `docs/phase-4-results.md` | Prove eseguite della Fase 4, tappa per tappa |
 | `specs/phase-5-blueprint.md` | Blueprint della Fase 5, installazione sicura (approvato, D-23) |
-| `docs/phase-5-results.md` | Prove eseguite della Fase 5, tappa per tappa |
+| `docs/phase-5-results.md` | Prove eseguite della Fase 5, tappa per tappa, e riepilogo |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
 | `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
 | `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |

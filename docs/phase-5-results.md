@@ -264,3 +264,9 @@ Limite: Plutonio 0.5.0 installato sul PC è stato costruito al commit 1676b97, *
 Numeri finali: `cargo test` 192/192 in cloud, 180/180 su Windows; prova nel browser 36/36; schemi 151/151.
 
 Limiti dichiarati: «Aggiorna» non compare nelle schermate perché il Builder dà sempre la versione 0.1.0 (l'aggiornamento è provato nel motore e sul PC in P5-15); un componente importato impacchettato ha sempre 0.1.0; un plugin importato che non passa `validate --strict` non si installa; il controllo di salute è strutturale e non prova che Claude usi il plugin in una conversazione; il plugin di prova di P5-16 non è stato creato col Builder; l'installatore è un crate proprio (`app/installer`) e non un modulo del core. Sul PC restano `.tmp\p5-15` e `.tmp\p5-16` con dati di prova e una copia delle impostazioni di Claude Code.
+
+### Reinstallazione con la correzione e chiusura (7 dicembre 2026, 18:35 UTC)
+
+Valerio ha scelto «Reinstalla, poi chiudi». `build_windows.ps1` al commit 6c05a80: prove del motore, interfaccia, app desktop e 5 avvii di prova tutti riusciti (installer `Plutonio_0.5.0_x64-setup.exe`, 6,47 MB, sha256 `0bcd227f…1206`); poi installazione silenziosa sopra (`/S`), lanciata da Valerio. L'installazione silenziosa non stampa nulla: che sia finita bene non è stato controllato da uno script (la stessa procedura in P5-17 aveva dato codice 0 e dati conservati).
+
+**D-24: Fase 5 chiusa da Valerio il 7 dicembre 2026.**
