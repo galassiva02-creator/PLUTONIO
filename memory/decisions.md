@@ -3,7 +3,7 @@
 **Aggiornato:** 7 dicembre 2026 · Fonte unica delle decisioni di progetto.
 
 Stati: **Accettata** (approvata da Valerio) · **Proposta** (raccomandazione tecnica in attesa di approvazione) · **In attesa di risposta** (serve una scelta di prodotto) · **Rinviata**.
-Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16 e D-17. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
+Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17 e D-18. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
 
 ## Registro unico
 
@@ -28,6 +28,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 | D-15 | Approvazione del blueprint di Fase 1 | `specs/phase-1-blueprint.md` approvato; autorizzato il codice dell'app entro il perimetro della Fase 1 (niente rete, niente processi esterni, niente import, niente installazioni di componenti) | **Accettata** da Valerio il 7 dicembre 2026 | No | §27.2 punto 2 |
 | D-16 | Chiusura della Fase 1 | App installata sul PC e messa a disposizione di Valerio per la prova; alla richiesta «provalo e dimmi se va bene», con l'impegno di preparare poi il blueprint della Fase 2, Valerio ha risposto «ok». Letto come: Fase 1 accettata, si procede al blueprint della Fase 2 (**interpretazione di Claude**; non ha indicato modifiche) | **Accettata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 1 §15 |
 | D-17 | Approvazione del blueprint della Fase 2 | `specs/phase-2-blueprint.md` approvato con la scheda «Approvo, inizia la Fase 2». Comprende l'accesso di rete in sola lettura verso GitHub, senza account né credenziali (§3 del blueprint), e nient'altro | **Approvata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 2 §15 |
+| D-18 | Chiusura della Fase 2 | Plutonio 0.2.0 installato sul PC; alla richiesta «prova a importare un repository; se va bene scrivimi ok e chiudo la Fase 2» Valerio ha risposto «ok». Non è noto quale repository abbia provato. Restano dichiarati: P2-04 non provata su Windows, finestra «Apri» non provata da Claude | **Accettata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 2 §18 |
 
 **Nota D-06 (verificata il 7 dicembre 2026):** il centro assistenza di Hostinger documenta un "Hostinger API MCP Server" (pacchetto npm `@hostinger/mcp`, repository `hostinger/api-mcp-server`, server remoto `https://mcp.hostinger.com`), con autenticazione tramite token API o OAuth. Fonte: https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/ . Non è stato installato né provato. Richiede credenziali: nessuna integrazione senza richiesta e consenso espliciti.
 

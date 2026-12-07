@@ -125,11 +125,10 @@ Limiti dichiarati:
 |---|---|
 | 1. Prove del §13 eseguite, con esito e limiti | Fatte: T-01, T-02, T-03, T-06, T-13, T-20 e P2-01..P2-17. Limiti: P2-04 solo su Linux; la finestra «Apri» non è provata |
 | 2. Corpus di 11 repository confrontato col prototipo | Fatto, differenze spiegate (tappa 2.6) |
-| 3. Plutonio aggiornato sul PC; Valerio importa un repository a sua scelta | Aggiornamento fatto. **Manca la prova di Valerio** nell'app |
+| 3. Plutonio aggiornato sul PC; Valerio importa un repository a sua scelta | Fatto: aggiornamento; Valerio ha provato l'app e risposto «ok» |
 | 4. Matrice, decisioni, dipendenze, `CLAUDE.md` aggiornati | Fatto |
-| 5. Valerio conferma la chiusura | In attesa |
+| 5. Valerio conferma la chiusura | Fatto, 7 dicembre 2026 (D-18) |
 
 ## Da fare
 
-- Prova di Valerio nell'app installata e conferma della chiusura della Fase 2.
 - Da proporre per la Fase 3: più plugin nella stessa cartella di un marketplace; affinamento delle regole delle segnalazioni sul corpus.
