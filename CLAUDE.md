@@ -6,8 +6,8 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 1 conclusa il 7 dicembre 2026** (blueprint `specs/phase-1-blueprint.md`, prove in `docs/phase-1-results.md`, chiusura D-16). **In corso: blueprint della Fase 2 — Importazione e parser**, da far approvare a Valerio.
-Codice autorizzato: manutenzione dell'app in `app/` entro il perimetro della Fase 1 (niente rete, niente processi esterni, niente importazione di repository, niente installazione di componenti). Il codice della Fase 2 richiede l'approvazione del suo blueprint.
+**Fase 2 — Importazione e parser, in corso** (blueprint `specs/phase-2-blueprint.md`, approvato il 7 dicembre 2026, D-17; prove in `docs/phase-2-results.md`). Fase 1 conclusa (D-16).
+Codice autorizzato: quello descritto nel blueprint della Fase 2. Rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa.
 
 ## Ruoli
 - **Valerio** è il product owner. Non è uno sviluppatore: domande semplici, una per volta, solo per scelte funzionali, costi, accessi e rischi.
@@ -67,7 +67,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `specs/mvp-scope.md` | Dentro e fuori dall'MVP |
 | `specs/acceptance-criteria.md` | 27 casi di test |
 | `specs/phase-1-blueprint.md` | Blueprint della Fase 1 (approvato) |
-| `specs/phase-2-blueprint.md` | Blueprint della Fase 2 (proposto, da approvare) |
+| `specs/phase-2-blueprint.md` | Blueprint della Fase 2 (approvato, D-17) |
 | `docs/phase-1-results.md` | Prove eseguite della Fase 1, tappa per tappa |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
 | `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |

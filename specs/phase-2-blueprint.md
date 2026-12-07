@@ -1,6 +1,6 @@
 # Blueprint della Fase 2 — Importazione e parser
 
-**Stato:** proposto, in attesa dell'approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-17) · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§6.2, §8, §12, Fase 2), `docs/requirements-matrix.md`, `specs/acceptance-criteria.md`, `docs/prototype-results.md` §2, documentazione ufficiale di Claude Code e di GitHub letta il 7 dicembre 2026 (elenco al §16).
 
 Finché questo documento non è approvato non si scrive codice della Fase 2 (invariante 1).
