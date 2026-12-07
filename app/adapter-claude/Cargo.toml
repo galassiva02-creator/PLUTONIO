@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-adapter-claude"
-version = "0.7.0"
+version = "0.8.0"
 edition.workspace = true
 publish.workspace = true
 description = "Adapter Claude Code di PLUTONIO (blueprint della Fase 4, §6): verifica ufficiale e prova d'installazione dei pacchetti generati in un profilo separato (Fase 4); rilevamento, inventario, piano, anteprima e controllo di salute sul profilo vero (Fase 5). Avvia i processi solo attraverso plutonio-model."
