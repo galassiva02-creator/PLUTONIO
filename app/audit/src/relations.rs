@@ -80,6 +80,7 @@ pub struct Found {
 }
 
 impl Found {
+    #[allow(clippy::too_many_arguments)]
     fn reason(&mut self, version: &str, rule: &'static str, effect: Effect, message: String, evidence: Vec<Evidence>, related: Option<&str>, inferred: Option<(f64, String)>) {
         let (origin, confidence, method) = match inferred {
             Some((c, m)) => ("inferred", Some(c), Some(m)),
@@ -436,7 +437,8 @@ pub fn find(items: &[Item], cfg: &Config) -> Found {
     }
 
     // C-01: istruzioni opposte sulla stessa azione.
-    let mut by_action: BTreeMap<String, (Vec<(usize, String)>, Vec<(usize, String)>)> = BTreeMap::new();
+    type Sides = (Vec<(usize, String)>, Vec<(usize, String)>);
+    let mut by_action: BTreeMap<String, Sides> = BTreeMap::new();
     for (i, it) in items.iter().enumerate() {
         if !TEXT_TYPES.contains(&it.component_type.as_str()) {
             continue;

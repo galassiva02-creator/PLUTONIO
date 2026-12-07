@@ -271,3 +271,43 @@ fn identifiers_are_stable_across_imports() {
     assert_eq!(sa["id"], sc["id"]);
     assert_ne!(sa["version"]["content_hash"], sc["version"]["content_hash"]);
 }
+
+/// P3-10 — Più plugin nella stessa cartella di un marketplace (`strict: false`, come `anthropics/skills`):
+/// una voce, un plugin; l'appartenenza delle skill come relazioni `contains`.
+#[test]
+fn p3_10_several_plugins_in_one_directory() {
+    let market = serde_json::json!({
+        "name": "skills-market",
+        "plugins": [
+            {"name": "document-skills", "source": "./", "strict": false, "description": "Documents", "skills": ["./skills/xlsx", "./skills/pdf"]},
+            {"name": "example-skills", "source": "./", "strict": false, "description": "Examples", "skills": ["./skills/art", "./skills/pdf"]},
+            {"name": "solo", "source": "./", "strict": false, "skills": ["./skills/missing"]}
+        ]
+    })
+    .to_string();
+    let f = import(&[
+        (".claude-plugin/marketplace.json", &market),
+        ("skills/xlsx/SKILL.md", "---\nname: xlsx\ndescription: Spreadsheets\n---\nBody\n"),
+        ("skills/pdf/SKILL.md", "---\nname: pdf\ndescription: PDF files\n---\nBody\n"),
+        ("skills/art/SKILL.md", "---\nname: art\ndescription: Art\n---\nBody\n"),
+    ]);
+    let plugins = f.of_type("plugin");
+    assert_eq!(plugins.len(), 3, "{:?}", f.names());
+    let id = |name: &str| f.named("plugin", name)["id"].as_str().unwrap().to_string();
+    let skill = |name: &str| f.named("skill", name)["id"].as_str().unwrap().to_string();
+    let hashes: std::collections::BTreeSet<&str> = plugins.iter().map(|p| p["version"]["content_hash"].as_str().unwrap()).collect();
+    assert_eq!(hashes.len(), 3, "contenuti distinti, non doppioni");
+    let has = |p: &str, s: &str| f.parsed.contains.contains(&(id(p), skill(s)));
+    assert!(has("document-skills", "xlsx") && has("document-skills", "pdf"));
+    assert!(has("example-skills", "art") && has("example-skills", "pdf"));
+    assert!(!has("document-skills", "art"));
+    assert_eq!(f.parsed.contains.len(), 4);
+    // Gli identificatori restano stabili a una nuova importazione.
+    let again = import(&[
+        (".claude-plugin/marketplace.json", &market),
+        ("skills/xlsx/SKILL.md", "---\nname: xlsx\ndescription: Spreadsheets\n---\nBody\n"),
+        ("skills/pdf/SKILL.md", "---\nname: pdf\ndescription: PDF files\n---\nBody\n"),
+        ("skills/art/SKILL.md", "---\nname: art\ndescription: Art\n---\nBody\n"),
+    ]);
+    assert_eq!(again.parsed.contains, f.parsed.contains);
+}

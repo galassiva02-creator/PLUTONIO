@@ -25,15 +25,11 @@ fn every_command_in_the_contract_is_implemented() {
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
     assert_eq!(commands.len(), 39);
     let source = include_str!("../src/ipc.rs");
-    // Comandi della Fase 3 già nel contratto (tappa 3.0) e scritti nelle tappe 3.1-3.5.
-    // L'elenco deve svuotarsi prima della chiusura della fase.
-    const PHASE3_PENDING: &[&str] = &["audit_start", "audit_status", "audit_cancel", "audit_get",
-        "audit_summary", "relation_list", "component_decide_preview", "component_decide"];
-    for c in commands.iter().filter(|c| !PHASE3_PENDING.contains(&c.as_str())) {
+    for c in &commands {
         assert!(source.contains(&format!("\"{c}\" =>")), "comando senza implementazione: {c}");
     }
     let implemented = source.matches("\" =>").count();
-    assert_eq!(implemented, commands.len() - PHASE3_PENDING.len(), "comandi implementati ma non nel contratto");
+    assert_eq!(implemented, commands.len(), "comandi implementati ma non nel contratto");
 }
 
 #[test]

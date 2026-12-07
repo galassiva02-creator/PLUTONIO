@@ -68,6 +68,8 @@ pub struct Parsed {
     pub findings: Vec<Finding>,
     pub licenses: Vec<LicenseEvidence>,
     pub marketplace: Vec<MarketEntry>,
+    /// Appartenenza dichiarata (plugin, componente): una skill può stare in più plugin.
+    pub contains: Vec<(String, String)>,
 }
 
 pub fn stable_id(parts: &[&str]) -> String {
@@ -123,6 +125,9 @@ struct Ctx<'a> {
     /// Cartella del plugin → nome.
     plugins: BTreeMap<String, String>,
     used_ids: BTreeSet<String>,
+    /// Cartella → voci di marketplace che la indicano (più plugin nella stessa cartella).
+    shared: BTreeMap<String, Vec<(String, Value)>>,
+    contains: Vec<(String, String)>,
 }
 
 pub fn parse(inv: &Inventory, store: &BlobStore, meta: &SourceMeta) -> Parsed {
@@ -137,11 +142,14 @@ pub fn parse(inv: &Inventory, store: &BlobStore, meta: &SourceMeta) -> Parsed {
         license_files: BTreeMap::new(),
         plugins: BTreeMap::new(),
         used_ids: BTreeSet::new(),
+        shared: BTreeMap::new(),
+        contains: Vec::new(),
     };
     cx.collect_licenses();
     let from_market = cx.read_marketplaces();
     cx.find_plugins(from_market);
     cx.walk_files();
+    cx.split_shared_plugins();
     cx.scan_texts();
     cx.finish()
 }
@@ -337,6 +345,7 @@ impl<'a> Ctx<'a> {
                                 let dir = join(&root, &sub);
                                 let dir = dir.trim_end_matches('/').to_string();
                                 if self.has_dir(&dir) {
+                                    self.shared.entry(dir.clone()).or_default().push((name.to_string(), entry.clone()));
                                     plugin_dirs.entry(dir).or_insert_with(|| (name.to_string(), entry.clone()));
                                     ("relative", true)
                                 } else {
@@ -501,6 +510,55 @@ impl<'a> Ctx<'a> {
                     c.files.push((mpath.clone(), "definition"));
                     c.description = description.map(|d| (d, "declared"));
                     c.body = content.to_string();
+                }
+            }
+        }
+    }
+
+    /// Più voci di marketplace sulla stessa cartella, ciascuna con il suo elenco di skill
+    /// (`anthropics/skills`): ogni voce diventa un plugin distinto, e l'appartenenza delle
+    /// skill si registra come relazione `contains` (blueprint della Fase 3, §10).
+    fn split_shared_plugins(&mut self) {
+        let shared: Vec<(String, Vec<(String, Value)>)> = std::mem::take(&mut self.shared).into_iter().filter(|(_, e)| e.len() > 1).collect();
+        for (dir, entries) in shared {
+            let tree = self.inv.tree_hash(&dir);
+            let base_id = stable_id(&[&self.meta.identity, "plugin", &dir, ""]);
+            let Some(base) = self.comps.iter().position(|c| c.id == base_id) else { continue };
+            let base_path = self.comps[base].path.clone();
+            for (k, (name, entry)) in entries.iter().enumerate() {
+                let hash = crate::sha256_tagged(format!("{tree}\0{}", serde_json::to_string(entry).unwrap_or_default()).as_bytes());
+                let listed: Vec<String> = entry["skills"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .filter_map(|r| if r == "." || r == "./" { Some(String::new()) } else { r.strip_prefix("./").and_then(safe_relative) })
+                    .map(|r| join(&dir, &r).trim_end_matches('/').to_string())
+                    .collect();
+                let members: Vec<(String, Vec<(String, &'static str)>)> = self
+                    .comps
+                    .iter()
+                    .filter(|c| c.ctype == "skill" && listed.iter().any(|l| c.dir == *l))
+                    .map(|c| (c.id.clone(), c.files.clone()))
+                    .collect();
+                let id = if k == 0 {
+                    base_id.clone()
+                } else {
+                    let description = entry["description"].as_str().map(|d| (d.to_string(), "declared"));
+                    let declared_license = self.comps[base].declared_license.clone();
+                    let c = self.add("plugin", "voce di marketplace che condivide la cartella con altre voci (strict: false)", name, &base_path, &dir, hash.clone());
+                    c.description = description;
+                    c.declared_license = declared_license;
+                    c.extras.insert("marketplace_entry".into(), json!(name));
+                    c.id.clone()
+                };
+                let c = self.comps.iter_mut().find(|c| c.id == id).expect("plugin presente");
+                c.content_hash = hash;
+                c.extras.insert("shared_directory".into(), json!(true));
+                c.extras.insert("listed_skills".into(), json!(listed));
+                c.files = members.iter().flat_map(|(_, f)| f.clone()).collect();
+                for (member, _) in members {
+                    self.contains.push((id.clone(), member));
                 }
             }
         }
@@ -1043,6 +1101,7 @@ impl<'a> Ctx<'a> {
         out.findings = self.findings;
         out.licenses = self.licenses;
         out.marketplace = self.market;
+        out.contains = self.contains;
         out
     }
 }

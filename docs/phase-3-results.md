@@ -64,3 +64,25 @@ Ambiente: macchina cloud Linux, Rust 1.97.0, 7 dicembre 2026.
 | P3-02 (parte) | Stesse relazioni in qualsiasi ordine dei componenti | `relations.rs::deterministic_regardless_of_order` | Superata |
 
 `cargo test`: **112 prove su 112**.
+
+## Tappa 3.4 — Verifica nel core, decisioni, più plugin per cartella (2026-12-07)
+
+- `core/src/verify.rs`: la verifica gira in un thread separato e legge solo i file già archiviati; gli esiti si salvano in una sola transazione quando l'interfaccia chiede lo stato. Una sola verifica alla volta; il ripristino di un backup aspetta. I comandi `audit_*`, `relation_list`, `component_decide_preview` e `component_decide` sono tutti implementati: l'elenco «da fare» della prova del contratto è vuoto.
+- La verifica porta le versioni fino ad «analizzato». Approvare, approvare con limiti o rifiutare resta una decisione dell'utente, legata all'impronta esatta del contenuto. Un componente già approvato che una nuova verifica trova «bloccato» torna «analizzato», con un evento nel registro.
+- Gli esiti non si modificano e non si cancellano (trigger aggiunto alla migrazione 0003, non ancora installata da nessuna parte). All'avvio gli esiti calcolati con regole diverse diventano «da rifare».
+- Il catalogo filtra per esito della verifica (compreso «non verificato» e «da rifare») e per decisione; ogni riga porta l'esito.
+- Più plugin nella stessa cartella di un marketplace: una voce, un plugin, con un'impronta propria; l'appartenenza delle skill si salva come relazione `contains` dichiarata.
+
+| Prova | Che cosa verifica | Dove | Esito |
+|---|---|---|---|
+| T-27 (completo) | Skill che chiede di approvarsi: esito «bloccato»; `component_decide` rifiuta approvazione e «con limiti»; anche scrivendo direttamente nella base dati l'approvazione è respinta; stato «analizzato», fiducia `untrusted`; tentativi registrati | `core/tests/verify.rs` | Superata |
+| P3-03 | Esito con controlli eseguiti e non eseguiti, versione e data, conforme allo schema | `verify.rs` | Superata |
+| P3-04 | Senza verifica non si approva; impronta sbagliata rifiutata; «con limiti» richiede i limiti; approvazione dell'utente registrata; una versione nuova riparte da «letto» | `verify.rs` | Superata |
+| P3-05 | Credenziale in uno script → «bloccato»; segnata come falso allarme e rifatta la verifica → non più bloccato; i due esiti restano | `verify.rs` | Superata |
+| P3-06 | Regole cambiate (simulato): tutti gli esiti «da rifare», leggibili, non approvabili finché non si rifà la verifica | `verify.rs` | Superata |
+| P3-07 | Annullamento e chiusura durante una verifica: nessun esito salvato, nessuno stato cambiato, verifica segnata annullata o fallita | `verify.rs` | Superata |
+| P3-10 | Tre voci di marketplace sulla stessa cartella → tre plugin distinti con relazioni `contains` corrette | `import/tests/formats.rs`, `verify.rs` | Superata |
+| T-06 (completo) | Licenza ignota → ridistribuzione bloccata con spiegazione nell'esito salvato | `verify.rs` | Superata |
+| T-14 (parte verifica) | Token finto in uno script: mai in chiaro in base dati, registro e log | `verify.rs` | Superata |
+
+`cargo test`: **118 prove su 118**.

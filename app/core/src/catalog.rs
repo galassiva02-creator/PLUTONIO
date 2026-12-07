@@ -340,6 +340,10 @@ pub struct Filters {
     pub has_executable_surface: Option<bool>,
     pub include_archived: bool,
     pub source_repository_id: Option<String>,
+    /// Esito dell'ultima verifica: un esito, `not_audited` o `stale`.
+    pub audit_outcome: Vec<String>,
+    /// Decisione: `approved`, `restricted`, `rejected` o `none`.
+    pub decision: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -366,6 +370,9 @@ pub struct ComponentSummary {
     pub trust_level: String,
     pub has_executable_surface: bool,
     pub archived: bool,
+    /// Esito dell'ultima verifica, se c'è.
+    pub audit_outcome: Option<String>,
+    pub audit_stale: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -425,6 +432,36 @@ pub fn search(store: &Store, q: &SearchQuery) -> Result<SearchResult> {
         where_.push_str(" AND c.source_repository_id = ?");
         args.push(SqlValue::Text(repo.clone()));
     }
+    if !f.audit_outcome.is_empty() {
+        let latest = "(SELECT a.outcome FROM audit_result a WHERE a.version_id = v.id ORDER BY a.created_at DESC, a.id DESC LIMIT 1)";
+        let latest_stale = "(SELECT a.stale FROM audit_result a WHERE a.version_id = v.id ORDER BY a.created_at DESC, a.id DESC LIMIT 1)";
+        let mut parts: Vec<String> = Vec::new();
+        let outcomes: Vec<&String> = f.audit_outcome.iter().filter(|o| *o != "not_audited" && *o != "stale").collect();
+        if !outcomes.is_empty() {
+            parts.push(format!("{latest} IN ({})", vec!["?"; outcomes.len()].join(",")));
+            args.extend(outcomes.iter().map(|o| SqlValue::Text((*o).clone())));
+        }
+        if f.audit_outcome.iter().any(|o| o == "not_audited") {
+            parts.push(format!("{latest} IS NULL"));
+        }
+        if f.audit_outcome.iter().any(|o| o == "stale") {
+            parts.push(format!("{latest_stale} = 1"));
+        }
+        where_.push_str(&format!(" AND ({})", parts.join(" OR ")));
+    }
+    if !f.decision.is_empty() {
+        let mut states: Vec<String> = f.decision.iter().filter(|d| *d != "none").cloned().collect();
+        let none = f.decision.iter().any(|d| d == "none");
+        let mut parts = Vec::new();
+        if !states.is_empty() {
+            parts.push(format!("v.state IN ({})", vec!["?"; states.len()].join(",")));
+            args.extend(states.drain(..).map(SqlValue::Text));
+        }
+        if none {
+            parts.push("v.state NOT IN ('approved','restricted','rejected')".to_string());
+        }
+        where_.push_str(&format!(" AND ({})", parts.join(" OR ")));
+    }
     if let Some(flag) = f.has_executable_surface {
         where_.push_str(" AND v.has_executable_surface = ?");
         args.push(SqlValue::Integer(flag as i64));
@@ -453,7 +490,9 @@ pub fn search(store: &Store, q: &SearchQuery) -> Result<SearchResult> {
     let sql = format!(
         "SELECT c.id, c.slug, c.name, c.component_type, c.portability, c.functional_roles, v.description,
                 v.license_value, v.state, v.trust_level, v.has_executable_surface, c.archived_at IS NOT NULL,
-                (SELECT group_concat(host, ',') FROM component_version_host WHERE version_id = v.id)
+                (SELECT group_concat(host, ',') FROM component_version_host WHERE version_id = v.id),
+                (SELECT a.outcome FROM audit_result a WHERE a.version_id = v.id ORDER BY a.created_at DESC, a.id DESC LIMIT 1),
+                (SELECT a.stale FROM audit_result a WHERE a.version_id = v.id ORDER BY a.created_at DESC, a.id DESC LIMIT 1)
          {from}{where_}{order} LIMIT {limit} OFFSET {offset}"
     );
     let mut stmt = conn.prepare(&sql)?;
@@ -475,6 +514,8 @@ pub fn search(store: &Store, q: &SearchQuery) -> Result<SearchResult> {
                 trust_level: r.get(9)?,
                 has_executable_surface: r.get(10)?,
                 archived: r.get(11)?,
+                audit_outcome: r.get(13)?,
+                audit_stale: r.get::<_, Option<i64>>(14)?.map(|s| s == 1).unwrap_or(false),
             })
         })?
         .collect::<std::result::Result<Vec<_>, _>>()?;

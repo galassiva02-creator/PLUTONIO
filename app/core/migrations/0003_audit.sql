@@ -59,6 +59,9 @@ CREATE TRIGGER audit_result_immutable BEFORE UPDATE OF
 ON audit_result
 BEGIN SELECT RAISE(ABORT, 'audit_result is immutable'); END;
 
+CREATE TRIGGER audit_result_no_delete BEFORE DELETE ON audit_result
+BEGIN SELECT RAISE(ABORT, 'audit_result is immutable'); END;
+
 -- «Da rifare» si mette, non si toglie: un esito nuovo è una riga nuova.
 CREATE TRIGGER audit_result_stale_one_way BEFORE UPDATE OF stale ON audit_result
 WHEN OLD.stale = 1 AND NEW.stale = 0

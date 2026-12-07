@@ -792,6 +792,21 @@ fn save(store: &mut Store, job_id: &str, p: Prepared) -> Result<Value> {
         }
     }
 
+    // Appartenenza dichiarata dal marketplace (più plugin nella stessa cartella).
+    {
+        let mut exists = tx.prepare("SELECT 1 FROM edge WHERE type = 'contains' AND from_ref = ?1 AND to_ref = ?2 AND origin = 'declared' LIMIT 1")?;
+        let mut insert = tx.prepare(
+            "INSERT INTO edge (id, type, from_ref, to_ref, origin, created_at, rule, explanation) VALUES (?1, 'contains', ?2, ?3, 'declared', ?4, 'import', ?5)",
+        )?;
+        for (plugin, member) in &p.parsed.contains {
+            let (Some(from), Some(to)) = (version_of.get(plugin), version_of.get(member)) else { continue };
+            if exists.exists(params![from, to])? {
+                continue;
+            }
+            insert.execute(params![ulid::Ulid::generate().to_string(), from, to, now, "Il marketplace elenca la skill in questo plugin."])?;
+        }
+    }
+
     // Evidenze di licenza, voci di marketplace, metriche.
     for l in &p.parsed.licenses {
         tx.execute(

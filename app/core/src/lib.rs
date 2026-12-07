@@ -13,6 +13,7 @@ pub mod policy;
 pub mod projects;
 pub mod settings;
 pub mod store;
+pub mod verify;
 
 pub use error::{AppError, ErrorCode};
 pub use store::Store;

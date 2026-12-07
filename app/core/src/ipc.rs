@@ -4,7 +4,7 @@
 use crate::error::{AppError, ErrorCode, Result};
 use crate::logs::Logger;
 use crate::store::Store;
-use crate::{audit_log, backup, catalog, import, policy, projects, settings};
+use crate::{audit_log, backup, catalog, import, policy, projects, settings, verify};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -24,6 +24,7 @@ pub struct App {
     store: Store,
     logger: Logger,
     importer: crate::import::Importer,
+    verifier: verify::Verifier,
 }
 
 fn out<T: Serialize>(value: T) -> Result<Value> {
@@ -48,7 +49,8 @@ impl App {
             Ok(store) => {
                 logger.write(store.masker(), "INFO", "archivio aperto");
                 crate::import::Importer::recover(&store)?;
-                Ok(App { store, logger, importer: Default::default() })
+                verify::Verifier::recover(&store)?;
+                Ok(App { store, logger, importer: Default::default(), verifier: Default::default() })
             }
             Err(e) => {
                 std::fs::create_dir_all(data_dir.join("logs")).ok();
@@ -65,6 +67,16 @@ impl App {
     /// Consegna all'app il modulo di rete (solo verso GitHub). Senza, si importano solo cartelle e archivi.
     pub fn set_remote(&mut self, remote: std::sync::Arc<dyn crate::import::RemoteSource>) {
         self.importer.set_remote(remote);
+    }
+
+    /// Soglia di somiglianza dei doppioni (taratura sul corpus, P3-12).
+    pub fn set_similarity(&mut self, value: f64) {
+        self.verifier.similarity = Some(value);
+    }
+
+    #[doc(hidden)]
+    pub fn set_verify_delay_for_tests(&mut self, delay: std::time::Duration) {
+        self.verifier.delay_per_item = delay;
     }
 
     pub fn set_import_limits(&mut self, limits: plutonio_import::Limits) {
@@ -91,6 +103,7 @@ impl App {
         let args = &request["args"];
         let store = &mut self.store;
         let importer = &mut self.importer;
+        let verifier = &mut self.verifier;
         match command {
             "app_status" => out(store.status()?),
 
@@ -121,8 +134,8 @@ impl App {
             "backup_create" => out(backup::create(store)?),
             "backup_list" => out(backup::list(store)?),
             "backup_restore" => {
-                if importer.is_busy() {
-                    return Err(AppError::new(ErrorCode::Conflict, "C'è un'importazione in corso: attendi che finisca o annullala, poi ripristina."));
+                if importer.is_busy() || verifier.is_busy() {
+                    return Err(AppError::new(ErrorCode::Conflict, "C'è un'importazione o una verifica in corso: attendi che finisca o annullala, poi ripristina."));
                 }
                 out(backup::restore(store, text(args, "id"), args.get("approval_id").and_then(Value::as_str))?)
             }
@@ -160,6 +173,21 @@ impl App {
             "finding_list" => out(import::finding_list(store, &parse(args)?)?),
             "finding_set_status" => out(import::finding_set_status(store, text(args, "id"), text(args, "status"))?),
             "component_set_roles" => out(import::component_set_roles(store, text(args, "id"), &args["functional_roles"])?),
+
+            "audit_start" => out(verifier.start(store, parse(&args["scope"])?)?),
+            "audit_status" => out(verifier.status(store, text(args, "run_id"))?),
+            "audit_cancel" => out(verifier.cancel(store, text(args, "run_id"))?),
+            "audit_get" => out(verify::get(store, text(args, "version_id"))?),
+            "audit_summary" => out(verify::summary(store, &parse(&args["scope"])?)?),
+            "relation_list" => out(verify::relation_list(store, &parse(args)?)?),
+            "component_decide_preview" => out(verify::decide_preview(store, text(args, "version_id"))?),
+            "component_decide" => out(verify::decide(
+                store,
+                text(args, "version_id"),
+                text(args, "plan_hash"),
+                text(args, "decision"),
+                args.get("conditions").and_then(Value::as_str),
+            )?),
 
             // Irraggiungibile: lo schema ammette solo i comandi elencati sopra.
             other => Err(AppError::new(ErrorCode::ValidationFailed, "Comando non previsto.")
