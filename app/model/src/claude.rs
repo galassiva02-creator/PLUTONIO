@@ -210,14 +210,19 @@ impl ModelProvider for ClaudeCodeProvider {
     }
 }
 
-/// Schema da passare a `--json-schema`: senza `$schema` e `$id`. Provato sul PC il 7 dicembre 2026
-/// (Claude Code 2.1.332): con `"$schema": "https://json-schema.org/draft/2020-12/schema"` il comando
-/// rifiuta lo schema («no schema with key or ref»).
+/// Schema da passare a `--json-schema`. Provato sul PC il 7 dicembre 2026 (Claude Code 2.1.332):
+/// - con `"$schema": "https://json-schema.org/draft/2020-12/schema"` il comando rifiuta lo schema
+///   («no schema with key or ref»);
+/// - l'API rifiuta `oneOf`, `allOf` e `anyOf` al primo livello («input_schema does not support
+///   oneOf, allOf, or anyOf at the top level»).
+/// Si tolgono quindi queste chiavi (e `if`/`then`/`else`, che hanno senso solo con esse). Le regole
+/// tolte restano nello schema completo, con cui Plutonio controlla sempre la risposta.
 pub fn model_schema(schema: &serde_json::Value) -> serde_json::Value {
     let mut s = schema.clone();
     if let Some(o) = s.as_object_mut() {
-        o.remove("$schema");
-        o.remove("$id");
+        for k in ["$schema", "$id", "allOf", "anyOf", "oneOf", "if", "then", "else"] {
+            o.remove(k);
+        }
     }
     s
 }

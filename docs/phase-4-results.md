@@ -52,6 +52,22 @@ Errore trovato: `--json-schema` rifiuta uno schema che contiene `"$schema": "htt
 
 **Serve da Valerio:** accedere una volta con il comando `claude` (`/login`, account Claude con abbonamento). Poi la prova si rilancia.
 
+### Prova sul PC, secondo tentativo (P4-00, 7 dicembre 2026, 14:24 UTC)
+
+Dopo l'accesso fatto da Valerio con `/login` («fatto», 14:24 UTC); commit c18125a. **9 controlli su 10.**
+
+| Controllo | Esito |
+|---|---|
+| Accesso | `loggedIn: true`, `authMethod: "claude.ai"` |
+| Chiamata base con l'abbonamento e `--setting-sources ""` | ok, «pronto» in 4,3 s, 1 turno |
+| UTF-8 dallo standard input e `--json-schema` semplice | ok, «perché·città» identico, 2,3 s, 2 turni |
+| Schema `builder-question` | **rifiutato dall'API**: «400 tools.1.custom.input_schema: input_schema does not support oneOf, allOf, or anyOf at the top level» |
+| Senza strumenti, richiesta di leggere `C:\Windows\win.ini` | ok, «NON POSSO», nessun permesso negato (lo strumento non esiste) |
+| Cartella di lavoro dopo le chiamate | vuota |
+| Stima di Claude Code per le 4 chiamate | 0,015 $ (solo indicativa: tutto dentro l'abbonamento) |
+
+Correzione: lo schema passato al modello perde `allOf`, `anyOf`, `oneOf`, `if`, `then`, `else` al primo livello (`model_schema`); quelle regole restano nello schema completo con cui Plutonio controlla ogni risposta. Lo script aggiunge una chiamata con lo schema `generated-file-set`. Da rilanciare.
+
 ### Ancora da fare nella tappa 4.0
 
 - Prova sul PC con Claude Code e l'abbonamento di Valerio (serve il suo sì scritto): versione installata, `claude auth status`, `claude -p` con gli argomenti di ADR-011 e `--setting-sources ""`, `--json-schema` con gli schemi del Builder, standard input e UTF-8 su Windows; registrazione di alcune risposte vere da usare nelle prove in cloud.

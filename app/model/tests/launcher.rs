@@ -100,6 +100,18 @@ fn p4_03_bad_replies_become_readable_errors() {
 }
 
 #[test]
+fn model_schema_drops_what_the_api_refuses() {
+    let full: serde_json::Value = serde_json::from_str(include_str!("../../../architecture/schemas/builder-question.schema.json")).unwrap();
+    assert!(full.get("allOf").is_some());
+    let m = model_schema(&full);
+    for k in ["$schema", "$id", "allOf", "anyOf", "oneOf", "if", "then", "else"] {
+        assert!(m.get(k).is_none(), "{k}");
+    }
+    assert_eq!(m["properties"], full["properties"]);
+    assert_eq!(m["required"], full["required"]);
+}
+
+#[test]
 fn version_and_path_lookup() {
     assert_eq!(Version::parse("2.1.337 (Claude Code)"), Some(Version(2, 1, 337)));
     assert_eq!(Version::parse("abc"), None);

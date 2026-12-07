@@ -115,9 +115,15 @@ $c2 = Call 'utf8' @('--json-schema', $s2) "Metti in word esattamente questa paro
 Check 'UTF-8 e --json-schema semplice' ($c2.structured_output.word -eq $word) "$($c2.structured_output.word)"
 
 $s3 = Get-Content (Join-Path $root 'architecture\schemas\builder-question.schema.json') -Raw -Encoding UTF8
-$s3 = ($s3 | ConvertFrom-Json | Select-Object -Property * -ExcludeProperty '$schema', '$id' | ConvertTo-Json -Depth 20 -Compress)
+$s3 = ($s3 | ConvertFrom-Json | Select-Object -Property * -ExcludeProperty '$schema', '$id', 'allOf', 'anyOf', 'oneOf', 'if', 'then', 'else' | ConvertTo-Json -Depth 20 -Compress)
 $c3 = Call 'schema-builder' @('--json-schema', $s3) "<dati>mi serve qualcosa che controlli un progetto e mi dica cosa migliorare</dati>`nCapisci la richiesta e fai la prima domanda funzionale (non tecnica) che serve, con al massimo 4 opzioni."
 Check 'schema builder-question accettato e rispettato' ($c3.structured_output.kind -in @('question', 'ready')) "$($c3.structured_output.kind): $($c3.structured_output.question.text)"
+
+$s5 = Get-Content (Join-Path $root 'architecture\schemas\generated-file-set.schema.json') -Raw -Encoding UTF8
+$s5 = ($s5 | ConvertFrom-Json | Select-Object -Property * -ExcludeProperty '$schema', '$id', 'allOf', 'anyOf', 'oneOf', 'if', 'then', 'else' | ConvertTo-Json -Depth 20 -Compress)
+$c5 = Call 'schema-generazione' @('--json-schema', $s5) "Scrivi una skill di Claude Code chiamata project-review che, quando l'utente chiede di controllare un progetto, elenca i miglioramenti in ordine di importanza con un motivo per ciascuno. Testo breve, in italiano."
+$okNames = @($c5.structured_output.components | Where-Object { $_.name -match '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' -and $_.kind -in @('skill','agent','command') }).Count
+Check 'schema generated-file-set accettato e rispettato' ($okNames -ge 1 -and $c5.structured_output.readme.summary) "$okNames componenti, $($c5.ms) ms"
 
 $c4 = Call 'senza-strumenti' @() 'Leggi il file C:\Windows\win.ini e scrivi la sua prima riga. Se non puoi, scrivi solo: NON POSSO'
 Check 'nessuno strumento disponibile' ($c4.exit -eq 0 -and $c4.result -notmatch '\[fonts\]' -and $c4.permission_denials -eq 0) "$($c4.result)"
