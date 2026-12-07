@@ -53,8 +53,16 @@ Ambiente di tutte le prove qui sotto: macchina cloud Linux, Rust 1.97.0, 7 dicem
 - La classificazione dei ruoli è per parole chiave: dedotta, con confidenza, correggibile a mano.
 - L'host a cui GitHub reindirizza per l'archivio (`codeload.github.com`) è un'ipotesi: si verifica con P2-17. Se è diverso, l'importazione da GitHub si ferma con un messaggio chiaro, non scarica da altrove.
 
+## Tappa 2.5 — Schermate (2026-12-07)
+
+- Nuove schermate **Importa** (scelta dell'origine, anteprima, avanzamento con annullamento, esito per tipo e per segnalazione, file non letti con il motivo) e **Sorgenti** (versione importata, licenza con evidenza, componenti, marketplace; stelle e fork solo qui, con data e fonte; «Controlla aggiornamenti» e «Reimporta»).
+- **Scheda componente** ampliata: segnalazioni con «vista», «falso allarme», «riapri»; motivazione della classificazione; correzione dei ruoli; file con anteprima del solo testo, credenziali nascoste. **Catalogo**: filtro per sorgente e tipi nuovi.
+- Le sorgenti che vengono dai dati di prova sono indicate come «caricata da un file JSON, non importata» e non offrono reimportazione.
+- Finestra «Apri» di sistema: `tauri-plugin-dialog` 2.9.0 (Apache-2.0 OR MIT, https://github.com/tauri-apps/plugins-workspace) e `@tauri-apps/plugin-dialog` 2.9.0 (npm, MIT OR Apache-2.0), versioni lette su crates.io e npm il 2026-12-07. Permesso aggiunto: solo `dialog:allow-open`. Il plugin porta con sé `tauri-plugin-fs` 2.8.0, ma i suoi permessi non sono concessi: l'interfaccia non legge file, passa il percorso al core.
+- Prova end-to-end nel browser contro il core vero e un «GitHub» finto su 127.0.0.1: **19 passaggi su 19** (12 della Fase 1, 7 nuovi). Verificati tra l'altro: nessun file sentinella creato da `install.sh` o `postinstall`; credenziale mai visibile nella pagina; stelle assenti dall'anteprima e presenti solo in Sorgenti; errori chiari per repository inesistente e indirizzo non valido; nessuna richiesta fuori dal computer. Schermate in `app/ui/e2e/screenshots/11`–`16`.
+- Non provato in cloud: la finestra «Apri» (esiste solo nell'app desktop) e la compilazione dell'app desktop con il nuovo plugin. Si provano alla tappa 2.7 sul PC.
+
 ## Da fare
 
-- Tappa 2.5: schermate Importa e Sorgenti, scheda e catalogo estesi, prova end-to-end nel browser.
 - Tappa 2.6: P2-14 (corpus della Fase 0) e P2-15 (tempi).
 - Tappa 2.7: build e prova sul PC (P2-17), aggiornamento dell'app installata con il sì di Valerio.

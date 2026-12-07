@@ -49,7 +49,7 @@ Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in 
 - `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
 
 - `cd app && cargo test` — prove del core dell'app (eseguito il 7 dicembre 2026 su Linux, Rust 1.97).
-- `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core (eseguito il 7 dicembre 2026 in cloud).
+- `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core, con un GitHub finto locale (eseguito il 7 dicembre 2026 in cloud, 19/19).
 - `python3 execution/scripts/list_dependencies.py` — rigenera `docs/dependencies.md`.
 
 Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`). Sul PC non si fanno commit né push: il codice si carica dal cloud.

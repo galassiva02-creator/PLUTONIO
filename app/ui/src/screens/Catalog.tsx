@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { label, t } from "../it";
-import type { Filters, LoadReport, SearchResult } from "../types";
+import type { Filters, LoadReport, SearchResult, SourceSummary } from "../types";
 import type { Shell } from "../App";
 import { ComponentCard } from "./ComponentCard";
 
-const TYPES = ["skill", "agent", "command", "hook", "mcp_server", "plugin", "documentation", "rule_context"];
+const TYPES = ["skill", "agent", "command", "hook", "mcp_server", "plugin", "output_style", "lsp_server", "monitor", "workflow", "executable", "documentation", "rule_context"];
 const STATES = ["imported", "parsed", "reviewed", "approved", "restricted", "rejected"];
 const PAGE = 25;
 
-export function Catalog({ shell }: { shell: Shell }) {
+export function Catalog({ shell, source, onSource, onOpenSource }: {
+  shell: Shell; source: string; onSource: (id: string) => void; onOpenSource: (id: string) => void;
+}) {
+  const [sources, setSources] = useState<SourceSummary[]>([]);
   const [text, setText] = useState("");
   const [type, setType] = useState("");
   const [state, setState] = useState("");
@@ -25,7 +28,12 @@ export function Catalog({ shell }: { shell: Shell }) {
   const { fail, say } = shell;
 
   useEffect(() => {
+    call<{ items: SourceSummary[] }>("source_list").then((r) => setSources(r.items)).catch(fail);
+  }, [reload, fail]);
+
+  useEffect(() => {
     const filters: Filters = {};
+    if (source) filters.source_repository_id = source;
     if (type) filters.component_type = [type];
     if (state) filters.state = [state];
     if (host.trim()) filters.host = [host.trim()];
@@ -41,7 +49,7 @@ export function Catalog({ shell }: { shell: Shell }) {
       current = false;
       clearTimeout(timer);
     };
-  }, [text, type, state, host, license, risk, page, reload, fail]);
+  }, [text, type, state, host, license, risk, source, page, reload, fail]);
 
   const refresh = useCallback(() => setReload((n) => n + 1), []);
   const changed = <T,>(set: (v: T) => void) => (v: T) => {
@@ -76,7 +84,7 @@ export function Catalog({ shell }: { shell: Shell }) {
 
   const total = result?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
-  const filtered = Boolean(text || type || state || host || license || risk);
+  const filtered = Boolean(text || type || state || host || license || risk || source);
 
   return (
     <section aria-labelledby="catalog-title" className="split">
@@ -96,6 +104,15 @@ export function Catalog({ shell }: { shell: Shell }) {
             <span>Cerca</span>
             <input type="search" value={text} placeholder="Nome, descrizione, argomento" onChange={(e) => changed(setText)(e.target.value)} />
           </label>
+          {sources.length > 0 && (
+            <label>
+              <span>Sorgente</span>
+              <select value={source} onChange={(e) => changed(onSource)(e.target.value)} data-testid="filter-source">
+                <option value="">Tutte</option>
+                {sources.map((s) => <option key={s.id} value={s.id}>{s.display_name ?? s.url ?? s.id}</option>)}
+              </select>
+            </label>
+          )}
           <label>
             <span>Tipo</span>
             <select value={type} onChange={(e) => changed(setType)(e.target.value)}>
@@ -147,7 +164,7 @@ export function Catalog({ shell }: { shell: Shell }) {
           <p className="empty">
             {filtered
               ? "Nessun componente corrisponde a questa ricerca. Togli un filtro o cambia le parole."
-              : "Il catalogo è vuoto. Carica un file JSON di componenti, oppure i dati di prova per vedere come funziona."}
+              : "Il catalogo è vuoto. Importa un repository GitHub, una cartella o un file .zip dalla sezione «Importa», oppure carica i dati di prova per vedere come funziona."}
           </p>
         )}
 
@@ -186,7 +203,7 @@ export function Catalog({ shell }: { shell: Shell }) {
       </div>
 
       {openId && (
-        <ComponentCard id={openId} shell={shell} onClose={() => setOpenId(null)}
+        <ComponentCard id={openId} shell={shell} onClose={() => setOpenId(null)} onOpenSource={onOpenSource}
           onArchived={() => { setOpenId(null); refresh(); }} />
       )}
     </section>

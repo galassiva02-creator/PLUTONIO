@@ -42,6 +42,8 @@ fn main() {
         app
     });
     tauri::Builder::default()
+        // Solo la finestra «Apri» del sistema, per scegliere cartella o .zip (permesso dialog:allow-open).
+        .plugin(tauri_plugin_dialog::init())
         .manage(Core(Mutex::new(core)))
         .invoke_handler(tauri::generate_handler![ipc])
         .run(tauri::generate_context!())

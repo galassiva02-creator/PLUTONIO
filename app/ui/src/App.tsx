@@ -6,8 +6,10 @@ import { Catalog } from "./screens/Catalog";
 import { Projects } from "./screens/Projects";
 import { DataSettings } from "./screens/DataSettings";
 import { Audit } from "./screens/Audit";
+import { ImportScreen } from "./screens/Import";
+import { Sources } from "./screens/Sources";
 
-export type Screen = "home" | "catalog" | "projects" | "data" | "audit";
+export type Screen = "home" | "import" | "sources" | "catalog" | "projects" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -16,11 +18,13 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "catalog", "projects", "data", "audit"];
+const SCREENS: Screen[] = ["home", "import", "sources", "catalog", "projects", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [notice, setNotice] = useState<Notice>(null);
+  const [catalogSource, setCatalogSource] = useState<string>("");
+  const [openSource, setOpenSource] = useState<string | null>(null);
 
   const say = useCallback((text: string) => setNotice({ kind: "ok", text }), []);
   const fail = useCallback((e: unknown) => {
@@ -32,6 +36,14 @@ export function App() {
     setScreen(s);
   }, []);
   const shell: Shell = { go, say, fail };
+  const showSource = useCallback((id: string | null) => {
+    setOpenSource(id);
+    if (id) go("sources");
+  }, [go]);
+  const showCatalog = useCallback((sourceId: string) => {
+    setCatalogSource(sourceId);
+    go("catalog");
+  }, [go]);
 
   return (
     <div className="shell">
@@ -50,7 +62,7 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-foot">Tutto resta su questo computer. Nessuna connessione di rete.</p>
+        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account.</p>
       </nav>
       <main className="stage">
         {notice && (
@@ -60,7 +72,9 @@ export function App() {
           </div>
         )}
         {screen === "home" && <Home shell={shell} />}
-        {screen === "catalog" && <Catalog shell={shell} />}
+        {screen === "import" && <ImportScreen shell={shell} onOpenSource={showSource} onOpenCatalog={showCatalog} />}
+        {screen === "sources" && <Sources shell={shell} openId={openSource} onOpen={setOpenSource} onOpenCatalog={showCatalog} />}
+        {screen === "catalog" && <Catalog shell={shell} source={catalogSource} onSource={setCatalogSource} onOpenSource={showSource} />}
         {screen === "projects" && <Projects shell={shell} />}
         {screen === "data" && <DataSettings shell={shell} />}
         {screen === "audit" && <Audit shell={shell} />}

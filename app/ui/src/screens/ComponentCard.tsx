@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { call } from "../api";
-import { label, t, when } from "../it";
-import type { Attributed, ComponentDetail, Origin } from "../types";
+import { label, size, t, when } from "../it";
+import type { Attributed, ComponentDetail, ComponentFile, FileText, Finding, FindingPage, Origin } from "../types";
 import type { Shell } from "../App";
 
 /** Segno dell'origine di un dato: è il modo in cui Plutonio distingue ciò che ha letto da ciò che ha dedotto. */
@@ -34,14 +34,19 @@ function tri(v: boolean | string): string {
   return t.unknown;
 }
 
-export function ComponentCard({ id, shell, onClose, onArchived }: { id: string; shell: Shell; onClose: () => void; onArchived: () => void }) {
+const ROLES = ["agent_harness", "cross_cutting", "domain", "host_specific", "integration"];
+
+export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource }: {
+  id: string; shell: Shell; onClose: () => void; onArchived: () => void; onOpenSource?: (id: string) => void;
+}) {
   const [detail, setDetail] = useState<ComponentDetail | null>(null);
   const { fail, say } = shell;
 
+  const [reload, setReload] = useState(0);
   useEffect(() => {
-    setDetail(null);
     call<ComponentDetail>("component_get", { id }).then(setDetail).catch(fail);
-  }, [id, fail]);
+  }, [id, reload, fail]);
+  useEffect(() => setDetail(null), [id]);
 
   async function archive() {
     try {
@@ -73,7 +78,9 @@ export function ComponentCard({ id, shell, onClose, onArchived }: { id: string; 
           <Row name="Descrizione" detail={v.description}>{v.description.value || <Unknown />}</Row>
           <Row name="Stato in Plutonio">{label(t.state, detail.state)}</Row>
           <Row name="Fiducia">{label(t.trust, detail.trust_level)}</Row>
-          <Row name="Ruolo">{r.functional_roles.map((x) => label(t.role, x)).join(", ") || <Unknown />}</Row>
+          <Row name="Ruolo" origin={detail.roles_origin === "user" ? "user" : "inferred"}>
+            {(detail.functional_roles ?? r.functional_roles).map((x) => label(t.role, x)).join(", ") || <Unknown />}
+          </Row>
           <Row name="Portabilità">{r.portability === "unknown" ? <Unknown /> : label(t.portability, r.portability)}</Row>
           <Row name="Host supportati" origin={hosts?.[0]?.origin}>
             {hosts ? hosts.map((h) => h.value).join(", ") : <Unknown />}
@@ -82,8 +89,11 @@ export function ComponentCard({ id, shell, onClose, onArchived }: { id: string; 
             {v.license.value === "unknown" ? <Unknown /> : <>{v.license.value} <span className="muted small">(prova: {v.license.evidence})</span></>}
           </Row>
           <Row name="Fonte" origin="extracted">
-            {r.source.repository_url ?? <Unknown />}
-            {r.source.path && <span className="muted small"> in {r.source.path}</span>}
+            {r.source.repository_url ?? (r.source.kind === "local_dir" ? "cartella locale" : r.source.kind === "archive" ? "file .zip" : <Unknown />)}
+            {r.source.path && <span className="muted small"> in <span className="path">{r.source.path}</span></span>}
+            {detail.source_repository_id && onOpenSource && (
+              <button type="button" className="link block" onClick={() => onOpenSource(detail.source_repository_id!)}>Vedi la sorgente</button>
+            )}
           </Row>
           <Row name="Versione esatta" origin="extracted">
             {r.source.commit_sha ? <span className="path">{r.source.commit_sha}</span> : <Unknown />}
@@ -109,6 +119,8 @@ export function ComponentCard({ id, shell, onClose, onArchived }: { id: string; 
       )}
       <p className="muted small">Plutonio non ha eseguito nulla di questo componente.</p>
 
+      <Findings versionId={detail.version_id} shell={shell} />
+
       <h3>Permessi richiesti</h3>
       {v.permissions.length === 0 ? (
         <p className="muted">Nessuno dichiarato o rilevato.</p>
@@ -127,11 +139,160 @@ export function ComponentCard({ id, shell, onClose, onArchived }: { id: string; 
         </table>
       )}
 
+      <Classification detail={detail} shell={shell} onSaved={() => setReload((n) => n + 1)} />
+
+      <Files versionId={detail.version_id} shell={shell} />
+
       <footer className="card-foot">
         {detail.archived_at
           ? <p className="muted">Archiviato il {when(detail.archived_at)}.</p>
           : <button type="button" className="quiet" onClick={archive}>Archivia questo componente</button>}
       </footer>
     </aside>
+  );
+}
+
+function Findings({ versionId, shell }: { versionId: string; shell: Shell }) {
+  const [page, setPage] = useState<FindingPage | null>(null);
+  const [reload, setReload] = useState(0);
+  const { fail } = shell;
+  useEffect(() => {
+    call<FindingPage>("finding_list", { version_id: versionId, limit: 100 }).then(setPage).catch(fail);
+  }, [versionId, reload, fail]);
+
+  async function setStatus(f: Finding, status: Finding["status"]) {
+    try {
+      await call("finding_set_status", { id: f.id, status });
+      setReload((n) => n + 1);
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  if (!page) return null;
+  return (
+    <>
+      <h3>Segnalazioni</h3>
+      {page.total === 0 ? <p className="muted">Nessuna. Le segnalazioni sono indizi trovati leggendo il testo, non giudizi.</p> : (
+        <ul className="findings" data-testid="findings">
+          {page.items.map((f) => (
+            <li key={f.id} className={`finding sev-${f.severity} status-${f.status}`}>
+              <div className="finding-head">
+                <strong>{label(t.rule, f.rule)}</strong>
+                <span className="small">gravità {label(t.severity, f.severity).toLowerCase()}, {label(t.findingStatus, f.status).toLowerCase()}</span>
+              </div>
+              <p className="small">{f.message}</p>
+              {f.excerpt && <pre className="excerpt">{f.excerpt}</pre>}
+              {f.path && <span className="muted small">{f.path}{f.line !== null && `, riga ${f.line}`}</span>}
+              <div className="inline">
+                {f.status !== "seen" && <button type="button" className="quiet" onClick={() => setStatus(f, "seen")}>Segna come vista</button>}
+                {f.status !== "false_positive" && <button type="button" className="quiet" onClick={() => setStatus(f, "false_positive")}>È un falso allarme</button>}
+                {f.status !== "open" && <button type="button" className="quiet" onClick={() => setStatus(f, "open")}>Riapri</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function Classification({ detail, shell, onSaved }: { detail: ComponentDetail; shell: Shell; onSaved: () => void }) {
+  const roles = detail.functional_roles ?? detail.record.functional_roles;
+  const [editing, setEditing] = useState(false);
+  const [picked, setPicked] = useState<string[]>(roles);
+  const why = detail.record.version.host_extras?.plutonio;
+  const { fail, say } = shell;
+
+  async function save() {
+    try {
+      await call("component_set_roles", { id: detail.id, functional_roles: picked });
+      say("Ruoli salvati. Le prossime importazioni non li cambieranno.");
+      setEditing(false);
+      onSaved();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  return (
+    <>
+      <h3>Perché è classificato così</h3>
+      {why ? (
+        <ul className="evidence small">
+          {why.type_rule && <li>Tipo: {why.type_rule}</li>}
+          {why.portability_method && <li>Portabilità: {why.portability_method}</li>}
+          {why.roles_method && <li>Ruoli: {why.roles_method}</li>}
+        </ul>
+      ) : <p className="muted">Nessuna motivazione registrata: il componente non viene da un'importazione.</p>}
+      <p className="small">
+        {detail.roles_origin === "user" ? "I ruoli li hai scelti tu." : "I ruoli sono dedotti da Plutonio e puoi correggerli."}{" "}
+        {!editing && <button type="button" className="link" onClick={() => { setPicked(roles); setEditing(true); }}>Correggi i ruoli</button>}
+      </p>
+      {editing && (
+        <fieldset className="roles">
+          <legend className="sr">Ruoli del componente</legend>
+          {ROLES.map((r) => (
+            <label key={r} className="inline">
+              <input type="checkbox" checked={picked.includes(r)}
+                onChange={(e) => setPicked(e.target.checked ? [...picked, r] : picked.filter((x) => x !== r))} />
+              {label(t.role, r)}
+            </label>
+          ))}
+          <div className="inline">
+            <button type="button" onClick={save}>Salva i ruoli</button>
+            <button type="button" className="quiet" onClick={() => setEditing(false)}>Annulla</button>
+          </div>
+        </fieldset>
+      )}
+    </>
+  );
+}
+
+function Files({ versionId, shell }: { versionId: string; shell: Shell }) {
+  const [files, setFiles] = useState<ComponentFile[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [text, setText] = useState<FileText | null>(null);
+  const { fail } = shell;
+  useEffect(() => {
+    setOpen(null);
+    setText(null);
+    call<{ items: ComponentFile[] }>("component_files", { version_id: versionId }).then((r) => setFiles(r.items)).catch(fail);
+  }, [versionId, fail]);
+
+  async function show(f: ComponentFile) {
+    if (open === f.path) {
+      setOpen(null);
+      return;
+    }
+    setOpen(f.path);
+    setText(null);
+    try {
+      setText(await call<FileText>("file_text", { hash: f.hash, max_bytes: 65536 }));
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  if (!files || files.length === 0) return null;
+  return (
+    <>
+      <h3>File</h3>
+      <p className="muted small">Il testo viene solo mostrato: Plutonio non apre questi file con altri programmi. Le credenziali sono nascoste.</p>
+      <ul className="files" data-testid="files">
+        {files.map((f) => (
+          <li key={f.path}>
+            <button type="button" className="link" aria-expanded={open === f.path} onClick={() => show(f)}>{f.path}</button>{" "}
+            <span className="muted small">{label(t.fileRole, f.role)}, {size(f.size_bytes)}</span>
+            {open === f.path && (
+              text === null ? <p className="muted small">Apro il testo…</p>
+                : text.text === null
+                  ? <p className="muted small">{!text.stored ? "File troppo grande: Plutonio ne conserva solo l'impronta." : "File non di testo: non viene mostrato."}</p>
+                  : <pre className="file-text" data-testid="file-text">{text.text}{text.truncated && "\n[…testo troncato]"}</pre>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

@@ -4,7 +4,9 @@
 export type ErrorCode =
   | "validation_failed" | "not_found" | "conflict" | "invalid_transition" | "approval_required"
   | "approval_mismatch" | "schema_too_new" | "migration_failed" | "backup_failed" | "backup_unverified"
-  | "storage_error" | "io_denied" | "internal";
+  | "storage_error" | "io_denied" | "internal"
+  | "network_unavailable" | "rate_limited" | "source_not_found" | "archive_invalid" | "limit_exceeded"
+  | "source_unreadable" | "cancelled";
 
 export interface AppError {
   code: ErrorCode;
@@ -57,6 +59,7 @@ export interface Filters {
   license?: string[];
   has_executable_surface?: boolean;
   include_archived?: boolean;
+  source_repository_id?: string;
 }
 
 export interface Attributed {
@@ -106,6 +109,7 @@ export interface ComponentRecord {
     permissions: Permission[];
     executable_surfaces: ExecutableSurface[];
     network_domains?: string[];
+    host_extras?: { plutonio?: { type_rule?: string; portability_method?: string; roles_method?: string; importer?: string } } & Record<string, unknown>;
   };
   state: string;
   trust_level: string;
@@ -120,6 +124,9 @@ export interface ComponentDetail {
   created_at: string;
   version_count: number;
   record: ComponentRecord;
+  functional_roles: string[];
+  roles_origin: "imported" | "user";
+  source_repository_id: string | null;
 }
 
 export interface LoadReport {
@@ -192,4 +199,151 @@ export interface VerifyReport {
   intact: boolean;
   checked: number;
   first_broken_seq: number | null;
+}
+
+// ------------------------------------------------------------------ Fase 2: importazione
+
+export type ImportSource =
+  | { kind: "github"; repo: string; ref?: string }
+  | { kind: "local_dir" | "archive"; path: string; declared_url?: string };
+
+export interface DeclaredLicense {
+  value: string;
+  evidence: string | null;
+  scope: string;
+  origin: Origin;
+}
+
+export interface Metrics {
+  observed_at: string;
+  source: string;
+  stars?: number | null;
+  forks?: number | null;
+  pushed_at?: string | null;
+  archived?: boolean | null;
+}
+
+export interface ImportPreview {
+  job_id: string;
+  source: ImportSource;
+  display_name: string;
+  commit_sha: string;
+  resolved_ref: string | null;
+  file_count: number | "unknown";
+  total_bytes: number | "unknown";
+  declared_license: DeclaredLicense;
+  metrics?: Metrics;
+  warnings: string[];
+  network_requests: number;
+  already_imported?: boolean;
+}
+
+export interface ImportResult {
+  job_id: string;
+  import_id: string;
+  repository_id: string;
+  content_hash: string;
+  file_count: number;
+  total_bytes: number;
+  skipped: { path: string; reason: string }[];
+  components: Record<string, number>;
+  versions_created: number;
+  versions_unchanged: number;
+  findings: Record<string, number>;
+  executable_surfaces: number;
+  scripts_executed: 0;
+  duration_ms: number;
+}
+
+export interface ImportStatus {
+  job_id: string;
+  status: "previewed" | "running" | "completed" | "failed" | "cancelled";
+  phase: string;
+  done: number;
+  total: number;
+  preview: ImportPreview | null;
+  result: ImportResult | null;
+  error: AppError | null;
+  cancel_requested?: boolean;
+}
+
+export interface SourceImport {
+  id: string;
+  commit_sha: string | null;
+  imported_at: string;
+  file_count: number | null;
+  total_bytes: number | null;
+  resolved_ref: string | null;
+}
+
+export interface SourceSummary {
+  id: string;
+  kind: "github" | "local_dir" | "archive" | string;
+  url: string | null;
+  display_name: string | null;
+  declared_license: string;
+  first_seen_at: string;
+  last_checked_at: string | null;
+  url_origin: string | null;
+  component_count: number;
+  import_count: number;
+  last_import: (SourceImport & { content_hash: string | null; importer_version: string }) | null;
+  metrics: Metrics | null;
+}
+
+export interface SourceDetail extends SourceSummary {
+  imports: SourceImport[];
+  metric_history: Metrics[];
+  licenses: { scope: string; scope_path: string; value: string; evidence: string; origin: Origin; confidence: number | null; method: string | null }[];
+  marketplace: { marketplace: string; plugin: string; source_type: string; source: unknown; fetched: boolean }[];
+  component_types: { component_type: string; count: number }[];
+}
+
+export interface UpdateCheck {
+  repository_id: string;
+  repo: string;
+  branch: string;
+  imported_commit: string | null;
+  current_commit: string;
+  update_available: boolean;
+  checked_at: string;
+}
+
+export interface ComponentFile {
+  path: string;
+  role: string;
+  hash: string;
+  size_bytes: number;
+  is_text: boolean;
+  stored: boolean;
+}
+
+export interface FileText {
+  hash: string;
+  size_bytes: number;
+  is_text: boolean;
+  stored: boolean;
+  text: string | null;
+  truncated: boolean;
+}
+
+export interface Finding {
+  id: string;
+  import_id: string;
+  version_id: string | null;
+  rule: string;
+  severity: "info" | "low" | "medium" | "high";
+  path: string | null;
+  line: number | null;
+  excerpt: string;
+  message: string;
+  status: "open" | "seen" | "false_positive";
+  created_at: string;
+  component_name: string | null;
+  component_id: string | null;
+}
+
+export interface FindingPage {
+  total: number;
+  items: Finding[];
 }
