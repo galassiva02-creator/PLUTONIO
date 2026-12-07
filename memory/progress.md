@@ -55,7 +55,7 @@
 - Tappa 2.7 fatta sul PC (consenso scritto «sì, aggiorna»): build riuscita, P2-17 11/11 con GitHub vero (host api.github.com e codeload.github.com), Plutonio 0.2.0 installato, dati passati allo schema 2 con 30 componenti conservati.
 
 ## In corso
-- Fase 2 chiusa (D-18). D-19: blueprint della Fase 3 approvato; lavoro sul ramo `fase3-verifica`.
+- Fase 3 chiusa (D-20). Fase 2 chiusa (D-18). Lavoro della Fase 3 sul ramo `fase3-verifica`.
 - Tappa 3.6 fatta: corpus di 4.360 componenti verificato in 3,8 s; regole tarate (`2026-12-07.2`): bloccati per errore da 25 a 2, conflitti C-01 sbagliati da 318 a 0, soglia dei doppioni 0,7; le stelle non entrano negli esiti (121 prove Rust).
 - Tappa 3.5 fatta: schermata Verifiche, sezione Verifica nella scheda con decisioni e conferma, filtri del catalogo (prova nel browser 24/24).
 - Tappe 3.1–3.4 fatte: crate `plutonio-audit`, verifica nel core con decisioni, più plugin per cartella (118 prove Rust).
@@ -67,4 +67,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Fase 3 completa di prove (tappa 3.7 fatta sul PC il 2026-12-07: P3-15 23/23, Plutonio 0.3.0 installato, dati allo schema 3). Proposta a Valerio la chiusura della Fase 3; dopo la sua approvazione: registrare la decisione e preparare il blueprint della Fase 4.
+Fase 3 completa di prove (tappa 3.7 fatta sul PC il 2026-12-07: P3-15 23/23, Plutonio 0.3.0 installato, dati allo schema 3). D-20: Valerio ha chiuso la Fase 3 il 2026-12-07. Prossimo: decisione D-08 (modello AI, provider, costi) con Valerio, poi blueprint della Fase 4.
