@@ -26,6 +26,10 @@ PURPOSE = {
     "ureq": "richieste HTTPS in sola lettura verso GitHub (solo plutonio-fetch)",
     "fastembed": "vettori del modello locale per la ricerca per significato, senza funzioni di rete (solo plutonio-embed, Fase 7)",
     "ort": "ONNX Runtime caricato a runtime dalla libreria ufficiale di Microsoft (solo plutonio-embed, Fase 7)",
+    "ed25519-dalek": "firma Ed25519 delle raccolte, versione 3.0.0 (solo plutonio-dist, Fase 8)",
+    "base64": "chiavi e firme in base64, versione 0.23.1 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti)",
+    "getrandom": "numeri casuali del sistema per la chiave di firma, versione 0.3.4 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti)",
+    "windows-sys": "protezione dati di Windows (DPAPI) per la chiave di firma, versione 0.61.2 (solo plutonio-keyprotect su Windows, Fase 8; le altre versioni arrivano con altri pacchetti)",
 }
 
 

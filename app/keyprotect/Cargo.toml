@@ -1,0 +1,9 @@
+[package]
+name = "plutonio-keyprotect"
+version = "0.7.0"
+edition.workspace = true
+publish.workspace = true
+description = "Protezione della chiave di firma di PLUTONIO (blueprint della Fase 8): su Windows con la protezione dati dell'utente (DPAPI, CryptProtectData). Nessun'altra dipendenza."
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }

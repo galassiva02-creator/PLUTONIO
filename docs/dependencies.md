@@ -7,7 +7,14 @@
 | Pacchetto | Versione | Licenza dichiarata | A che cosa serve |
 |---|---|---|---|
 | aws-lc-rs | 1.19.0 | ISC AND (Apache-2.0 OR ISC) | da documentare |
+| base64 | 0.13.1 | MIT/Apache-2.0 | chiavi e firme in base64, versione 0.23.1 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| base64 | 0.21.7 | MIT OR Apache-2.0 | chiavi e firme in base64, versione 0.23.1 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| base64 | 0.23.1 | MIT OR Apache-2.0 | chiavi e firme in base64, versione 0.23.1 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| ed25519-dalek | 3.0.0 | BSD-3-Clause | firma Ed25519 delle raccolte, versione 3.0.0 (solo plutonio-dist, Fase 8) |
 | fastembed | 7.8.0 | Apache-2.0 | vettori del modello locale per la ricerca per significato, senza funzioni di rete (solo plutonio-embed, Fase 7) |
+| getrandom | 0.2.17 | MIT OR Apache-2.0 | numeri casuali del sistema per la chiave di firma, versione 0.3.4 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| getrandom | 0.3.4 | MIT OR Apache-2.0 | numeri casuali del sistema per la chiave di firma, versione 0.3.4 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 | numeri casuali del sistema per la chiave di firma, versione 0.3.4 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
 | jsonschema | 0.64.1 | MIT | validazione dei record con gli schemi JSON (senza funzioni di rete) |
 | ort | 2.0.0-rc.15 | MIT OR Apache-2.0 | ONNX Runtime caricato a runtime dalla libreria ufficiale di Microsoft (solo plutonio-embed, Fase 7) |
 | regex | 1.13.2 | MIT OR Apache-2.0 | modelli per il mascheramento dei segreti |
@@ -23,26 +30,30 @@
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | cartelle temporanee nelle prove (solo sviluppo) |
 | ulid | 3.0.0 | MIT | identificatori ULID |
 | ureq | 3.6.0 | MIT OR Apache-2.0 | richieste HTTPS in sola lettura verso GitHub (solo plutonio-fetch) |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | protezione dati di Windows (DPAPI) per la chiave di firma, versione 0.61.2 (solo plutonio-keyprotect su Windows, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| windows-sys | 0.45.0 | MIT OR Apache-2.0 | protezione dati di Windows (DPAPI) per la chiave di firma, versione 0.61.2 (solo plutonio-keyprotect su Windows, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 | protezione dati di Windows (DPAPI) per la chiave di firma, versione 0.61.2 (solo plutonio-keyprotect su Windows, Fase 8; le altre versioni arrivano con altri pacchetti) |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | protezione dati di Windows (DPAPI) per la chiave di firma, versione 0.61.2 (solo plutonio-keyprotect su Windows, Fase 8; le altre versioni arrivano con altri pacchetti) |
 | zip | 9.9.0 | MIT | lettura degli archivi .zip, solo decompressione deflate (plutonio-import; nelle prove anche scrittura) |
 
 ## Tutte (dirette e indirette)
 
-547 pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.
+553 pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.
 
 | Licenza dichiarata | Pacchetti |
 |---|---|
 | MIT OR Apache-2.0 | 239 |
 | MIT | 128 |
-| Apache-2.0 OR MIT | 45 |
-| MIT/Apache-2.0 | 22 |
+| Apache-2.0 OR MIT | 47 |
+| MIT/Apache-2.0 | 23 |
 | Zlib OR Apache-2.0 OR MIT | 18 |
 | Unicode-3.0 | 18 |
 | Unlicense OR MIT | 14 |
 | Apache-2.0 | 9 |
+| BSD-3-Clause | 5 |
 | Apache-2.0/MIT | 5 |
 | MPL-2.0 | 5 |
 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 5 |
-| BSD-3-Clause | 3 |
 | ISC | 3 |
 | CC0-1.0 OR MIT-0 OR Apache-2.0 | 2 |
 | Zlib | 2 |
@@ -61,6 +72,7 @@
 | BSD-3-Clause/MIT | 1 |
 | Apache-2.0 AND MIT | 1 |
 | (Apache-2.0 OR MIT) AND BSD-3-Clause | 1 |
+| MIT OR Apache-2.0 OR BSD-1-Clause | 1 |
 | Apache-2.0 / MIT | 1 |
 | Apache-2.0 AND ISC | 1 |
 | Apache-2.0 OR ISC OR MIT | 1 |
@@ -153,6 +165,8 @@ crypto-common 0.2.2 | MIT OR Apache-2.0
 cssparser 0.38.0 | MPL-2.0
 cssparser-macros 0.7.1 | MPL-2.0
 ctor 1.0.14 | Apache-2.0 OR MIT
+curve25519-dalek 5.1.0 | BSD-3-Clause
+curve25519-dalek-derive 0.1.1 | MIT/Apache-2.0
 daachorse 3.0.3 | MIT OR Apache-2.0
 darling 0.20.11 | MIT
 darling 0.24.1 | MIT
@@ -183,6 +197,8 @@ dtoa 1.0.11 | MIT OR Apache-2.0
 dtoa-short 0.3.5 | MPL-2.0
 dunce 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0
 dyn-clone 1.0.20 | MIT OR Apache-2.0
+ed25519 3.0.0 | Apache-2.0 OR MIT
+ed25519-dalek 3.0.0 | BSD-3-Clause
 either 1.19.0 | MIT OR Apache-2.0
 email_address 0.2.10 | MIT OR Apache-2.0
 embed-resource 3.0.12 | MIT
@@ -201,6 +217,7 @@ fancy-regex 0.20.2 | MIT
 fastembed 7.8.0 | Apache-2.0
 fastrand 2.5.0 | Apache-2.0 OR MIT
 fdeflate 0.3.7 | MIT OR Apache-2.0
+fiat-crypto 0.3.0 | MIT OR Apache-2.0 OR BSD-1-Clause
 field-offset 0.3.6 | MIT OR Apache-2.0
 find-msvc-tools 0.1.17 | MIT OR Apache-2.0
 flate2 1.1.11 | MIT OR Apache-2.0
@@ -452,6 +469,7 @@ servo_arc 0.5.0 | MIT OR Apache-2.0
 sha2 0.10.9 | MIT OR Apache-2.0
 sha2 0.11.3 | MIT OR Apache-2.0
 shlex 2.0.1 | MIT OR Apache-2.0
+signature 3.0.0 | Apache-2.0 OR MIT
 simd-adler32 0.3.10 | MIT
 simdutf8 0.1.5 | MIT OR Apache-2.0
 siphasher 1.0.4 | MIT OR Apache-2.0
