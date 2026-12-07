@@ -215,6 +215,7 @@ impl ModelProvider for ClaudeCodeProvider {
 ///   («no schema with key or ref»);
 /// - l'API rifiuta `oneOf`, `allOf` e `anyOf` al primo livello («input_schema does not support
 ///   oneOf, allOf, or anyOf at the top level»).
+///
 /// Si tolgono quindi queste chiavi (e `if`/`then`/`else`, che hanno senso solo con esse). Le regole
 /// tolte restano nello schema completo, con cui Plutonio controlla sempre la risposta.
 pub fn model_schema(schema: &serde_json::Value) -> serde_json::Value {

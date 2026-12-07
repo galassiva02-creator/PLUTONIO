@@ -2672,6 +2672,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-builder"
+version = "0.3.0"
+dependencies = [
+ "jsonschema",
+ "plutonio-core",
+ "plutonio-model",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "ulid",
+]
+
+[[package]]
 name = "plutonio-core"
 version = "0.3.0"
 dependencies = [

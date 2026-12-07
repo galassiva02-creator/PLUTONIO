@@ -100,4 +100,33 @@ Prove in cloud con un `claude` finto che annota argomenti, ambiente, cartella e 
 | P4-02 controllo iniziale: assente, troppo vecchio (< 2.1.332), senza accesso, chiave a consumo, accesso di terze parti; l'email di `auth status` non viene letta | ok |
 | P4-03 risposta senza `structured_output`, uscita illeggibile, «Not logged in», tempo scaduto (fermato in meno di 1 s) | ok |
 
-`cd app && cargo test`: **129/129**.
+`cd app && cargo test`: **129/129** (130/130 con la prova di `model_schema` aggiunta dopo la seconda prova sul PC).
+
+## Tappa 4.2 — domande, specifica e assunzioni (`plutonio-builder`)
+
+Crate nuovo `app/builder`: sessione del Builder (passi 1–3 del blueprint §4). Usa il modello solo tramite `plutonio-model`.
+
+- Consenso all'invio dei dati a Claude (`builder_setting`): senza consenso la sessione non parte e non si manda nulla; il consenso si ritira.
+- Prima di partire, controllo del motore (`preflight`); se Claude Code non è pronto, errore `model_unavailable` con spiegazione semplice (codice nuovo, anche in `ipc-error`).
+- Ogni testo inviato è mascherato con le regole dei segreti già esistenti e chiuso fra `<dati>` e `</dati>`; il testo della persona non può chiudere il blocco.
+- Ogni risposta del modello si controlla con lo schema completo; una sola riprova se manca o è fuori schema; tempo scaduto ed errori di processo non si riprovano da soli. Errori → sessione `failed` con messaggio leggibile.
+- Domande tecniche proposte dal modello (nomi di file, cartelle, formati, hook, MCP…) non vengono mostrate: diventano assunzioni «scelta di Plutonio». L'elenco delle parole è iniziale e va rivisto con la prova vera P4-18.
+- «Non lo so, scegli tu» usa la scelta predefinita proposta dalla domanda e la registra come assunzione `user_said_choose`.
+- Limiti: 5 domande mostrate, 12 chiamate per sessione, 180 s per chiamata, modello `sonnet`.
+- La specifica è completata da Plutonio (identificativi, data, runtime, lingua), controllata con `build-spec` e salvata immutabile.
+
+Prove in cloud con risposte registrate (la prima domanda è quella vera della prova sul PC; la specifica di prova è scritta a mano e non registrata):
+
+| Prova | Esito |
+|---|---|
+| P4-04 (T-07) richiesta naturale, una domanda alla volta, specifica salvata, schema per il modello senza combinatori | ok |
+| P4-05 (T-08) «non lo so, scegli tu» → assunzione con la scelta predefinita | ok |
+| P4-06 domande tecniche non mostrate e non contate; diventano assunzioni | ok |
+| filtro delle domande: 4 funzionali passano, 5 tecniche fermate | ok |
+| P4-11 (T-14) token GitHub e chiave Anthropic finti: assenti da tutto ciò che va al modello e da tutti i dati salvati | ok |
+| P4-10 (parte) il testo della persona non chiude il blocco `<dati>` | ok |
+| consenso obbligatorio e revocabile | ok |
+| risposta fuori schema: una riprova, poi errore e sessione `failed`; tempo scaduto senza riprova | ok |
+| limite di 5 domande e limite di chiamate | ok |
+
+`cd app && cargo test`: **139/139**. Validatore degli schemi: **105/105**.

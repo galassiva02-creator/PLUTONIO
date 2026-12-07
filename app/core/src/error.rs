@@ -28,6 +28,8 @@ pub enum ErrorCode {
     DecisionBlocked,
     AuditMissing,
     AuditStale,
+    ModelUnavailable,
+    ModelFailed,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

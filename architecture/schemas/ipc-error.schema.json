@@ -36,7 +36,9 @@
         "cancelled",
         "decision_blocked",
         "audit_missing",
-        "audit_stale"
+        "audit_stale",
+        "model_unavailable",
+        "model_failed"
       ]
     },
     "message": {

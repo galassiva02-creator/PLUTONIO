@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["core", "import", "fetch", "audit", "model", "devbridge", "desktop"]
-default-members = ["core", "import", "fetch", "audit", "model"]
+members = ["core", "import", "fetch", "audit", "model", "builder", "devbridge", "desktop"]
+default-members = ["core", "import", "fetch", "audit", "model", "builder"]
 
 [workspace.package]
 edition = "2021"

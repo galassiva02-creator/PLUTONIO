@@ -1,0 +1,8 @@
+{
+  "code": "model_unavailable",
+  "message": "Claude Code non ha un accesso attivo. Apri Claude Code e accedi con il tuo account, poi riprova.",
+  "details": {
+    "outcome": "not_logged_in"
+  },
+  "retryable": false
+}
