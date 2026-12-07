@@ -37,6 +37,7 @@ pub struct GithubFetcher {
     allowed_hosts: Vec<String>,
     allow_http_loopback: bool,
     requests: AtomicU64,
+    hosts: std::sync::Mutex<Vec<String>>,
 }
 
 impl Default for GithubFetcher {
@@ -106,7 +107,7 @@ impl GithubFetcher {
             .user_agent(USER_AGENT)
             .build()
             .into();
-        GithubFetcher { agent, api_base: API.into(), allowed_hosts: ALLOWED_HOSTS.iter().map(|h| h.to_string()).collect(), allow_http_loopback: false, requests: AtomicU64::new(0) }
+        GithubFetcher { agent, api_base: API.into(), allowed_hosts: ALLOWED_HOSTS.iter().map(|h| h.to_string()).collect(), allow_http_loopback: false, requests: AtomicU64::new(0), hosts: Default::default() }
     }
 
     /// Solo per le prove: un server locale su 127.0.0.1 al posto di GitHub, in chiaro.
@@ -123,7 +124,7 @@ impl GithubFetcher {
             .into();
         let mut allowed: Vec<String> = vec!["127.0.0.1".into()];
         allowed.extend(extra_allowed.iter().map(|h| h.to_string()));
-        GithubFetcher { agent, api_base: api_base.trim_end_matches('/').into(), allowed_hosts: allowed, allow_http_loopback: true, requests: AtomicU64::new(0) }
+        GithubFetcher { agent, api_base: api_base.trim_end_matches('/').into(), allowed_hosts: allowed, allow_http_loopback: true, requests: AtomicU64::new(0), hosts: Default::default() }
     }
 
     /// Controlla che un indirizzo sia ammesso: schema, host, nessuna credenziale.
@@ -143,9 +144,19 @@ impl GithubFetcher {
         Ok(())
     }
 
+    /// Host effettivamente contattati, in ordine e senza ripetizioni: serve alle prove (P2-17).
+    pub fn hosts_contacted(&self) -> Vec<String> {
+        self.hosts.lock().map(|h| h.clone()).unwrap_or_default()
+    }
+
     fn get(&self, url: &str, accept: &str) -> Result<ureq::http::Response<ureq::Body>, AppError> {
         self.check_url(url)?;
         self.requests.fetch_add(1, Ordering::Relaxed);
+        if let (Some((_, host)), Ok(mut seen)) = (host_of(url), self.hosts.lock()) {
+            if !seen.iter().any(|h| *h == host) {
+                seen.push(host.to_string());
+            }
+        }
         self.agent
             .get(url)
             .header("Accept", accept)

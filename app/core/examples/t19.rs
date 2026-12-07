@@ -28,6 +28,7 @@ fn main() {
         let count = |sql: &str| -> i64 { conn.query_row(sql, [], |r| r.get(0)).unwrap() };
         let out = json!({
             "integrity": "ok",
+            "schema_version": count("SELECT coalesce(max(version),0) FROM schema_migrations"),
             "content_fingerprint": fingerprint,
             "components": count("SELECT count(*) FROM component WHERE archived_at IS NULL"),
             "projects": count("SELECT count(*) FROM project WHERE archived_at IS NULL"),
