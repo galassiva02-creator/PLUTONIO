@@ -5,5 +5,6 @@
 //!
 //! Questo crate non apre connessioni di rete e non avvia processi da sé: il modello passa da
 //! `plutonio-model` (ADR-011).
+pub mod plan;
 pub mod profile;
 pub mod route;

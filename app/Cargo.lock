@@ -2801,12 +2801,14 @@ name = "plutonio-orchestrator"
 version = "0.5.0"
 dependencies = [
  "jsonschema",
+ "plutonio-builder",
  "plutonio-core",
  "plutonio-model",
  "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
+ "ulid",
 ]
 
 [[package]]

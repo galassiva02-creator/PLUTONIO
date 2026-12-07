@@ -100,3 +100,27 @@ Prove `orchestrator/tests/routing.rs`:
 | P6-02 candidati | il componente con la capacità giusta è primo; «Miglioramenti del progetto», che traduce documenti, **non** è scelto per il nome; non approvato e con parti eseguibili esclusi con il motivo; conflitto: resta il più pertinente; testo con sintassi di ricerca non fa danni |
 
 `cd app && cargo test`: **202/202**. Schemi 187/187 (aggiunto `profile` ai passi dello schema `model-call`).
+
+## Tappa 6.2 — pianificatore, controllo del piano, anteprima e approvazione
+
+Modulo `orchestrator/src/plan.rs` (dipende anche da `plutonio-builder` per il nome del plugin con cui un componente viene caricato).
+
+- **Proposta** (`Planner::propose`): la richiesta di Valerio (mascherata) e le sue risposte vanno a Claude insieme ai soli **candidati ammessi** (nome, tipo, descrizione mascherati, capacità). Lo schema della risposta lascia al modello solo obiettivo, criterio di fine, modo (`read`/`write`), percorsi da scrivere, dipendenze e componenti, e i componenti sono un elenco chiuso di `version_id`. Il modello può rispondere con **una domanda** (al massimo tre di fila, poi si chiede di riscrivere la richiesta).
+- **Decide Plutonio**: strumenti di ogni passo (`Read, Grep, Glob`; con `write` anche `Edit, Write`; `Skill` se c'è una skill o un comando; `Agent` solo se c'è un agent del piano), limiti (predefiniti: 2 letture in parallelo, 30 turni e 1 $ per passo, 3 $ in tutto, 10 minuti per passo), costo stimato (0,15 $ per passo, arrotondato in alto rispetto alle misure di P6-00), approvazioni richieste (`start`; `first_project_use` se manca il consenso del progetto; `budget_over_default` se la stima supera il limite), avvisi, impronta `plan_hash` e scadenza (15 minuti).
+- **Controllo**: piano rifiutato con un motivo preciso se ha un ciclo, un passo che dipende da uno inesistente o da sé, due passi con lo stesso nome, 0 o più di 12 passi, un componente fuori dai candidati o non più ammesso, un passo che modifica senza dire quali file, un percorso che esce dal progetto (`..`, assoluto, lettera di unità, barra rovesciata, `.`), un passo di sola lettura con file da scrivere. Nessuna correzione di nascosto.
+- **Salvataggio**: piano immutabile (`task_plan`), componenti del piano (il trigger della base dati ricontrolla l'ammissione), compito `planned` o `awaiting_approval`, passi con i loro strumenti (la base dati rifiuta Bash, PowerShell, Web e MCP), evento nel registro.
+- **Approvazione** (`plan::approve`): vale solo per quell'impronta, prima della scadenza, una volta sola, e solo se il compito non è già partito. Se il piano chiede conferma (profilo prudente, passi che modificano col profilo equilibrato, primo uso del progetto, spesa sopra il limite) serve la conferma esplicita; altrimenti basta «Avvia». Al primo compito su un progetto la conferma registra il consenso all'invio dei file.
+
+Nota: il nome con cui Claude Code vede un componente (`invoke_as`, per esempio `plutonio-revisore-di-progetto:revisore-di-progetto`) è dedotto dall'impacchettamento della Fase 5; si verifica alla tappa 6.3 impacchettando un componente vero.
+
+Prove `orchestrator/tests/planning.rs` (`claude` finto):
+
+| ID | Esito |
+|---|---|
+| P6-03 pianificatore | domanda, poi piano con la risposta; richiesta mascherata (il segreto non arriva al modello né nel piano); solo candidati ammessi nello schema; nessun campo strumenti per il modello (un `Bash` proposto è ignorato); strumenti decisi da Plutonio; piano valido per lo schema `task-plan`; piano immutabile |
+| P6-03 piani sbagliati | rifiutati con il motivo: ciclo, dipendenza inesistente o da sé, passo doppio, componente inventato o non più ammesso, scrittura senza file, 6 percorsi pericolosi, sola lettura con file, 0 e 13 passi |
+| P6-03 strumenti vietati | la base dati rifiuta passi con Bash, PowerShell, WebFetch, MCP e `Edit` in sola lettura |
+| P6-04 anteprima e approvazione | senza approvazione il compito non parte (blocco della base dati); impronta diversa e «Avvia» senza conferma rifiutati quando serve conferma; conferma → consenso del progetto registrato → partenza; la stessa approvazione non vale per un altro compito; secondo compito in sola lettura con autonomia controllata parte con «Avvia»; anteprima scaduta rifiutata |
+| P6-04 tabella dell'autonomia | prudente chiede sempre; equilibrato solo se modifica; autonomo controllato solo per primo uso o spesa sopra il limite; profilo del progetto rispettato |
+
+`cd app && cargo test`: **207/207**.
