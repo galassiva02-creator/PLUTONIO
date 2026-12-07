@@ -1,6 +1,6 @@
 # Blueprint della Fase 5 — Installazione sicura in Claude Code e centro di controllo
 
-**Stato:** proposta, in attesa dell'approvazione di Valerio · **Data:** 7 dicembre 2026
+**Stato:** approvato da Valerio il 7 dicembre 2026 (D-23) · **Data:** 7 dicembre 2026
 **Fonti:** master v0.3 (§3.3 Component Installer, §3.5 Control Center, §7.3–§7.4, §18.1, §22, §23, §28 scenari 9–12 e 17–18, §29, §30), `docs/requirements-matrix.md` (U-09, U-12, FR-008, FR-009, FR-010, FR-015, FR-016, FR-018, NFR-06, NFR-07, NFR-10, NFR-13), `specs/acceptance-criteria.md` (T-09, T-10, T-11, T-12, T-17, T-18, T-23, T-27), `specs/mvp-scope.md` (slice 4), `architecture/adapter-contract.md`, `architecture/security-model.md` §5, §6, §10, `architecture/canonical-data-model.md` §5–§6, `docs/phase-4-results.md`, documentazione ufficiale di Claude Code e prove dal vero del 7 dicembre 2026 (§13).
 
 Finché questo documento non è approvato non si scrive codice della Fase 5 (invariante 1).
