@@ -26,7 +26,9 @@ function Strip($s) { ("$s" -replace ([string][char]27 + '\[[0-9;]*m'), '') }
 function RunGemini($argLine, $cwd, $seconds) {
     $g = GeminiCmd
     $o = Join-Path $out ('gemini-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-    $p = Start-Process -FilePath $g.Source -ArgumentList $argLine -WorkingDirectory $cwd -NoNewWindow -PassThru -RedirectStandardOutput "$o.out" -RedirectStandardError "$o.err"
+    # Ingresso vuoto: se Gemini chiede qualcosa (per esempio l'accesso) non resta in attesa.
+    [IO.File]::WriteAllText("$o.in", '')
+    $p = Start-Process -FilePath $g.Source -ArgumentList $argLine -WorkingDirectory $cwd -NoNewWindow -PassThru -RedirectStandardOutput "$o.out" -RedirectStandardError "$o.err" -RedirectStandardInput "$o.in"
     if (-not $p.WaitForExit($seconds * 1000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; return @{ code = -1; text = 'tempo scaduto' } }
     $text = Strip ((Get-Content "$o.out" -Raw -Encoding UTF8) + "`n" + (Get-Content "$o.err" -Raw -Encoding UTF8))
     return @{ code = $p.ExitCode; text = $text }
@@ -72,6 +74,7 @@ Check '`gemini skills list` la elenca' (Listed)
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $ans = RunGemini '-p "Usa la skill plutonio-prova-p8-14 e dimmi la parola della prova P8-14." --allowed-tools activate_skill --skip-trust' $empty 300
 $report.answer = [ordered]@{ seconds = [math]::Round($sw.Elapsed.TotalSeconds); code = $ans.code; text = $ans.text }
+if ($ans.text -match 'authentication page') { Write-Host 'Gemini non ha un accesso salvato: apri PowerShell, scrivi gemini, entra con «Sign in with Google» e fai una domanda di prova; poi rilancia.' }
 Check 'Gemini usa la skill: risponde con la parola d''ordine' ($word -and $ans.text -match [regex]::Escape($word)) "$word; codice $($ans.code); $($ans.text.Trim() | Select-Object -First 1)"
 
 Step $exe 'Plutonio mette da parte la skill' (Join-Path $out 'disable.json') @('skill', 'disable', $out, (Join-Path $out 'disable.json')) | Out-Null
