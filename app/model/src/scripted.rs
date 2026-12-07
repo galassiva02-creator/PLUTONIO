@@ -96,6 +96,7 @@ impl crate::StepRunner for ScriptedStepRunner {
             }
         }
         let mut bytes = 0u64;
+        let mut offline = 0u32;
         for l in &step.lines {
             std::thread::sleep(step.delay);
             if self.cancel.load(std::sync::atomic::Ordering::Relaxed) {
@@ -108,6 +109,13 @@ impl crate::StepRunner for ScriptedStepRunner {
             bytes += line.len() as u64 + 1;
             if bytes > spec.max_output_bytes {
                 return Ok(crate::StepRun { end: crate::StepEnd::OutputTooLarge, code: None, duration_ms: start.elapsed().as_millis() as u64, output_bytes: bytes });
+            }
+            // Come il lanciatore vero: tentativi senza risposta HTTP ripetuti = niente rete (tappa 8.0).
+            if crate::is_offline_retry(&line) {
+                offline += 1;
+                if offline >= crate::OFFLINE_RETRIES {
+                    return Ok(crate::StepRun { end: crate::StepEnd::Offline, code: None, duration_ms: start.elapsed().as_millis() as u64, output_bytes: bytes });
+                }
             }
             if on_line(&line) == crate::Control::Stop {
                 return Ok(crate::StepRun { end: crate::StepEnd::Stopped, code: None, duration_ms: start.elapsed().as_millis() as u64, output_bytes: bytes });

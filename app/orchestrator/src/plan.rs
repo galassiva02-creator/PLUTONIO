@@ -162,7 +162,7 @@ pub fn tools_for(mode: &str, kinds: &[&str]) -> Vec<&'static str> {
     t
 }
 
-fn hash_of(plan: &Value) -> String {
+pub fn hash_of(plan: &Value) -> String {
     let mut p = plan.clone();
     if let Some(o) = p.as_object_mut() {
         for k in ["plan_hash", "created_at", "expires_at", "id"] {
@@ -172,7 +172,7 @@ fn hash_of(plan: &Value) -> String {
     sha256_hex(p.to_string().as_bytes())
 }
 
-fn consent_ok(conn: &Connection, project_id: &str) -> Result<bool> {
+pub fn consent_ok(conn: &Connection, project_id: &str) -> Result<bool> {
     Ok(conn
         .query_row("SELECT 1 FROM project_consent WHERE project_id = ?1 AND revoked_at IS NULL", [project_id], |_| Ok(()))
         .optional()?
@@ -355,52 +355,61 @@ impl Planner<'_> {
         let writes = plan["writes"] == true;
         let confirm = needs_confirmation(effective_profile(self.conn, Some(project_id))?, writes, &approvals);
         let plan_id = plan["id"].as_str().unwrap_or_default().to_string();
-        let run_id = ulid_new();
-        let tx = self.conn.unchecked_transaction()?;
-        tx.execute(
-            "INSERT INTO task_plan (id, project_id, plan_json, plan_hash, writes, estimated_cost_usd, needs_confirmation, created_at, expires_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-            params![plan_id, project_id, plan.to_string(), plan["plan_hash"].as_str(), writes as i64, plan["estimated_cost_usd"].as_f64(),
-                    confirm as i64, plan["created_at"].as_str(), plan["expires_at"].as_str()],
-        )?;
-        for s in plan["steps"].as_array().into_iter().flatten() {
-            for c in s["components"].as_array().into_iter().flatten() {
-                tx.execute(
-                    "INSERT INTO task_plan_component (plan_id, step_id, version_id, kind, invoke_as) VALUES (?1, ?2, ?3, ?4, ?5)",
-                    params![plan_id, s["id"].as_str(), c["version_id"].as_str(), c["kind"].as_str(), c["invoke_as"].as_str()],
-                )?;
-            }
-        }
-        tx.execute("INSERT INTO task_run (id, plan_id, project_id, created_at) VALUES (?1, ?2, ?3, ?4)", params![run_id, plan_id, project_id, plan["created_at"].as_str()])?;
-        tx.execute("UPDATE task_run SET state = 'planned' WHERE id = ?1", [&run_id])?;
-        for s in plan["steps"].as_array().into_iter().flatten() {
-            tx.execute(
-                "INSERT INTO task_step (run_id, step_id, mode, tools_json) VALUES (?1, ?2, ?3, ?4)",
-                params![run_id, s["id"].as_str(), s["mode"].as_str(), s["tools"].to_string()],
-            )?;
-        }
-        if confirm {
-            tx.execute("UPDATE task_run SET state = 'awaiting_approval' WHERE id = ?1", [&run_id])?;
-        }
-        audit_log::append(
-            &tx,
-            self.masker,
-            NewEvent {
-                actor: Actor::Plutonio,
-                action: "task.plan",
-                subject_type: Some("task_plan"),
-                subject_id: Some(&plan_id),
-                outcome: Outcome::Ok,
-                details: json!({"run_id": run_id, "steps": plan["steps"].as_array().map_or(0, Vec::len), "writes": writes,
-                                "plan_hash": plan["plan_hash"], "estimated_cost_usd": plan["estimated_cost_usd"], "needs_confirmation": confirm}),
-            },
-        )?;
-        tx.commit()?;
+        let run_id = insert_plan(self.conn, self.masker, project_id, &plan, confirm, "task.plan")?;
         Ok(Proposal::Plan { plan_id, run_id, plan, needs_confirmation: confirm, excluded })
     }
 }
 
-fn ulid_new() -> String {
+/// Salva un piano con il suo compito e i passi (stato «planned», o «awaiting_approval» se serve conferma).
+/// Usato dal pianificatore e dai compiti ricorrenti (Fase 8), che ripetono un piano già approvato.
+pub(crate) fn insert_plan(conn: &Connection, masker: &Masker, project_id: &str, plan: &Value, confirm: bool, action: &str) -> Result<String> {
+    let writes = plan["writes"] == true;
+    let plan_id = plan["id"].as_str().unwrap_or_default().to_string();
+    let run_id = ulid_new();
+    let tx = conn.unchecked_transaction()?;
+    tx.execute(
+        "INSERT INTO task_plan (id, project_id, plan_json, plan_hash, writes, estimated_cost_usd, needs_confirmation, created_at, expires_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![plan_id, project_id, plan.to_string(), plan["plan_hash"].as_str(), writes as i64, plan["estimated_cost_usd"].as_f64(),
+                confirm as i64, plan["created_at"].as_str(), plan["expires_at"].as_str()],
+    )?;
+    for s in plan["steps"].as_array().into_iter().flatten() {
+        for c in s["components"].as_array().into_iter().flatten() {
+            tx.execute(
+                "INSERT INTO task_plan_component (plan_id, step_id, version_id, kind, invoke_as) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![plan_id, s["id"].as_str(), c["version_id"].as_str(), c["kind"].as_str(), c["invoke_as"].as_str()],
+            )?;
+        }
+    }
+    tx.execute("INSERT INTO task_run (id, plan_id, project_id, created_at) VALUES (?1, ?2, ?3, ?4)", params![run_id, plan_id, project_id, plan["created_at"].as_str()])?;
+    tx.execute("UPDATE task_run SET state = 'planned' WHERE id = ?1", [&run_id])?;
+    for s in plan["steps"].as_array().into_iter().flatten() {
+        tx.execute(
+            "INSERT INTO task_step (run_id, step_id, mode, tools_json) VALUES (?1, ?2, ?3, ?4)",
+            params![run_id, s["id"].as_str(), s["mode"].as_str(), s["tools"].to_string()],
+        )?;
+    }
+    if confirm {
+        tx.execute("UPDATE task_run SET state = 'awaiting_approval' WHERE id = ?1", [&run_id])?;
+    }
+    audit_log::append(
+        &tx,
+        masker,
+        NewEvent {
+            actor: Actor::Plutonio,
+            action,
+            subject_type: Some("task_plan"),
+            subject_id: Some(&plan_id),
+            outcome: Outcome::Ok,
+            details: json!({"run_id": run_id, "steps": plan["steps"].as_array().map_or(0, Vec::len), "writes": writes,
+                            "plan_hash": plan["plan_hash"], "estimated_cost_usd": plan["estimated_cost_usd"], "needs_confirmation": confirm}),
+        },
+    )?;
+    tx.commit()?;
+    Ok(run_id)
+}
+
+pub(crate) fn ulid_new() -> String {
     ulid::Ulid::generate().to_string()
 }
 
