@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use plutonio_audit::{audit, plugin_dir, FindingIn, Input, Report, Source};
+use plutonio_audit::{audit, plugin_dir, FileIn, FindingIn, Input, Report, Source};
 use plutonio_import::blobs::BlobStore;
 use plutonio_import::inventory::{scan_dir, Inventory};
 use plutonio_import::parse::{parse, Parsed, SourceMeta};
@@ -66,6 +66,10 @@ impl Fixture {
     }
 
     pub fn audit_record(&self, rec: &Value) -> Report {
+        self.audit_record_with_status(rec, "open")
+    }
+
+    pub fn audit_record_with_status(&self, rec: &Value, status: &str) -> Report {
         let root = rec["parent_component_id"].as_str().and_then(|p| self.parsed.records.iter().find(|r| r["id"] == p)).map(plugin_dir);
         let root = if rec["component_type"] == "plugin" { Some(plugin_dir(rec)) } else { root };
         let id = rec["id"].as_str().unwrap();
@@ -76,16 +80,17 @@ impl Fixture {
             .filter(|f| f.component_id.as_deref() == Some(id))
             .enumerate()
             .map(|(i, f)| FindingIn {
-                id: format!("F{i}"),
+                id: format!("01JF3F{:020}", i),
                 rule: f.rule.to_string(),
                 severity: f.severity.to_string(),
                 path: f.path.clone(),
                 line: f.line,
                 excerpt: f.excerpt.clone(),
-                status: "open".into(),
+                status: status.into(),
                 message: f.message.clone(),
             })
             .collect();
+        let files: Vec<FileIn> = self.parsed.files.get(id).into_iter().flatten().map(|f| FileIn { path: f.path.clone(), role: f.role.to_string() }).collect();
         audit(&Input {
             version_id: id,
             content_hash: rec["version"]["content_hash"].as_str().unwrap(),
@@ -93,6 +98,7 @@ impl Fixture {
             plugin_root: root.as_deref(),
             repository_license: self.repo_license.as_deref(),
             findings: &findings,
+            files: &files,
             source: self,
         })
     }

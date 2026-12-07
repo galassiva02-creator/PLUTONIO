@@ -248,6 +248,15 @@ fn plugin_root_ref() -> &'static Regex {
     R.get_or_init(|| Regex::new(r#"\$\{?CLAUDE_PLUGIN_ROOT\}?"?/([A-Za-z0-9_.\-/]+)"#).expect("pattern valido"))
 }
 
+/// Percorsi relativi al plugin citati con `${CLAUDE_PLUGIN_ROOT}`.
+pub(crate) fn plugin_script_paths(text: &str) -> Vec<String> {
+    plugin_root_ref()
+        .captures_iter(text)
+        .map(|c| c[1].trim_end_matches('/').to_string())
+        .filter(|r| !r.split('/').any(|s| s == ".."))
+        .collect()
+}
+
 /// F-10: gli script citati con `${CLAUDE_PLUGIN_ROOT}` devono esistere nel plugin.
 pub(crate) fn plugin_scripts(input: &Input, text: &str, path: &str, acc: &mut Acc) {
     let Some(root) = input.plugin_root else { return };

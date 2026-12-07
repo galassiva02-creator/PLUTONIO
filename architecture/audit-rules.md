@@ -83,7 +83,9 @@ Le segnalazioni della Fase 2 entrano nell'esito secondo il loro stato e il punto
 
 - **eseguito**: comando di hook, server, script, file in `bin/`;
 - **istruzioni**: corpo di skill, agent, comando o regola di contesto;
-- **documentazione**: README, `references/`, `docs/`, esempi, blocchi di codice.
+- **documentazione**: README, `references/`, `docs/`, esempi e ogni altro file che non sia la definizione o uno script.
+
+Un blocco di codice dentro il corpo di una skill o di un agent conta come documentazione per S-01..S-04, perché di solito è un esempio. Per i comandi (S-05..S-08) conta come istruzione, perché l'agente può eseguirlo. Per hook, server e monitor il file di definizione è condiviso con altri componenti: si controlla solo il comando del componente e gli script del plugin che avvia.
 
 | Id | Che cosa controlla | Eseguito | Istruzioni | Documentazione |
 |---|---|---|---|---|

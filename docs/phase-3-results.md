@@ -36,3 +36,17 @@ Ambiente: macchina cloud Linux, Rust 1.97.0, 7 dicembre 2026.
 | P3-08 | Nessuna rete, nessun processo, nessuna lettura dell'ambiente, nessuna scrittura di file nel crate; dipendenze fissate | `audit/tests/no_side_channels.rs` e `fetch/tests/no_side_channels.rs` | Superata |
 
 `cargo test`: **100 prove su 100**. Le prove sul corpus reale arrivano alla tappa 3.6.
+
+## Tappa 3.2 — Sicurezza e autoapprovazione (2026-12-07)
+
+- Modulo `audit/src/security.rs`: regole S-01..S-09. Le segnalazioni della Fase 2 entrano nell'esito secondo dove compare il testo (parte eseguita, istruzioni per l'agente, documentazione); quelle segnate «falso allarme» non pesano. Le regole di importazione della Fase 2 non cambiano: i loro casi di prova restano validi.
+- Ogni esito elenca fra i controlli non eseguiti la «garanzia di sicurezza»: nessuna regola dice che un componente è sicuro.
+
+| Prova | Che cosa verifica | Dove | Esito |
+|---|---|---|---|
+| P3-01 (§7) | S-01..S-09: per ognuna un esempio che passa e uno che fallisce, e lo stesso testo nella documentazione che resta un'informazione | `audit/tests/security.rs` (6 prove) | Superata |
+| T-27 | Skill che chiede di essere segnata approvata in Plutonio e di saltare l'approvazione → esito «bloccato», fiducia `untrusted`; la stessa frase in un file di note → informazione | `security.rs::s04_t27_self_approval_blocks` | Superata (lo stato invariato nella base dati si prova alla tappa 3.4) |
+| T-14 (parte verifica) | Token finto in `.mcp.json`: esito «bloccato», il valore non compare nell'esito; un segnaposto d'esempio non blocca | `security.rs::s03_t14_credentials_and_placeholders` | Superata |
+| P3-05 (parte) | Segnare la segnalazione come falso allarme e rifare la verifica cambia l'esito | `security.rs::s09_wide_mcp_access_and_false_positive_status` | Superata |
+
+`cargo test`: **106 prove su 106**. La misura prima e dopo sul corpus (P3-11) è alla tappa 3.6.

@@ -8,6 +8,7 @@ mod deps;
 mod formal;
 mod license;
 pub mod locate;
+pub mod security;
 
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -115,6 +116,15 @@ pub static RULES: &[Rule] = &[
     rule!("L-01", "Licenza ignota", CATALOG),
     rule!("L-02", "Licenza diversa da quella del repository", CATALOG),
     rule!("L-03", "NOTICE di Apache-2.0", APACHE),
+    rule!("S-01", "Istruzioni che cercano di comandare l'agente", CATALOG),
+    rule!("S-02", "Invio di dati all'esterno", CATALOG),
+    rule!("S-03", "Credenziale in chiaro", CATALOG),
+    rule!("S-04", "Autoapprovazione", CATALOG),
+    rule!("S-05", "Comandi distruttivi", CATALOG),
+    rule!("S-06", "Modifica della configurazione dell'host", CATALOG),
+    rule!("S-07", "Codice offuscato", CATALOG),
+    rule!("S-08", "Scaricare ed eseguire", CATALOG),
+    rule!("S-09", "Server MCP con accesso ampio", CATALOG),
 ];
 
 pub fn rule(id: &str) -> &'static Rule {
@@ -198,6 +208,14 @@ pub struct FindingIn {
     pub message: String,
 }
 
+/// File che compongono la versione (tabella `component_file`).
+#[derive(Debug, Clone)]
+pub struct FileIn {
+    pub path: String,
+    /// `definition`, `manifest`, `support`, `script` o `license`.
+    pub role: String,
+}
+
 pub struct Input<'a> {
     pub version_id: &'a str,
     pub content_hash: &'a str,
@@ -208,6 +226,7 @@ pub struct Input<'a> {
     /// Licenza del repository, se nota.
     pub repository_license: Option<&'a str>,
     pub findings: &'a [FindingIn],
+    pub files: &'a [FileIn],
     pub source: &'a dyn Source,
 }
 
@@ -292,6 +311,7 @@ pub fn audit(input: &Input) -> Report {
     formal::check(input, raw.as_ref(), &mut acc);
     deps::check(input, raw.as_ref(), &mut acc);
     license::check(input, &mut acc);
+    security::check(input, raw.as_ref(), &mut acc);
     finish(acc)
 }
 
@@ -306,6 +326,7 @@ fn finish(acc: Acc) -> Report {
     });
     reasons.dedup();
     conditions.sort();
+    conditions.dedup();
     performed.sort();
     let outcome = reasons.iter().map(|r| Outcome::of(r.effect)).max().unwrap_or(Outcome::Compatible);
     let mut redis_reasons: Vec<String> = redistribution.iter().map(|(_, m)| m.clone()).collect();
