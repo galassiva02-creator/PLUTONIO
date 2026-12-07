@@ -379,7 +379,10 @@ impl Host {
         }
         let bytes = std::fs::read(self.app.store().data_dir().join(staging).join(path)).map_err(AppError::io)?;
         let text = String::from_utf8_lossy(&bytes[..bytes.len().min(200_000)]).into_owned();
-        Ok(json!({"path": path, "text": self.app.store().masker().mask_text(&text), "bytes": bytes.len()}))
+        // Si mostra il file com'è; solo se contiene un segreto vero (pacchetto bloccato) lo si maschera.
+        let masker = self.app.store().masker();
+        let text = if masker.contains_secret(&text) { masker.mask_text(&text) } else { text };
+        Ok(json!({"path": path, "text": text, "bytes": bytes.len()}))
     }
 }
 

@@ -39,6 +39,17 @@ fn sensitive_key(key: &str) -> bool {
         .any(|s| k.contains(s))
 }
 
+fn secret_like(value: &str) -> bool {
+    let v = value.trim_matches(|c| c == '"' || c == '\'' || c == '`');
+    if v.chars().count() < 8 || v.chars().any(char::is_whitespace) {
+        return false;
+    }
+    if v.contains(['<', '>', '[', ']', '{', '}', '$', '%']) || v.chars().all(|c| c == '*' || c == '.' || c == 'x' || c == 'X') {
+        return false;
+    }
+    v.chars().any(|c| c.is_ascii_digit() || "_-+/=!@#&".contains(c)) && v.chars().any(|c| c.is_ascii_alphabetic())
+}
+
 /// Maschera per modelli noti e per valori registrati esplicitamente come segreti.
 #[derive(Debug, Default, Clone)]
 pub struct Masker {
@@ -66,6 +77,18 @@ impl Masker {
         assignment().replace_all(&out, format!("${{1}}${{2}}{REDACTED}")).into_owned()
     }
 
+    /// Controllo dei testi destinati a uscire da Plutonio (pacchetti generati, T-14): c'è un segreto vero?
+    /// Più stretto di `mask_text`, che per i log maschera anche ogni valore dopo «token:» o «password=»:
+    /// qui un'assegnazione conta solo se il valore ha la forma di un segreto (almeno 8 caratteri senza spazi,
+    /// con una cifra o un simbolo, e non è un segnaposto come `<VALORE>` o `${VAR}`). Così la prosa
+    /// «non mostrare password, chiavi o token: indica solo dove sono» non blocca un pacchetto (P4-18).
+    pub fn contains_secret(&self, text: &str) -> bool {
+        if self.known.iter().any(|s| text.contains(s.as_str())) || patterns().iter().any(|p| p.is_match(text)) {
+            return true;
+        }
+        assignment().captures_iter(text).any(|c| secret_like(c.get(3).map_or("", |m| m.as_str())))
+    }
+
     pub fn mask_value(&self, value: &Value) -> Value {
         match value {
             Value::String(s) => Value::String(self.mask_text(s)),
@@ -84,5 +107,30 @@ impl Masker {
             ),
             other => other.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Masker;
+
+    #[test]
+    fn contains_secret_ignores_prose_but_finds_values() {
+        let m = Masker::default();
+        for prose in [
+            "Non mostrare mai il contenuto di password, chiavi o token: indica solo dove sono.",
+            "password: chiedila alla persona",
+            "token: `<VALORE_SEGRETO>`",
+            "api_key = ${API_KEY}",
+            "secret: ********",
+        ] {
+            assert!(!m.contains_secret(prose), "{prose}");
+        }
+        for secret in ["password: hunter2hunter2", "api_key = \"a1b2c3d4e5f6\"", "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", "TOKEN=abc-def-ghi-jkl"] {
+            assert!(m.contains_secret(secret), "{secret}");
+        }
+        let mut k = Masker::default();
+        k.register("parolasegreta");
+        assert!(k.contains_secret("la chiave è parolasegreta"));
     }
 }

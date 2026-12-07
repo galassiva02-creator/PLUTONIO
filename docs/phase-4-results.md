@@ -212,8 +212,31 @@ Scelte di realizzazione (dentro il blueprint, annotate qui):
 
 `cd app && cargo test`: **158/158**. Prova nel browser: **30/30** (24 di prima + 6 del Builder). Validatore degli schemi: **111/111**. Schermate in `app/ui/e2e/screenshots/22-…27-`.
 
-## Tappa 4.6 — prova vera sul PC (preparata, in attesa del sì di Valerio)
+## Tappa 4.6 — prova vera sul PC (P4-18)
 
-- **Esecutore** `app/builder/examples/p4_18.rs`: usa solo i comandi `builder_*` dell'interfaccia su 5 richieste scritte come le scriverebbe Valerio. Alla prima domanda sceglie la prima opzione, alle altre «Non lo so, scegli tu»; poi piano, conferma, costruzione con le cinque verifiche, esportazione del pacchetto per poterlo leggere. Per ogni richiesta registra domande, chiamate al modello, tempo, esito della verifica e costo stimato.
-- **Script del PC** `execution/scripts/p4_18_windows.ps1`: controlla Claude Code e l'accesso con l'abbonamento, lavora su una **copia** dei dati di Plutonio (i dati veri non si aprono), confronta prima e dopo l'impronta dei file di Claude Code che elencano plugin, marketplace e impostazioni (nulla deve cambiare nel profilo vero).
-- Provato in cloud con il `claude` finto delle prove: 5/5 fino al pacchetto, esportazione ok. La prova vera non è ancora stata fatta.
+**Esecutore** `app/builder/examples/p4_18.rs`: solo i comandi `builder_*` dell'interfaccia, 5 richieste scritte come le scriverebbe Valerio; alla prima domanda la prima opzione, alle altre «Non lo so, scegli tu»; poi piano, conferma, costruzione con le cinque verifiche ed esportazione. **Script del PC** `execution/scripts/p4_18_windows.ps1`: lavora su una copia dei dati di Plutonio e confronta l'impronta dei file di Claude Code che elencano plugin, marketplace e impostazioni.
+
+Eseguita il 2026-12-07 sul PC di Valerio (commit d352372, Claude Code 2.1.332, accesso `claude.ai`, modello Sonnet), lanciata da Valerio a mano dopo il suo «si» (la modalità automatica di Claude Code sul PC ha rifiutato di avviare lo script). Script: 6/6 controlli, 5,1 minuti in tutto.
+
+| # | Richiesta | Domande | Chiamate | Tempo | Verifica | Costo stimato |
+|---|---|---|---|---|---|---|
+| 1 | riassunto della riunione e cose da fare | 2 | 6 | 58 s | ready | 0,138 $ |
+| 2 | email ai clienti più professionali ma non fredde | 2 | 6 | 66 s | ready | 0,126 $ |
+| 3 | controllo di sicurezza del codice | 2 | 6 | 86 s | **failed** (falso positivo, corretto sotto) | 0,186 $ |
+| 4 | lista della spesa dalle ricette della settimana | 1 | 5 | 51 s | ready | 0,104 $ |
+| 5 | spiegazione delle cartelle di un progetto | 1 | 5 | 47 s | ready | 0,089 $ |
+
+Totale stimato 0,64 $ (stima di Claude Code: le chiamate passano dall'abbonamento). Profilo vero di Claude Code invariato: stesse impronte di `settings.json`, `installed_plugins.json`, `known_marketplaces.json` e della cache dei plugin prima e dopo. In tutti i pacchetti: `validate --strict` passato, installazione di prova nel profilo separato riuscita, verifica della Fase 3 `compatible` (solo L-01, licenza sconosciuta). Agent generato con `tools: Read, Grep, Glob`. I testi generati sono stati letti uno per uno: istruzioni chiare, in italiano, coerenti con la richiesta e con le risposte, nessun dato inventato.
+
+**Problemi trovati e corretti** (correzioni del codice di Plutonio, provate in cloud; non nuove regole sui contenuti):
+
+1. **Falso positivo del controllo dei dati riservati (corsa 3).** Il comando generato diceva «Non mostrare mai il contenuto di password, chiavi o token: indica solo dove sono.»: la regola dei log che maschera ogni valore dopo «token:» lo leggeva come un segreto. Ora i pacchetti usano `Masker::contains_secret`, più stretto: i modelli noti di token, i segreti registrati, e le assegnazioni solo se il valore ha la forma di un segreto (almeno 8 caratteri senza spazi, con cifre o simboli, non un segnaposto). Il mascheramento dei log resta largo com'era. Il visore dei file mostra il testo com'è, mascherato solo se contiene un segreto vero. Prove: frasi e segnaposto non segnalati, valori veri e T-14 segnalati.
+2. **Limiti ripetuti nel README.** Si univano i limiti del piano e quelli che il modello riscrive con parole sue. Ora il README usa i limiti del piano, quelli confermati nel riepilogo; quelli del modello solo se il piano non ne ha.
+3. **Nome tagliato a metà frase** (`…-professionali-ma`). Quando il nome supera 64 caratteri non finisce più con parole come «ma», «e», «di»: ora `plutonio-assistente-per-email-ai-clienti-professionali`.
+
+Osservazioni senza correzione:
+
+- Il catalogo copiato non ha componenti approvati: tutti i candidati sono stati esclusi come `not_approved` (30–40 per corsa) e i piani sono tutti `generate`. Il riuso con Claude Code vero resta provato solo con dati di prova in cloud (P4-12). Nella corsa 2 la ricerca nel catalogo non ha trovato candidati (elenco degli esclusi vuoto).
+- Domande: 1 o 2 per richiesta, mai il massimo di 5.
+
+`cd app && cargo test`: **160/160** (158 + 2 prove nuove sui problemi di P4-18).

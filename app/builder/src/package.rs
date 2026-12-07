@@ -106,17 +106,30 @@ pub fn kebab(text: &str) -> String {
 }
 
 /// G-01: `plutonio-` + nome in kebab-case, al massimo 64 caratteri, senza parole riservate.
+/// Parole che da sole, in fondo a un nome tagliato, lasciano la frase a metà.
+const DANGLING: &[&str] = &["e", "ed", "o", "od", "ma", "di", "del", "della", "dei", "delle", "a", "al", "alla", "ai", "da", "dal", "in", "nel", "con", "per", "su", "tra", "fra", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "che", "and", "or", "of", "the", "for", "to", "with"];
+
 pub fn plugin_name(title: &str) -> String {
     let words: Vec<String> = kebab(title)
         .split('-')
         .filter(|w| !w.is_empty() && !matches!(*w, "claude" | "anthropic" | "anthropics" | "plutonio"))
         .map(str::to_string)
         .collect();
-    let mut name = String::from("plutonio");
+    let mut kept: Vec<String> = vec![];
+    let mut len = "plutonio".len();
     for w in words {
-        if name.len() + 1 + w.len() > 64 {
+        if len + 1 + w.len() > 64 {
+            // Tagliato: non si finisce con una parola che lega a quella tolta («…-professionali-ma», P4-18).
+            while kept.last().is_some_and(|l| DANGLING.contains(&l.as_str())) {
+                kept.pop();
+            }
             break;
         }
+        len += 1 + w.len();
+        kept.push(w);
+    }
+    let mut name = String::from("plutonio");
+    for w in kept {
         name.push('-');
         name.push_str(&w);
     }
@@ -177,8 +190,13 @@ fn readme(name: &str, spec: &Value, plan: &Value, set: &Value, reused: &[Reused]
         s.push_str(&format!("- Richiesta: {}\n  Comportamento atteso: {}\n", t["request"].as_str().unwrap_or("").trim(), t["expected"].as_str().unwrap_or("").trim()));
     }
     s.push_str("\n## Limiti\n\n");
-    let mut limits: Vec<String> = r["limits"].as_array().into_iter().flatten().filter_map(|l| l.as_str()).map(str::to_string).collect();
-    limits.extend(plan["limits"].as_array().into_iter().flatten().filter_map(|l| l.as_str()).map(str::to_string));
+    // I limiti del piano sono quelli confermati nel riepilogo; il modello, che li vede, li riscrive con parole
+    // sue nel README: metterli entrambi li ripeteva (P4-18). Si usano quelli del README solo se il piano non ne ha.
+    let strings = |v: &Value| v.as_array().into_iter().flatten().filter_map(|l| l.as_str()).map(str::to_string).collect::<Vec<String>>();
+    let mut limits = strings(&plan["limits"]);
+    if limits.is_empty() {
+        limits = strings(&r["limits"]);
+    }
     limits.extend(notes.iter().cloned());
     let mut seen = BTreeSet::new();
     for l in limits.iter().filter(|l| seen.insert(l.trim().to_string())) {
@@ -654,14 +672,11 @@ impl Builder<'_> {
             Ok(b) => b,
             Err(e) => return Err(self.fail(session_id, e)),
         };
-        // T-14: nessun dato riservato nel pacchetto. Se il mascheramento cambierebbe un file, non si va avanti.
+        // T-14: nessun dato riservato nel pacchetto. Se un file contiene un segreto vero, non si va avanti.
         let leaked: Vec<String> = built
             .files
             .iter()
-            .filter(|f| {
-                let text = String::from_utf8_lossy(&f.bytes);
-                self.masker.mask_text(&text) != text
-            })
+            .filter(|f| self.masker.contains_secret(&String::from_utf8_lossy(&f.bytes)))
             .map(|f| f.path.clone())
             .collect();
 

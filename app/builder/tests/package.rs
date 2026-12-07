@@ -392,4 +392,27 @@ fn g01_plugin_names() {
     assert_eq!(package::plugin_name("???"), "plutonio-pacchetto");
     assert_eq!(package::plugin_name("Città più belle"), "plutonio-citta-piu-belle");
     assert!(package::plugin_name(&"parola ".repeat(40)).len() <= 64);
+    // P4-18: il titolo vero era troppo lungo e il nome finiva con «-ma».
+    assert_eq!(
+        package::plugin_name("Assistente per email ai clienti: professionali ma cordiali"),
+        "plutonio-assistente-per-email-ai-clienti-professionali"
+    );
+}
+
+/// P4-18: la prosa sui segreti non è un segreto, e il README non ripete i limiti del piano.
+#[test]
+fn p4_18_prose_about_secrets_is_not_a_leak() {
+    let mut e = env();
+    let data_dir = e.app.store().data_dir().to_path_buf();
+    let body = "Non mostrare mai il contenuto di password, chiavi o token: indica solo dove sono.\nUsa segnaposto come `<VALORE_SEGRETO>`.\n";
+    let p = ScriptedProvider::new([Ok(ready()), Ok(spec_reply()), Ok(plan_reply(&e.review_code)), Ok(file_set(body))]);
+    let b = Builder::new(e.app.store().conn(), &p, Limits::default());
+    let (sid, plan_id) = planned(&b, &e.review_code);
+    let view = b.generate(&sid, &plan_id, &data_dir, &Verifier { cli: None, timeout: Duration::from_secs(5) }).unwrap();
+    assert_eq!(view.verify["sensitive_data_in"], json!([]), "{}", view.verify);
+    assert_ne!(view.verify_status, "failed");
+    let readme = std::fs::read_to_string(data_dir.join(package::staging_rel(&view.package_id, &view.plugin_name)).join("README.md")).unwrap();
+    assert!(readme.contains("- Non modifica i file"), "limite del piano");
+    assert!(!readme.contains("Le proposte vanno lette"), "i limiti del README del modello non si aggiungono a quelli del piano");
+    let _ = &mut e;
 }
