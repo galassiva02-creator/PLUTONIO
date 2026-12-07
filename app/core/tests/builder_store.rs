@@ -58,7 +58,7 @@ fn p4_00_unverified_package_cannot_enter_catalog() {
     c.execute("INSERT INTO build_spec (id, session_id, spec_json, created_at) VALUES ('P1','S1','{}',?1)", [T]).unwrap();
     c.execute("INSERT INTO build_plan (id, spec_id, mode, plan_json, created_at) VALUES ('L1','P1','generate','{}',?1)", [T]).unwrap();
     let r = c.execute(
-        "INSERT INTO generated_package (id, plan_id, plugin_name, plugin_version, staging_path, files_json, content_hash, verify_status, version_id, created_at)
-         VALUES ('G1','L1','plutonio-x','0.1.0','staging/G1','[]','sha256:00','pending','V1',?1)", [T]);
+        "INSERT INTO generated_package (id, plan_id, plugin_name, plugin_version, staging_path, file_set_json, files_json, content_hash, verify_status, version_id, created_at)
+         VALUES ('G1','L1','plutonio-x','0.1.0','staging/G1','{}','[]','sha256:00','pending','V1',?1)", [T]);
     assert!(r.is_err());
 }

@@ -99,15 +99,15 @@ struct Job {
     shared: Arc<Mutex<Shared>>,
 }
 
-struct Prepared {
-    inv: Inventory,
-    parsed: Parsed,
-    meta: SourceMeta,
-    locator: String,
-    url_origin: Option<&'static str>,
-    resolved_ref: Option<String>,
-    metrics: Option<RepoInfo>,
-    started: Instant,
+pub(crate) struct Prepared {
+    pub(crate) inv: Inventory,
+    pub(crate) parsed: Parsed,
+    pub(crate) meta: SourceMeta,
+    pub(crate) locator: String,
+    pub(crate) url_origin: Option<&'static str>,
+    pub(crate) resolved_ref: Option<String>,
+    pub(crate) metrics: Option<RepoInfo>,
+    pub(crate) started: Instant,
 }
 
 #[derive(Default)]
@@ -132,7 +132,7 @@ fn not_found(what: &str) -> AppError {
     AppError::new(ErrorCode::NotFound, format!("{what} non trovato."))
 }
 
-fn blob_store(data_dir: &Path) -> BlobStore {
+pub(crate) fn blob_store(data_dir: &Path) -> BlobStore {
     BlobStore::new(&data_dir.join("blobs"))
 }
 
@@ -686,7 +686,7 @@ fn insert_metric(conn: &Connection, repository_id: &str, now: &str, info: &RepoI
 }
 
 /// Salva tutto in una sola transazione: o entra tutto, o non entra nulla.
-fn save(store: &mut Store, job_id: &str, p: Prepared) -> Result<Value> {
+pub(crate) fn save(store: &mut Store, job_id: &str, p: Prepared) -> Result<Value> {
     let masker = store.masker().clone();
     let now = audit_log::now_utc(store.conn())?;
     let tx = store.conn_mut().transaction()?;
@@ -822,6 +822,10 @@ fn save(store: &mut Store, job_id: &str, p: Prepared) -> Result<Value> {
     }
     if let Some(info) = &p.metrics {
         insert_metric(&tx, &repository_id, &now, info)?;
+    }
+    // Pacchetto del Builder (Fase 4): la fiducia la dà Plutonio, non il file; l'approvazione resta a Valerio.
+    if kind == "generated" {
+        tx.execute("UPDATE component_version SET trust_level = 'generated_by_plutonio' WHERE import_id = ?1", [&import_id])?;
     }
 
     let result = json!({

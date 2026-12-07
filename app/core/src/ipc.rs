@@ -64,6 +64,10 @@ impl App {
         &self.store
     }
 
+    pub fn store_mut(&mut self) -> &mut Store {
+        &mut self.store
+    }
+
     /// Consegna all'app il modulo di rete (solo verso GitHub). Senza, si importano solo cartelle e archivi.
     pub fn set_remote(&mut self, remote: std::sync::Arc<dyn crate::import::RemoteSource>) {
         self.importer.set_remote(remote);

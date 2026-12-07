@@ -14,6 +14,9 @@ pub const MIN_VERSION: Version = Version(2, 1, 332);
 /// Variabili che farebbero usare una chiave a consumo al posto dell'abbonamento (D-08).
 const REMOVED_ENV: [&str; 2] = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"];
 
+/// Cartella del profilo di Claude Code (pagina ufficiale delle impostazioni; provata nella Fase 0, ADR-005).
+const CONFIG_DIR_ENV: &str = "CLAUDE_CONFIG_DIR";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Version(pub u32, pub u32, pub u32);
 
@@ -54,6 +57,7 @@ pub struct ClaudeCodeProvider {
 struct RunOutput {
     code: Option<i32>,
     stdout: String,
+    stderr: String,
     timed_out: bool,
     duration_ms: u64,
 }
@@ -91,10 +95,17 @@ impl ClaudeCodeProvider {
     }
 
     fn run(&self, args: &[OsString], stdin: &[u8], cwd: &Path, timeout: Duration) -> Result<RunOutput, ModelError> {
+        self.run_env(args, stdin, cwd, timeout, None)
+    }
+
+    fn run_env(&self, args: &[OsString], stdin: &[u8], cwd: &Path, timeout: Duration, config_dir: Option<&Path>) -> Result<RunOutput, ModelError> {
         let mut cmd = Command::new(&self.exe);
         cmd.args(args).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         for k in REMOVED_ENV {
             cmd.env_remove(k);
+        }
+        if let Some(dir) = config_dir {
+            cmd.env(CONFIG_DIR_ENV, dir);
         }
         #[cfg(windows)]
         {
@@ -119,8 +130,9 @@ impl ClaudeCodeProvider {
         });
         let mut err = child.stderr.take().expect("stderr piped");
         let err_reader = std::thread::spawn(move || {
-            let mut sink = Vec::new();
-            let _ = err.read_to_end(&mut sink);
+            let mut buf = Vec::new();
+            let _ = err.read_to_end(&mut buf);
+            buf
         });
         let mut timed_out = false;
         let code = loop {
@@ -138,12 +150,12 @@ impl ClaudeCodeProvider {
         };
         if timed_out {
             // Un processo figlio di Claude Code può tenere aperti i canali: non si aspetta oltre.
-            return Ok(RunOutput { code, stdout: String::new(), timed_out, duration_ms: start.elapsed().as_millis() as u64 });
+            return Ok(RunOutput { code, stdout: String::new(), stderr: String::new(), timed_out, duration_ms: start.elapsed().as_millis() as u64 });
         }
         let _ = writer.join();
         let stdout = String::from_utf8_lossy(&reader.join().unwrap_or_default()).into_owned();
-        let _ = err_reader.join();
-        Ok(RunOutput { code, stdout, timed_out, duration_ms: start.elapsed().as_millis() as u64 })
+        let stderr = String::from_utf8_lossy(&err_reader.join().unwrap_or_default()).into_owned();
+        Ok(RunOutput { code, stdout, stderr, timed_out, duration_ms: start.elapsed().as_millis() as u64 })
     }
 }
 
@@ -226,4 +238,87 @@ pub fn model_schema(schema: &serde_json::Value) -> serde_json::Value {
         }
     }
     s
+}
+
+/// Sottocomandi `claude plugin` che Plutonio può avviare: elenco chiuso (blueprint §6).
+/// Si usano solo con un profilo separato (`CLAUDE_CONFIG_DIR`), mai con quello vero dell'utente.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PluginCommand {
+    /// `claude plugin validate --strict <cartella>`
+    Validate(PathBuf),
+    /// `claude plugin marketplace add <cartella>`
+    MarketplaceAdd(PathBuf),
+    /// `claude plugin install <plugin>@<marketplace> --scope user`
+    Install { plugin: String, marketplace: String },
+    /// `claude plugin list --json`
+    List,
+}
+
+/// Nomi accettati per plugin e marketplace: minuscole, cifre e trattini.
+fn is_kebab(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') && !s.starts_with('-')
+}
+
+impl PluginCommand {
+    pub fn args(&self) -> Result<Vec<OsString>, ModelError> {
+        let mut a: Vec<OsString> = vec!["plugin".into()];
+        match self {
+            PluginCommand::Validate(dir) => {
+                a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
+            }
+            PluginCommand::MarketplaceAdd(dir) => {
+                a.extend(["marketplace".into(), "add".into(), dir.as_os_str().to_owned()]);
+            }
+            PluginCommand::Install { plugin, marketplace } => {
+                if !is_kebab(plugin) || !is_kebab(marketplace) {
+                    return Err(ModelError::new(Outcome::ProcessError, "Nome del plugin non ammesso.", format!("{plugin}@{marketplace}")));
+                }
+                a.extend(["install".into(), format!("{plugin}@{marketplace}").into(), "--scope".into(), "user".into()]);
+            }
+            PluginCommand::List => {
+                a.extend(["list".into(), "--json".into()]);
+            }
+        }
+        Ok(a)
+    }
+}
+
+/// Uscita di un sottocomando `claude plugin`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CliOutput {
+    pub code: Option<i32>,
+    pub stdout: String,
+    pub stderr: String,
+    pub timed_out: bool,
+    pub duration_ms: u64,
+}
+
+/// Chi può avviare i sottocomandi `claude plugin`: Claude Code vero o, nelle prove, uno finto.
+pub trait PluginCli {
+    fn version(&self) -> Option<String>;
+    fn plugin(&self, cmd: &PluginCommand, config_dir: &Path, timeout: Duration) -> Result<CliOutput, ModelError>;
+}
+
+impl PluginCli for ClaudeCodeProvider {
+    fn version(&self) -> Option<String> {
+        if !self.exe.is_file() {
+            return None;
+        }
+        let dir = self.fresh_dir().ok()?;
+        let out = self.run(&["-v".into()], b"", &dir.join("cwd"), Duration::from_secs(30)).ok();
+        let _ = std::fs::remove_dir_all(&dir);
+        Version::parse(&out?.stdout).map(|v| v.to_string())
+    }
+
+    fn plugin(&self, cmd: &PluginCommand, config_dir: &Path, timeout: Duration) -> Result<CliOutput, ModelError> {
+        if !self.exe.is_file() {
+            return Err(ModelError::new(Outcome::NotInstalled, "Claude Code non è installato su questo computer.", self.exe.display().to_string()));
+        }
+        let args = cmd.args()?;
+        let dir = self.fresh_dir()?;
+        let out = self.run_env(&args, b"", &dir.join("cwd"), timeout, Some(config_dir));
+        let _ = std::fs::remove_dir_all(&dir);
+        let out = out?;
+        Ok(CliOutput { code: out.code, stdout: out.stdout, stderr: out.stderr, timed_out: out.timed_out, duration_ms: out.duration_ms })
+    }
 }

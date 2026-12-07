@@ -152,3 +152,45 @@ Prove in cloud su un catalogo costruito come farebbe Valerio (importazione, veri
 Limite dichiarato: la ricerca è per parole, non per significato (ADR-009); un componente adatto ma descritto con parole diverse può sfuggire. Le parole in inglese chieste al modello riducono il problema, non lo eliminano.
 
 `cd app && cargo test`: **143/143**. Validatore degli schemi: **106/106**.
+
+## Tappa 4.4 — generazione e verifica del pacchetto, adapter nel profilo separato
+
+Moduli nuovi o estesi:
+
+- `app/builder/src/package.rs` (passi 7–8 del blueprint §4 e §7): il modello scrive solo i testi (schema `generated-file-set`, con i nomi delle parti fissati dal piano); Plutonio costruisce cartelle, intestazioni, `plugin.json`, `README.md` e `plutonio.json`, copia i componenti riusati e i loro testi di licenza, applica le regole G, scrive il pacchetto in `<dati>/builder/packages/<id>/<nome>` e lo verifica. Se il piano non ha parti da generare, il modello non viene chiamato.
+- `app/adapter-claude/` (crate nuovo `plutonio-adapter-claude`, blueprint §6): `claude plugin validate --strict` (G-13) e prova d'installazione in un profilo separato (marketplace locale, `install --scope user`, `list --json`). Risultati nel formato `adapter-result`. Profilo e marketplace sono cartelle temporanee di Plutonio, cancellate alla fine.
+- `app/model/src/claude.rs`: elenco chiuso dei sottocomandi `claude plugin` (validate, marketplace add, install, list), avviati dallo stesso lanciatore di ADR-011 con `CLAUDE_CONFIG_DIR` sul profilo separato, senza `ANTHROPIC_API_KEY`, in una cartella vuota. Nomi di plugin e marketplace accettati solo in kebab-case.
+- `app/core/src/generated.rs`: regole della Fase 2 e della Fase 3 sul pacchetto senza database (verifica a secco) e salvataggio nel catalogo come importazione di tipo `generated` (provenienza `generated`, fiducia `generated_by_plutonio`, stato «analizzato» o precedente: la decisione resta a Valerio).
+- Migrazione `0004`: colonna `file_set_json` in `generated_package`, per rigenerare il pacchetto dai dati salvati (P4-15). La migrazione non era ancora uscita dal cloud: sul PC i dati sono allo schema 3.
+
+Esito della verifica (`verify_status`): `failed` se un componente è bloccato dalle regole della Fase 3, se il controllo ufficiale o la prova d'installazione falliscono, o se un file conterrebbe un dato riservato (T-14); `ready_with_limits` se c'è qualunque condizione, segnalazione o avviso di costruzione, o se Claude Code non c'è («non verificato»); altrimenti `ready`. Un pacchetto `failed` non si salva e non si esporta. L'esportazione scrive solo in una cartella nuova o vuota, con `create_new`, dopo aver ricontrollato le impronte dei file.
+
+Fatti verificati il 7 dicembre 2026 con Claude Code 2.1.337 in cloud (nessuna chiamata al modello: i comandi `claude plugin` non usano l'abbonamento):
+
+- `claude plugin validate --strict` su un pacchetto generato: «√ Validation passed», exit 0. Il comando aggiunge i controlli della directory pubblica dei plugin (licenza mancante per la pubblicazione, icona mancante, README con meno di 40 parole) e dice che **non cambiano l'esito**; si attivano solo con `--profile directory`. Plutonio non pubblica nulla in questa fase.
+- Su un marketplace senza `description`, `--strict` fallisce (l'avviso diventa errore): il marketplace locale della prova la contiene.
+- Con `CLAUDE_CONFIG_DIR` sul profilo separato, `marketplace add` + `install --scope user` + `list --json` funzionano; `list --json` restituisce `id` (`<plugin>@<marketplace>`), `version`, `enabled`. Il profilo separato contiene solo `.claude.json`, `backups/` e `plugins/`.
+
+| Prova | Esito |
+|---|---|
+| P4-12 nove file attesi e solo quelli; nessun file eseguibile, di configurazione attiva o con bit di esecuzione; G-05 (`` !` `` e blocchi ` ```! `) ferma la costruzione, sessione `failed`, nessun pacchetto salvato | ok |
+| P4-12 le parti scritte dal modello devono essere esattamente quelle del piano (schema e controllo di Plutonio) | ok |
+| P4-13 senza Claude Code: regole della Fase 3 sul pacchetto (nessun blocco), controllo ufficiale e prova d'installazione «non verificati», esito `ready_with_limits`; risultati conformi a `adapter-result` | ok |
+| P4-13 con Claude Code vero 2.1.337: `validate --strict` ok, esito complessivo `ready` | ok |
+| P4-14 (T-09) installazione nel profilo separato, `list --json` elenca il plugin attivo alla versione 0.1.0; impronta del profilo vero (impostazioni, registri e cache dei plugin) identica prima e dopo; cartelle di lavoro cancellate | ok |
+| P4-15 il pacchetto ricostruito dai dati salvati ha la stessa impronta | ok |
+| P4-16 salvataggio nel catalogo: plugin, skill, agent e comando con provenienza `generated` e fiducia `generated_by_plutonio`, non approvati; la verifica della Fase 3 li porta a «analizzato»; secondo salvataggio rifiutato; collegamento pacchetto → versione del plugin | ok |
+| esportazione in cartella nuova ok; cartella non vuota rifiutata e lasciata intatta; file cambiato dopo la verifica → esportazione rifiutata; eventi nel registro | ok |
+| T-14 token finto scritto dal modello nelle istruzioni: verifica `failed`, file indicato, né salvataggio né esportazione | ok |
+| componenti riusati copiati byte per byte con `LICENSE` della sorgente in `licenses/<nome>/`; provenienza `original` con fonte, commit e licenza in `plutonio.json` | ok |
+| adapter con Claude Code finto: esiti ok / failed / not_verified, `HEALTH_CHECK_FAILED` se il plugin non risulta, elenco chiuso dei sottocomandi, nomi non in kebab-case rifiutati | ok |
+| lanciatore: `CLAUDE_CONFIG_DIR` impostato, `ANTHROPIC_API_KEY` tolta, cartella vuota e poi cancellata | ok |
+
+Scelte di realizzazione (dentro il blueprint, annotate qui):
+
+- Senza `tools`, un agent eredita tutti gli strumenti (pagina AGENTS): agli agent generati Plutonio scrive sempre `tools`, al massimo `Read, Grep, Glob`.
+- I valori dell'intestazione YAML sono scritti come stringhe JSON tra virgolette (una stringa JSON è una stringa YAML valida): nessun carattere del modello può chiudere l'intestazione.
+- Un componente riusato è copiato com'era (G-10). Se è un agent con strumenti oltre alla sola lettura, o se la sorgente non ha il testo della licenza o il `NOTICE` per Apache-2.0, lo si dichiara come limite e l'esito diventa `ready_with_limits`.
+- Il pacchetto non ha il campo `license` in `plugin.json`: la licenza delle parti generate non è stata scelta (resta `unknown`). Serve solo per pubblicare, che non è in questa fase.
+
+`cd app && cargo test`: **155/155** (con Claude Code 2.1.337 nel PATH; senza, la prova P4-13/P4-14 con Claude Code vero si dichiara saltata). Validatore degli schemi: **106/106**.

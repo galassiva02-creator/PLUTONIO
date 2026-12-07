@@ -2659,6 +2659,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-adapter-claude"
+version = "0.3.0"
+dependencies = [
+ "jsonschema",
+ "plutonio-model",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "plutonio-audit"
 version = "0.3.0"
 dependencies = [
@@ -2676,7 +2686,10 @@ name = "plutonio-builder"
 version = "0.3.0"
 dependencies = [
  "jsonschema",
+ "plutonio-adapter-claude",
+ "plutonio-audit",
  "plutonio-core",
+ "plutonio-import",
  "plutonio-model",
  "regex",
  "rusqlite",

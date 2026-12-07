@@ -59,6 +59,7 @@ CREATE TABLE generated_package (
   plugin_name      TEXT NOT NULL,
   plugin_version   TEXT NOT NULL,
   staging_path     TEXT NOT NULL,             -- relativo alla cartella dati di Plutonio
+  file_set_json    TEXT NOT NULL,             -- testi del modello (schema generated-file-set): servono a rigenerare
   files_json       TEXT NOT NULL,             -- [{path, sha256, provenance}]
   content_hash     TEXT NOT NULL CHECK (content_hash LIKE 'sha256:%'),
   verify_status    TEXT NOT NULL CHECK (verify_status IN ('pending','ready','ready_with_limits','failed')),
