@@ -4,6 +4,7 @@ pub mod audit_log;
 pub mod backup;
 pub mod catalog;
 pub mod error;
+pub mod ipc;
 pub mod knowledge;
 pub mod logs;
 pub mod mask;

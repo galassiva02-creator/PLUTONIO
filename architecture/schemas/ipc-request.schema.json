@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plutonio.local/schemas/ipc-request/0.1.0",
   "title": "Plutonio IPC Request",
-  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Le risposte sono definite tappa per tappa.",
+  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia.",
   "oneOf": [
     {
       "type": "object",
@@ -208,15 +208,21 @@
         "args": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "path": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
           "required": [
-            "path"
-          ]
+            "file_name",
+            "text"
+          ],
+          "properties": {
+            "file_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 260
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 134217728
+            }
+          }
         }
       }
     },

@@ -1,0 +1,9 @@
+{
+  "why": "Il core non accetta percorsi di file dall'interfaccia: riceve il testo già letto.",
+  "doc": {
+    "command": "catalog_load_json",
+    "args": {
+      "path": "C:\\\\Windows\\\\System32\\\\config\\\\SAM"
+    }
+  }
+}
