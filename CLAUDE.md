@@ -6,7 +6,7 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 4 — Conversational Builder, Plugin Factory e adapter Claude Code: in corso** (blueprint approvato, D-21). Fasi 1, 2 e 3 concluse (D-16, D-18, D-20; prove della Fase 3 in `docs/phase-3-results.md`).
+**Fase 4 — Conversational Builder, Plugin Factory e adapter Claude Code: conclusa** (D-22, 7 dicembre 2026; prove in `docs/phase-4-results.md`, Plutonio 0.4.0 sul PC). Fasi 1, 2 e 3 concluse (D-16, D-18, D-20). Prossima: blueprint della Fase 5, da approvare prima di scrivere codice.
 D-08 decisa: il modello è il Claude Code già installato, con l'abbonamento di Valerio. Blueprint approvato (`specs/phase-4-blueprint.md`, D-21): Plutonio può avviare solo il comando `claude`, con le regole del §2 del blueprint (ADR-011). Restano in vigore i limiti delle fasi precedenti: rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno oltre a `claude`; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa; nessun modello di intelligenza artificiale oltre al Claude Code di Valerio, solo nel Builder.
 
 ## Ruoli

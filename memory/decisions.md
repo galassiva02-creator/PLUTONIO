@@ -3,7 +3,7 @@
 **Aggiornato:** 7 dicembre 2026 · Fonte unica delle decisioni di progetto.
 
 Stati: **Accettata** (approvata da Valerio) · **Proposta** (raccomandazione tecnica in attesa di approvazione) · **In attesa di risposta** (serve una scelta di prodotto) · **Rinviata**.
-Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-08 e D-21. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
+Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-08, D-21 e D-22. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
 
 ## Registro unico
 
@@ -32,6 +32,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 | D-19 | Approvazione del blueprint della Fase 3 | `specs/phase-3-blueprint.md` approvato con la scheda «Approvo, inizia la Fase 3». Comprende: nessuna esecuzione di codice importato, nessun modello di intelligenza artificiale, i componenti «bloccati» non si approvano; nessuna rete nuova, nessun costo | **Approvata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 3 §15 |
 | D-20 | Chiusura della Fase 3 | Plutonio 0.3.0 installato sul PC con dati conservati (P3-15 23/23); tutte le prove del blueprint superate, limiti scritti in `docs/phase-3-results.md`. Valerio ha scelto «Sì, chiudi la Fase 3» sulla scheda «Chiudo la Fase 3 e passo a preparare la Fase 4?» | **Accettata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 3 §13–§14 |
 | D-21 | Approvazione del blueprint della Fase 4 | `specs/phase-4-blueprint.md` approvato con la scheda «Approvo, inizia la Fase 4». Comprende: Plutonio avvia solo il comando `claude`, con le regole del §2 (ADR-011); si generano solo skill, agent e comandi; prova nel profilo separato, installazione vera in Fase 5; testo delle richieste mandato a Claude dopo consenso nell'app. Le prove sul PC con l'abbonamento richiedono un sì scritto | **Approvata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 4 §11 |
+| D-22 | Chiusura della Fase 4 | Plutonio 0.4.0 con il Builder installato sul PC con dati conservati (P4-19 11/11); prova vera P4-18 con 5 richieste (5/5 pacchetti, difetti corretti); prove e limiti in `docs/phase-4-results.md`. Valerio ha scelto «Sì, chiudi la Fase 4» sulla scheda «Chiudo la Fase 4 del Builder e passo a preparare la Fase 5?» | **Accettata** da Valerio il 7 dicembre 2026 | No | Blueprint Fase 4 |
 
 **Nota D-06 (verificata il 7 dicembre 2026):** il centro assistenza di Hostinger documenta un "Hostinger API MCP Server" (pacchetto npm `@hostinger/mcp`, repository `hostinger/api-mcp-server`, server remoto `https://mcp.hostinger.com`), con autenticazione tramite token API o OAuth. Fonte: https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/ . Non è stato installato né provato. Richiede credenziali: nessuna integrazione senza richiesta e consenso espliciti.
 
