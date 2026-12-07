@@ -36,12 +36,12 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | In realizzazione (D-17) | T-06, T-16, T-20 |
 | FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Realizzato e provato il 2026-12-07 (rischio = presenza di superfici eseguibili; compatibilità in Fase 3) | T-21 |
 | FR-006 | P0 | Duplicati e sovrapposizioni di base con evidenze | Compatibility Auditor | 3 | In realizzazione (D-19): regole R-01..R-04, C-01, C-02 in `architecture/audit-rules.md`; schema `relation` | T-04, T-05, P3-09, P3-12 |
-| FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Proposto | T-09 |
+| FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Nel blueprint della Fase 4 (proposto) | T-09 |
 | FR-008 | P0 | Piano di installazione con anteprima modifiche | Installer | 5 | Proposto | T-09, T-17 |
 | FR-009 | P0 | Installare in staging componenti approvate | Installer | 5 | Proposto | T-09 |
 | FR-010 | P0 | Backup, applicazione, verifica, ripristino su errore | Installer | 5 | Proposto | T-10 |
-| FR-011 | P0 | Guida in linguaggio naturale | Guided Builder | 4 | Proposto | T-07, T-08 |
-| FR-012 | P0 | Generare almeno una skill e un plugin Claude Code da specifica approvata | Plugin Factory | 4 | Proposto | T-07, T-22 |
+| FR-011 | P0 | Guida in linguaggio naturale | Guided Builder | 4 | Nel blueprint della Fase 4 (proposto) | T-07, T-08 |
+| FR-012 | P0 | Generare almeno una skill e un plugin Claude Code da specifica approvata | Plugin Factory | 4 | Nel blueprint della Fase 4 (proposto) | T-07, T-22 |
 | FR-013 | P0 | Validare manifest, struttura, dipendenze, contenuti generati | Auditor / Adapter | 3–4 | In realizzazione (D-19) per i componenti importati: regole F, D, W, L; i contenuti generati in Fase 4 | T-22, P3-01 |
 | FR-014 | P0 | Audit log delle operazioni | Control Center | 1 | Realizzato e provato il 2026-12-07 per le operazioni della Fase 1 | T-14, T-17 |
 | FR-015 | P0 | Approvazioni e permessi per azione | Control Center | 1 → 5 | Proposto | T-17 |

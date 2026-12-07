@@ -3,7 +3,7 @@
 **Aggiornato:** 7 dicembre 2026 · Fonte unica delle decisioni di progetto.
 
 Stati: **Accettata** (approvata da Valerio) · **Proposta** (raccomandazione tecnica in attesa di approvazione) · **In attesa di risposta** (serve una scelta di prodotto) · **Rinviata**.
-Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17, D-18, D-19 e D-20. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
+Approvate il 7 dicembre 2026: D-02, D-07, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20 e D-08. Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
 
 ## Registro unico
 
@@ -18,7 +18,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 | D-05 | "SIGMA MCP" | Chiedere se si intende Figma MCP | **In attesa di risposta** (non urgente: serve solo quando si pianifica l'integrazione design) | **Sì** | §13 D-005, §31 D-005 |
 | D-06 | Hostinger | Esiste un server MCP documentato da Hostinger; integrazione solo se richiesta | Rinviata (vedi nota) | Solo se serve | §13 D-006, §31 D-006 |
 | D-07 | Profilo di autonomia predefinito | **Autonomo controllato** (scelta di Valerio; la proposta tecnica era Bilanciato). Restano sempre con approvazione le azioni "mai silenziose" di `architecture/security-model.md` §5 | **Accettata** da Valerio il 7 dicembre 2026 | No | §13 D-011, §31 D-007 |
-| D-08 | Modello AI, provider e costi | Interfaccia astratta; scelta prima della Fase 4, con costi alla mano | **In attesa di risposta** (prima della Fase 4) | **Sì** | §31 D-008 |
+| D-08 | Modello AI, provider e costi | Claude Code già installato sul PC, avviato da Plutonio in modalità non interattiva (`claude -p`) con l'abbonamento Claude di Valerio, dietro un'interfaccia `ModelProvider`. Costi e condizioni verificati il 7 dicembre 2026 in `docs/architecture-options.md` §7. Valerio ha scelto «Claude Code che hai già» sulla scheda «Quale "cervello" deve usare Plutonio per costruire i plugin con te?» (alternative: chiave API a consumo, modello locale) | **Accettata** da Valerio il 7 dicembre 2026 | No | §31 D-008 |
 | D-09 | Sandbox su Windows | Nessuna esecuzione di codice importato nell'MVP; poi Windows Sandbox o WSL2 | Proposta (ADR-006) | Solo per abilitare funzioni di sistema | §13 D-008, §31 D-009 |
 | D-10 | Multi-provider | Solo Claude Code nell'MVP; architettura ad adapter | **Accettata** (U-03, U-04) | No | §13 D-007, §31 D-010 |
 | D-11 | Guided Builder conversazionale | Requisito | **Accettata** (U-10) | No | §13 D-009 |
@@ -122,3 +122,12 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Alternative:** avviare il `git` del PC (scartata: processo esterno); libreria Git in Rust (scartata: superficie più ampia, la storia non serve).
 - **Conseguenze:** niente storia del repository e niente sottomoduli (restano riferimenti esterni); limite di 60 richieste l'ora per indirizzo IP senza credenziali. Da verificare dal vero sul PC (P2-17): host di destinazione del reindirizzamento dell'archivio e certificati TLS dietro eventuali antivirus.
 - **Approvatore:** Valerio (D-17).
+
+## ADR-011 — Come Plutonio usa Claude Code come modello
+
+- **Stato:** Proposta con il blueprint della Fase 4 (`specs/phase-4-blueprint.md` §2), legata a D-08.
+- **Contesto:** D-08 sceglie il Claude Code già installato. Senza `--bare`, `claude -p` carica hook e server MCP della cartella in cui gira; `--bare` invece non usa l'abbonamento (https://code.claude.com/docs/en/headless, letto il 7 dicembre 2026).
+- **Decisione proposta:** un solo lanciatore avvia l'eseguibile `claude`, senza shell, in una cartella vuota creata da Plutonio, con `--tools ""`, `--disallowedTools "mcp__*"`, `--permission-mode dontAsk`, `--strict-mcp-config`, `--disable-slash-commands`, `--system-prompt-file`, `--output-format json`, `--json-schema`, `--no-session-persistence`, `--model`; richiesta dallo standard input; `ANTHROPIC_API_KEY` tolta dall'ambiente; controllo preliminare con `claude -v` e `claude auth status`.
+- **Alternative:** `--bare` con chiave API (scartata: contro D-08); chiamare direttamente l'API (scartata: serve una chiave).
+- **Da provare (tappa 4.0):** hook dell'utente in `~/.claude/settings.json`, effetto di `--setting-sources` e `--restricted`, comportamento su Windows.
+- **Approvatore:** —
