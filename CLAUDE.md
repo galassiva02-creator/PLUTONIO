@@ -6,7 +6,7 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 5 — Installazione sicura in Claude Code: conclusa** (D-24, 7 dicembre 2026; prove in `docs/phase-5-results.md`, Plutonio 0.5.0 sul PC). Fasi 1, 2, 3 e 4 concluse (D-16, D-18, D-20, D-22). **Fase 6 — Orchestratore: conclusa** (D-26, 7 dicembre 2026; Plutonio 0.6.0 sul PC, prove in `docs/phase-6-results.md`). Prossima: blueprint della fase successiva del master §30, niente codice prima dell'approvazione. Blueprint `specs/phase-6-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-25): codice solo entro il suo perimetro (agenti senza comandi né rete, copia di lavoro, «Applica» con conferma). Restano in vigore i limiti della Fase 5: Plutonio cambia Claude Code solo con i comandi ufficiali `claude plugin`, solo per componenti approvati senza codice eseguibile, ambiti `user` e `local`.
+**Fase 5 — Installazione sicura in Claude Code: conclusa** (D-24, 7 dicembre 2026; prove in `docs/phase-5-results.md`, Plutonio 0.5.0 sul PC). Fasi 1, 2, 3 e 4 concluse (D-16, D-18, D-20, D-22). **Fase 6 — Orchestratore: conclusa** (D-26, 7 dicembre 2026; Plutonio 0.6.0 sul PC, prove in `docs/phase-6-results.md`). **Fase 7 — Second Brain: blueprint proposto** (`specs/phase-7-blueprint.md`, 7 dicembre 2026), in attesa dell'approvazione di Valerio: niente codice della Fase 7 prima. Blueprint `specs/phase-6-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-25): codice solo entro il suo perimetro (agenti senza comandi né rete, copia di lavoro, «Applica» con conferma). Restano in vigore i limiti della Fase 5: Plutonio cambia Claude Code solo con i comandi ufficiali `claude plugin`, solo per componenti approvati senza codice eseguibile, ambiti `user` e `local`.
 D-08 decisa: il modello è il Claude Code già installato, con l'abbonamento di Valerio. Blueprint approvato (`specs/phase-4-blueprint.md`, D-21): Plutonio può avviare solo il comando `claude`, con le regole del §2 del blueprint (ADR-011). Restano in vigore i limiti delle fasi precedenti: rete solo verso GitHub, in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno oltre a `claude`; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa; nessun modello di intelligenza artificiale oltre al Claude Code di Valerio, solo nel Builder.
 
 ## Ruoli
@@ -82,6 +82,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `docs/phase-5-results.md` | Prove eseguite della Fase 5, tappa per tappa, e riepilogo |
 | `specs/phase-6-blueprint.md` | Blueprint della Fase 6, orchestratore (approvato, D-25) |
 | `docs/phase-6-results.md` | Prove eseguite della Fase 6, tappa per tappa |
+| `specs/phase-7-blueprint.md` | Blueprint della Fase 7, Second Brain (proposto) |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
 | `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
 | `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |
