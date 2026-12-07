@@ -1,0 +1,7 @@
+{
+  "kind": "ready",
+  "understanding": {
+    "goal": "Controllare un progetto e dire cosa migliorare",
+    "expected_result": "Un elenco di miglioramenti in ordine di importanza"
+  }
+}

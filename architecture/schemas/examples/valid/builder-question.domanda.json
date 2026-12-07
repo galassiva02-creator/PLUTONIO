@@ -1,0 +1,23 @@
+{
+  "kind": "question",
+  "understanding": {
+    "goal": "Controllare un progetto e dire cosa migliorare",
+    "expected_result": "Un elenco di miglioramenti in ordine di importanza"
+  },
+  "question": {
+    "text": "Che tipo di progetti vuoi far controllare?",
+    "topic": "inputs",
+    "why": "Cambia che cosa guardare",
+    "options": [
+      {
+        "label": "Siti web",
+        "meaning": "Pagine, testi e velocità"
+      },
+      {
+        "label": "Programmi",
+        "meaning": "Codice e struttura"
+      }
+    ],
+    "default_if_unsure": "Qualunque progetto, con controlli generali"
+  }
+}

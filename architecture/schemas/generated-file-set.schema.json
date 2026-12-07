@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/generated-file-set/0.1.0",
+  "title": "Plutonio Generated File Set",
+  "description": "Contenuti generati dal modello (blueprint Fase 4 §7). Il modello non sceglie percorsi né scrive file: Plutonio costruisce cartelle, nomi e manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "components",
+    "readme"
+  ],
+  "properties": {
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "description",
+          "body"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "skill",
+              "agent",
+              "command"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "when_to_use": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "Read",
+                "Grep",
+                "Glob"
+              ]
+            },
+            "maxItems": 3,
+            "minItems": 0
+          }
+        }
+      },
+      "maxItems": 10,
+      "minItems": 1
+    },
+    "readme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "usage_examples",
+        "limits"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "usage_examples": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 8,
+          "minItems": 1
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 10,
+          "minItems": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "01JF0000000000000000000002",
+  "session_id": "01JF0000000000000000000001",
+  "step": "ask",
+  "provider": "claude_code",
+  "model": "sonnet",
+  "cli_version": null,
+  "outcome": "not_installed",
+  "input_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "masked_secrets": 0,
+  "cost_usd_estimate": null,
+  "duration_ms": 0,
+  "started_at": "2026-12-07T15:00:00Z"
+}

@@ -34,6 +34,7 @@ Per farlo bisogna togliere, **solo per il comando `claude`**, il limite «nessun
 | `--permission-mode dontAsk` | Qualunque azione che chiederebbe un permesso viene negata |
 | `--strict-mcp-config` senza `--mcp-config` | Nessun server MCP |
 | `--disable-slash-commands` | Nessuna skill o comando dell'utente entra nella sessione |
+| `--setting-sources ""` (aggiunto alla tappa 4.0) | Le impostazioni e gli hook dell'utente non vengono caricati: provato in cloud il 7 dicembre 2026, senza questo argomento gli hook dell'utente partono (`docs/phase-4-results.md`) |
 | `--system-prompt-file` con le istruzioni di Plutonio | Le istruzioni sono quelle del Builder, non quelle predefinite di Claude Code |
 | `--output-format json` e `--json-schema` | La risposta deve rispettare uno schema; se manca `structured_output` la risposta è scartata (fonte §13) |
 | `--no-session-persistence` | Le conversazioni del Builder non restano nella cronologia di Claude Code; le conserva Plutonio |

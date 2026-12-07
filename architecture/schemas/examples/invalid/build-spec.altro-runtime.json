@@ -1,0 +1,46 @@
+{
+  "_expect_error": "runtime non supportato",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JF0000000000000000000000",
+    "session_id": "01JF0000000000000000000001",
+    "title": "Revisione di progetto",
+    "goal": "Controllare un progetto e dire cosa migliorare",
+    "behavior": [
+      "Legge i file del progetto",
+      "Elenca i miglioramenti con priorità"
+    ],
+    "triggers": [
+      "Quando l'utente chiede di controllare un progetto"
+    ],
+    "inputs": [
+      "La cartella del progetto aperta in Claude Code"
+    ],
+    "outputs": [
+      "Elenco di miglioramenti"
+    ],
+    "must_not": [
+      "Modificare i file"
+    ],
+    "completion_criteria": [
+      "Ogni miglioramento ha un motivo"
+    ],
+    "test_cases": [
+      {
+        "request": "controlla questo progetto",
+        "expected": "elenco ordinato con motivi"
+      }
+    ],
+    "assumptions": [
+      {
+        "topic": "lingua",
+        "choice": "italiano",
+        "reason": "l'utente scrive in italiano",
+        "by": "default"
+      }
+    ],
+    "target_runtime": "cursor",
+    "language": "it",
+    "created_at": "2026-12-07T15:00:00Z"
+  }
+}

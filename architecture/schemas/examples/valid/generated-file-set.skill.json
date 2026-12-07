@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "kind": "skill",
+      "name": "project-review",
+      "description": "Controlla un progetto e propone miglioramenti in ordine di importanza",
+      "body": "# Revisione di progetto\n\nQuando l'utente chiede di controllare un progetto...",
+      "when_to_use": "Quando l'utente chiede un controllo generale"
+    }
+  ],
+  "readme": {
+    "summary": "Plugin che controlla un progetto",
+    "usage_examples": [
+      "/plutonio-project-review:project-review"
+    ],
+    "limits": [
+      "Non modifica i file"
+    ]
+  }
+}

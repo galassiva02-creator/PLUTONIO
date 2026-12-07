@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/build-plan/0.1.0",
+  "title": "Plutonio Build Plan",
+  "description": "Piano del Builder: modalità del master §3.2.2, componenti riusati (solo approvati), parti da generare, esclusi con motivo (blueprint Fase 4 §3–§4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "spec_id",
+    "mode",
+    "rationale",
+    "reuse",
+    "generate",
+    "excluded",
+    "limits",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "spec_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "mode": {
+      "enum": [
+        "find",
+        "configure",
+        "compose",
+        "generate",
+        "hybrid"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "reuse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version_id",
+          "name",
+          "role",
+          "decision",
+          "license"
+        ],
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "restricted"
+            ]
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxItems": 10,
+            "minItems": 0
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "maxItems": 20,
+      "minItems": 0
+    },
+    "generate": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "purpose"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "skill",
+              "agent",
+              "command"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "maxItems": 10,
+      "minItems": 0
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version_id",
+          "reason"
+        ],
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "reason": {
+            "enum": [
+              "not_approved",
+              "blocked",
+              "conflict",
+              "license",
+              "unsupported_kind",
+              "executes_code"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "maxItems": 50,
+      "minItems": 0
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 10,
+      "minItems": 0
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "find",
+              "configure"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reuse": {
+            "minItems": 1
+          },
+          "generate": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "compose"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reuse": {
+            "minItems": 2
+          },
+          "generate": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "generate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reuse": {
+            "maxItems": 0
+          },
+          "generate": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "hybrid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reuse": {
+            "minItems": 1
+          },
+          "generate": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

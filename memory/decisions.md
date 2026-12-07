@@ -130,5 +130,6 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Contesto:** D-08 sceglie il Claude Code già installato. Senza `--bare`, `claude -p` carica hook e server MCP della cartella in cui gira; `--bare` invece non usa l'abbonamento (https://code.claude.com/docs/en/headless, letto il 7 dicembre 2026).
 - **Decisione proposta:** un solo lanciatore avvia l'eseguibile `claude`, senza shell, in una cartella vuota creata da Plutonio, con `--tools ""`, `--disallowedTools "mcp__*"`, `--permission-mode dontAsk`, `--strict-mcp-config`, `--disable-slash-commands`, `--system-prompt-file`, `--output-format json`, `--json-schema`, `--no-session-persistence`, `--model`; richiesta dallo standard input; `ANTHROPIC_API_KEY` tolta dall'ambiente; controllo preliminare con `claude -v` e `claude auth status`.
 - **Alternative:** `--bare` con chiave API (scartata: contro D-08); chiamare direttamente l'API (scartata: serve una chiave).
-- **Da provare (tappa 4.0):** hook dell'utente in `~/.claude/settings.json`, effetto di `--setting-sources` e `--restricted`, comportamento su Windows.
+- **Provato in cloud il 2026-12-07 (tappa 4.0, `docs/phase-4-results.md`):** con questi argomenti gli hook dell'utente partono; con `--setting-sources ""` no. Il lanciatore aggiunge quindi `--setting-sources ""`.
+- **Da provare sul PC:** che con `--setting-sources ""` l'accesso dell'abbonamento funzioni; `--json-schema` con gli schemi del Builder; comportamento su Windows.
 - **Approvatore:** Valerio (D-21).
