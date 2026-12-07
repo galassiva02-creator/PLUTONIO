@@ -26,11 +26,15 @@ function CopyData($dest) {
     return 'dati vuoti (Plutonio non ha ancora dati su questo PC)'
 }
 function BuildExample($offline) {
+    # L'uscita di cargo va anche in build.log, così l'errore si legge dal rapporto.
+    $log = Join-Path $out 'build.log'
+    $flag = $(if ($offline) { '--offline ' } else { '' })
     Push-Location $app
-    if ($offline) { cargo build -q --offline --locked --release -p plutonio-ecosystem --example p8_pc | Out-Host } else { cargo build -q --locked --release -p plutonio-ecosystem --example p8_pc | Out-Host }
+    cmd /c "cargo build $flag--locked --release -p plutonio-ecosystem --example p8_pc 2>&1" | Tee-Object -FilePath $log | Out-Host
     $ok = ($LASTEXITCODE -eq 0)
     Pop-Location
-    Check 'compilazione della prova' $ok
+    $tail = $(if (-not $ok -and (Test-Path $log)) { (Get-Content $log | Select-Object -Last 25) -join "`n" } else { '' })
+    Check 'compilazione della prova' $ok $tail
     return (Join-Path $app 'target\release\examples\p8_pc.exe')
 }
 # Lancia un passo della prova e ne riporta i controlli nel rapporto.
