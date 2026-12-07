@@ -43,6 +43,7 @@ fn input(action: Action) -> PlanInput {
         user_settings: Some(json!({"theme": "dark"})),
         local_settings: None,
         marketplace_known: false,
+        remove_marketplace: false,
         installed_enabled: None,
         files: vec![
             ("plugins/plutonio-riassunto/.claude-plugin/plugin.json".into(), sha256_hex(b"a")),

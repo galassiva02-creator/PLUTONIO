@@ -74,6 +74,9 @@ pub struct PlanInput {
     pub local_settings: Option<Value>,
     /// Il marketplace di Plutonio è già noto a Claude Code (in `marketplace list`).
     pub marketplace_known: bool,
+    /// Rimozione dell'ultimo plugin di Plutonio, con il marketplace aggiunto da Plutonio: si toglie anche
+    /// il marketplace dalle impostazioni di Claude Code (blueprint §12).
+    pub remove_marketplace: bool,
     /// Ultima voce `enabledPlugins` del plugin nell'ambito, se installato.
     pub installed_enabled: Option<bool>,
     /// File da scrivere nel marketplace (percorso relativo alla cartella del marketplace, sha256).
@@ -183,6 +186,9 @@ pub fn build(input: &PlanInput) -> Result<(Value, Value), PlanError> {
         Action::Disable => ops.push(op(next(), "plugin_disable", Some(plugin_args("disable", &id, input.scope)), Some("plugin_enable"))),
         Action::Remove => {
             ops.push(op(next(), "plugin_uninstall", Some(plugin_args("uninstall", &id, input.scope)), Some("plugin_install")));
+            if input.remove_marketplace {
+                ops.push(op(next(), "marketplace_remove", Some(vec!["plugin".into(), "marketplace".into(), "remove".into(), MARKETPLACE.into(), "--scope".into(), "user".into(), "--json".into()]), Some("marketplace_add")));
+            }
             ops.push(op(next(), "remove_marketplace_files", None, None));
             approvals.push("remove");
         }
@@ -225,6 +231,11 @@ pub fn build(input: &PlanInput) -> Result<(Value, Value), PlanError> {
         changes.push(json!({"file": "user_settings", "key": format!("extraKnownMarketplaces.{MARKETPLACE}"),
             "before": setting_entry(input.user_settings.as_ref(), "extraKnownMarketplaces", MARKETPLACE).cloned().unwrap_or(Value::Null),
             "after": {"source": {"source": "directory", "path": input.marketplace_path}}}));
+    }
+    if input.remove_marketplace && input.action == Action::Remove {
+        changes.push(json!({"file": "user_settings", "key": format!("extraKnownMarketplaces.{MARKETPLACE}"),
+            "before": setting_entry(input.user_settings.as_ref(), "extraKnownMarketplaces", MARKETPLACE).cloned().unwrap_or(Value::Null),
+            "after": Value::Null}));
     }
     if before != after {
         changes.push(json!({"file": file, "key": format!("enabledPlugins.{id}"), "before": before, "after": after}));
@@ -322,10 +333,10 @@ fn preview(input: &PlanInput, plan: &Value) -> Value {
         .map(|c| {
             let file = if c["file"] == "user_settings" { "Impostazioni utente di Claude Code" } else { "Impostazioni personali del progetto (.claude/settings.local.json)" };
             let key = c["key"].as_str().unwrap_or("");
-            let line = if key.starts_with("extraKnownMarketplaces.") {
-                format!("{key}: cartella di Plutonio")
-            } else if c["after"].is_null() {
+            let line = if c["after"].is_null() {
                 format!("{key}: tolta")
+            } else if key.starts_with("extraKnownMarketplaces.") {
+                format!("{key}: cartella di Plutonio")
             } else {
                 format!("{key} = {}", c["after"])
             };

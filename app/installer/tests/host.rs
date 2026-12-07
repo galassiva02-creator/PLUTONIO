@@ -74,4 +74,7 @@ fn p5_14_ipc_install_commands_with_real_claude_code() {
     let s = settings(&profile.join("settings.json")).unwrap();
     assert_eq!(s["model"], "opus");
     assert!(s["enabledPlugins"].get(format!("{PLUGIN}@plutonio-local")).is_none());
+    // Era l'ultimo plugin di Plutonio: anche il suo elenco è stato tolto dalle impostazioni di Claude Code.
+    assert!(s["extraKnownMarketplaces"].get("plutonio-local").is_none(), "{s:#}");
+    assert!(rm["installation"]["steps"].to_string().contains("marketplace_remove"), "{rm:#}");
 }

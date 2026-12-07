@@ -67,15 +67,19 @@ fn p5_11_controlled_autonomy() {
     assert_eq!(reasons(&err), ["remove"]);
     assert_eq!(confirm(&mut w, &cli, &id5, &hash5)["state"], "removed");
 
-    // Seconda installazione (l'elenco di Plutonio è già noto a Claude Code): procede dopo «Installa».
-    let (r, id) = gesture(&mut w, &cli, Request::Install { package_id: &pkg, scope: Scope::User, project_id: None }).unwrap();
+    // Era l'ultimo plugin di Plutonio: la rimozione ha tolto anche l'elenco di Plutonio da Claude Code,
+    // quindi installare di nuovo è un'altra «prima installazione» e aspetta la conferma.
+    let (err, id7, hash7) = gesture(&mut w, &cli, Request::Install { package_id: &pkg, scope: Scope::User, project_id: None }).unwrap_err();
+    assert_eq!(reasons(&err), ["first_install"]);
+    let r = confirm(&mut w, &cli, &id7, &hash7);
     assert_eq!(r["state"], "installed", "{r:#}");
+    let id = id7;
 
     // Registro: ogni operazione ha la sua approvazione dell'utente e il suo esito; le attese sono annotate.
     let done = count(&w.app, "SELECT count(*) FROM installation WHERE state IN ('installed','disabled','removed')");
     assert_eq!(done, 8);
     assert_eq!(count(&w.app, "SELECT count(*) FROM approval WHERE subject_type = 'install_plan' AND decided_by = 'user' AND consumed_at IS NOT NULL"), 8);
-    assert_eq!(count(&w.app, "SELECT count(*) FROM audit_event WHERE action = 'install.confirmation_required'"), 4);
+    assert_eq!(count(&w.app, "SELECT count(*) FROM audit_event WHERE action = 'install.confirmation_required'"), 5);
     assert_eq!(count(&w.app, "SELECT count(*) FROM audit_event WHERE action = 'install.approval' AND outcome = 'ok'"), 8);
     assert_eq!(call(&mut w.app, "audit_verify", json!({}))["intact"], true);
 

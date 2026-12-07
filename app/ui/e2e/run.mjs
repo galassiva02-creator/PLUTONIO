@@ -789,6 +789,7 @@ try {
     expect(readFileSync(skill, "utf8") === "cambiato a mano", "il file modificato a mano è stato cancellato");
     expect(!existsSync(join(data, "claude-marketplace", "plugins", PLUGIN, "README.md")), "file di Plutonio non rimossi");
     expect(profileSettings().enabledPlugins?.[`${PLUGIN}@plutonio-local`] === undefined, "plugin ancora nelle impostazioni");
+    expect(profileSettings().extraKnownMarketplaces?.["plutonio-local"] === undefined, "l'elenco di Plutonio è rimasto nelle impostazioni");
     rmSync(join(data, "claude-marketplace", "plugins", PLUGIN), { recursive: true, force: true });
   });
 
@@ -799,14 +800,12 @@ try {
     await page.getByRole("complementary", { name: "Conversazioni" }).getByRole("button").first().click();
     await page.getByTestId("builder-package").getByTestId("package-install").click();
     await flow().getByRole("button", { name: "Mostra l'anteprima" }).click();
-    // L'elenco di Plutonio è già noto a Claude Code, quindi non è una prima installazione; il profilo di
-    // autonomia scelto prima nella prova chiede comunque la conferma per installare.
+    // Con l'ultima rimozione Plutonio ha tolto anche il suo elenco da Claude Code: è di nuovo una prima installazione.
     await flow().getByTestId("install-preview").waitFor({ timeout: 20000 });
-    await flow().getByTestId("install-confirmation").getByText("Il profilo di autonomia in vigore chiede la tua conferma").waitFor();
-    expect((await flow().getByTestId("install-confirmation").getByText("È la prima installazione").count()) === 0, "trattata come prima installazione");
+    await flow().getByTestId("install-confirmation").getByText("È la prima installazione").waitFor();
     await flow().getByTestId("install-go").click();
     await flow().getByTestId("install-state").getByText("Non riuscito: tutto è tornato come prima").waitFor({ timeout: 30000 });
-    expect((await flow().getByTestId("install-steps").locator(".step-compensated").count()) === 2, "passi non annullati");
+    expect((await flow().getByTestId("install-steps").locator(".step-compensated").count()) === 3, "passi non annullati");
     await flow().getByTestId("install-steps").locator(".step-failed").waitFor();
     await shot("32-errore-ritorno-indietro");
     await flow().getByTestId("install-close").click();

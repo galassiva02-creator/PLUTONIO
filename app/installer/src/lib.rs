@@ -578,6 +578,7 @@ fn plan_input(store: &Store, env: &Env, req: &Req, id: &str) -> Result<(PlanInpu
         user_settings: cur.user_settings,
         local_settings: cur.local_settings,
         marketplace_known: cur.marketplace_known,
+        remove_marketplace: req.action == Action::Remove && cur.marketplace_known && last_of_plutonio(store, req.current.as_deref())?,
         installed_enabled: cur.installed_enabled,
         files,
         parts: pkg.parts.clone(),
@@ -591,6 +592,16 @@ fn plan_input(store: &Store, env: &Env, req: &Req, id: &str) -> Result<(PlanInpu
         expires_at: expires,
     };
     Ok((input, Ctx { pkg, live, project_path, manual }))
+}
+
+/// Vero se, tolta questa, non resta nessun'altra installazione di Plutonio e il marketplace l'ha aggiunto
+/// Plutonio: allora la rimozione toglie anche il marketplace dalle impostazioni di Claude Code.
+fn last_of_plutonio(store: &Store, current: Option<&str>) -> Result<bool> {
+    let added: Option<String> = store.conn().query_row("SELECT value FROM marketplace_state WHERE key = 'added_by_plutonio'", [], |r| r.get(0)).optional().map_err(st)?;
+    if added.as_deref() != Some("1") {
+        return Ok(false);
+    }
+    Ok(list_current(store)?.iter().all(|i| i["installation_id"].as_str() == current))
 }
 
 /// Il profilo di autonomia in vigore (generale, o del progetto se più prudente) chiede una conferma
@@ -1084,6 +1095,9 @@ pub fn execute(store: &mut Store, env: &Env, installation_id: &str) -> Result<Va
                         ).map_err(st)?;
                     }
                 }
+                if kind == "marketplace_remove" {
+                    store.conn().execute("DELETE FROM marketplace_state", []).map_err(st)?;
+                }
                 if kind == "marketplace_add" {
                     for (k, v) in [("added_by_plutonio", "1".to_string()), ("added_at", now.clone()), ("path", mk.display().to_string())] {
                         store.conn().execute("INSERT INTO marketplace_state (key, value, updated_at) VALUES (?1,?2,?3) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", params![k, v, now]).map_err(st)?;
@@ -1188,6 +1202,12 @@ pub fn execute(store: &mut Store, env: &Env, installation_id: &str) -> Result<Va
                 reupdate = Some(*seq);
                 continue;
             }
+            "marketplace_remove" => cli_undo("marketplace_add").map(|_| {
+                let now = now_utc(store.conn()).unwrap_or_default();
+                for (k, v) in [("added_by_plutonio", "1".to_string()), ("added_at", now.clone()), ("path", mk.display().to_string())] {
+                    let _ = store.conn().execute("INSERT INTO marketplace_state (key, value, updated_at) VALUES (?1,?2,?3) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", params![k, v, now]);
+                }
+            }),
             "marketplace_add" => cli_undo("marketplace_remove").map(|_| {
                 let _ = store.conn().execute("DELETE FROM marketplace_state", []);
             }),

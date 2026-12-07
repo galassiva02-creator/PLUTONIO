@@ -189,3 +189,24 @@ Difetti trovati dalla prova e corretti: un avviso ripetuto due volte nell'antepr
 Limite dichiarato: **«Aggiorna» non è provato nel browser.** Il Builder dà sempre la versione 0.1.0, quindi nell'app oggi il pulsante «Aggiorna alla…» non compare mai; l'aggiornamento e il ritorno alla versione precedente sono provati nel motore (tappa 5.3, anche con Claude Code vero) e passano dagli stessi comandi dell'interfaccia. Far crescere la versione nel Builder è una modifica da proporre.
 
 `cd app && cargo test`: **191/191** (190 + 1). Prova nel browser: **36/36** (30 + 6), immagini 28–34 in `app/ui/e2e/screenshots/`. Validatore degli schemi: 151/151. `npx tsc --noEmit`: pulito.
+
+## Tappa 5.6 — prove sul PC: preparazione in cloud (7 dicembre 2026)
+
+**Difetto trovato preparando la prova e corretto.** Dopo la rimozione dell'ultimo plugin, nelle impostazioni di Claude Code restava la riga `extraKnownMarketplaces.plutonio-local` (l'elenco di Plutonio): il blueprint (§12) dice che Plutonio la toglie quando non resta nessun suo plugin. Ora il piano di rimozione dell'ultimo plugin, se l'elenco l'ha aggiunto Plutonio, comprende `claude plugin marketplace remove plutonio-local --scope user --json` (con il suo contrario `marketplace add`), l'anteprima mostra la riga «tolta», e l'installazione successiva è di nuovo una «prima installazione» con conferma. Prove aggiornate: P5-11 (la reinstallazione dopo l'ultima rimozione aspetta `first_install`; attese annotate 5), comandi dell'interfaccia con Claude Code vero (riga assente dopo la rimozione, passo `marketplace_remove` presente), prova nel browser (riga assente; ritorno indietro con 3 passi annullati).
+
+**Strumenti per il PC.**
+
+- `app/installer/examples/p5_pc.rs`: la prova vera e propria, con tre modi (`separate`, `real-install`, `real-remove`). Usa i comandi dell'interfaccia (`install_*`) su dati di Plutonio di prova, in cartelle con spazi nel nome; per aggiornamento ed errore simulato usa il motore direttamente. Nel rapporto finiscono solo esiti e impronte, mai il contenuto delle impostazioni.
+- `execution/scripts/p5_15_windows.ps1` (P5-15): ciclo completo in un profilo separato e confronto dell'impronta del Claude Code vero prima e dopo.
+- `execution/scripts/p5_16_windows.ps1 -Step install | remove` (P5-16): prima installazione vera di un plugin minuscolo con una sola skill di testo, poi rimozione e confronto delle impostazioni.
+
+Scostamento dichiarato dal blueprint: il plugin di prova di P5-16 **non è creato con il Builder** (userebbe l'abbonamento) ma è una skill fissa di testo, importata e approvata nei dati di prova e impacchettata da Plutonio con le stesse funzioni del Builder. Così la prova non fa nessuna chiamata al modello.
+
+**Collaudo in cloud** con Claude Code vero 2.1.337 su Linux (gli script PowerShell non si possono provare in cloud: partono per la prima volta sul PC):
+
+| Prova | Esito |
+|---|---|
+| `p5_pc separate`, cartelle con spazi: ambiente, prima installazione ferma senza conferma, installazione, controllo, elenco, disattiva, riattiva, aggiornamento 1.0.0 → 1.1.0, ritorno alla 1.0.0, file modificato a mano visto e segnalato, errore simulato con ritorno indietro, installazione in un solo progetto dopo il solo gesto, rimozione, marketplace vuoto, impostazioni equivalenti a quelle iniziali, elenco di Plutonio tolto, registro integro | 23/23 |
+| `p5_pc real-install` poi `real-remove` (in cloud con `CLAUDE_CONFIG_DIR` su una cartella di prova, partendo da `{"theme":"dark"}`): installato, controllo a posto, copia di sicurezza; rimosso, impostazioni equivalenti a prima (restano `enabledPlugins: {}` ed `extraKnownMarketplaces: {}`, come nella prova del blueprint §13), nessun plugin di Plutonio elencato | 4/4 e 6/6 |
+
+`cd app && cargo test`: **191/191**. Prova nel browser: **36/36**. Le prove sul PC (P5-15, P5-16) aspettano il sì scritto di Valerio.
