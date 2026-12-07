@@ -34,11 +34,11 @@ Fuori dalla Fase 9: sincronizzare i contenuti del Second Brain (documenti, note,
 
 - **Si condivide la configurazione**: elenco dei componenti approvati con versione e impronte, decisioni di approvazione e limitazioni, profilo di autonomia, regole e sorgenti seguite, automazioni (spente per default sul PC nuovo), elenco dei progetti (solo nome e consensi, non i file), le schede della base (§5).
 - **Si copiano i file** solo dei componenti che non si possono riprendere dalla fonte: i plugin creati dal Builder e le raccolte importate da cartella. Gli altri si riprendono da GitHub al commit fissato, controllando le impronte.
-- **Non si condivide**: il database SQLite (mai in una cartella sincronizzata: rischio di file rovinato), i backup, i documenti e la memoria del Second Brain, le chiavi private, i registri.
+- **Non si condivide**: il database SQLite (resta locale: copiarlo tra PC rischia di rovinarlo), i backup, i documenti e la memoria del Second Brain, le chiavi private, i registri.
 
 ### 3.2 Il "cuore" condiviso
 
-Una cartella `PlutonioEcosistema` con file JSON firmati:
+Un repository GitHub privato (§3.3) con file JSON firmati:
 
 - `ecosystem.json`: nome, identificativo, data di creazione, chiave del PC fondatore.
 - `members/<pc-id>.json`: un file per PC (nome del PC, impronta della sua chiave pubblica, versione di Plutonio, ultima visita). **Ogni PC scrive solo i propri file**: così un servizio di sincronizzazione non crea copie in conflitto.
@@ -47,11 +47,19 @@ Una cartella `PlutonioEcosistema` con file JSON firmati:
 
 Ogni file si legge **prima** controllando firma e impronte; un file non firmato da un membro accettato si ignora e si segnala.
 
-### 3.3 Come viaggia la cartella tra i PC (scelta D-34, in attesa)
+### 3.3 Come viaggia tra i PC: repository GitHub privato (D-34)
 
-Opzioni messe davanti a Valerio: (a) una cartella che lui già sincronizza tra i PC, per esempio OneDrive — consigliata: automatica, Plutonio non riceve password né account; (b) un repository GitHub privato — richiederebbe a Plutonio un accesso in scrittura a GitHub, oggi escluso dalle regole (rete solo in lettura); (c) un file esportato portato a mano. La (c) resta comunque disponibile come riserva in tutti i casi.
+**Scelta di Valerio (D-34, 2026-12-07 23:46 UTC):** il cuore condiviso sta in un **repository GitHub privato** dedicato (per esempio `plutonio-ecosistema`), con la stessa struttura di cartelle del §3.2. Alternative scartate da lui: cartella sincronizzata (OneDrive) e file portato a mano (quest'ultimo resta come riserva se GitHub non è raggiungibile).
 
-Rischio noto della (a): i servizi di sincronizzazione creano copie con il nome del PC quando due computer modificano lo stesso file (segnalazioni su Microsoft Q&A, lette il 2026-12-07: https://learn.microsoft.com/en-us/answers/questions/456703/sharepoint-duplicate-files-in-onedrive-with-file-n). Il disegno "un file per PC, mai riscritto da altri" lo evita; Plutonio ignora e segnala ogni file in più.
+Come funziona:
+- **Il repository lo crea Valerio** su GitHub (privato, vuoto). Plutonio non crea repository.
+- **Accesso:** un *fine-grained personal access token* creato da Valerio su GitHub (Impostazioni → Developer settings → Fine-grained tokens), limitato a **quel solo repository** («Only select repositories») e al solo permesso **Contents: read and write**, con scadenza (proposta: 1 anno). Fonte: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens (copia consultata il 2026-12-07, datata 2026-10-31: da riverificare alla tappa 9.0).
+- Il token si incolla **una volta per PC** nel primo avvio; Plutonio lo salva protetto con DPAPI (come la chiave della Fase 8), non lo scrive mai in registri, rapporti, prompt o nel repository, e lo usa solo nel modulo di rete `plutonio-fetch`, solo verso quel repository. Se scade, il primo avvio lo segnala e chiede il nuovo.
+- **Letture e scritture** con l'API REST di GitHub per i contenuti dei file (nessun programma `git` avviato). Il controllo di versione di GitHub su ogni file (sha) impedisce di sovrascrivere il lavoro di un altro PC; il disegno "un file per PC" (§3.2) evita comunque i conflitti.
+- **Senza rete:** Plutonio lavora con l'ultima copia letta; i cambi del PC aspettano in coda e partono al ritorno della rete, mostrando "da inviare".
+- I file restano **firmati** anche su GitHub: chi avesse accesso al repository non può far accettare un cambio senza la chiave di un PC membro.
+
+**Cambio di regola da approvare con questo blueprint:** finora Plutonio usava la rete solo in lettura e senza credenziali. La Fase 9 aggiunge **una sola eccezione**: scrittura sul solo repository dell'ecosistema, con il solo token di Valerio limitato a quel repository. Nient'altro cambia (GitHub resta in sola lettura per tutte le sorgenti importate).
 
 ### 3.4 Fiducia tra PC
 
@@ -62,7 +70,7 @@ Rischio noto della (a): i servizi di sincronizzazione creano copie con il nome d
 
 ### 3.5 Collegarsi a un ecosistema esistente
 
-1. Valerio indica la cartella (o il file).
+1. Valerio indica il repository dell'ecosistema e incolla il token (o, in riserva, sceglie un file esportato).
 2. Plutonio controlla firme e impronte, poi calcola il **piano di allineamento**: per ogni componente dell'ecosistema, che cosa c'è su questo PC (nel catalogo di Plutonio, installato in Claude Code, versione) e che cosa manca.
 3. Mostra il piano in parole semplici ("12 da prendere da GitHub, 3 da copiare dalla cartella, 2 già a posto, 1 da controllare a mano") con l'anteprima di ogni installazione.
 4. Per ogni componente: importazione in sola lettura, verifica (Fase 3) **rifatta su questo PC**, confronto delle impronte con quelle dell'ecosistema; solo se coincidono il componente eredita l'approvazione. Se non coincidono: "da verificare", non si installa.
@@ -128,7 +136,7 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 |---|---|---|
 | T-28 | PC nuovo riconosciuto: cartella dati vuota → primo avvio con le due scelte | cloud + PC |
 | T-29 | Ecosistema creato su un PC e letto su un secondo "PC" (seconda cartella dati, seconda chiave): firme controllate, membro nuovo da accettare | cloud |
-| T-30 | File manomesso o non firmato nella cartella condivisa → ignorato e segnalato, nessun cambio applicato | cloud |
+| T-30 | File manomesso o non firmato nel repository dell'ecosistema → ignorato e segnalato, nessun cambio applicato | cloud |
 | T-31 | Piano di allineamento: già a posto / da prendere / da copiare / impronta diversa → "da verificare", non installato | cloud + PC (profilo Claude separato) |
 | T-32 | Primo avvio ripetuto su un PC già configurato → tutti i passi "a posto", nessuna installazione, nessun download | cloud + PC |
 | T-33 | Claude Code assente o accesso non fatto → passo 2 "da fare" con spiegazione; dopo l'accesso, rilancio "a posto" | PC |
@@ -140,9 +148,9 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 
 | Tappa | Contenuto | Sì di Valerio |
 |---|---|---|
-| 9.0 | Verifiche alla fonte: WinGet e `claude auth status` sul PC (versione 2.1.332 o successiva), comportamento della cartella sincronizzata, schemi, migrazione 0009 | Sì per una prova di sola lettura sul PC |
+| 9.0 | Verifiche alla fonte: WinGet e `claude auth status` sul PC (versione 2.1.332 o successiva), token a grana fine e API dei contenuti di GitHub (su un repository creato da Valerio), schemi, migrazione 0009 | Sì per una prova di sola lettura sul PC; Valerio crea il repository e il token |
 | 9.1 | Base dell'ecosistema: file `ecosystem-base.json` dalle fonti, schema e prova T-34 | No |
-| 9.2 | Identità del PC, ecosistema, firme multi-PC, cartella condivisa (T-29, T-30) | No |
+| 9.2 | Identità del PC, ecosistema, firme multi-PC, lettura e scrittura sul repository (con un GitHub finto in cloud) (T-29, T-30) | No |
 | 9.3 | Piano di allineamento (T-31, T-35) | No |
 | 9.4 | Primo avvio guidato, sei passi, ripetibile (T-28, T-32, T-33) | No |
 | 9.5 | Schermate "Primo avvio" ed "Ecosistema", prove nel browser | No |
@@ -152,7 +160,7 @@ Poi si riprende la rifinitura (R.1-R.6 di `specs/release-1.0-blueprint.md`) con 
 
 ## 9. Rischi e punti aperti
 
-- **D-34** (in attesa): come viaggia la cartella tra i PC.
+- D-34 decisa: repository GitHub privato. Rischi: token scaduto o revocato (il primo avvio lo dice), GitHub non raggiungibile (si lavora con l'ultima copia; riserva: file esportato), limiti di frequenza dell'API (pochi file, letture rare: da misurare alla 9.0).
 - Avviare WinGet allarga ADR-011 (§4): da approvare esplicitamente.
 - `claude auth login` apre il browser: da verificare alla 9.0 che Plutonio possa avviarlo senza terminale visibile; altrimenti si mostra il comando.
 - Se Valerio ha un solo PC, la T-36 resta "non provata" e lo si scrive.
@@ -162,4 +170,4 @@ Poi si riprende la rifinitura (R.1-R.6 di `specs/release-1.0-blueprint.md`) con 
 
 - Installazione di Claude Code su Windows (installatore nativo `irm https://claude.ai/install.ps1 | iex`, WinGet `winget install Anthropic.ClaudeCode` senza aggiornamento automatico, niente amministratore, Git for Windows facoltativo, Windows 10 1809+, `claude --version`, `claude doctor`, binario firmato "Anthropic, PBC"): https://code.claude.com/docs/en/setup
 - `claude auth login`, `claude auth status` (JSON, esito 0 se l'accesso è fatto, 1 se no), `claude doctor`, `claude plugin`: https://code.claude.com/docs/en/cli-reference
-- Copie in conflitto nei servizi di sincronizzazione: vedi §3.3.
+- Token a grana fine di GitHub (solo repository scelti, permesso Contents read and write, scadenza): https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens

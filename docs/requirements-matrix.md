@@ -59,7 +59,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | In realizzazione (D-29): skill portabili, adapter «cartella di skill» per Gemini CLI e Codex | P8-01…P8-08, P8-14 |
 | FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | In realizzazione (D-29): raccolte firmate dal PC; firma del programma fuori | P8-09, P8-15 |
 | FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | In realizzazione (D-29): automazioni ad app aperta con tetto di consumo; trigger remoti fuori | P8-10…P8-12, P8-16 |
-| FR-027 | P0 | Identità del PC e dell'ecosistema; cartella condivisa con un file per PC, cambi numerati e firmati; membri nuovi accettati da Valerio | Ecosistema | 9 | Progettato | T-29, T-30 |
+| FR-027 | P0 | Identità del PC e dell'ecosistema; repository GitHub privato (D-34) con un file per PC, cambi numerati e firmati; membri nuovi accettati da Valerio | Ecosistema | 9 | Progettato | T-29, T-30 |
 | FR-028 | P0 | Piano di allineamento tra ecosistema e PC: riprendere dalla fonte o copiare, verifica rifatta sul PC, approvazione ereditata solo con impronte uguali, installazione con l'installatore della Fase 5 | Ecosistema / Installer | 9 | Progettato | T-31, T-35 |
 | FR-029 | P0 | Primo avvio in sei passi con esito "a posto / da fare / non possibile", ripetibile senza reinstallare, riapribile dal menu | Primo avvio | 9 | Progettato | T-28, T-32, T-33 |
 | FR-030 | P0 | Base dell'ecosistema (`ecosystem-base.json`) con scheda, fonte, tipo, dipendenze, compatibilità, installazione prevista, licenza e stato di preparazione; "installato" solo calcolato dai dati veri | Library | 9 | Progettato | T-34, T-35 |
