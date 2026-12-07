@@ -7,12 +7,13 @@ import { Projects } from "./screens/Projects";
 import { DataSettings } from "./screens/DataSettings";
 import { Audit } from "./screens/Audit";
 import { ImportScreen } from "./screens/Import";
+import { Tasks } from "./screens/Tasks";
 import { Sources } from "./screens/Sources";
 import { Checks } from "./screens/Checks";
 import { Builder } from "./screens/Builder";
 import { Installed } from "./screens/Installed";
 
-export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "checks" | "projects" | "data" | "audit";
+export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "checks" | "projects" | "tasks" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -21,7 +22,7 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "checks", "projects", "data", "audit"];
+const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "checks", "projects", "tasks", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -93,6 +94,7 @@ export function App() {
         {screen === "installed" && <Installed shell={shell} />}
         {screen === "checks" && <Checks shell={shell} onOpenCatalog={showOutcome} onOpenSource={showSource} />}
         {screen === "projects" && <Projects shell={shell} />}
+        {screen === "tasks" && <Tasks shell={shell} />}
         {screen === "data" && <DataSettings shell={shell} />}
         {screen === "audit" && <Audit shell={shell} />}
       </main>

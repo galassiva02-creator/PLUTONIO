@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { size, t, when } from "../it";
+import { TaskSettings } from "./Tasks";
 import type { AppStatus, Approval, Backup, BuilderRuntime, BuilderSettings, InstallEnvironment, PlanPreview, Profile, Settings, SettingsBackupEntry } from "../types";
 import type { Shell } from "../App";
 
@@ -133,6 +134,10 @@ export function DataSettings({ shell }: { shell: Shell }) {
           </label>
         </fieldset>
       )}
+
+      <h2>Compiti</h2>
+      <p className="muted small">Ogni passo di un compito è una sessione di Claude Code senza comandi né internet, con questi limiti. Il compito si ferma appena uno è superato.</p>
+      <TaskSettings shell={shell} />
 
       <h2>Installazioni in Claude Code</h2>
       <dl className="ledger" data-testid="install-environment">

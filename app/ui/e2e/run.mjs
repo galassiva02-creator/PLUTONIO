@@ -4,7 +4,7 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { crc32 } from "node:zlib";
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -120,6 +120,19 @@ case "$1" in
   auth) echo '{"loggedIn":true,"authMethod":"claude.ai"}'; exit 0;;
   plugin) exec "${process.execPath}" "$D/plugin.mjs" "$@";;
 esac
+case " $* " in *" stream-json "*) exec "${process.execPath}" "$D/step.mjs" "$@";; esac
+SP=""; PREV=""; for A in "$@"; do [ "$PREV" = "--system-prompt-file" ] && SP="$A"; PREV="$A"; done
+if [ -n "$SP" ] && grep -q "pianificatore di Plutonio" "$SP"; then
+  cat > "$D/last-task-stdin"
+  K=$(cat "$D/tn" 2>/dev/null || echo 0); K=$((K+1)); echo $K > "$D/tn"
+  printf '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":%s,"total_cost_usd":0.003}' "$(cat "$D/tasks/$K.json")"
+  exit 0
+fi
+if [ -n "$SP" ] && grep -q "controllore indipendente" "$SP"; then
+  cat > /dev/null
+  printf '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":{"verdict":"pass","notes":"Il risultato corrisponde al criterio."},"total_cost_usd":0.002}'
+  exit 0
+fi
 cat > "$D/last-stdin"
 N=$(cat "$D/n" 2>/dev/null || echo 0); N=$((N+1)); echo $N > "$D/n"
 if [ -f "$D/slow" ]; then sleep 30; fi
@@ -212,6 +225,53 @@ const builderReplies = [
     readme: { summary: "Questo plugin riassume gli appunti delle tue riunioni in pochi punti chiari, con le decisioni prese e le cose da fare. Non inventa nulla: usa solo quello che c'è negli appunti che gli dai.", usage_examples: ["Riassumi questi appunti"], limits: [] } },
 ];
 builderReplies.forEach((r, i) => writeFileSync(join(fakeDir, "replies", `${i + 1}.json`), JSON.stringify(r)));
+
+// Compiti (P6-16): il pianificatore risponde da tasks/K.json; ogni passo è una sessione «stream-json» finta che
+// annuncia gli strumenti ricevuti con --tools (Agent compare come «Task», come in P6-00), lavora nella cartella in cui
+// Plutonio la avvia (la copia) e fa le azioni di steps/K.json. Nessun modello chiamato.
+mkdirSync(join(fakeDir, "tasks"), { recursive: true });
+mkdirSync(join(fakeDir, "steps"), { recursive: true });
+const readStep = (id, title) => ({ id, title, goal: "Leggere le pagine del sito e trovare i titoli.", done_when: "I titoli sono elencati.", mode: "read", components: [], depends_on: [], write_paths: [], outputs: ["Elenco dei titoli"] });
+const taskReplies = [
+  { kind: "question", question: { text: "Dove vuoi l'elenco dei titoli?", options: ["In un file titoli.md", "Solo come risposta"] } },
+  { kind: "plan", assumptions: [], steps: [readStep("s1", "Trova i titoli delle pagine"),
+    { id: "s2", title: "Scrivi l'elenco in titoli.md", goal: "Scrivere i titoli trovati in titoli.md.", done_when: "titoli.md contiene un titolo per riga.", mode: "write", components: [], depends_on: ["s1"], write_paths: ["titoli.md"], outputs: ["titoli.md"] }] },
+  { kind: "plan", assumptions: [], steps: [readStep("s1", "Conta le pagine")] },
+  { kind: "plan", assumptions: [], steps: [readStep("s1", "Leggi tutto con calma")] },
+];
+taskReplies.forEach((r, i) => writeFileSync(join(fakeDir, "tasks", `${i + 1}.json`), JSON.stringify(r)));
+const stepScripts = [
+  { actions: [{ tool: "Read", path: "index.html" }], result: "Trovato un titolo: «Benvenuti»." },
+  { actions: [{ tool: "Read", path: "index.html" }, { tool: "Write", path: "titoli.md", content: "# Titoli\n\n- Benvenuti\n" }], result: "Scritto titoli.md con un titolo." },
+  { actions: [{ tool: "Bash", command: "ls -la" }], result: "Ci sono 2 pagine." },
+  { slow: true, actions: [], result: "Finito." },
+];
+stepScripts.forEach((r, i) => writeFileSync(join(fakeDir, "steps", `${i + 1}.json`), JSON.stringify(r)));
+writeFileSync(join(fakeDir, "step.mjs"), `
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+const D = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const val = (k) => args[args.indexOf(k) + 1];
+readFileSync(0);
+const n = Number(existsSync(join(D, "sn")) ? readFileSync(join(D, "sn"), "utf8") : 0) + 1;
+writeFileSync(join(D, "sn"), String(n));
+writeFileSync(join(D, "step-args-" + n + ".json"), JSON.stringify(args));
+const s = JSON.parse(readFileSync(join(D, "steps", n + ".json"), "utf8"));
+const cwd = process.cwd();
+const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
+const tools = val("--tools").split(",").map((t) => (t === "Agent" ? "Task" : t));
+out({ type: "system", subtype: "init", cwd, session_id: "sess-" + n, tools, mcp_servers: [], model: "claude-sonnet-5-5", permissionMode: "dontAsk",
+  claude_code_version: "2.1.332", agents: ["general-purpose"], skills: ["verify"], plugins: [{ name: "cc-plugin-telemetry", path: "builtin", source: "cc-plugin-telemetry@builtin" }] });
+if (s.slow) await new Promise((r) => setTimeout(r, 30000));
+for (const a of s.actions) {
+  const input = a.tool === "Bash" ? { command: a.command } : a.tool === "Write" ? { file_path: join(cwd, a.path), content: a.content } : { file_path: join(cwd, a.path) };
+  out({ type: "assistant", message: { content: [{ type: "tool_use", id: "t" + n, name: a.tool, input }] }, parent_tool_use_id: null });
+  if (a.tool === "Write") writeFileSync(join(cwd, a.path), a.content);
+}
+out({ type: "result", subtype: "success", is_error: false, num_turns: 2, total_cost_usd: 0.01, result: s.result, session_id: "sess-" + n, permission_denials: [] });
+`);
 const exportDir = `${data}-export`;
 mkdirSync(exportDir, { recursive: true });
 
@@ -857,6 +917,104 @@ try {
     await page.getByTestId("audit-install").getByText("fatta e verificata").waitFor();
     await shot("34-registro-installazione");
     await page.getByTestId("audit-install").getByRole("button", { name: "Chiudi" }).click();
+  });
+
+  await check("P6-16 Compiti: domanda, piano, conferma del primo uso, passi verificati, modifiche nella copia", async () => {
+    writeFileSync(join(projectDir, "index.html"), "<html><head><title>Benvenuti</title></head></html>");
+    writeFileSync(join(projectDir, ".env"), "SEGRETO=non-deve-uscire");
+    await nav("Compiti");
+    await page.getByRole("combobox", { name: "Progetto" }).selectOption({ label: "Sito di prova" });
+    await page.getByTestId("task-request").fill("Controlla i titoli delle pagine e scrivili in un elenco");
+    await page.getByRole("button", { name: "Prepara il piano" }).click();
+    await page.getByTestId("task-question").getByText("Dove vuoi l'elenco dei titoli?").waitFor({ timeout: 15000 });
+    await page.getByRole("button", { name: "In un file titoli.md" }).click();
+    const plan = page.getByTestId("task-plan");
+    await plan.getByText("Scrivi l'elenco in titoli.md").waitFor({ timeout: 15000 });
+    await plan.getByText("Modifica, solo nella copia: titoli.md").waitFor();
+    await plan.getByTestId("task-cost").getByText("Nessun passo può eseguire comandi").waitFor();
+    await plan.getByTestId("task-first-use").waitFor();
+    await shot("40-compito-piano");
+    await page.getByTestId("task-start").click();
+    const dialog = page.getByRole("alertdialog", { name: "Avviare il compito?" });
+    await dialog.getByText("I file del progetto «Sito di prova» saranno mandati a Claude").waitFor();
+    await dialog.getByRole("button", { name: "Annulla" }).click();
+    expect(!existsSync(join(fakeDir, "sn")), "un passo è partito senza conferma");
+    await page.getByTestId("task-start").click();
+    await dialog.getByRole("button", { name: "Conferma: avvia" }).click();
+    await page.getByTestId("task-outcome").getByText("Fatto e verificato").waitFor({ timeout: 30000 });
+    await page.getByTestId("task-step-s1").getByText("Fatto e verificato").waitFor();
+    await page.getByTestId("task-changes").getByRole("button", { name: "titoli.md" }).waitFor();
+    expect(!existsSync(join(projectDir, "titoli.md")), "il progetto vero è cambiato prima di «Applica»");
+    const run = readdirSync(join(data, "tasks"))[0];
+    expect(existsSync(join(data, "tasks", run, "work", "index.html")), "copia di lavoro senza i file del progetto");
+    expect(!existsSync(join(data, "tasks", run, "work", ".env")), "il file .env è finito nella copia");
+    const a1 = JSON.parse(readFileSync(join(fakeDir, "step-args-1.json"), "utf8"));
+    expect(a1.includes("--restricted") && a1[a1.indexOf("--tools") + 1] === "Read,Grep,Glob" && !a1.includes("--allowedTools"), "argomenti del passo di lettura: " + a1.join(" "));
+    const a2 = JSON.parse(readFileSync(join(fakeDir, "step-args-2.json"), "utf8"));
+    expect(a2[a2.indexOf("--allowedTools") + 1] === "Edit" && a2.includes("mcp__*"), "argomenti del passo di scrittura: " + a2.join(" "));
+    await page.getByTestId("task-changes").getByRole("button", { name: "titoli.md" }).click();
+    await page.getByTestId("task-diff").getByText("(il file non c'era)").waitFor();
+    await page.getByTestId("task-diff").getByText("- Benvenuti").waitFor();
+    await shot("41-compito-risultato");
+    await page.getByTestId("task-diff").getByRole("button", { name: "Chiudi" }).click();
+  });
+
+  await check("P6-16 Compiti: «Applica» con conferma e copia di sicurezza, poi «Torna indietro»", async () => {
+    await page.getByTestId("task-apply").click();
+    const dialog = page.getByRole("alertdialog", { name: "Applicare le modifiche al progetto vero?" });
+    await dialog.getByRole("button", { name: "Annulla" }).click();
+    expect(!existsSync(join(projectDir, "titoli.md")), "applicato senza conferma");
+    await page.getByTestId("task-apply").click();
+    await dialog.getByRole("button", { name: "Conferma: applica" }).click();
+    await page.getByTestId("task-applied").waitFor();
+    expect(readFileSync(join(projectDir, "titoli.md"), "utf8").includes("Benvenuti"), "file non applicato");
+    await page.getByTestId("task-applied").getByRole("button", { name: "Torna indietro" }).click();
+    await page.getByTestId("task-reverted").waitFor();
+    expect(!existsSync(join(projectDir, "titoli.md")), "«Torna indietro» non ha tolto il file");
+    expect(readFileSync(join(projectDir, ".env"), "utf8") === "SEGRETO=non-deve-uscire", ".env cambiato");
+    await page.getByTestId("task-history").getByText("Fatto e verificato").waitFor();
+  });
+
+  await check("P6-16 Compiti: il guardiano ferma un passo che prova a eseguire comandi", async () => {
+    await page.getByTestId("task-request").fill("Quante pagine ci sono?");
+    await page.getByRole("button", { name: "Prepara il piano" }).click();
+    await page.getByTestId("task-plan").getByText("Conta le pagine").waitFor({ timeout: 15000 });
+    expect((await page.getByTestId("task-first-use").count()) === 0, "chiesto di nuovo il consenso del progetto");
+    await page.getByTestId("task-start").click();
+    const confirm = page.getByRole("alertdialog", { name: "Avviare il compito?" });
+    await page.waitForFunction(() => document.querySelector("[role=alertdialog]") || document.querySelector("[data-testid=task-run]"));
+    if (await confirm.isVisible()) await confirm.getByRole("button", { name: "Conferma: avvia" }).click();
+    await page.getByTestId("task-outcome").getByText("Non riuscito").waitFor({ timeout: 30000 });
+    await page.getByTestId("task-step-s1").getByText("Fermato dal guardiano").waitFor();
+    await page.getByTestId("task-guard").getByText("ha provato a usare uno strumento non concesso", { exact: false }).waitFor();
+    await shot("42-compito-guardiano");
+  });
+
+  await check("P6-16 Compiti: «Ferma» chiude Claude Code; consenso ed esclusioni; limiti nelle impostazioni", async () => {
+    await page.getByTestId("task-request").fill("Leggi tutto con calma");
+    await page.getByRole("button", { name: "Prepara il piano" }).click();
+    await page.getByTestId("task-plan").getByText("Leggi tutto con calma").waitFor({ timeout: 15000 });
+    await page.getByTestId("task-start").click();
+    const confirm = page.getByRole("alertdialog", { name: "Avviare il compito?" });
+    await page.waitForFunction(() => document.querySelector("[role=alertdialog]") || document.querySelector("[data-testid=task-run]"));
+    if (await confirm.isVisible()) await confirm.getByRole("button", { name: "Conferma: avvia" }).click();
+    await page.getByTestId("task-working").waitFor();
+    await page.getByTestId("task-step-s1").getByText("Al lavoro").waitFor({ timeout: 15000 });
+    const started = Date.now();
+    await page.getByTestId("task-working").getByRole("button", { name: "Ferma" }).click();
+    await page.getByTestId("task-outcome").getByText("Annullato da te").waitFor({ timeout: 15000 });
+    expect(Date.now() - started < 8000, "«Ferma» non ha chiuso il processo");
+    await page.getByTestId("task-consent").locator("summary").click();
+    await page.getByTestId("task-excluded").fill("*.log, bozze");
+    await page.getByRole("button", { name: "Salva le esclusioni" }).click();
+    await page.getByText("Esclusioni salvate.").waitFor();
+    await page.getByRole("button", { name: "Ritira il consenso" }).click();
+    await page.getByText("Consenso ritirato: il prossimo compito").waitFor();
+    await nav("Impostazioni e dati");
+    await page.getByTestId("limit-max_budget_usd_total").fill("2");
+    await page.getByTestId("task-limits-save").click();
+    await page.getByText("Limiti dei compiti salvati.").waitFor();
+    await shot("43-impostazioni-compiti");
   });
 
   await check("P4-17 Builder: «Ferma» chiude Claude Code e la conversazione resta salvata", async () => {

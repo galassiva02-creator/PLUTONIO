@@ -77,3 +77,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 - 2026-12-07: tappa 6.3 fatta (esecutore, copia di lavoro, guardiano, limiti, Ferma), cargo 218/218. Prossima: 6.4 verifica e Applica.
 - 2026-12-07: tappa 6.4 fatta (verifica indipendente, risultato, Applica/Torna indietro/Scarta), cargo 221/221. Prossima: 6.5 autonomia, consenso, centro di controllo.
 - 2026-12-07: tappa 6.5 fatta (comandi task_*, autonomia, consenso, centro di controllo), cargo 223/223, schemi 194/194. Prossima: 6.6 schermate + e2e.
+- 2026-12-07: tappa 6.6 fatta (schermata «Compiti», limiti nelle impostazioni, e2e P6-16), browser 40/40. Prossima: 6.7 prova vera sul PC (P6-17), build e aggiornamento a 0.6.0.
