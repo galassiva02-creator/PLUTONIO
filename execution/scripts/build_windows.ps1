@@ -33,6 +33,27 @@ $ok = $true
 $ok = (Step 'core-tests' { Set-Location $app; cargo test --locked }) -and $ok
 $ok = (Step 'ui-install' { Set-Location (Join-Path $app 'ui'); npm ci }) -and $ok
 $ok = (Step 'ui-build' { Set-Location (Join-Path $app 'ui'); npm run build }) -and $ok
+# Fase 7: libreria ONNX Runtime 1.31.1 ufficiale di Microsoft (GitHub), per la ricerca per significato.
+# Si scarica una volta in .tmp\ort-cache, si controllano le impronte fissate (zip e dll) e la dll va nell'installatore.
+$ok = (Step 'ort-runtime' {
+    $ortVer = '1.31.1'
+    $cache = Join-Path $root '.tmp\ort-cache'
+    New-Item -ItemType Directory -Force -Path $cache | Out-Null
+    $zip = Join-Path $cache "onnxruntime-win-x64-$ortVer.zip"
+    if (-not (Test-Path $zip) -or (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne '5869e26bb25314375f2d5ef1877e3ea06b1543d6c710e6e4a1ec2f7177ab4b2c') {
+        Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/microsoft/onnxruntime/releases/download/v$ortVer/onnxruntime-win-x64-$ortVer.zip" -OutFile $zip
+    }
+    $zipSha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+    if ($zipSha -ne '5869e26bb25314375f2d5ef1877e3ea06b1543d6c710e6e4a1ec2f7177ab4b2c') { Write-Output "impronta dello zip diversa: $zipSha"; $global:LASTEXITCODE = 1; return }
+    Expand-Archive -Path $zip -DestinationPath (Join-Path $cache 'ort') -Force
+    $dll = Get-ChildItem (Join-Path $cache 'ort') -Recurse -Filter 'onnxruntime.dll' | Select-Object -First 1
+    $dllSha = (Get-FileHash $dll.FullName -Algorithm SHA256).Hash.ToLower()
+    if ($dllSha -ne 'cb2fa518b18356617f6f9f460c012501da2819ec7e5c1d80bd8f5de20492db0c') { Write-Output "impronta della dll diversa: $dllSha"; $global:LASTEXITCODE = 1; return }
+    $res = Join-Path $app 'desktop\resources'
+    New-Item -ItemType Directory -Force -Path $res | Out-Null
+    Copy-Item $dll.FullName (Join-Path $res 'onnxruntime.dll') -Force
+    Write-Output "onnxruntime.dll $ortVer copiata, sha256 $dllSha"
+}) -and $ok
 $ok = (Step 'desktop-install' { Set-Location (Join-Path $app 'desktop'); npm ci }) -and $ok
 $ok = (Step 'tauri-build' { Set-Location (Join-Path $app 'desktop'); npx tauri build }) -and $ok
 

@@ -2,19 +2,25 @@
 //! Qui non c'è logica di dominio e nessun accesso alla rete. L'unico processo esterno è `claude`,
 //! avviato solo da `plutonio-model`, per il Builder (ADR-011), per l'installatore (Fase 5, comandi `claude plugin`)
 //! e per i compiti dell'orchestratore (Fase 6, sessioni `claude -p --restricted`).
+//! Fase 7: Second Brain. Rete in più solo verso Hugging Face, per scaricare una volta il modello locale, con la
+//! conferma di Valerio e le impronte fissate (`plutonio-fetch`); la libreria ONNX Runtime viaggia con l'app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
 use plutonio_installer::host::InstallHost;
+use plutonio_brain::host::{BrainHost, EmbedSource, Getter};
 use plutonio_orchestrator::host::{TaskEngine, TaskHost};
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use tauri::State;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
+use tauri::path::BaseDirectory;
+use tauri::{Manager, State};
 
-struct Core(Mutex<Result<TaskHost, AppError>>);
+struct Core(Mutex<Result<BrainHost<TaskHost>, AppError>>);
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -51,21 +57,43 @@ fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
     }
 }
 
+/// Scaricamento del modello: solo Hugging Face, alla revisione e con le impronte fissate in `plutonio-embed`.
+fn model_getter() -> Getter {
+    let fetcher = Arc::new(plutonio_fetch::model::ModelFetcher::new());
+    Arc::new(move |path, sha, max, dest, cancel, progress| {
+        let base = progress.load(Ordering::SeqCst);
+        let d = fetcher.download_file(plutonio_embed::E5_SMALL.repo, plutonio_embed::E5_SMALL.revision, path, sha, max, dest, cancel, &|n| progress.store(base + n, Ordering::SeqCst))?;
+        Ok(plutonio_brain::semantic::FileGot { bytes: d.bytes, final_host: d.final_host })
+    })
+}
+
+fn open_core(runtime: Option<PathBuf>) -> Result<BrainHost<TaskHost>, AppError> {
+    let dir = data_dir()?;
+    let mut app = App::open(&dir)?;
+    // Rete verso GitHub: in sola lettura, senza credenziali.
+    app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new()));
+    let exe = claude_exe();
+    let engine = exe.clone().map(|exe| Engine::claude(exe, &dir));
+    // Compiti (Fase 6): un'istanza a parte, con il proprio «Ferma».
+    let tasks = exe.map(|exe| TaskEngine::claude(exe, &dir));
+    let tasks = TaskHost::new(InstallHost::new(Host::new(app, engine)), tasks);
+    let model = tasks.model();
+    Ok(BrainHost::new(tasks, model, Some(model_getter()), EmbedSource::Onnx { runtime }))
+}
+
 fn main() {
-    let core = data_dir().and_then(|dir| {
-        let mut app = App::open(&dir)?;
-        // L'unico accesso alla rete: GitHub, in sola lettura, senza credenziali.
-        app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new()));
-        let exe = claude_exe();
-        let engine = exe.clone().map(|exe| Engine::claude(exe, &dir));
-        // Compiti (Fase 6): un'istanza a parte, con il proprio «Ferma».
-        let tasks = exe.map(|exe| TaskEngine::claude(exe, &dir));
-        Ok(TaskHost::new(InstallHost::new(Host::new(app, engine)), tasks))
-    });
     tauri::Builder::default()
         // Solo la finestra «Apri» del sistema, per scegliere cartella o .zip (permesso dialog:allow-open).
         .plugin(tauri_plugin_dialog::init())
-        .manage(Core(Mutex::new(core)))
+        .setup(|app| {
+            // onnxruntime.dll 1.31.1 ufficiale, copiata nell'installatore da build_windows.ps1 (impronta controllata).
+            let runtime = std::env::var_os("PLUTONIO_ORT_LIB")
+                .map(PathBuf::from)
+                .or_else(|| app.path().resolve(plutonio_embed::runtime_library_name(), BaseDirectory::Resource).ok())
+                .filter(|p| p.is_file());
+            app.manage(Core(Mutex::new(open_core(runtime))));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![ipc])
         .run(tauri::generate_context!())
         .expect("errore durante l'avvio di Plutonio");

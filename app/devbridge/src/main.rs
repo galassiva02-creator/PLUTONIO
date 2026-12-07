@@ -4,6 +4,7 @@
 //! `PLUTONIO_CLAUDE` indica un `claude` (anche finto) al posto di quello trovato nel PATH.
 //! `PLUTONIO_INSTALL_PROFILE` indica un profilo di Claude Code di prova per l'installatore: senza,
 //! il ponte rifiuta di partire, perché non deve mai toccare il profilo vero di chi sviluppa.
+//! Il Second Brain usa un modello finto per la ricerca per significato: nessuno scaricamento.
 use plutonio_builder::host::{Engine, Host};
 use plutonio_core::ipc::App;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -24,7 +25,10 @@ fn main() {
     let tasks = claude.map(|exe| plutonio_orchestrator::host::TaskEngine::claude(exe, std::path::Path::new(&data_dir)));
     let mut app = plutonio_installer::host::InstallHost::new(Host::new(app, engine));
     app.profile_override = Some(std::path::PathBuf::from(std::env::var_os("PLUTONIO_INSTALL_PROFILE").expect("manca PLUTONIO_INSTALL_PROFILE (profilo di prova per l'installatore)")));
-    let mut app = plutonio_orchestrator::host::TaskHost::new(app, tasks);
+    let app = plutonio_orchestrator::host::TaskHost::new(app, tasks);
+    // Second Brain: nelle prove il modello è finto (vettori dalle lettere) e lo scaricamento non c'è.
+    let model = app.model();
+    let mut app = plutonio_brain::host::BrainHost::new(app, model, None, plutonio_brain::host::EmbedSource::TestHashing);
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
     println!("devbridge in ascolto su 127.0.0.1:{port}");
     for stream in listener.incoming().flatten() {

@@ -347,3 +347,26 @@ impl TaskHost {
         true
     }
 }
+
+/// Il Second Brain (Fase 7) sta sopra i compiti.
+impl plutonio_brain::host::Inner for TaskHost {
+    fn handle(&mut self, request: &Value) -> Result<Value> {
+        TaskHost::handle(self, request)
+    }
+    fn store(&self) -> &Store {
+        TaskHost::store(self)
+    }
+    fn store_mut(&mut self) -> &mut Store {
+        self.inner.inner_mut().app_mut().store_mut()
+    }
+    fn log(&self, level: &str, message: &str) {
+        self.inner.inner().app().log(level, message)
+    }
+}
+
+impl TaskHost {
+    /// Modello per le domande al Second Brain: lo stesso Claude Code dei compiti.
+    pub fn model(&self) -> Option<Arc<dyn ModelProvider + Send + Sync>> {
+        self.engine.as_ref().map(|e| e.model.clone())
+    }
+}

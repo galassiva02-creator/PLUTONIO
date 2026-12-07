@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://plutonio.local/schemas/ipc-request/0.5.0",
+  "$id": "https://plutonio.local/schemas/ipc-request/0.6.0",
   "title": "Plutonio IPC Request",
-  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova. Fase 5 (specs/phase-5-blueprint.md §5): comandi install_*; l'ambito è solo user o local (project e managed non esistono); install_run senza confirmed_plan_hash parte solo se il piano non chiede conferme, altrimenti serve l'impronta dell'anteprima vista. Fase 6 (specs/phase-6-blueprint.md §5–§7): comandi task_*; pianificazione ed esecuzione partono in un lavoro in sottofondo e si seguono con task_job; task_apply vuole sempre confirmed: true (conferma esplicita, mai dal profilo); le esclusioni della copia di lavoro sono nomi, non percorsi.",
+  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova. Fase 5 (specs/phase-5-blueprint.md §5): comandi install_*; l'ambito è solo user o local (project e managed non esistono); install_run senza confirmed_plan_hash parte solo se il piano non chiede conferme, altrimenti serve l'impronta dell'anteprima vista. Fase 6 (specs/phase-6-blueprint.md §5–§7): comandi task_*; pianificazione ed esecuzione partono in un lavoro in sottofondo e si seguono con task_job; task_apply vuole sempre confirmed: true (conferma esplicita, mai dal profilo); le esclusioni della copia di lavoro sono nomi, non percorsi. Fase 7 (specs/phase-7-blueprint.md §6–§7): comandi brain_*; scaricamento del modello, calcolo dei vettori e domande partono in un lavoro in sottofondo e si seguono con brain_job; scaricare il modello, condividere, approvare o pubblicare una lezione, usare le procedure nei compiti e ripristinare vogliono sempre confirmed: true; i documenti si aggiungono come testo o con i percorsi scelti con la finestra di sistema.",
   "oneOf": [
     {
       "type": "object",
@@ -2446,6 +2446,720 @@
             "run_id",
             "path"
           ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_status"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_sync"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_add_text"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$)).+$"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000000
+            }
+          },
+          "required": [
+            "project_id",
+            "name",
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_add_paths"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "paths": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            }
+          },
+          "required": [
+            "project_id",
+            "paths"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_items"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "kind": {
+              "enum": [
+                "document",
+                "decision",
+                "sop",
+                "incident",
+                "lesson",
+                "note",
+                "task_result"
+              ]
+            },
+            "state": {
+              "enum": [
+                "proposed",
+                "under_review",
+                "approved",
+                "published",
+                "archived"
+              ]
+            }
+          },
+          "required": [
+            "project_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_item"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "item_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "project_id",
+            "item_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_open"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "version_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "project_id",
+            "version_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_search"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "project_id",
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_graph"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "node": {
+              "type": "string",
+              "pattern": "^[a-z_]+:[A-Za-z0-9:_.-]{1,200}$"
+            },
+            "depth": {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          },
+          "required": [
+            "project_id",
+            "node"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_link_verify"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "link_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "project_id",
+            "link_id",
+            "verified"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_share"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "item_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "to_project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "share": {
+              "type": "boolean"
+            },
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "project_id",
+            "item_id",
+            "to_project_id",
+            "share",
+            "confirmed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_lesson_propose"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "kind": {
+              "enum": [
+                "lesson",
+                "sop"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "incidents": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "$ref": "#/$defs/ulid"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "project_id",
+            "kind",
+            "title",
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_lesson_action"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "item_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "action": {
+              "enum": [
+                "repeatability",
+                "approve",
+                "publish",
+                "reject"
+              ]
+            },
+            "single_case_confirmed": {
+              "type": "boolean"
+            },
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "project_id",
+            "item_id",
+            "action"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "approve",
+                      "publish"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_settings_set"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "use_in_tasks": {
+              "type": "boolean"
+            },
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "project_id",
+            "use_in_tasks",
+            "confirmed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_questions"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            }
+          },
+          "required": [
+            "project_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_export"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "folder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "project_id",
+            "folder"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_restore"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "folder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "project_id",
+            "folder",
+            "confirmed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_ask"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "$ref": "#/$defs/ulid"
+            },
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "project_id",
+            "question"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_model_download"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "confirmed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_index"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_job"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_cancel"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
         }
       }
     }

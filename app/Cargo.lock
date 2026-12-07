@@ -3096,8 +3096,10 @@ dependencies = [
 name = "plutonio-desktop"
 version = "0.6.0"
 dependencies = [
+ "plutonio-brain",
  "plutonio-builder",
  "plutonio-core",
+ "plutonio-embed",
  "plutonio-fetch",
  "plutonio-installer",
  "plutonio-model",
@@ -3112,6 +3114,7 @@ dependencies = [
 name = "plutonio-devbridge"
 version = "0.6.0"
 dependencies = [
+ "plutonio-brain",
  "plutonio-builder",
  "plutonio-core",
  "plutonio-fetch",

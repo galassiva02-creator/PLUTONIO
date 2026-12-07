@@ -9,5 +9,6 @@ pub mod export;
 pub mod search;
 pub mod semantic;
 pub mod graph;
+pub mod host;
 pub mod lessons;
 pub mod sources;

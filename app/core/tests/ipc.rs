@@ -23,23 +23,24 @@ fn every_command_in_the_contract_is_implemented() {
     let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/ipc-request.schema.json")).unwrap();
     let commands: Vec<String> = schema["oneOf"].as_array().unwrap().iter()
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
-    assert_eq!(commands.len(), 77);
-    // I comandi del Builder (Fase 4), dell'installatore (Fase 5) e dei compiti (Fase 6) stanno in crate propri, sopra il core.
+    assert_eq!(commands.len(), 99);
+    // I comandi del Builder (Fase 4), dell'installatore (Fase 5), dei compiti (Fase 6) e del Second Brain (Fase 7) stanno in crate propri, sopra il core.
     let of = |prefix: &str| commands.iter().filter(|c| c.starts_with(prefix)).collect::<Vec<_>>();
-    let (builder, install, task) = (of("builder_"), of("install_"), of("task_"));
-    let core: Vec<&String> = commands.iter().filter(|c| !c.starts_with("builder_") && !c.starts_with("install_") && !c.starts_with("task_")).collect();
-    assert_eq!((core.len(), builder.len(), install.len(), task.len()), (39, 15, 7, 16));
+    let (builder, install, task, brain) = (of("builder_"), of("install_"), of("task_"), of("brain_"));
+    let core: Vec<&String> = commands.iter().filter(|c| !c.starts_with("builder_") && !c.starts_with("install_") && !c.starts_with("task_") && !c.starts_with("brain_")).collect();
+    assert_eq!((core.len(), builder.len(), install.len(), task.len(), brain.len()), (39, 15, 7, 16, 22));
     for (source, list) in [
         (include_str!("../src/ipc.rs"), &core),
         (include_str!("../../builder/src/host.rs"), &builder),
         (include_str!("../../installer/src/host.rs"), &install),
         (include_str!("../../orchestrator/src/host.rs"), &task),
+        (include_str!("../../brain/src/host.rs"), &brain),
     ] {
         for c in list.iter() {
             assert!(source.contains(&format!("\"{c}\" =>")), "comando senza implementazione: {c}");
         }
         // Nell'installatore ci sono anche i `match` sulle azioni: si contano solo i rami dei comandi.
-        let implemented = if let Some(p) = list.first().and_then(|c| ["install_", "task_"].into_iter().find(|p| c.starts_with(p))) {
+        let implemented = if let Some(p) = list.first().and_then(|c| ["install_", "task_", "brain_"].into_iter().find(|p| c.starts_with(p))) {
             source.lines().filter(|l| l.trim_start().starts_with(&format!("\"{p}")) && l.contains("\" =>")).count()
         } else {
             source.matches("\" =>").count()
