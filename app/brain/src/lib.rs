@@ -6,3 +6,5 @@ pub mod chunk;
 pub mod docs;
 pub mod search;
 pub mod semantic;
+pub mod graph;
+pub mod sources;

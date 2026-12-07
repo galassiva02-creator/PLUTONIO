@@ -197,6 +197,7 @@ pub fn add_document(store: &mut Store, project_id: &str, name: &str, bytes: &[u8
         },
     )?;
     tx.commit()?;
+    crate::sources::link_mentions(store, &item_id)?;
     Ok(Added { item_id, version, outcome, chunks: pieces.len(), sha256: sha, held_for_secret: held })
 }
 
