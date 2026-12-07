@@ -1,0 +1,24 @@
+{
+  "components": [
+    {
+      "kind": "skill",
+      "name": "project-review",
+      "description": "Controlla un progetto e elenca i miglioramenti in ordine di importanza, con un motivo per ciascuno.",
+      "when_to_use": "Quando l'utente chiede di controllare, rivedere o fare una review di un progetto o di una cartella di codice.",
+      "body": "# Project review\n\nQuando l'utente chiede di controllare un progetto, segui questi passi.\n\n## Procedura\n1. Esplora la struttura (Glob), poi leggi i file chiave: README, configurazione, punti di ingresso, test.\n2. Cerca problemi con Grep (TODO, segreti nel codice, errori ignorati, duplicazioni).\n3. Basati solo su ciò che hai letto. Non inventare problemi.\n\n## Ordine di importanza\n1. Sicurezza e perdita di dati\n2. Bug e correttezza\n3. Test mancanti\n4. Manutenibilità e struttura\n5. Documentazione e stile\n\n## Formato della risposta\nElenco numerato, dal più importante al meno importante. Per ogni voce:\n- **Titolo breve** (`file:riga` se noto)\n- **Motivo:** una frase che spiega perché conta.\n- **Proposta:** una frase su cosa fare.\n\nMassimo 10 voci. Se il progetto è in buono stato, dillo e indica solo i punti reali.\n\n## Regole\n- Non modificare nessun file: la skill è di sola lettura.\n- Scrivi in italiano, in modo breve e diretto.\n- Se il progetto è troppo grande, dichiara quali parti hai controllato."
+    }
+  ],
+  "readme": {
+    "summary": "La skill project-review esamina un progetto in sola lettura e restituisce un elenco di miglioramenti ordinati per importanza, ciascuno con motivo e proposta.",
+    "usage_examples": [
+      "Controlla questo progetto",
+      "Fai una review della cartella corrente",
+      "Che cosa posso migliorare in questo repository?"
+    ],
+    "limits": [
+      "Sola lettura: non modifica i file.",
+      "In progetti molto grandi controlla solo una parte e lo dichiara.",
+      "Non esegue test né codice."
+    ]
+  }
+}

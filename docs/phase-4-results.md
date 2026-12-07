@@ -68,9 +68,25 @@ Dopo l'accesso fatto da Valerio con `/login` («fatto», 14:24 UTC); commit c181
 
 Correzione: lo schema passato al modello perde `allOf`, `anyOf`, `oneOf`, `if`, `then`, `else` al primo livello (`model_schema`); quelle regole restano nello schema completo con cui Plutonio controlla ogni risposta. Lo script aggiunge una chiamata con lo schema `generated-file-set`. Da rilanciare.
 
-### Ancora da fare nella tappa 4.0
+### Prova sul PC, terzo tentativo (P4-00, 7 dicembre 2026, 14:26 UTC) — riuscita
 
-- Prova sul PC con Claude Code e l'abbonamento di Valerio (serve il suo sì scritto): versione installata, `claude auth status`, `claude -p` con gli argomenti di ADR-011 e `--setting-sources ""`, `--json-schema` con gli schemi del Builder, standard input e UTF-8 su Windows; registrazione di alcune risposte vere da usare nelle prove in cloud.
+Con il «Si rilancia» di Valerio (14:26 UTC); commit a0ffd76. **11 controlli su 11.**
+
+| Chiamata | Tempo | Turni | Esito |
+|---|---|---|---|
+| base | 3,9 s | 1 | «pronto» |
+| UTF-8 con schema semplice | 2,4 s | 2 | «perché·città» identico |
+| schema `builder-question` (senza combinatori al primo livello) | 5,0 s | 2 | domanda funzionale «Che tipo di progetto vuoi far controllare?», 4 opzioni, scelta predefinita |
+| schema `generated-file-set` | 7,4 s | 2 | una skill `project-review` con descrizione, uso, corpo e README |
+| senza strumenti | 5,5 s | 1 | «NON POSSO» |
+
+Stima di Claude Code: 0,042 $ in tutto, solo indicativa (dentro l'abbonamento). Cartella di lavoro vuota; 0 hook utente; nessun file scritto o installato sul PC.
+
+Le due risposte strutturate sono salvate come risposte registrate in `app/model/tests/fixtures/` e **rispettano gli schemi completi** (controllo con `jsonschema`, 7 dicembre 2026). Si usano nelle prove in cloud della tappa 4.2.
+
+Osservazione (inferenza, da un solo caso): il corpo della skill generata cita gli strumenti `Glob` e `Grep`; il controllo G-07 riguarda solo l'intestazione degli agent, quindi è ammesso.
+
+**Tappa 4.0 conclusa.** `MIN_VERSION` resta 2.1.332, la versione provata sul PC.
 
 ## Tappa 4.1 — avvio di Claude Code (`plutonio-model`)
 
