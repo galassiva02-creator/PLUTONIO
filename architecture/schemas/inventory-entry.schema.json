@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/inventory-entry/0.1.0",
+  "title": "Plutonio Inventory Entry",
+  "description": "Una voce dell'inventario di un'importazione. I percorsi sono relativi, con '/', senza '..'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path",
+    "entry_kind"
+  ],
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^/"
+          },
+          {
+            "pattern": "(^|/)\\.\\.(/|$)"
+          },
+          {
+            "pattern": "\\\\"
+          },
+          {
+            "pattern": "^[A-Za-z]:"
+          }
+        ]
+      }
+    },
+    "entry_kind": {
+      "enum": [
+        "file",
+        "symlink",
+        "skipped"
+      ]
+    },
+    "blob_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "is_text": {
+      "type": "boolean"
+    },
+    "skip_reason": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "entry_kind": {
+            "const": "file"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "blob_hash",
+          "size_bytes",
+          "is_text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "entry_kind": {
+            "const": "skipped"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "skip_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "entry_kind": {
+            "const": "symlink"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "blob_hash"
+          ]
+        }
+      }
+    }
+  ]
+}

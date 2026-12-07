@@ -7,4 +7,5 @@ description = "Solo sviluppo: espone il core su 127.0.0.1 per provare l'interfac
 
 [dependencies]
 plutonio-core = { path = "../core" }
+plutonio-fetch = { path = "../fetch" }
 serde_json = "1"

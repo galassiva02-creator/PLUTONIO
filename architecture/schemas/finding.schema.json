@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/finding/0.1.0",
+  "title": "Plutonio Finding",
+  "description": "Segnalazione statica: un indizio da leggere, non un verdetto. L'estratto e' gia' mascherato.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "import_id",
+    "rule",
+    "severity",
+    "message",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "import_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "version_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        }
+      ]
+    },
+    "rule": {
+      "enum": [
+        "prompt_injection",
+        "data_exfiltration",
+        "plaintext_credential",
+        "unpinned_version",
+        "install_script",
+        "path_escape",
+        "unreadable_format",
+        "license_conflict",
+        "ignored_by_host",
+        "external_source_not_fetched"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "line": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "excerpt": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "open",
+        "seen",
+        "false_positive"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "rule": {
+            "enum": [
+              "prompt_injection",
+              "data_exfiltration",
+              "plaintext_credential",
+              "path_escape",
+              "unreadable_format"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

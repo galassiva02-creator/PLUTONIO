@@ -1,0 +1,8 @@
+{
+  "code": "rate_limited",
+  "message": "GitHub ha raggiunto il limite di richieste anonime. Riprova dopo le 14:05.",
+  "details": {
+    "reset_at": "2026-12-07T13:05:00Z"
+  },
+  "retryable": true
+}

@@ -1,0 +1,22 @@
+{
+  "job_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+  "source": {
+    "kind": "local_dir",
+    "path": "C:\\dati\\skills"
+  },
+  "display_name": "skills",
+  "commit_sha": "unknown",
+  "resolved_ref": null,
+  "file_count": 12,
+  "total_bytes": 34567,
+  "declared_license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown",
+    "origin": "extracted"
+  },
+  "warnings": [
+    "Nessun file di licenza trovato."
+  ],
+  "network_requests": 0
+}

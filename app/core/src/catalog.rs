@@ -136,7 +136,11 @@ fn truncate(s: &str, max: usize) -> String {
     if s.chars().count() <= max { s.to_string() } else { s.chars().take(max).collect::<String>() + "…" }
 }
 
-enum Inserted {
+pub(crate) fn is_unchanged(i: &Inserted) -> bool {
+    matches!(i, Inserted::Unchanged)
+}
+
+pub(crate) enum Inserted {
     New { downgraded: bool },
     NewVersion { downgraded: bool },
     Unchanged,
@@ -147,6 +151,17 @@ fn str_at<'a>(v: &'a Value, path: &[&str]) -> Option<&'a str> {
 }
 
 fn insert_record(conn: &Connection, rec: &Value) -> rusqlite::Result<Inserted> {
+    insert_record_from(conn, rec, None).map(|(inserted, _)| inserted)
+}
+
+/// Convalida un record contro lo schema canonico del componente.
+pub(crate) fn validate_record(rec: &Value) -> Option<String> {
+    validator().iter_errors(rec).next().map(|e| format!("{} (in {})", e, e.instance_path()))
+}
+
+/// Inserisce un record. `import` = (sorgente, importazione) quando il record nasce da
+/// un'importazione; restituisce anche l'identificatore della versione (nuova o già presente).
+pub(crate) fn insert_record_from(conn: &Connection, rec: &Value, import: Option<(&str, &str)>) -> rusqlite::Result<(Inserted, String)> {
     let now: String = conn.query_row("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now')", [], |r| r.get(0))?;
     let id = str_at(rec, &["id"]).unwrap_or_default();
     let version = &rec["version"];
@@ -155,10 +170,13 @@ fn insert_record(conn: &Connection, rec: &Value) -> rusqlite::Result<Inserted> {
     // Fonte.
     let kind = str_at(rec, &["source", "kind"]).unwrap_or("generated");
     let url = str_at(rec, &["source", "repository_url"]);
-    let repo_id: String = match conn
-        .query_row("SELECT id FROM source_repository WHERE kind = ?1 AND url IS ?2", params![kind, url], |r| r.get(0))
-        .optional()?
-    {
+    let known_repo: Option<String> = match import {
+        Some((repo, _)) => Some(repo.to_string()),
+        None => conn
+            .query_row("SELECT id FROM source_repository WHERE kind = ?1 AND url IS ?2", params![kind, url], |r| r.get(0))
+            .optional()?,
+    };
+    let repo_id: String = match known_repo {
         Some(existing) => existing,
         None => {
             let new_id = ulid::Ulid::generate().to_string();
@@ -180,9 +198,24 @@ fn insert_record(conn: &Connection, rec: &Value) -> rusqlite::Result<Inserted> {
                 |r| r.get(0),
             )
             .optional()?;
-        if same.is_some() {
-            return Ok(Inserted::Unchanged);
+        if let Some(version_id) = same {
+            return Ok((Inserted::Unchanged, version_id));
         }
+        // Nuova versione di un componente noto: nome e classificazione seguono l'ultima
+        // versione, tranne i ruoli che l'utente ha corretto a mano.
+        conn.execute(
+            "UPDATE component SET slug = ?2, name = ?3, domain_tags = ?4, portability = ?5,
+                    functional_roles = CASE WHEN roles_origin = 'user' THEN functional_roles ELSE ?6 END
+             WHERE id = ?1",
+            params![
+                id,
+                str_at(rec, &["slug"]),
+                str_at(rec, &["name"]),
+                rec.get("domain_tags").cloned().unwrap_or(json!([])).to_string(),
+                str_at(rec, &["portability"]),
+                rec["functional_roles"].to_string()
+            ],
+        )?;
     } else {
         conn.execute(
             "INSERT INTO component (id, slug, name, component_type, functional_roles, domain_tags, portability,
@@ -220,8 +253,8 @@ fn insert_record(conn: &Connection, rec: &Value) -> rusqlite::Result<Inserted> {
     conn.execute(
         "INSERT INTO component_version (id, component_id, content_hash, description, license_value, license_evidence,
                                         license_scope, supported_hosts, has_executable_surface, state, trust_level,
-                                        record_json, created_at)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'untrusted',?11,?12)",
+                                        record_json, created_at, import_id)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'untrusted',?11,?12,?13)",
         params![
             version_id,
             id,
@@ -234,7 +267,8 @@ fn insert_record(conn: &Connection, rec: &Value) -> rusqlite::Result<Inserted> {
             !surfaces.is_empty(),
             state,
             rec.to_string(),
-            now
+            now,
+            import.map(|(_, import_id)| import_id)
         ],
     )?;
 
@@ -289,7 +323,7 @@ fn insert_record(conn: &Connection, rec: &Value) -> rusqlite::Result<Inserted> {
         params![version_id, str_at(rec, &["name"]), str_at(rec, &["slug"]), description, tags.join(" ")],
     )?;
 
-    Ok(if existing.is_some() { Inserted::NewVersion { downgraded } } else { Inserted::New { downgraded } })
+    Ok((if existing.is_some() { Inserted::NewVersion { downgraded } } else { Inserted::New { downgraded } }, version_id))
 }
 
 // ---------------------------------------------------------------- ricerca
@@ -305,6 +339,7 @@ pub struct Filters {
     pub license: Vec<String>,
     pub has_executable_surface: Option<bool>,
     pub include_archived: bool,
+    pub source_repository_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -386,6 +421,10 @@ pub fn search(store: &Store, q: &SearchQuery) -> Result<SearchResult> {
     in_clause(&mut where_, &mut args, "c.portability", &f.portability);
     in_clause(&mut where_, &mut args, "v.state", &f.state);
     in_clause(&mut where_, &mut args, "v.license_value", &f.license);
+    if let Some(repo) = &f.source_repository_id {
+        where_.push_str(" AND c.source_repository_id = ?");
+        args.push(SqlValue::Text(repo.clone()));
+    }
     if let Some(flag) = f.has_executable_surface {
         where_.push_str(" AND v.has_executable_surface = ?");
         args.push(SqlValue::Integer(flag as i64));
@@ -454,6 +493,11 @@ pub struct ComponentDetail {
     pub archived_at: Option<String>,
     pub created_at: String,
     pub version_count: i64,
+    /// Ruoli attuali (quelli del record, oppure corretti a mano dall'utente).
+    pub functional_roles: Value,
+    /// `imported` oppure `user`.
+    pub roles_origin: String,
+    pub source_repository_id: Option<String>,
     /// Record canonico così come è stato caricato, con le origini di ogni dato.
     pub record: Value,
 }
@@ -463,13 +507,18 @@ pub fn get(store: &Store, id: &str) -> Result<ComponentDetail> {
         .conn()
         .query_row(
             "SELECT c.id, v.id, v.state, v.trust_level, c.archived_at, v.created_at,
-                    (SELECT count(*) FROM component_version WHERE component_id = c.id), v.record_json
+                    (SELECT count(*) FROM component_version WHERE component_id = c.id), v.record_json,
+                    c.functional_roles, c.roles_origin, c.source_repository_id
              FROM component c JOIN component_version v ON v.component_id = c.id
              WHERE c.id = ?1 ORDER BY v.created_at DESC, v.id DESC LIMIT 1",
             [id],
             |r| {
                 let record: String = r.get(7)?;
+                let roles: String = r.get(8)?;
                 Ok(ComponentDetail {
+                    functional_roles: serde_json::from_str(&roles).unwrap_or(json!([])),
+                    roles_origin: r.get(9)?,
+                    source_repository_id: r.get(10)?,
                     id: r.get(0)?,
                     version_id: r.get(1)?,
                     state: r.get(2)?,

@@ -1,0 +1,12 @@
+{
+  "why": "I ruoli funzionali vengono solo dal vocabolario previsto.",
+  "doc": {
+    "command": "component_set_roles",
+    "args": {
+      "id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+      "functional_roles": [
+        "approved_by_stars"
+      ]
+    }
+  }
+}

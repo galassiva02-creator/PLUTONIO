@@ -1,0 +1,7 @@
+{
+  "command": "finding_set_status",
+  "args": {
+    "id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+    "status": "false_positive"
+  }
+}

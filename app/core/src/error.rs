@@ -18,6 +18,13 @@ pub enum ErrorCode {
     StorageError,
     IoDenied,
     Internal,
+    NetworkUnavailable,
+    RateLimited,
+    SourceNotFound,
+    ArchiveInvalid,
+    LimitExceeded,
+    SourceUnreadable,
+    Cancelled,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

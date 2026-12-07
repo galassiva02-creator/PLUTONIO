@@ -1,9 +1,10 @@
-//! Core di PLUTONIO (Fase 1). Nessuna dipendenza dalla shell desktop:
+//! Core di PLUTONIO (Fasi 1 e 2). Nessuna dipendenza dalla shell desktop:
 //! tutto qui dentro si prova da solo, senza finestra.
 pub mod audit_log;
 pub mod backup;
 pub mod catalog;
 pub mod error;
+pub mod import;
 pub mod ipc;
 pub mod knowledge;
 pub mod logs;

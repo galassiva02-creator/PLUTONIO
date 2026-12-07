@@ -36,7 +36,11 @@ fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
 }
 
 fn main() {
-    let core = data_dir().and_then(|dir| App::open(&dir));
+    let core = data_dir().and_then(|dir| App::open(&dir)).map(|mut app| {
+        // L'unico accesso alla rete: GitHub, in sola lettura, senza credenziali.
+        app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new()));
+        app
+    });
     tauri::Builder::default()
         .manage(Core(Mutex::new(core)))
         .invoke_handler(tauri::generate_handler![ipc])

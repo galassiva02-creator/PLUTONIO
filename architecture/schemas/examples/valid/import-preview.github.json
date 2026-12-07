@@ -1,0 +1,30 @@
+{
+  "job_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+  "source": {
+    "kind": "github",
+    "repo": "obra/superpowers",
+    "ref": "main"
+  },
+  "display_name": "obra/superpowers",
+  "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+  "resolved_ref": "main",
+  "file_count": "unknown",
+  "total_bytes": "unknown",
+  "declared_license": {
+    "value": "MIT",
+    "evidence": "GitHub REST API, campo license.spdx_id",
+    "scope": "repository",
+    "origin": "declared"
+  },
+  "metrics": {
+    "observed_at": "2026-12-07T12:00:00Z",
+    "source": "github_rest_api",
+    "stars": 1,
+    "forks": 0,
+    "pushed_at": "2026-12-01T10:00:00Z",
+    "archived": false
+  },
+  "already_imported": false,
+  "warnings": [],
+  "network_requests": 2
+}

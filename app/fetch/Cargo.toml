@@ -1,0 +1,15 @@
+[package]
+name = "plutonio-fetch"
+version = "0.2.0"
+edition.workspace = true
+publish.workspace = true
+description = "L'unico modulo di PLUTONIO con accesso di rete: sola lettura, solo HTTPS, solo verso gli host di GitHub elencati."
+
+[dependencies]
+serde_json = "1.0.157"
+plutonio-core = { path = "../core" }
+ureq = { version = "=3.6.0", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

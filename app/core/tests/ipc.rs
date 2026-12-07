@@ -23,7 +23,7 @@ fn every_command_in_the_contract_is_implemented() {
     let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/ipc-request.schema.json")).unwrap();
     let commands: Vec<String> = schema["oneOf"].as_array().unwrap().iter()
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
-    assert_eq!(commands.len(), 19);
+    assert_eq!(commands.len(), 31);
     let source = include_str!("../src/ipc.rs");
     for c in &commands {
         assert!(source.contains(&format!("\"{c}\" =>")), "comando senza implementazione: {c}");
@@ -36,7 +36,7 @@ fn every_command_in_the_contract_is_implemented() {
 fn full_session_through_the_single_entry_point() {
     let (dir, mut app) = open();
     let status = call(&mut app, "app_status", json!({}));
-    assert_eq!((status["schema_version"].as_i64(), status["components"].as_i64()), (Some(1), Some(0)));
+    assert_eq!((status["schema_version"].as_i64(), status["components"].as_i64()), (Some(2), Some(0)));
 
     let report = call(&mut app, "catalog_load_fixtures", json!({}));
     assert_eq!(report["accepted"], 30);

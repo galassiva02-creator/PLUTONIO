@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://plutonio.local/schemas/ipc-error/0.1.0",
+  "$id": "https://plutonio.local/schemas/ipc-error/0.2.0",
   "title": "Plutonio IPC Error",
   "description": "Errore unico restituito dai comandi del core. Vedi specs/phase-1-blueprint.md §7.",
   "type": "object",
@@ -26,7 +26,14 @@
         "backup_unverified",
         "storage_error",
         "io_denied",
-        "internal"
+        "internal",
+        "network_unavailable",
+        "rate_limited",
+        "source_not_found",
+        "archive_invalid",
+        "limit_exceeded",
+        "source_unreadable",
+        "cancelled"
       ]
     },
     "message": {

@@ -1,5 +1,6 @@
 //! Ponte di sviluppo: POST /ipc con una richiesta JSON, risposta `{ok, data}` oppure `{ok:false, error}`.
 //! Ascolta solo su 127.0.0.1 e non viene mai incluso nell'app: serve alle prove dell'interfaccia in cloud.
+//! Terzo argomento facoltativo: indirizzo di un «GitHub» finto su 127.0.0.1, per le prove senza internet.
 use plutonio_core::ipc::App;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
@@ -8,7 +9,12 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let data_dir = args.next().expect("uso: plutonio-devbridge <cartella-dati> [porta]");
     let port: u16 = args.next().and_then(|p| p.parse().ok()).unwrap_or(4599);
+    let fake_github = args.next();
     let mut app = App::open(std::path::Path::new(&data_dir)).expect("apertura dell'archivio");
+    match fake_github {
+        Some(base) => app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::for_local_tests(&base, &[]))),
+        None => app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new())),
+    }
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
     println!("devbridge in ascolto su 127.0.0.1:{port}");
     for stream in listener.incoming().flatten() {

@@ -6,6 +6,7 @@ publish.workspace = true
 description = "Core di PLUTONIO: archivio, registro attivita', catalogo. Nessuna dipendenza dalla shell desktop."
 
 [dependencies]
+plutonio-import = { path = "../import" }
 jsonschema = { version = "0.64.1", default-features = false }
 regex = "1.13.2"
 rusqlite = { version = "0.43", features = ["bundled", "backup"] }
@@ -16,3 +17,4 @@ ulid = "3.0.0"
 
 [dev-dependencies]
 tempfile = "3.27.0"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

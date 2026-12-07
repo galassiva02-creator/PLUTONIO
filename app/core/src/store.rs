@@ -17,11 +17,18 @@ pub struct Migration {
 }
 
 /// Migrazioni dell'app, in ordine. Non si modifica mai una migrazione già rilasciata.
-pub static MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    name: "init",
-    sql: include_str!("../migrations/0001_init.sql"),
-}];
+pub static MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        name: "init",
+        sql: include_str!("../migrations/0001_init.sql"),
+    },
+    Migration {
+        version: 2,
+        name: "import",
+        sql: include_str!("../migrations/0002_import.sql"),
+    },
+];
 
 pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
@@ -120,6 +127,7 @@ impl Store {
         // Prima di toccare dati esistenti: copia verificata.
         let backup = if from > 0 { Some(self.snapshot("auto", &format!("pre-migration-v{from}"))?) } else { None };
 
+        let last = pending.last().map(|m| m.version).unwrap_or(0);
         for m in pending {
             let tx = self.conn.transaction()?;
             let applied = tx.execute_batch(m.sql).and_then(|_| {
@@ -149,14 +157,17 @@ impl Store {
                 }
                 return Err(err);
             }
-            audit_log::append(&tx, &self.masker, NewEvent {
-                actor: Actor::Plutonio,
-                action: if from == 0 && m.version == 1 { "store.created" } else { "store.migration" },
-                subject_type: Some("schema"),
-                subject_id: Some(&m.version.to_string()),
-                outcome: Outcome::Ok,
-                details: json!({ "name": m.name, "backup": backup.as_ref().map(|b| b.file_name.clone()) }),
-            })?;
+            // Un archivio nuovo registra un solo evento, a schema completo; uno esistente, ogni migrazione.
+            if from > 0 || m.version == last {
+                audit_log::append(&tx, &self.masker, NewEvent {
+                    actor: Actor::Plutonio,
+                    action: if from == 0 { "store.created" } else { "store.migration" },
+                    subject_type: Some("schema"),
+                    subject_id: Some(&m.version.to_string()),
+                    outcome: Outcome::Ok,
+                    details: json!({ "name": m.name, "backup": backup.as_ref().map(|b| b.file_name.clone()) }),
+                })?;
+            }
             tx.commit()?;
         }
         Ok(())

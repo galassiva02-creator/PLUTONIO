@@ -4,7 +4,7 @@
 use crate::error::{AppError, ErrorCode, Result};
 use crate::logs::Logger;
 use crate::store::Store;
-use crate::{audit_log, backup, catalog, policy, projects, settings};
+use crate::{audit_log, backup, catalog, import, policy, projects, settings};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -23,6 +23,7 @@ fn validator() -> &'static jsonschema::Validator {
 pub struct App {
     store: Store,
     logger: Logger,
+    importer: crate::import::Importer,
 }
 
 fn out<T: Serialize>(value: T) -> Result<Value> {
@@ -46,7 +47,8 @@ impl App {
         match Store::open(data_dir) {
             Ok(store) => {
                 logger.write(store.masker(), "INFO", "archivio aperto");
-                Ok(App { store, logger })
+                crate::import::Importer::recover(&store)?;
+                Ok(App { store, logger, importer: Default::default() })
             }
             Err(e) => {
                 std::fs::create_dir_all(data_dir.join("logs")).ok();
@@ -58,6 +60,15 @@ impl App {
 
     pub fn store(&self) -> &Store {
         &self.store
+    }
+
+    /// Consegna all'app il modulo di rete (solo verso GitHub). Senza, si importano solo cartelle e archivi.
+    pub fn set_remote(&mut self, remote: std::sync::Arc<dyn crate::import::RemoteSource>) {
+        self.importer.set_remote(remote);
+    }
+
+    pub fn set_import_limits(&mut self, limits: plutonio_import::Limits) {
+        self.importer.set_limits(limits);
     }
 
     /// Esegue una richiesta. Gli errori finiscono anche nel log tecnico, mascherati.
@@ -79,6 +90,7 @@ impl App {
         let command = request["command"].as_str().unwrap_or_default();
         let args = &request["args"];
         let store = &mut self.store;
+        let importer = &mut self.importer;
         match command {
             "app_status" => out(store.status()?),
 
@@ -108,7 +120,12 @@ impl App {
 
             "backup_create" => out(backup::create(store)?),
             "backup_list" => out(backup::list(store)?),
-            "backup_restore" => out(backup::restore(store, text(args, "id"), args.get("approval_id").and_then(Value::as_str))?),
+            "backup_restore" => {
+                if importer.is_busy() {
+                    return Err(AppError::new(ErrorCode::Conflict, "C'è un'importazione in corso: attendi che finisca o annullala, poi ripristina."));
+                }
+                out(backup::restore(store, text(args, "id"), args.get("approval_id").and_then(Value::as_str))?)
+            }
 
             "approval_request" => out(policy::request(store, text(args, "subject_type"), text(args, "subject_id"))?),
             "approval_decide" => out(policy::decide(
@@ -130,6 +147,19 @@ impl App {
                 out(json!({ "total": total, "items": audit_log::list(store.conn(), &filter)? }))
             }
             "audit_verify" => out(audit_log::verify(store.conn())?),
+
+            "import_preview" => out(importer.preview(store, parse(&args["source"])?)?),
+            "import_start" => out(importer.start(store, text(args, "job_id"))?),
+            "import_status" => out(importer.status(store, text(args, "job_id"))?),
+            "import_cancel" => out(importer.cancel(store, text(args, "job_id"))?),
+            "source_list" => out(import::source_list(store)?),
+            "source_get" => out(import::source_get(store, text(args, "id"))?),
+            "source_check_update" => out(importer.check_update(store, text(args, "id"))?),
+            "component_files" => out(import::component_files(store, text(args, "version_id"))?),
+            "file_text" => out(import::file_text(store, text(args, "hash"), args.get("max_bytes").and_then(Value::as_u64))?),
+            "finding_list" => out(import::finding_list(store, &parse(args)?)?),
+            "finding_set_status" => out(import::finding_set_status(store, text(args, "id"), text(args, "status"))?),
+            "component_set_roles" => out(import::component_set_roles(store, text(args, "id"), &args["functional_roles"])?),
 
             // Irraggiungibile: lo schema ammette solo i comandi elencati sopra.
             other => Err(AppError::new(ErrorCode::ValidationFailed, "Comando non previsto.")
