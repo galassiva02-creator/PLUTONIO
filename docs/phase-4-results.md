@@ -240,3 +240,34 @@ Osservazioni senza correzione:
 - Domande: 1 o 2 per richiesta, mai il massimo di 5.
 
 `cd app && cargo test`: **160/160** (158 + 2 prove nuove sui problemi di P4-18).
+
+## Tappa 4.7 — build e aggiornamento sul PC (P4-19)
+
+Eseguita il 2026-12-07 sul PC di Valerio, dopo il suo «si» (16:36 UTC).
+
+- **Prima build** (commit 2f190d9): app, installer e 5 avvii di prova riusciti, ma `cargo test` non si compilava su Windows. `model/tests/common.rs`, il `claude` finto del lanciatore, usava permessi Unix e non era limitato a Unix come le prove che lo usano. Corretto in cloud (commit c6a78e1), senza toccare il codice sul PC.
+- **Seconda build** (`build_windows.ps1`, commit c6a78e1): `cargo test` **149/149** su Windows, Rust 1.100.1. Sono meno delle 160 di Linux perché le prove con il `claude` finto, che è uno script di shell, valgono solo su Unix. Interfaccia e app desktop compilate. Era la prima compilazione dell'app con il Builder. Installer `Plutonio_0.4.0_x64-setup.exe` di 6,3 MB, sha256 `caf9df82…cd57`. 5 avvii di prova su 5 su dati temporanei, dati veri non toccati.
+- **Aggiornamento** (`execution/scripts/p4_19_windows.ps1`): lanciato da Valerio a mano, perché la modalità automatica di Claude Code sul PC rifiuta l'installazione. **11/11** controlli:
+  - installazione silenziosa sopra la 0.3.0;
+  - Plutonio 0.4.0 tra le app installate e finestra aperta;
+  - dati passati dallo schema 3 allo schema 4, con i 91 componenti e l'unico progetto conservati;
+  - registro integro, da 8 a 9 eventi;
+  - backup automatico prima del passaggio, da 3 a 4 backup;
+  - `claude.exe` dove il Builder lo cerca (`%USERPROFILE%\.local\bin`).
+
+## Riepilogo della Fase 4
+
+| Prova | Dove | Esito |
+|---|---|---|
+| P4-00 Claude Code come motore (tappa 4.0) | PC | 11/11 |
+| P4-01…P4-17 regole, lanciatore, conversazione, piano, pacchetto, verifiche, schermate | cloud | `cargo test` 160/160, browser 30/30, schemi 111/111 |
+| P4-18 prova vera con 5 richieste | PC | 5/5 pacchetti, 4 pronti e 1 bloccato per un falso positivo poi corretto; 5,1 minuti; 0,64 $ stimati nell'abbonamento; profilo di Claude Code invariato |
+| P4-19 build e aggiornamento | PC | build ok, `cargo test` 149/149 su Windows, aggiornamento 11/11, dati conservati |
+
+Limiti dichiarati:
+
+- Il riuso di componenti del catalogo è provato con Claude Code vero solo su dati di prova (P4-12): nel catalogo di Valerio non c'è ancora nessun componente approvato.
+- La prova del pacchetto è strutturale. Non dimostra che Claude usi bene le istruzioni in una conversazione vera.
+- La licenza delle parti generate è `unknown`. Serve solo per pubblicare, che è fuori da questa fase.
+- Le correzioni di P4-18 (controllo dei dati riservati, limiti del README, nome) sono provate in cloud. Non sono ancora state riprovate con Claude Code vero sul PC.
+- La modalità automatica di Claude Code sul PC non lancia gli script che usano l'abbonamento o che installano: li lancia Valerio.

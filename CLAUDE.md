@@ -54,7 +54,7 @@ Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in 
 - `cd app && cargo run --release -p plutonio-core --example p3_15 -- <rapporto.json>` — verifica di una cartella di prova su dati temporanei (eseguito il 7 dicembre 2026 in cloud, 12/12).
 - `python3 execution/scripts/list_dependencies.py` — rigenera `docs/dependencies.md`.
 
-Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`). Prova e aggiornamento della Fase 3 sul PC: `execution/scripts/p3_15_windows.ps1`, solo con il sì scritto di Valerio. Sul PC non si fanno commit né push: il codice si carica dal cloud.
+Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`). Prova e aggiornamento della Fase 3 sul PC: `execution/scripts/p3_15_windows.ps1`; della Fase 4: `execution/scripts/p4_18_windows.ps1` (prova vera, usa l'abbonamento) e `execution/scripts/p4_19_windows.ps1` (aggiornamento). Solo con il sì scritto di Valerio; la modalità automatica di Claude Code sul PC li rifiuta, li lancia Valerio in PowerShell. Sul PC non si fanno commit né push: il codice si carica dal cloud.
 
 ## Mappa dei documenti
 | Documento | Contenuto |
