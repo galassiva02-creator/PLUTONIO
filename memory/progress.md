@@ -82,3 +82,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 - 2026-12-07: P6-17 primo tentativo sul PC: sicurezza tutta a posto, ma passi di lettura mai verificabili (controllore senza i file letti); corretto, serve un nuovo sì per rilanciare.
 - 2026-12-07: P6-17 superata sul PC al secondo tentativo (17/17, 0,168 $). Prossima: P6-18 build e aggiornamento a 0.6.0 con il sì di Valerio.
 - 2026-12-07: P6-18 superata (build 210/210 su Windows, aggiornamento 11/11, Plutonio 0.6.0 sul PC, schema 6). Riepilogo della Fase 6 scritto. Prossima: chiusura della Fase 6 da parte di Valerio.
+- 2026-12-07: D-26, Valerio ha chiuso la Fase 6 («Sì, chiudi la Fase 6»). Prossima: blueprint della fase successiva (master §30).
