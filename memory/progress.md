@@ -90,3 +90,5 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 - D-27: blueprint della Fase 7 approvato da Valerio il 7 dicembre 2026 (20:25 UTC). Prossimo: tappa 7.0.
 - Tappa 7.0 in cloud: crate `plutonio-embed`, schemi 214/214, migrazione 0007, `cargo test` 235/235 (`docs/phase-7-results.md`). In attesa: P7-00 sul PC.
 - P7-00 superata sul PC (20:39 UTC): significato 14/16 fra i primi 3 contro 3/16 per parole, 92 ms per 16 testi. Tappa 7.0 conclusa.
+- 2026-12-07: P7-17 superata (27/27, 0,088 $), P7-18 superata (7/7 senza rete), P7-19 superata (250/250 su Windows, 12/12, Plutonio 0.7.0 sul PC, schema 7). Riepilogo in `docs/phase-7-results.md`.
+- 2026-12-07: D-28, Valerio ha chiuso la Fase 7 («Sì, chiudi la Fase 7»). Prossima: blueprint della fase successiva (master §30), niente codice prima dell'approvazione.
