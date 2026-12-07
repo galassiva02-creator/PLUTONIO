@@ -129,3 +129,15 @@ Ispezione in **sola lettura** dei sorgenti, scaricati con `git fetch --depth 1` 
 
 - `build_windows.ps1` al commit e1f2e31: tutti i passi riusciti; `cargo test` su Windows **262/262** (le prove che usano strumenti presenti solo in cloud non sono in quell'elenco), interfaccia, ONNX Runtime con impronta, app desktop compilata per la prima volta con la Fase 8 (Tauri 55,6 s). Installatore `Plutonio_0.8.0_x64-setup.exe`, 11,95 MB, sha256 `faf3fd6b…4b5c`.
 - `p8_17_windows.ps1`: **12/12**. Dati integri prima (schema 7, 91 componenti, 1 progetto, 7 backup); installazione silenziosa sopra la 0.7.0, «Plutonio 0.8.0» fra le app installate, finestra aperta; dati passati allo **schema 8**, componenti e progetti conservati, registro integro (12 → 13 eventi), backup automatico prima del passaggio (7 → 8); `onnxruntime.dll` 1.31.1 ufficiale accanto all'app; Claude Code trovato.
+
+### Pulizia di `.tmp` sul PC (7 dicembre 2026, sì scritto di Valerio alle 23:33 UTC)
+
+- Primo lancio: elenco mostrato (35 elementi), nessuna cancellazione per un difetto dello script (nomi con le virgole letti come un solo nome con `-File`; totale non calcolato). Corretto (commit d0ce41d).
+- Secondo lancio: cancellate tutte le cartelle e i registri di prova delle Fasi 2–8. In `.tmp` restano solo `.gitkeep`, `ort-cache` (serve a `build_windows.ps1`) e `clean-list.json` (l'elenco di prima). Controllato dal cloud con la cartella collegata.
+
+## Riepilogo della Fase 8 (7 dicembre 2026)
+
+- **Fatto:** controllo di portabilità delle skill (regole P) ed esportazione in tre formati; installazione, disattivazione, riattivazione e rimozione di skill approvate nelle cartelle di Gemini CLI e Codex, con anteprima, copia di sicurezza e controllo delle impronte, senza toccare le impostazioni degli altri programmi; importazione in sola lettura dalle loro cartelle; raccolte firmate Ed25519 con chiave protetta da Windows (DPAPI), controllo della firma, chiavi fidate solo con decisione; automazioni solo ad app aperta (sorgenti, nuova verifica, Second Brain) e compiti ricorrenti con tetto di spesa e piano approvato; messaggio immediato «manca la connessione» (resto della Fase 7); schermate «Altri programmi», «Raccolte», «Automazioni».
+- **Prove:** `cargo test` 285/285 in cloud, 262/262 su Windows; browser 50/50; schemi 241/241; sul PC P8-14 13/14 (limite sotto), P8-15 14/14, P8-16 riuscita (0,043 $; senza rete 7/7 in 2 s), P8-17 12/12. Plutonio **0.8.0** installato sul PC, dati allo schema 8.
+- **Limiti noti:** l'uso vero di una skill dentro Gemini CLI non è provato, perché Google non consente più l'accesso personale a Gemini CLI (D-29a); Codex non provato dal vero (servirebbe un account ChatGPT); nei dati di Valerio restano 4 sorgenti finte delle prime prove (`example-org/fixture-repo-*`); il controllo automatico della P8-16 chiedeva zero errori sulle sorgenti ed era troppo severo per quei dati.
+- **Fuori dalla fase, come da blueprint:** pubblicazione delle raccolte, firma del programma, aggiornamento automatico, hook/MCP verso altri programmi.
