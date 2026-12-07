@@ -1,0 +1,22 @@
+{
+  "_expect_error": "status fuori vocabolario",
+  "doc": {
+    "operation": "validate_component",
+    "status": "success",
+    "adapter": {
+      "host": "claude-code",
+      "adapter_version": "0.1.0",
+      "runtime_version": "2.1.337"
+    },
+    "data": {},
+    "evidence": [
+      {
+        "kind": "command_output",
+        "ref": "log/validate-001.txt"
+      }
+    ],
+    "errors": [],
+    "started_at": "2026-12-07T10:20:00Z",
+    "finished_at": "2026-12-07T10:20:01Z"
+  }
+}

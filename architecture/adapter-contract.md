@@ -3,7 +3,7 @@
 **Versione:** 0.1 · **Data:** 7 dicembre 2026 · **Stato:** proposta di discovery, da approvare.
 **Fonte:** master v0.3 §4.4, §21.1, §22; documentazione ufficiale Claude Code (`code.claude.com/docs/en/plugins` e sottopagine `install`, `loading`, `components`, `security`), letta il 7 dicembre 2026; ispezione in sola lettura di `anthropics/claude-plugins-official` al commit `669039194fe2`.
 
-> **Avvertenza di validità.** Il sistema dei plugin di Claude Code cambia spesso: la documentazione cita requisiti di versione molto recenti (per esempio v2.1.275, v2.1.292, v2.1.324). Tutto ciò che segue vale per la documentazione letta oggi. L'adapter deve rilevare la versione installata e dichiarare `unsupported` ciò che quella versione non offre. Nessun comando è stato ancora eseguito su un'installazione reale: la verifica pratica è il primo compito della Fase 4.
+> **Avvertenza di validità.** Il sistema dei plugin di Claude Code cambia spesso: la documentazione cita requisiti di versione molto recenti (per esempio v2.1.275, v2.1.292, v2.1.324). Tutto ciò che segue vale per la documentazione letta oggi. L'adapter deve rilevare la versione installata e dichiarare `unsupported` ciò che quella versione non offre. **Aggiornamento del 7 dicembre 2026:** il ciclo completo (validazione, marketplace locale, installazione, elenco, disattivazione, aggiornamento, disinstallazione) è stato eseguito con successo su Linux con Claude Code 2.1.337 in un profilo isolato: vedi `docs/prototype-results.md` §4 e `prototype/adapter_probe/`. Resta da ripetere su Windows.
 
 ## 1. Contratto generico
 
@@ -146,7 +146,9 @@ Plutonio (cartella dati propria)
 2. `claude plugin install` da terminale aggiunge il marketplace alle impostazioni utente: va mostrato nell'anteprima.
 3. Per un plugin di marketplace locale caricato sul posto, le modifiche ai file hanno effetto al riavvio anche senza cambiare versione: la cartella nel marketplace va trattata come immutabile dopo l'installazione, con verifica degli hash.
 4. Uno stesso nome di plugin proveniente da due origini crea conflitti (regole di precedenza documentate): Plutonio deve usare nomi univoci e controllare le collisioni prima di installare.
-5. Profilo isolato per i test (T-09): la documentazione cita le variabili `CLAUDE_CONFIG_DIR` (vista negli hook di terze parti) e `CLAUDE_CODE_PLUGIN_CACHE_DIR`; il modo corretto di isolare un profilo di prova va confermato sulla documentazione delle variabili d'ambiente.
+5. Profilo isolato per i test (T-09): **verificato** il 7 dicembre 2026. Con `CLAUDE_CONFIG_DIR` puntata a una cartella temporanea, tutte le scritture (impostazioni, registri, cache) restano lì e il profilo reale non cambia.
+7. **Correzione:** anche da un marketplace locale il plugin viene copiato in `plugins/cache/<marketplace>/<plugin>/<versione>/`; `list --json` riporta sia `installPath` (cache) sia `readFromFolder` (origine). L'aggiornamento avviene cambiando `version` nel manifest ed eseguendo `claude plugin update`.
+8. `claude plugin validate` è permissivo (ADR-008): serve una validazione propria più severa.
 6. Requisiti minimi di versione di Claude Code per ogni comando usato.
 
 ## 5. Riferimento di formato: `plugin-dev`

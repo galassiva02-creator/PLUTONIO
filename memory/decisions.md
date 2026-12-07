@@ -3,7 +3,7 @@
 **Aggiornato:** 7 dicembre 2026 · Fonte unica delle decisioni di progetto.
 
 Stati: **Accettata** (approvata da Valerio) · **Proposta** (raccomandazione tecnica in attesa di approvazione) · **In attesa di risposta** (serve una scelta di prodotto) · **Rinviata**.
-Approvate in questa fase: D-02, D-07 e D-13 (7 dicembre 2026). Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
+Approvate in questa fase: D-02, D-07, D-13 e D-14 (7 dicembre 2026). Le altre sono quelle già fissate da Valerio nel master v0.3 o restano in attesa.
 
 ## Registro unico
 
@@ -24,7 +24,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 | D-11 | Guided Builder conversazionale | Requisito | **Accettata** (U-10) | No | §13 D-009 |
 | D-12 | Installazione automatica | Requisito; realizzata tramite marketplace locale e comandi ufficiali | **Accettata** come requisito; modalità: Proposta (ADR-005) | No | §13 D-010 |
 | D-13 | Cartella di lavoro e uso di Git | Repository privato su GitHub nell'account di Valerio, con cronologia Git | **Accettata** da Valerio il 7 dicembre 2026. Repository: `galassiva02-creator/plutonio`, creato da Valerio e popolato il 7 dicembre 2026 | No | §27.3 |
-| D-14 | Approvazione del blueprint di Fase 0 | Documenti di discovery in questa cartella | **In attesa di risposta** | **Sì** | §27.2 punto 2 |
+| D-14 | Approvazione del blueprint di Fase 0 | Documenti di discovery approvati; autorizzato il prototipo tecnico usa-e-getta (non il codice dell'app) | **Accettata** da Valerio il 7 dicembre 2026 | No | §27.2 punto 2 |
 
 **Nota D-06 (verificata il 7 dicembre 2026):** il centro assistenza di Hostinger documenta un "Hostinger API MCP Server" (pacchetto npm `@hostinger/mcp`, repository `hostinger/api-mcp-server`, server remoto `https://mcp.hostinger.com`), con autenticazione tramite token API o OAuth. Fonte: https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/ . Non è stato installato né provato. Richiede credenziali: nessuna integrazione senza richiesta e consenso espliciti.
 
@@ -56,12 +56,12 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Alternative:** Electron (ripiego se l'avvio di processi esterni su Windows o il riuso di codice Node lo richiedono).
 - **Motivazione:** modello di permessi dichiarativo, adatto a un'app che tratta contenuti non fidati e modifica la configurazione di un altro programma.
 - **Conseguenze:** core in Rust; ecosistema più piccolo; alcune librerie JavaScript da riscrivere o eseguire come processo affiancato.
-- **Verifica richiesta:** prototipo comparativo (architecture-options §8).
+- **Verifica richiesta:** prototipo comparativo (architecture-options §8). **Non ancora eseguito:** richiede una macchina Windows (`docs/prototype-results.md` §5).
 - **Approvatore:** —
 
 ## ADR-004 — Persistenza
 
-- **Stato:** Proposta, benchmark da eseguire nel prototipo
+- **Stato:** Proposta **confermata dalle misure** del 7 dicembre 2026 per testo e grafo (`docs/prototype-results.md` §3); parte vettoriale da valutare in Fase 7
 - **Contesto:** D-04.
 - **Decisione proposta:** un database SQLite per installazione (WAL), FTS5 per la ricerca testuale, grafo come tabelle di nodi e archi, file originali in archivio indirizzato per hash, vettori dietro un'interfaccia senza implementazione nell'MVP.
 - **Alternative:** database a grafo dedicato, Postgres locale, servizio vettoriale separato.
@@ -71,7 +71,7 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 
 ## ADR-005 — Meccanismo di installazione in Claude Code
 
-- **Stato:** Proposta, da provare su un'installazione reale
+- **Stato:** Proposta **confermata in pratica su Linux** il 7 dicembre 2026 con Claude Code 2.1.337 in profilo isolato (`docs/prototype-results.md` §4); da ripetere su Windows
 - **Contesto:** D-12. La documentazione ufficiale (letta il 7 dicembre 2026) descrive marketplace locali e comandi `claude plugin` non interattivi.
 - **Decisione proposta:** Plutonio mantiene un marketplace locale in una cartella propria e installa, disattiva, aggiorna e rimuove tramite i comandi ufficiali. Non scrive mai nei registri interni di `~/.claude/plugins/`. Le skill singole possono andare in `~/.claude/skills/` o `.claude/skills/` con manifest dei file posseduti.
 - **Alternative:** copia diretta dei file nella cache dei plugin e modifica manuale di `installed_plugins.json` (fragile e non documentata: scartata).
@@ -92,4 +92,18 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Stato:** Proposta
 - **Contesto:** la documentazione di Claude Code prevede componenti non elencati nel master: stili di output, server LSP, monitor, eseguibili in `bin/`, temi, workflow, moduli.
 - **Decisione proposta:** aggiungere `output_style`, `lsp_server`, `monitor`, `executable` al vocabolario dei tipi tecnici; riconoscerli sempre, perché monitor ed eseguibili sono superfici di rischio.
+- **Approvatore:** —
+
+## ADR-008 — Validazione propria prima di quella ufficiale
+
+- **Stato:** Proposta
+- **Contesto:** la prova del 7 dicembre 2026 mostra che `claude plugin validate` accetta con soli avvisi un evento di hook inesistente e non segnala un'intestazione YAML illeggibile in una skill.
+- **Decisione proposta:** Plutonio valida con schemi propri, più severi, e usa il comando ufficiale come secondo controllo. Un avviso del comando ufficiale viene mostrato all'utente, non ignorato.
+- **Approvatore:** —
+
+## ADR-009 — Rilevamento dei duplicati
+
+- **Stato:** Proposta, legata a D-08
+- **Contesto:** sul corpus reale (1.280 skill con descrizione) il confronto a parole non trova coppie simili tra repository diversi, pur esistendo sovrapposizioni evidenti; il confronto per nome ne trova 4.
+- **Decisione proposta:** nell'MVP il rilevamento dei duplicati usa nome, capacità dichiarate e un confronto di significato assistito da un modello linguistico; senza modello disponibile, l'esito è dichiarato "non verificato" anziché "nessun duplicato".
 - **Approvatore:** —

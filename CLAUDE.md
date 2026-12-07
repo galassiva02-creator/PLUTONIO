@@ -6,8 +6,8 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 0 — Discovery e blueprint. In attesa di approvazione del product owner.**
-Fasi approvate per la scrittura di codice: **nessuna**.
+**Fase 0 — Discovery e blueprint: documenti approvati da Valerio il 7 dicembre 2026. In corso: prototipo tecnico e verifiche.**
+Codice autorizzato: solo prototipi usa-e-getta in `prototype/` e script di verifica. Il codice dell'applicazione (Fase 1) richiede l'approvazione del blueprint di Fase 1.
 
 ## Ruoli
 - **Valerio** è il product owner. Non è uno sviluppatore: domande semplici, una per volta, solo per scelte funzionali, costi, accessi e rischi.
@@ -42,7 +42,13 @@ Installare software o modificare il sistema · eseguire codice di terzi fuori da
 - Un requisito nuovo entra prima in `docs/requirements-matrix.md`, con test.
 
 ## Comandi verificati
-Nessuno. Non esiste ancora codice, né una procedura di build. Questa sezione si riempie solo con comandi realmente eseguiti e riusciti.
+Eseguiti e riusciti il 7 dicembre 2026 su Linux (dettagli in `docs/prototype-results.md`):
+- `python3 execution/validation/validate_schemas.py` — esempi validi e non validi degli schemi JSON.
+- `python3 prototype/import_trial/run_trial.py <corpus> --all` — prova di importazione in sola lettura.
+- `python3 prototype/db_benchmark/bench.py <corpus>` — misure su SQLite.
+- `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
+
+Non esiste ancora una procedura di build dell'app.
 
 ## Mappa dei documenti
 | Documento | Contenuto |
@@ -56,6 +62,9 @@ Nessuno. Non esiste ancora codice, né una procedura di build. Questa sezione si
 | `architecture/adapter-contract.md` | Contratto degli adapter e strategia per Claude Code |
 | `specs/mvp-scope.md` | Dentro e fuori dall'MVP |
 | `specs/acceptance-criteria.md` | 27 casi di test |
+| `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |
+| `architecture/schemas/` | Schemi JSON ed esempi validi e non validi |
+| `prototype/` | Codice usa-e-getta di verifica (non fa parte dell'app) |
 | `memory/decisions.md` | Registro delle decisioni e ADR |
 | `memory/findings.md` | Risultati della ricerca con fonti |
 | `memory/progress.md` | Fatto, in corso, bloccato, prossima azione |

@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1",
+  "id": "01JEXAMP1E0000000000000001",
+  "slug": "superpowers-session-hook",
+  "name": "Superpowers SessionStart hook",
+  "component_type": "hook",
+  "functional_roles": [
+    "agent_harness",
+    "host_specific"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+    "kind": "github",
+    "repository_url": "https://github.com/obra/superpowers",
+    "commit_sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "path": "hooks/hooks.json",
+    "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "description": {
+      "value": "Esegue uno script a ogni avvio di sessione",
+      "origin": "inferred",
+      "confidence": 0.9,
+      "method": "lettura di hooks.json"
+    },
+    "supported_hosts": [
+      {
+        "value": "claude-code",
+        "origin": "declared"
+      }
+    ],
+    "supported_os": "unknown",
+    "license": {
+      "value": "MIT",
+      "evidence": "LICENSE",
+      "scope": "repository"
+    },
+    "permissions": [
+      {
+        "scope": "user_config",
+        "action": "execute",
+        "required": true,
+        "reason": "Hook SessionStart esegue run-hook.cmd",
+        "evidence": "hooks/hooks.json"
+      }
+    ],
+    "executable_surfaces": [
+      {
+        "kind": "hook",
+        "event": "SessionStart",
+        "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
+        "pinned": "not_applicable",
+        "fetches_from_network": "unknown"
+      }
+    ]
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+}

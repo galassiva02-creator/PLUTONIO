@@ -16,22 +16,30 @@
 
 - D-13: il progetto vive in un repository privato su GitHub (Valerio, 7 dicembre 2026).
 
+- D-14: documenti di Fase 0 approvati; autorizzato il prototipo tecnico (Valerio, 7 dicembre 2026).
+
+## Completato dopo l'approvazione (7 dicembre 2026)
+- Schemi JSON con 16 casi di prova, tutti con l'esito atteso.
+- Prova di importazione in sola lettura: 23 controlli su 23; 2.196 componenti reali trasformati in record conformi.
+- Benchmark SQLite su dati reali: ricerche sotto i 3 millisecondi.
+- Comandi `claude plugin` provati in profilo isolato: 21 passaggi su 21.
+- Risultati in `docs/prototype-results.md`.
+
 ## In corso
-- Nulla: la Fase 0 è ferma al gate di approvazione.
+- Confronto Tauri/Electron: in attesa di sapere dove eseguirlo (serve Windows).
 
 ## Bloccato in attesa di Valerio
 | Che cosa | Decisione | Perché blocca |
 |---|---|---|
-| Approvazione del blueprint di Fase 0 | D-14 | Il master vieta di programmare prima |
+| Dove eseguire le prove su Windows | — | Il confronto Tauri/Electron e la verifica dell'adapter su Windows non si possono fare in cloud Linux |
 
 Non urgenti: D-05 ("SIGMA MCP"), D-08 (modello AI e costi, prima della Fase 4).
 
 ## Non fatto, e perché
-- **Prototipo Tauri/Electron non eseguito:** è codice e richiede strumenti di sviluppo; rinviato a dopo il gate.
-- **Prova di importazione di 3–5 componenti non eseguita:** richiede il parser. È stata sostituita, per ora, dall'ispezione manuale in sola lettura di 14 repository.
-- **Nessun test eseguito:** non esiste ancora codice. I 27 casi di `specs/acceptance-criteria.md` sono tutti "non eseguiti".
-- **Nessun comando `claude plugin` provato:** il contratto dell'adapter si basa sulla documentazione, non su una prova.
+- **Prototipo Tauri/Electron non eseguito:** richiede Windows.
+- **Casi di accettazione:** T-01 e T-13 sono stati anticipati in forma ridotta dal prototipo; gli altri restano "non eseguiti" perché l'app non esiste.
+- **Comandi `claude plugin` non provati su Windows**, né con ambiti `project` e `local`.
 - **Nessun accesso al computer di Valerio** oltre al dato "Windows a 64 bit" fornito dal collegamento.
 
 ## Prossima azione
-Raccogliere le decisioni del gate, una per volta. Poi avviare il prototipo comparativo e gli schemi JSON.
+Eseguire su Windows il confronto Tauri/Electron e la verifica dell'adapter, dove Valerio indica. Poi aggiornare ADR-003 e scrivere il blueprint della Fase 1 per l'approvazione.

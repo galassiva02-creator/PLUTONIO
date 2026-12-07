@@ -1,0 +1,60 @@
+{
+  "_expect_error": "stato non previsto",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JEXAMP1E0000000000000000",
+    "slug": "project-review",
+    "name": "Project Review Skill",
+    "component_type": "skill",
+    "functional_roles": [
+      "cross_cutting"
+    ],
+    "portability": "cross_agent",
+    "origin_kind": "generated",
+    "parent_component_id": null,
+    "source": {
+      "kind": "generated",
+      "repository_url": null,
+      "commit_sha": null,
+      "path": null
+    },
+    "version": {
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "description": {
+        "value": "Analizza un progetto e propone miglioramenti",
+        "origin": "user"
+      },
+      "supported_hosts": [
+        {
+          "value": "claude-code",
+          "origin": "declared"
+        }
+      ],
+      "supported_os": "unknown",
+      "license": {
+        "value": "unknown",
+        "evidence": null,
+        "scope": "unknown"
+      },
+      "capabilities": {
+        "provides": [
+          "review.project"
+        ],
+        "requires": [
+          "filesystem.read.workspace"
+        ]
+      },
+      "permissions": [
+        {
+          "scope": "workspace",
+          "action": "read",
+          "required": true,
+          "reason": "Legge i file del progetto"
+        }
+      ],
+      "executable_surfaces": []
+    },
+    "state": "safe",
+    "trust_level": "generated_by_plutonio"
+  }
+}

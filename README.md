@@ -3,8 +3,8 @@
 Applicazione desktop per costruire, organizzare, verificare e orchestrare ecosistemi di strumenti per agenti AI. Primo runtime supportato: Claude Code.
 
 ## Stato (7 dicembre 2026)
-**Fase 0 — Discovery e blueprint: documenti pronti, in attesa di approvazione.**
-Non esiste ancora codice. Nulla è stato installato, eseguito o pubblicato.
+**Fase 0 — Documenti approvati il 7 dicembre 2026; prototipo e verifiche eseguiti in cloud.** Resta il confronto pratico Tauri/Electron, che richiede Windows.
+Il codice presente in `prototype/` è usa-e-getta e serve solo a misurare. L'app non esiste ancora; nulla è stato installato sul computer di Valerio né pubblicato.
 
 ## Documenti di Fase 0
 | # | Documento | A che cosa serve |
@@ -19,6 +19,7 @@ Non esiste ancora codice. Nulla è stato installato, eseguito o pubblicato.
 | 8 | [`specs/acceptance-criteria.md`](specs/acceptance-criteria.md) | Come si verifica che funzioni |
 | 9 | [`memory/decisions.md`](memory/decisions.md) | Decisioni prese e da prendere |
 | 10 | [`memory/progress.md`](memory/progress.md) | Avanzamento |
+| 11 | [`docs/prototype-results.md`](docs/prototype-results.md) | Risultati misurati del prototipo |
 
 Altri: [`CLAUDE.md`](CLAUDE.md) (regole del progetto), [`memory/findings.md`](memory/findings.md) (risultati della ricerca), [`memory/task_plan.md`](memory/task_plan.md) (piano).
 
@@ -28,13 +29,15 @@ Altri: [`CLAUDE.md`](CLAUDE.md) (regole del progetto), [`memory/findings.md`](me
 
 - **D-13** — Il progetto vive nel repository privato `galassiva02-creator/plutonio` (7 dicembre 2026).
 
+- **D-14** — Documenti di Fase 0 approvati (7 dicembre 2026).
+
 ## Decisioni in attesa del product owner
-4. **D-14** — Approvazione dei documenti di Fase 0.
+1. Dove eseguire le prove su Windows (macchine di GitHub o computer di Valerio).
 
 Più avanti: D-05 ("SIGMA MCP" è Figma?) e D-08 (modello AI e costi, prima della Fase 4).
 
 ## Istruzioni verificate
-Nessuna istruzione di installazione o di build: non c'è ancora nulla da installare.
+Non c'è ancora nulla da installare. Le verifiche di Fase 0 si ripetono con i comandi elencati in `docs/prototype-results.md` §6.
 
 ## Struttura
 ```
