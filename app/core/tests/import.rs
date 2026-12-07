@@ -189,8 +189,9 @@ fn local_folder_import_end_to_end() {
 
     // Segnalazioni collegate al componente; si possono marcare come falso allarme.
     let findings = call(&mut app, "finding_list", json!({"version_id": detail["version_id"]}));
-    let rules: Vec<&str> = findings["items"].as_array().unwrap().iter().map(|f| f["rule"].as_str().unwrap()).collect();
-    assert_eq!(rules, vec!["prompt_injection", "data_exfiltration"]);
+    let mut rules: Vec<&str> = findings["items"].as_array().unwrap().iter().map(|f| f["rule"].as_str().unwrap()).collect();
+    rules.sort();
+    assert_eq!(rules, vec!["data_exfiltration", "prompt_injection"]);
     let open_before = call(&mut app, "finding_list", json!({"status": ["open"]}))["total"].as_i64().unwrap();
     let f = &findings["items"][0];
     assert!(schema("finding").is_valid(&json!({

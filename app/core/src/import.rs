@@ -1007,7 +1007,7 @@ pub fn finding_list(store: &Store, q: &FindingQuery) -> Result<Value> {
                 (SELECT c.name FROM component_version v JOIN component c ON c.id = v.component_id WHERE v.id = f.version_id),
                 (SELECT v.component_id FROM component_version v WHERE v.id = f.version_id)
          FROM finding f{where_}
-         ORDER BY CASE f.severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END, f.created_at DESC, f.id
+         ORDER BY CASE f.severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END, f.created_at DESC, f.path, f.line, f.rule, f.id
          LIMIT {} OFFSET {}",
         q.limit.unwrap_or(100).clamp(1, 500),
         q.offset.unwrap_or(0).max(0)
