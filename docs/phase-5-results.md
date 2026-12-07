@@ -106,3 +106,32 @@ Formato `--json` verificato in cloud il 2026-12-07 con Claude Code 2.1.337: una 
 Tutti i risultati di `get` rispettano lo schema `installation`; piano e anteprima gli schemi `install-plan` e `install-preview`.
 
 `cd app && cargo test`: **182/182** (174 + 8), con Claude Code 2.1.337 nel PATH.
+
+## Tappa 5.3 — ciclo di vita: disattiva, riattiva, aggiorna, versione precedente, rimuovi
+
+Codice: `app/installer/src/lib.rs` esteso. Ogni operazione (`Request`: installa, aggiorna, torna alla versione precedente, riattiva, disattiva, rimuovi) è un piano nuovo con la sua installazione, legata a quella attiva (`previous_installation_id`); lo stesso ciclo della tappa 5.2 vale per tutte: anteprima, conferma legata all'impronta, copia di sicurezza, passi con il loro contrario, controllo finale.
+
+- **Disattiva / riattiva**: `claude plugin disable | enable`; stato finale `disabled` / `installed`. Riattivare richiede che il componente sia ancora approvato (T-23).
+- **Aggiorna**: la cartella della versione attiva viene **spostata** nei dati di Plutonio (`install-versions/`), poi i file nuovi e `claude plugin update`. In errore tornano i file di prima e Claude Code viene riallineato con un altro `update`. Stessa versione o nome diverso → rifiutato.
+- **Torna alla versione precedente**: è un aggiornamento verso il pacchetto installato prima (Plutonio lo conserva); chiede sempre conferma.
+- **Rimuovi**: `claude plugin uninstall`, poi Plutonio toglie dal suo marketplace **solo i file con l'impronta registrata** e rifà l'indice; chiede sempre conferma. Il controllo finale verifica che Claude Code non elenchi più il plugin e che non resti alcun file di Plutonio.
+- **Modifiche a mano (T-11)**: prima di ogni operazione Plutonio confronta i file del plugin con le impronte registrate. Se qualcosa è cambiato, il piano lo dice e richiede la conferma `manual_change`; alla rimozione il file cambiato **resta**, all'aggiornamento la vecchia cartella con il file cambiato resta nei dati di Plutonio (il risultato dice dove). Un cambiamento fatto dopo la conferma fa scadere il piano (`PLAN_HASH_MISMATCH`).
+- **Permessi nuovi (T-12)**: i permessi (strumenti degli agent, host di rete del manifest) si confrontano con quelli della versione installata; quelli nuovi sono segnati `new`, l'anteprima li mostra come «NUOVO» e il piano richiede la conferma `new_permission`.
+- Un'operazione alla volta: se un'altra è in corso, la seconda è rifiutata. Un'operazione parte solo dall'installazione attiva (non da una superata o rimossa).
+
+Correzione alla migrazione 0005 (mai uscita sul PC): l'impronta del piano non è più unica nel database, perché lo stesso piano si può ripetere (nuovo tentativo dopo un ritorno indietro, disattiva e riattiva più volte). L'approvazione resta legata al singolo piano e si usa una volta sola (trigger `approval_already_used`, provato).
+
+Verificato in cloud il 2026-12-07 con Claude Code 2.1.337: `update --json` risponde con `updateOutcome` (`updated` o `up_to_date`), `oldVersion`, `newVersion`, e funziona anche verso una versione più bassa; `disable` su un plugin già disattivato risponde `failed` con `failureCode: already_in_goal_state`.
+
+| Prova | Esito |
+|---|---|
+| P5-09 (Claude Code finto) installa → disattiva (senza conferma) → riattiva → aggiorna a 0.2.0 → torna a 0.1.0 (con conferma) → rimuovi (con conferma): impostazioni e file coerenti a ogni passo; dopo la rimozione cartella del plugin assente, indice vuoto, 3 file registrati come tolti; operazioni da un'installazione superata o rimossa rifiutate | ok |
+| **P5-09 con Claude Code vero 2.1.337**, profilo separato: stesso ciclo completo | ok |
+| P5-05 errore durante l'aggiornamento → `rolled_back`, file e versione di prima sia nel marketplace sia per Claude Code; l'installazione di prima resta attiva | ok |
+| P5-07 file cambiato a mano: aggiornamento con conferma `manual_change`, vecchia cartella conservata con il file cambiato; rimozione con conferma, il file cambiato resta e gli altri spariscono; cambiamento dopo la conferma → `PLAN_HASH_MISMATCH`, nulla toccato | ok |
+| P5-08 agent nuovo → `new_permission`; agent che passa a scrivere e host di rete nuovo → due permessi segnati nuovi, «NUOVO» nell'anteprima, conferma necessaria | ok |
+| P5-03 (aggiornata) stesso piano preparato due volte: ammesso; approvazione riusata su un'altra installazione: rifiutata dal database | ok |
+
+`cd app && cargo test`: **187/187** (182 + 5), con Claude Code 2.1.337 nel PATH.
+
+Non ancora fatto, previsto dal blueprint §3 (b, c): impacchettare skill, agent e comandi importati e approvati, e i plugin importati approvati. Per ora si installano i pacchetti creati con il Builder; il resto entra con la tappa 5.4.

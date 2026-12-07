@@ -15,13 +15,15 @@ CREATE TABLE install_plan (
   project_id      TEXT REFERENCES project(id),
   plan_json       TEXT NOT NULL,                                          -- schema install-plan
   preview_json    TEXT NOT NULL,                                          -- schema install-preview
-  plan_hash       TEXT NOT NULL UNIQUE CHECK (plan_hash LIKE 'sha256:%'),
+  plan_hash       TEXT NOT NULL CHECK (plan_hash LIKE 'sha256:%'),   -- non unica: lo stesso piano si può ripetere (nuovo tentativo, disattiva/riattiva)
   needs_confirmation INTEGER NOT NULL CHECK (needs_confirmation IN (0,1)),
   created_at      TEXT NOT NULL,
   expires_at      TEXT NOT NULL,
   CHECK ((scope = 'local') = (project_id IS NOT NULL)),
   CHECK (target_kind <> 'generated_package' OR package_id IS NOT NULL)
 ) STRICT;
+
+CREATE INDEX install_plan_hash ON install_plan(plan_hash);
 
 CREATE TRIGGER install_plan_immutable BEFORE UPDATE ON install_plan
 BEGIN SELECT RAISE(ABORT, 'install_plan is immutable'); END;
