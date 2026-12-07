@@ -13,3 +13,8 @@ ureq = { version = "=3.6.0", default-features = false, features = ["rustls"] }
 [dev-dependencies]
 tempfile = "3.27.0"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+
+# Su Windows aws-lc (usato da rustls) richiede NASM; si usano gli oggetti già assemblati
+# che il pacchetto include e verifica nella sua CI (README di aws-lc-sys 0.47.0).
+[target.'cfg(windows)'.dependencies]
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["prebuilt-nasm"] }

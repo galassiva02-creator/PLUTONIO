@@ -21,6 +21,9 @@ PURPOSE = {
     "tempfile": "cartelle temporanee nelle prove (solo sviluppo)",
     "tauri": "finestra desktop (solo crate plutonio-desktop)",
     "tauri-build": "preparazione della build di Tauri (solo crate plutonio-desktop)",
+    "saphyr": "lettura delle intestazioni YAML (solo plutonio-import)",
+    "zip": "lettura degli archivi .zip, solo decompressione deflate (plutonio-import; nelle prove anche scrittura)",
+    "ureq": "richieste HTTPS in sola lettura verso GitHub (solo plutonio-fetch)",
 }
 
 

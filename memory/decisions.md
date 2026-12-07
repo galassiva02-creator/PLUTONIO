@@ -110,3 +110,12 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Contesto:** sul corpus reale (1.280 skill con descrizione) il confronto a parole non trova coppie simili tra repository diversi, pur esistendo sovrapposizioni evidenti; il confronto per nome ne trova 4.
 - **Decisione proposta:** nell'MVP il rilevamento dei duplicati usa nome, capacità dichiarate e un confronto di significato assistito da un modello linguistico; senza modello disponibile, l'esito è dichiarato "non verificato" anziché "nessun duplicato".
 - **Approvatore:** —
+
+## ADR-010 — Come si scarica da GitHub
+
+- **Stato:** Accettata con il blueprint della Fase 2 (D-17, Valerio, 2026-12-07).
+- **Contesto:** la Fase 2 importa repository GitHub in sola lettura. Un clone con `git` avvierebbe un programma esterno ed esporrebbe sottomoduli, filtri e configurazioni del repository.
+- **Decisione:** tre richieste HTTPS anonime all'API REST di GitHub: dati del repository, risoluzione del riferimento nel commit di 40 caratteri, archivio `zipball` di quel commit. Solo `GET`, solo `api.github.com` e `codeload.github.com`, reindirizzamenti controllati uno per uno, nessuna credenziale. Il codice di rete vive solo nel crate `plutonio-fetch` (libreria `ureq` 3.6.0 con rustls).
+- **Alternative:** avviare il `git` del PC (scartata: processo esterno); libreria Git in Rust (scartata: superficie più ampia, la storia non serve).
+- **Conseguenze:** niente storia del repository e niente sottomoduli (restano riferimenti esterni); limite di 60 richieste l'ora per indirizzo IP senza credenziali. Da verificare dal vero sul PC (P2-17): host di destinazione del reindirizzamento dell'archivio e certificati TLS dietro eventuali antivirus.
+- **Approvatore:** Valerio (D-17).

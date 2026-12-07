@@ -9,6 +9,7 @@
 | jsonschema | 0.64.1 | MIT | validazione dei record con gli schemi JSON (senza funzioni di rete) |
 | regex | 1.13.2 | MIT OR Apache-2.0 | modelli per il mascheramento dei segreti |
 | rusqlite | 0.43.0 | MIT | SQLite incluso (bundled), accesso al database |
+| saphyr | 0.4.1 | MIT OR Apache-2.0 | lettura delle intestazioni YAML (solo plutonio-import) |
 | serde | 1.0.229 | MIT OR Apache-2.0 | serializzazione dei dati |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | JSON |
 | sha2 | 0.11.3 | MIT OR Apache-2.0 | hash SHA-256 |
@@ -16,25 +17,29 @@
 | tauri-build | 2.8.0 | Apache-2.0 OR MIT | preparazione della build di Tauri (solo crate plutonio-desktop) |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | cartelle temporanee nelle prove (solo sviluppo) |
 | ulid | 3.0.0 | MIT | identificatori ULID |
+| ureq | 3.6.0 | MIT OR Apache-2.0 | richieste HTTPS in sola lettura verso GitHub (solo plutonio-fetch) |
+| zip | 9.9.0 | MIT | lettura degli archivi .zip, solo decompressione deflate (plutonio-import; nelle prove anche scrittura) |
 
 ## Tutte (dirette e indirette)
 
-447 pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.
+489 pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.
 
 | Licenza dichiarata | Pacchetti |
 |---|---|
-| MIT OR Apache-2.0 | 187 |
-| MIT | 114 |
-| Apache-2.0 OR MIT | 39 |
+| MIT OR Apache-2.0 | 208 |
+| MIT | 119 |
+| Apache-2.0 OR MIT | 42 |
 | Unicode-3.0 | 18 |
+| MIT/Apache-2.0 | 17 |
 | Zlib OR Apache-2.0 OR MIT | 17 |
-| MIT/Apache-2.0 | 15 |
 | Unlicense OR MIT | 14 |
 | MPL-2.0 | 5 |
 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 5 |
 | Apache-2.0/MIT | 4 |
-| Apache-2.0 | 3 |
-| BSD-3-Clause | 2 |
+| Apache-2.0 | 4 |
+| BSD-3-Clause | 3 |
+| ISC | 3 |
+| CC0-1.0 OR MIT-0 OR Apache-2.0 | 2 |
 | Zlib | 2 |
 | MIT OR Zlib OR Apache-2.0 | 2 |
 | BSD-3-Clause OR MIT OR Apache-2.0 | 2 |
@@ -43,15 +48,19 @@
 | Unlicense/MIT | 2 |
 | BSD-2-Clause OR Apache-2.0 OR MIT | 2 |
 | 0BSD OR MIT OR Apache-2.0 | 1 |
+| ISC AND (Apache-2.0 OR ISC) | 1 |
+| ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | 1 |
 | MIT-0 | 1 |
 | BSD-3-Clause AND MIT | 1 |
 | BSD-3-Clause/MIT | 1 |
 | Apache-2.0 AND MIT | 1 |
-| CC0-1.0 OR MIT-0 OR Apache-2.0 | 1 |
+| (Apache-2.0 OR MIT) AND BSD-3-Clause | 1 |
 | Apache-2.0 / MIT | 1 |
-| ISC | 1 |
+| Apache-2.0 AND ISC | 1 |
+| Apache-2.0 OR ISC OR MIT | 1 |
 | Apache-2.0 WITH LLVM-exception | 1 |
 | (MIT OR Apache-2.0) AND Unicode-3.0 | 1 |
+| CDLA-Permissive-2.0 | 1 |
 
 Quasi tutte permissive (MIT, Apache, BSD e simili). Dove compare LGPL è solo un'alternativa a MIT/Apache, a scelta di chi usa il pacchetto.
 
@@ -70,11 +79,14 @@ alloc-stdlib 0.3.0 | BSD-3-Clause
 allocator-api2 0.2.22 | MIT OR Apache-2.0
 android_system_properties 0.1.7 | MIT OR Apache-2.0
 anyhow 1.0.105 | MIT OR Apache-2.0
+arraydeque 0.5.1 | MIT/Apache-2.0
 async-channel 2.5.0 | Apache-2.0 OR MIT
 atk 0.19.0 | MIT
 atk-sys 0.19.0 | MIT
 atomic-waker 1.1.2 | Apache-2.0 OR MIT
 autocfg 1.5.1 | Apache-2.0 OR MIT
+aws-lc-rs 1.19.0 | ISC AND (Apache-2.0 OR ISC)
+aws-lc-sys 0.47.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)
 base64 0.21.7 | MIT OR Apache-2.0
 base64 0.23.1 | MIT OR Apache-2.0
 bit-set 0.11.1 | Apache-2.0 OR MIT
@@ -104,16 +116,20 @@ cesu8 1.1.0 | Apache-2.0/MIT
 cfb 0.14.0 | MIT
 cfg-expr 0.20.11 | MIT OR Apache-2.0
 cfg-if 1.0.5 | MIT OR Apache-2.0
+cfg_aliases 0.2.2 | MIT
 chacha20 0.10.2 | MIT OR Apache-2.0
 chrono 0.4.45 | MIT OR Apache-2.0
+cmake 0.1.58 | MIT OR Apache-2.0
 combine 4.6.9 | MIT
 concurrent-queue 2.5.0 | Apache-2.0 OR MIT
 const-oid 0.10.3 | Apache-2.0 OR MIT
+constant_time_eq 0.6.2 | CC0-1.0 OR MIT-0 OR Apache-2.0
 cookie 0.18.3 | MIT OR Apache-2.0
 core-foundation 0.10.1 | MIT OR Apache-2.0
 core-foundation-sys 0.8.7 | MIT OR Apache-2.0
 core-graphics 0.25.0 | MIT OR Apache-2.0
 core-graphics-types 0.2.0 | MIT OR Apache-2.0
+core_detect 1.0.0 | MIT/Apache-2.0
 cpufeatures 0.3.1 | MIT OR Apache-2.0
 crc32fast 1.5.6 | MIT OR Apache-2.0
 crossbeam-channel 0.5.17 | MIT OR Apache-2.0
@@ -146,6 +162,7 @@ dyn-clone 1.0.20 | MIT OR Apache-2.0
 email_address 0.2.10 | MIT OR Apache-2.0
 embed-resource 3.0.12 | MIT
 embed_plist 1.2.2 | MIT OR Apache-2.0
+encoding_rs 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause
 equivalent 1.0.3 | Apache-2.0 OR MIT
 erased-serde 0.4.11 | MIT OR Apache-2.0
 errno 0.3.15 | MIT OR Apache-2.0
@@ -166,6 +183,7 @@ foreign-types 0.5.0 | MIT/Apache-2.0
 foreign-types-macros 0.2.4 | MIT/Apache-2.0
 foreign-types-shared 0.3.1 | MIT/Apache-2.0
 form_urlencoded 1.2.3 | MIT OR Apache-2.0
+fs_extra 1.3.0 | MIT
 futures-channel 0.3.34 | MIT OR Apache-2.0
 futures-core 0.3.34 | MIT OR Apache-2.0
 futures-executor 0.3.34 | MIT OR Apache-2.0
@@ -181,6 +199,7 @@ gdk-sys 0.19.0 | MIT
 gdkwayland-sys 0.19.0 | MIT
 gdkx11 0.19.0 | MIT
 gdkx11-sys 0.19.0 | MIT
+getrandom 0.2.17 | MIT OR Apache-2.0
 getrandom 0.3.4 | MIT OR Apache-2.0
 getrandom 0.4.4 | MIT OR Apache-2.0
 gio 0.22.11 | MIT
@@ -240,6 +259,7 @@ jni 0.21.1 | MIT/Apache-2.0
 jni-sys 0.3.1 | MIT OR Apache-2.0
 jni-sys 0.4.1 | MIT OR Apache-2.0
 jni-sys-macros 0.4.1 | MIT OR Apache-2.0
+jobserver 0.1.35 | MIT OR Apache-2.0
 js-sys 0.3.107 | MIT OR Apache-2.0
 json-patch 5.0.0 | MIT/Apache-2.0
 jsonptr 0.8.2 | MIT OR Apache-2.0
@@ -268,10 +288,12 @@ miniz_oxide 0.8.9 | MIT OR Zlib OR Apache-2.0
 miniz_oxide 0.9.1 | MIT OR Zlib OR Apache-2.0
 mio 1.2.5 | MIT
 muda 0.22.2 | Apache-2.0 OR MIT
+multiversion_no_op 1.0.0 | Apache-2.0 OR MIT
 ndk 0.9.0 | MIT OR Apache-2.0
 ndk-context 0.1.1 | MIT OR Apache-2.0
 ndk-sys 0.6.0+11769913 | MIT OR Apache-2.0
 new_debug_unreachable 1.0.6 | MIT
+nix 0.32.0 | MIT
 num-bigint 0.4.8 | MIT OR Apache-2.0
 num-cmp 0.1.0 | MIT/Apache-2.0
 num-conv 0.2.2 | MIT OR Apache-2.0
@@ -298,6 +320,7 @@ objc2-user-notifications 0.3.2 | Zlib OR Apache-2.0 OR MIT
 objc2-web-kit 0.3.2 | Zlib OR Apache-2.0 OR MIT
 once_cell 1.21.4 | MIT OR Apache-2.0
 option-ext 0.2.0 | MPL-2.0
+ordered-float 5.5.1 | MIT
 outref 0.5.2 | MIT
 pango 0.22.9 | MIT
 pango-sys 0.22.11 | MIT
@@ -337,13 +360,19 @@ regex 1.13.2 | MIT OR Apache-2.0
 regex-automata 0.4.19 | MIT OR Apache-2.0
 regex-syntax 0.8.12 | MIT OR Apache-2.0
 reqwest 0.13.5 | MIT OR Apache-2.0
+ring 0.17.14 | Apache-2.0 AND ISC
 rsqlite-vfs 0.2.0 | MIT
 rusqlite 0.43.0 | MIT
 rustc-hash 2.1.4 | Apache-2.0 OR MIT
 rustc_version 0.4.1 | MIT OR Apache-2.0
 rustix 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+rustls 0.23.48 | Apache-2.0 OR ISC OR MIT
+rustls-pki-types 1.16.0 | MIT OR Apache-2.0
+rustls-webpki 0.103.17 | ISC
 rustversion 1.0.23 | MIT OR Apache-2.0
 same-file 1.0.6 | Unlicense/MIT
+saphyr 0.4.1 | MIT OR Apache-2.0
+saphyr-parser 0.4.1 | MIT OR Apache-2.0
 schemars 0.8.22 | MIT
 schemars 0.9.0 | MIT
 schemars 1.2.3 | MIT
@@ -367,6 +396,7 @@ servo_arc 0.5.0 | MIT OR Apache-2.0
 sha2 0.11.3 | MIT OR Apache-2.0
 shlex 2.0.1 | MIT OR Apache-2.0
 simd-adler32 0.3.10 | MIT
+simdutf8 0.1.5 | MIT OR Apache-2.0
 siphasher 1.0.4 | MIT OR Apache-2.0
 slab 0.4.12 | MIT
 smallvec 1.16.6 | MIT OR Apache-2.0
@@ -382,6 +412,7 @@ string_cache_codegen 0.11.2 | MIT OR Apache-2.0
 strsim 0.11.1 | MIT
 strum 0.28.0 | MIT
 strum_macros 0.28.0 | MIT
+subtle 2.6.1 | BSD-3-Clause
 swift-rs 1.0.9 | MIT OR Apache-2.0
 syn 2.0.119 | MIT OR Apache-2.0
 syn 3.0.10 | MIT OR Apache-2.0
@@ -426,14 +457,19 @@ tracing 0.1.44 | MIT
 tracing-core 0.1.36 | MIT
 tray-icon 0.27.0 | MIT OR Apache-2.0
 try-lock 0.2.5 | MIT
+typed-path 0.13.0 | MIT OR Apache-2.0
 typeid 1.0.3 | MIT OR Apache-2.0
 typenum 1.20.1 | MIT OR Apache-2.0
 ulid 3.0.0 | MIT
 unicode-general-category 1.1.0 | Apache-2.0
 unicode-ident 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0
 unicode-segmentation 1.13.3 | MIT OR Apache-2.0
+untrusted 0.9.0 | ISC
+ureq 3.6.0 | MIT OR Apache-2.0
+ureq-proto 0.7.2 | MIT OR Apache-2.0
 url 2.5.9 | MIT OR Apache-2.0
 urlpattern 0.6.0 | MIT
+utf8-zero 0.8.1 | MIT OR Apache-2.0
 utf8_iter 1.1.0 | Apache-2.0 OR MIT
 utf_types 1.0.0 | Apache-2.0 OR MIT
 uuid 1.29.3 | Apache-2.0 OR MIT
@@ -459,6 +495,7 @@ web-time 1.1.0 | MIT OR Apache-2.0
 web_atoms 0.3.0 | MIT OR Apache-2.0
 webkit2gtk 3.1.0 | MIT
 webkit2gtk-sys 3.1.0 | MIT
+webpki-roots 1.0.12 | CDLA-Permissive-2.0
 webview2-com 0.39.1 | MIT
 webview2-com-macros 0.8.1 | MIT
 webview2-com-sys 0.39.1 | MIT
@@ -480,17 +517,27 @@ windows-result 0.4.1 | MIT OR Apache-2.0
 windows-strings 0.5.1 | MIT OR Apache-2.0
 windows-sys 0.101.0 | MIT OR Apache-2.0
 windows-sys 0.45.0 | MIT OR Apache-2.0
+windows-sys 0.52.0 | MIT OR Apache-2.0
 windows-sys 0.61.2 | MIT OR Apache-2.0
 windows-targets 0.42.2 | MIT OR Apache-2.0
+windows-targets 0.52.6 | MIT OR Apache-2.0
 windows-threading 0.2.1 | MIT OR Apache-2.0
 windows-version 0.1.7 | MIT OR Apache-2.0
 windows_aarch64_gnullvm 0.42.2 | MIT OR Apache-2.0
+windows_aarch64_gnullvm 0.52.6 | MIT OR Apache-2.0
 windows_aarch64_msvc 0.42.2 | MIT OR Apache-2.0
+windows_aarch64_msvc 0.52.6 | MIT OR Apache-2.0
 windows_i686_gnu 0.42.2 | MIT OR Apache-2.0
+windows_i686_gnu 0.52.6 | MIT OR Apache-2.0
+windows_i686_gnullvm 0.52.6 | MIT OR Apache-2.0
 windows_i686_msvc 0.42.2 | MIT OR Apache-2.0
+windows_i686_msvc 0.52.6 | MIT OR Apache-2.0
 windows_x86_64_gnu 0.42.2 | MIT OR Apache-2.0
+windows_x86_64_gnu 0.52.6 | MIT OR Apache-2.0
 windows_x86_64_gnullvm 0.42.2 | MIT OR Apache-2.0
+windows_x86_64_gnullvm 0.52.6 | MIT OR Apache-2.0
 windows_x86_64_msvc 0.42.2 | MIT OR Apache-2.0
+windows_x86_64_msvc 0.52.6 | MIT OR Apache-2.0
 winnow 1.0.5 | MIT
 winreg 0.56.0 | MIT
 wit-bindgen 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
@@ -504,9 +551,13 @@ zerocopy 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT
 zerocopy-derive 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT
 zerofrom 0.1.8 | Unicode-3.0
 zerofrom-derive 0.1.8 | Unicode-3.0
+zeroize 1.9.2 | Apache-2.0 OR MIT
+zeroize_derive 1.5.0 | Apache-2.0 OR MIT
 zerotrie 0.2.5 | Unicode-3.0
 zerovec 0.11.9 | Unicode-3.0
 zerovec-derive 0.11.7 | Unicode-3.0
+zip 9.9.0 | MIT
 zlib-rs 0.6.9 | Zlib
 zmij 1.0.23 | MIT
+zopfli 0.8.4 | Apache-2.0
 ```

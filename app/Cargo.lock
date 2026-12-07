@@ -2686,6 +2686,7 @@ dependencies = [
 name = "plutonio-fetch"
 version = "0.2.0"
 dependencies = [
+ "aws-lc-rs",
  "plutonio-core",
  "serde_json",
  "tempfile",

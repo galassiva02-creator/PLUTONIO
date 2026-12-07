@@ -30,10 +30,10 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 
 | ID | Pri. | Requisito | Modulo | Fase | Stato | Test |
 |---|---|---|---|---|---|---|
-| FR-001 | P0 | Import GitHub e cartelle locali in sola lettura | Import Center | 2 | Proposto | T-01 |
-| FR-002 | P0 | Inventario file e rilevamento componenti senza eseguire script | Import Center / Parser | 2 | Proposto | T-01, T-02 |
-| FR-003 | P0 | Distinguere tipo tecnico e ruolo funzionale | Library / Classificatore | 2 | Proposto | T-02, T-03 |
-| FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | Proposto | T-06, T-16 |
+| FR-001 | P0 | Import GitHub e cartelle locali in sola lettura | Import Center | 2 | In realizzazione (D-17): cartella, .zip e GitHub fatti e provati in cloud; prova dal vero P2-17 da fare | T-01, P2-09, P2-10, P2-17 |
+| FR-002 | P0 | Inventario file e rilevamento componenti senza eseguire script | Import Center / Parser | 2 | In realizzazione (D-17): provato in cloud | T-01, T-02, P2-01..P2-06, P2-11 |
+| FR-003 | P0 | Distinguere tipo tecnico e ruolo funzionale | Library / Classificatore | 2 | In realizzazione (D-17): ruoli dedotti e correggibili | T-02, T-03, P2-07 |
+| FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | In realizzazione (D-17) | T-06, T-16, T-20 |
 | FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Realizzato e provato il 2026-12-07 (rischio = presenza di superfici eseguibili; compatibilità in Fase 3) | T-21 |
 | FR-006 | P0 | Duplicati e sovrapposizioni di base con evidenze | Compatibility Auditor | 3 | Proposto | T-04, T-05 |
 | FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Proposto | T-09 |
