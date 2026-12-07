@@ -156,3 +156,11 @@ Scelta: **0,7** (prima 0,8). Le fasce da 0,7 in su erano tutte doppioni veri nel
 | P3-11 | Falsi allarmi prima e dopo su un campione etichettato del corpus; casi costruiti: file di prova, commenti ed esempi citati non bloccano, gli stessi testi usati davvero bloccano ancora | `docs/phase-3-corpus-sample.csv`, `audit/tests/security.rs`, `audit/tests/relations.rs::p3_11_c01_only_direct_imperatives` | Superata |
 | P3-12 | 4.360 componenti verificati in 3,8 s, esiti identici fra due verifiche, doppioni per metodo, soglia tarata e motivata | `core/examples/audit_corpus.rs` | Superata |
 | P3-13 | Stelle mai fra i motivi; metriche estreme non cambiano gli esiti | `core/tests/verify.rs`, rapporto del corpus | Superata |
+
+## Tappa 3.7 — Versione 0.3.0, prova sul PC (2026-12-07)
+
+**Fatto in cloud.** Versione 0.3.0 in tutti i pacchetti dell'app e nell'installer. Esempio `core/examples/p3_15.rs`: importa una cartella di prova su dati temporanei, la verifica e controlla esiti e decisioni; in cloud **12 controlli su 12** (7 componenti verificati in 24 ms): agent senza descrizione bloccato, skill che chiede di approvarsi bloccata e non approvabile, due skill identiche segnate come doppione, hook con script bash «compatibile con condizioni», approvazione con limiti registrata senza cambiare la fiducia, registro integro, nessun file creato dagli script importati.
+
+`cargo test`: **121 prove su 121**. Prova nel browser: **24 passaggi su 24**. Schemi: 84 casi su 84.
+
+**Da fare sul PC (P3-15), solo con il sì scritto di Valerio.** `execution/scripts/build_windows.ps1` (build e prove su Windows), poi `execution/scripts/p3_15_windows.ps1`: verifica su dati temporanei, installazione di Plutonio 0.3.0 sopra la 0.2.0, un avvio, passaggio dei dati allo schema 3 con backup automatico prima, controllo che componenti, progetti e registro siano rimasti. Lo script non verifica i componenti di Valerio: lo fa lui dall'app, quando vuole.

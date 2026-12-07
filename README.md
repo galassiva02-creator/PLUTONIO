@@ -3,6 +3,8 @@
 Applicazione desktop per costruire, organizzare, verificare e orchestrare ecosistemi di strumenti per agenti AI. Primo runtime supportato: Claude Code.
 
 ## Stato (7 dicembre 2026)
+**Fase 3 — Verifica dei componenti: in corso (D-19).** Plutonio 0.3.0 verifica i componenti importati con regole scritte, senza eseguirli e senza modelli di intelligenza artificiale: esito, motivi con prove, doppioni e conflitti, decisione dell'utente con conferma; un componente bloccato non si approva. Prove in `docs/phase-3-results.md`, regole in `architecture/audit-rules.md`.
+
 **Fase 1 — Fondamenta desktop e dati: conclusa il 7 dicembre 2026 (D-16). Fase 2 — Importazione e parser: conclusa il 7 dicembre 2026 (D-18).** Plutonio 0.2.0 importa da GitHub, cartelle e file .zip senza eseguire nulla; prove in `docs/phase-2-results.md`. L'app Windows (catalogo con ricerca, schede, progetti, backup, registro attività) è in `app/`; prove in `docs/phase-1-results.md`. La Fase 0 è conclusa e approvata.
 Il codice in `prototype/` è usa-e-getta e serve solo a misurare. Sul computer di Valerio sono stati installati, con il suo consenso, Visual Studio Build Tools, Rust e Plutonio 0.1.0; nulla è stato pubblicato.
 

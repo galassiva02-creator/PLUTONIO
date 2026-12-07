@@ -2673,7 +2673,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "plutonio-audit",
@@ -2690,7 +2690,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-desktop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "plutonio-core",
  "plutonio-fetch",
@@ -2702,7 +2702,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-devbridge"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "plutonio-core",
  "plutonio-fetch",
@@ -2711,7 +2711,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-fetch"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aws-lc-rs",
  "plutonio-core",
@@ -2723,7 +2723,7 @@ dependencies = [
 
 [[package]]
 name = "plutonio-import"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "regex",
