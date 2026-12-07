@@ -25,6 +25,9 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | U-12 | Verifica, spiegazione, update, disattivazione, rimozione, rollback | Installer, Control Center | 5 | Confermato | T-09…T-12 |
 | U-13 | BLAST metodo di delivery, A.N.T. modello organizzativo | Governance di progetto | 0 | Confermato | struttura workspace |
 | U-14 | Discovery, schema dati, architettura e approvazione prima del codice | Governance di progetto | 0 | Confermato | questo gate |
+| U-15 | Installare Plutonio su più computer collegati allo stesso ecosistema, con proposta "collegati / crea nuovo" sul PC nuovo e guida per ciò che manca | Ecosistema (nuovo) | 9 | Richiesto da Valerio il 2026-12-08; progettato in `specs/phase-9-blueprint.md`, non implementato | T-28, T-29, T-30, T-31, T-36 |
+| U-16 | Primo avvio guidato e ripetibile su ogni PC nuovo (computer, Claude Code, Second Brain, orchestratore, plugin e skill, verifica finale) | Primo avvio (nuovo) | 9 | Richiesto da Valerio il 2026-12-08; progettato, non implementato | T-28, T-32, T-33 |
+| U-17 | Catalogo non vuoto: base con una scheda per ogni componente del manuale iniziale e stato di preparazione esplicito | Library | 9 | Richiesto da Valerio il 2026-12-08; progettato, non implementato | T-34, T-35 |
 
 ## 2. Requisiti funzionali (FR)
 
@@ -56,6 +59,10 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | In realizzazione (D-29): skill portabili, adapter «cartella di skill» per Gemini CLI e Codex | P8-01…P8-08, P8-14 |
 | FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | In realizzazione (D-29): raccolte firmate dal PC; firma del programma fuori | P8-09, P8-15 |
 | FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | In realizzazione (D-29): automazioni ad app aperta con tetto di consumo; trigger remoti fuori | P8-10…P8-12, P8-16 |
+| FR-027 | P0 | Identità del PC e dell'ecosistema; cartella condivisa con un file per PC, cambi numerati e firmati; membri nuovi accettati da Valerio | Ecosistema | 9 | Progettato | T-29, T-30 |
+| FR-028 | P0 | Piano di allineamento tra ecosistema e PC: riprendere dalla fonte o copiare, verifica rifatta sul PC, approvazione ereditata solo con impronte uguali, installazione con l'installatore della Fase 5 | Ecosistema / Installer | 9 | Progettato | T-31, T-35 |
+| FR-029 | P0 | Primo avvio in sei passi con esito "a posto / da fare / non possibile", ripetibile senza reinstallare, riapribile dal menu | Primo avvio | 9 | Progettato | T-28, T-32, T-33 |
+| FR-030 | P0 | Base dell'ecosistema (`ecosystem-base.json`) con scheda, fonte, tipo, dipendenze, compatibilità, installazione prevista, licenza e stato di preparazione; "installato" solo calcolato dai dati veri | Library | 9 | Progettato | T-34, T-35 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 
@@ -80,6 +87,8 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-15 | Build installabile, aggiornabile e disinstallabile su Windows; backup ripristinabile | §29 | Desktop Shell | 1 → release | T-19 |
 
 ## 4. Copertura
+
+- Aggiunti il 2026-12-07 (richiesta di Valerio, D-32): U-15…U-17 e FR-027…FR-030, con i casi T-28…T-36. Sono progettati, non implementati.
 
 - Tutti i 14 requisiti U, i 26 FR e i 15 NFR hanno modulo, fase e almeno un test (esclusi i tre FR P2 rinviati alla Fase 8, per cui i test saranno definiti all'apertura della fase).
 - I 18 scenari del §28 sono tutti assegnati ad almeno un requisito; sono stati aggiunti T-19…T-27 per coprire requisiti che il §28 non testava esplicitamente (build reale, metriche, ricerca, validazione dell'host, blocco dei non approvati, lezioni, funzionamento offline, sandbox, auto-approvazione).

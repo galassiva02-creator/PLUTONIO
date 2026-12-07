@@ -5,7 +5,11 @@
 
 ## 1. Perché non è una "Fase 9"
 
-Il master (§30) prevede le Fasi 0-8 e la Fase 8 era l'ultima. Questa non è una fase nuova e **non aggiunge funzioni**: mette in ordine quello che le otto fasi hanno costruito, lo collauda tutto insieme e lo porta a una versione 1.0 pulita. Se Valerio sceglie un'altra strada (solo unione in `main`, studio della firma, pausa), questo documento non si usa.
+Il master (§30) prevede le Fasi 0-8 e la Fase 8 era l'ultima. Questa non è una fase nuova e **non aggiunge funzioni** (eccezione decisa dopo: D-32, vedi §1-bis): mette in ordine quello che le otto fasi hanno costruito, lo collauda tutto insieme e lo porta a una versione 1.0 pulita. Se Valerio sceglie un'altra strada (solo unione in `main`, studio della firma, pausa), questo documento non si usa.
+
+## 1-bis. Aggiornamento del 2026-12-07 (D-32)
+
+Valerio ha chiesto tre funzioni nuove (più computer, primo avvio guidato, base dell'ecosistema) e ha scelto di metterle **dentro la 1.0**. Diventano la Fase 9 (`specs/phase-9-blueprint.md`, da approvare). Ordine nuovo: R.0 inventario → Fase 9 → R.1-R.6 con tutto dentro (collaudo unico e versione 1.0.0 una volta sola). Le altre regole di questo documento restano.
 
 ## 2. Che cosa si ottiene alla fine
 

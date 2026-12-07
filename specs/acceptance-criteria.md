@@ -57,6 +57,23 @@ Ogni caso è scritto come: **dato** (precondizione) / **quando** (azione) / **al
 | T-24 | Lezioni controllate | Un errore registrato | Il sistema propone una lezione | Resta "proposta" finché non è approvata; nessuna regola permanente creata | Stato della lezione |
 | T-25 | Offline | Rete disattivata | Apro l'app, cerco, consulto schede | Tutto funziona; le funzioni che richiedono rete lo dichiarano | Verifica manuale |
 
+
+## G. Più computer, primo avvio, base dell'ecosistema (Fase 9, da `specs/phase-9-blueprint.md`)
+
+Stato di tutti: **non eseguito** (progettati il 2026-12-07).
+
+| ID | Scenario | Dato | Quando | Allora | Prova |
+|---|---|---|---|---|---|
+| T-28 | PC nuovo | Cartella dati di Plutonio vuota | Apro Plutonio | Parte il primo avvio con "Collegati a un ecosistema" e "Crea un ecosistema nuovo" | Schermata + evento nel registro |
+| T-29 | Due PC, un ecosistema | Ecosistema creato con la cartella dati A; cartella dati B con chiave diversa | B si collega alla cartella condivisa | Firme controllate; B diventa membro solo dopo conferma; A vede "nuovo computer" da accettare | Rapporto della prova |
+| T-30 | File estraneo | Un file non firmato, manomesso o copia di conflitto nella cartella condivisa | Plutonio legge l'ecosistema | File ignorato e segnalato; nessun cambio applicato | Registro + stato invariato |
+| T-31 | Allineamento | Ecosistema con componenti già presenti, mancanti, da copiare e uno con impronta diversa | Calcolo il piano | Ogni voce con l'azione giusta; quella con impronta diversa è "da verificare" e non si installa | Piano salvato (`alignment-plan`) |
+| T-32 | Primo avvio ripetuto | PC già configurato | Rilancio il primo avvio | Tutti i passi "a posto"; nessuna installazione, nessun download, nessun file cambiato | Impronte prima/dopo + `setup-report` |
+| T-33 | Claude Code non pronto | Claude Code assente o accesso non fatto | Primo avvio, passo 2 | "Da fare" con spiegazione semplice; dopo l'accesso il rilancio dà "a posto" | `setup-report` |
+| T-34 | Base valida | `ecosystem-base.json` | Lo valido | Tutte le voci conformi allo schema; nessuna "pronto" o "installato"; ignoti = `unknown`; ogni fonte con data | Validatore |
+| T-35 | Scheda ≠ installato | Voce della base senza installazione confermata | La guardo nell'app | Mai mostrata come installata o funzionante | Prova nel browser |
+| T-36 | Secondo PC vero | Secondo PC di Valerio | Installo Plutonio e mi collego | Allineamento e verifica finale riusciti | Rapporto dal secondo PC (se non c'è un secondo PC: "non provato") |
+
 ## F. Criteri di rilascio dell'MVP
 
 L'MVP è accettabile quando:

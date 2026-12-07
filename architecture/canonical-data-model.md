@@ -89,6 +89,20 @@ Il modello canonico è indipendente da Claude Code e da qualsiasi altro runtime.
 | **Chunk** | Unità di ricerca | `version_id`, `ordinal`, `section`, `line_start`, `line_end`, `text` (indicizzato in FTS5); gli embedding, quando ci saranno, stanno in una tabella separata con `provider` e `model` |
 | **KnowledgeEdge** | Relazione tipizzata | `id`, `type`, `from_ref`, `to_ref`, `project_id`, `origin`, `confidence`, `method`, `verification_state`, `created_at` |
 
+
+### 3.6 Ecosistema e primo avvio (Fase 9, progettato, non implementato)
+
+| Entità | Scopo | Campi principali |
+|---|---|---|
+| `Device` | Questo PC | `id`, `name`, `public_key_fingerprint`, `created_at` |
+| `Ecosystem` | Ecosistema condiviso tra i PC | `id`, `name`, `founder_device_id`, `shared_location` (cartella o file), `created_at` |
+| `EcosystemMember` | PC accettato | `ecosystem_id`, `device_id`, `public_key`, `accepted_at`, `revoked_at` |
+| `EcosystemChange` | Cambio di configurazione firmato | `device_id`, `seq`, `kind`, `payload`, `signature`, `applied_at` |
+| `ExpectedComponent` | Voce prevista (dalla base o dall'ecosistema) | `source_url`, `commit`, `technical_type`, `functional_role`, `requirements`, `claude_compat`, `install_mode`, `license`, `readiness`, `component_id` (se nel catalogo) |
+| `SetupRun` / `SetupStep` | Giro del primo avvio | `step`, `outcome` (`ok`, `todo`, `impossible`), `reason`, `actions` |
+
+Stati di preparazione (`readiness`): `da_importare → da_verificare → da_installare → da_configurare → pronto`; fuori percorso `solo_riferimento`, `escluso`. `pronto` è calcolato su ogni PC da `Installation` e controllo di salute, mai copiato dalla base o da un altro PC.
+
 ## 4. Relazioni
 
 Tipi ammessi (dal §20.3 del master): `contains`, `depends_on`, `requires_capability`, `provides_capability`, `conflicts_with`, `duplicates`, `supersedes`, `compatible_with`, `installed_in`, `generated_from`, `derived_from`, `verified_by`, `approved_by`, `used_by_project`, `resolves`, `learned_from`.
