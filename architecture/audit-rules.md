@@ -28,10 +28,10 @@ Ogni esito elenca anche i **controlli non eseguiti**. Ci sono sempre:
 | Sigla | Fonte |
 |---|---|
 | HOOKS | https://code.claude.com/docs/en/hooks: 34 eventi; 5 tipi di gestore (`command`, `http`, `mcp_tool`, `prompt`, `agent` sperimentale); campi obbligatori `command`, `url`, `server` e `tool`, `prompt`; SessionStart accetta solo `command` e `mcp_tool`; i gestori che corrispondono a un evento girano in parallelo; la copia di un plugin o di una skill resta separata |
-| SKILLS | https://code.claude.com/docs/en/skills: tutti i campi dell'intestazione sono facoltativi, `description` raccomandata; `name` predefinito = nome della cartella; campi sconosciuti ignorati senza errore; le skill dei plugin hanno lo spazio dei nomi `/plugin:skill` |
-| AGENTS | https://code.claude.com/docs/en/sub-agents: `name` e `description` obbligatori; `name` al massimo 256 caratteri, senza `:`; a parità di nome vince la posizione con priorità più alta |
+| SKILLS | https://code.claude.com/docs/en/skills: 20 campi documentati (`name`, `description`, `when_to_use`, `argument-hint`, `arguments`, `disable-model-invocation`, `user-invocable`, `allowed-tools`, `disallowed-tools`, `model`, `effort`, `context`, `agent`, `background`, `hooks`, `paths`, `shell`, `metadata`, `license`, `compatibility`), tutti facoltativi; un'intestazione illeggibile lascia caricare la skill senza campi; `description` raccomandata; `name` predefinito = nome della cartella; campi sconosciuti ignorati senza errore; le skill dei plugin hanno lo spazio dei nomi `/plugin:skill` |
+| AGENTS | https://code.claude.com/docs/en/sub-agents: 19 campi documentati (`name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `omitClaudeMd`, `effort`, `isolation`, `color`, `initialPrompt`, `experimental`); `name` e `description` obbligatori; un file con `name` che inizia con `-`, contiene `:` o supera 256 caratteri viene saltato; a parità di nome vince la posizione con priorità più alta |
 | MCP | https://code.claude.com/docs/en/mcp: un server stdio ha `command`; `http` e `sse` hanno `type` e `url`; una voce con `url` ma senza `type` è un errore di configurazione; `type: "sdk"` viene saltato; a parità di nome vince l'ambito con precedenza più alta, i plugin si confrontano per indirizzo |
-| PLUGINS | pagine dei plugin lette per la Fase 2 (`specs/phase-2-blueprint.md` §16): manifest con `name` obbligatorio, percorsi con `./` dentro il plugin, `.lsp.json` con `command` ed `extensionToLanguage` |
+| PLUGINS | https://code.claude.com/docs/en/plugins-reference: `name` unico campo obbligatorio del manifest; campi sconosciuti in cima tolti senza errore; i percorsi dei componenti iniziano con `./`, restano nel plugin ed esistono, altrimenti non si caricano; un server LSP vuole `command` ed `extensionToLanguage`, un monitor `name`, `command` e `description`, e in entrambi un campo sconosciuto impedisce di caricare il plugin; su Windows, senza Git Bash, la shell predefinita degli hook è PowerShell |
 | APACHE | https://www.apache.org/licenses/LICENSE-2.0 §4(d): se l'opera contiene un file `NOTICE`, chi distribuisce opere derivate deve includerne le attribuzioni |
 
 Correzione rispetto al blueprint §6. Il blueprint diceva «`NOTICE` di Apache-2.0 segnalato se manca». La licenza dice invece che il `NOTICE` va riportato **se c'è**. La regola L-03 segue la licenza.
@@ -46,7 +46,7 @@ Correzione rispetto al blueprint §6. Il blueprint diceva «`NOTICE` di Apache-2
 | F-02 | Percorsi del manifest che escono dal plugin o senza `./` | `condition` (il percorso non verrà usato) | PLUGINS |
 | F-03 | Intestazione YAML illeggibile | `not_verifiable` | SKILLS, AGENTS |
 | F-04 | Skill o comando senza `description` | `info` (Claude usa la prima riga del testo) | SKILLS |
-| F-05 | Agent senza `name` o `description`, `name` con `:` o più lungo di 256 caratteri | `block` | AGENTS |
+| F-05 | Agent senza `name` o `description`, `name` che inizia con `-`, con `:` o più lungo di 256 caratteri (Claude Code lo salta) | `block` | AGENTS |
 | F-06 | Evento di hook non documentato | `not_verifiable` | HOOKS |
 | F-07 | Tipo di gestore sconosciuto | `not_verifiable` | HOOKS |
 | F-08 | Campo obbligatorio del gestore mancante (`command`, `url`, `server`+`tool`, `prompt`) | `block` | HOOKS |
@@ -54,7 +54,8 @@ Correzione rispetto al blueprint §6. Il blueprint diceva «`NOTICE` di Apache-2
 | F-10 | Script citato da hook o server con `${CLAUDE_PLUGIN_ROOT}` ma assente | `block` | HOOKS, PLUGINS |
 | F-11 | Server MCP senza `command` (stdio) o senza `url` (`http`/`sse`); `url` senza `type` | `block` | MCP |
 | F-12 | Server MCP con `type: "sdk"` | `not_verifiable` (Claude Code lo salta) | MCP |
-| F-13 | Server LSP senza `command` o `extensionToLanguage` | `block` | PLUGINS |
+| F-13 | Server LSP senza `command` o `extensionToLanguage`, o con un campo sconosciuto | `block` | PLUGINS |
+| F-15 | Monitor senza `name`, `command` o `description`, o con un campo sconosciuto | `block` | PLUGINS |
 | F-14 | Campi sconosciuti nell'intestazione o nel manifest | `info` (ignorati da Claude Code) | SKILLS, AGENTS |
 
 ### Dipendenze e Windows (D, W)
@@ -65,7 +66,7 @@ Correzione rispetto al blueprint §6. Il blueprint diceva «`NOTICE` di Apache-2
 | D-02 | Variabili d'ambiente richieste `${VAR}`, escluse quelle di Claude Code (`CLAUDE_*`, `user_config.*`) | `condition`; se il nome indica una credenziale (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`) la condizione è di tipo credenziale |
 | D-03 | Pacchetti eseguiti senza versione fissata (`npx pkg`, `uvx pkg`, `bunx pkg` senza `@versione`) | `condition` |
 | D-04 | Domini di rete citati in parti eseguibili | `condition` «accede alla rete» |
-| W-01 | Comando in forma shell con sintassi bash o script `.sh` | `condition` «su Windows richiede una shell bash, per esempio Git Bash» (HOOKS cita Git Bash su Windows) |
+| W-01 | Comando in forma shell con sintassi bash o script `.sh` | `condition` «su Windows richiede Git Bash»: senza Git Bash la shell predefinita è PowerShell (PLUGINS) |
 | W-02 | Percorsi Unix assoluti (`/usr/`, `/etc/`, `/opt/`, `/tmp/`) in parti eseguibili | `condition` |
 
 ### Licenze (L)

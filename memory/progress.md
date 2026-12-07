@@ -56,6 +56,7 @@
 
 ## In corso
 - Fase 2 chiusa (D-18). D-19: blueprint della Fase 3 approvato; lavoro sul ramo `fase3-verifica`.
+- Tappa 3.1 fatta: crate `plutonio-audit` (100 prove Rust).
 - Tappa 3.0 fatta: regole con fonti (`architecture/audit-rules.md`), schemi (84/84), migrazione 0003 (91 prove Rust). Dettagli in `docs/phase-3-results.md`.
 
 ## Non fatto, e perché
@@ -64,4 +65,4 @@
 - **Dati delle app di prova della Fase 0** ancora sul PC in `%LOCALAPPDATA%\dev.plutonio.shellcmp.tauri` e `%APPDATA%\plutonio-shellcmp-electron`: cancellabili, serve il consenso di Valerio.
 
 ## Prossima azione
-Tappa 3.1: crate `plutonio-audit` con controlli formali, dipendenze, Windows e licenze.
+Tappa 3.2: regole di sicurezza (S-01..S-09) e autoapprovazione (T-27).

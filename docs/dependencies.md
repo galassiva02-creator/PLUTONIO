@@ -6,6 +6,7 @@
 
 | Pacchetto | Versione | Licenza dichiarata | A che cosa serve |
 |---|---|---|---|
+| aws-lc-rs | 1.19.0 | ISC AND (Apache-2.0 OR ISC) | da documentare |
 | jsonschema | 0.64.1 | MIT | validazione dei record con gli schemi JSON (senza funzioni di rete) |
 | regex | 1.13.2 | MIT OR Apache-2.0 | modelli per il mascheramento dei segreti |
 | rusqlite | 0.43.0 | MIT | SQLite incluso (bundled), accesso al database |
@@ -15,6 +16,7 @@
 | sha2 | 0.11.3 | MIT OR Apache-2.0 | hash SHA-256 |
 | tauri | 2.13.0 | Apache-2.0 OR MIT | finestra desktop (solo crate plutonio-desktop) |
 | tauri-build | 2.8.0 | Apache-2.0 OR MIT | preparazione della build di Tauri (solo crate plutonio-desktop) |
+| tauri-plugin-dialog | 2.9.0 | Apache-2.0 OR MIT | da documentare |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | cartelle temporanee nelle prove (solo sviluppo) |
 | ulid | 3.0.0 | MIT | identificatori ULID |
 | ureq | 3.6.0 | MIT OR Apache-2.0 | richieste HTTPS in sola lettura verso GitHub (solo plutonio-fetch) |
@@ -22,16 +24,16 @@
 
 ## Tutte (dirette e indirette)
 
-489 pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.
+494 pacchetti, compresi quelli usati solo su altri sistemi operativi o solo nelle prove.
 
 | Licenza dichiarata | Pacchetti |
 |---|---|
 | MIT OR Apache-2.0 | 208 |
-| MIT | 119 |
-| Apache-2.0 OR MIT | 42 |
+| MIT | 120 |
+| Apache-2.0 OR MIT | 45 |
+| Zlib OR Apache-2.0 OR MIT | 18 |
 | Unicode-3.0 | 18 |
 | MIT/Apache-2.0 | 17 |
-| Zlib OR Apache-2.0 OR MIT | 17 |
 | Unlicense OR MIT | 14 |
 | MPL-2.0 | 5 |
 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 5 |
@@ -316,6 +318,7 @@ objc2-foundation 0.3.2 | MIT
 objc2-io-surface 0.3.2 | Zlib OR Apache-2.0 OR MIT
 objc2-quartz-core 0.3.2 | Zlib OR Apache-2.0 OR MIT
 objc2-ui-kit 0.3.2 | Zlib OR Apache-2.0 OR MIT
+objc2-uniform-type-identifiers 0.3.2 | Zlib OR Apache-2.0 OR MIT
 objc2-user-notifications 0.3.2 | Zlib OR Apache-2.0 OR MIT
 objc2-web-kit 0.3.2 | Zlib OR Apache-2.0 OR MIT
 once_cell 1.21.4 | MIT OR Apache-2.0
@@ -360,6 +363,7 @@ regex 1.13.2 | MIT OR Apache-2.0
 regex-automata 0.4.19 | MIT OR Apache-2.0
 regex-syntax 0.8.12 | MIT OR Apache-2.0
 reqwest 0.13.5 | MIT OR Apache-2.0
+rfd 0.18.0 | MIT
 ring 0.17.14 | Apache-2.0 AND ISC
 rsqlite-vfs 0.2.0 | MIT
 rusqlite 0.43.0 | MIT
@@ -427,6 +431,9 @@ tauri 2.13.0 | Apache-2.0 OR MIT
 tauri-build 2.8.0 | Apache-2.0 OR MIT
 tauri-codegen 2.8.0 | Apache-2.0 OR MIT
 tauri-macros 2.8.0 | Apache-2.0 OR MIT
+tauri-plugin 2.8.0 | Apache-2.0 OR MIT
+tauri-plugin-dialog 2.9.0 | Apache-2.0 OR MIT
+tauri-plugin-fs 2.8.0 | Apache-2.0 OR MIT
 tauri-runtime 2.13.0 | Apache-2.0 OR MIT
 tauri-runtime-wry 2.13.0 | Apache-2.0 OR MIT
 tauri-utils 2.11.0 | Apache-2.0 OR MIT

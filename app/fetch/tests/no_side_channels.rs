@@ -33,7 +33,7 @@ fn fetch_only_reads_and_never_spawns_processes() {
 fn no_other_crate_talks_to_the_network() {
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     // Il ponte di sviluppo ascolta su 127.0.0.1 per le prove dell'interfaccia e non entra nell'app.
-    for krate in ["core", "import", "desktop"] {
+    for krate in ["core", "import", "audit", "desktop"] {
         let mut files = Vec::new();
         sources(&workspace.join(krate).join("src"), &mut files);
         for (name, text) in &files {
