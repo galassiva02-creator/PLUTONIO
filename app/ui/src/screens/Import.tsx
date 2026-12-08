@@ -7,9 +7,9 @@ import type { Shell } from "../App";
 type Kind = ImportSource["kind"];
 
 const KINDS: { kind: Kind; title: string; help: string }[] = [
-  { kind: "github", title: "Repository GitHub", help: "Solo repository pubblici. Plutonio scarica l'archivio del commit esatto, senza account e senza programmi esterni." },
-  { kind: "local_dir", title: "Cartella su questo computer", help: "Plutonio legge i file e li copia nel suo archivio. La cartella non viene modificata." },
-  { kind: "archive", title: "File .zip", help: "Plutonio legge l'archivio senza estrarlo sul disco. Percorsi pericolosi e archivi troppo grandi vengono rifiutati." },
+  { kind: "github", title: "Repository GitHub", help: "Solo repository pubblici. Plutonio scarica i file della versione esatta, senza bisogno di un account e senza avviare altri programmi." },
+  { kind: "local_dir", title: "Cartella su questo computer", help: "Plutonio legge i file e ne tiene una copia nel suo archivio. La tua cartella resta com'è." },
+  { kind: "archive", title: "File .zip", help: "Plutonio legge il file .zip senza estrarlo sul disco. Rifiuta i file troppo grandi e quelli che cercano di scrivere fuori posto." },
 ];
 
 /** Accetta «proprietario/nome» oppure un indirizzo github.com, anche con /tree/<ramo>. */
@@ -27,7 +27,7 @@ function isTauri(): boolean {
 
 function retryHint(e: AppError): string {
   const at = typeof e.details?.reset_at === "string" ? e.details.reset_at : null;
-  return at ? ` Il limite si azzera alle ${new Date(at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}.` : "";
+  return at ? ` Potrai riprovare dalle ${new Date(at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}.` : "";
 }
 
 export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Shell; onOpenSource: (id: string) => void; onOpenCatalog: (sourceId: string) => void }) {
@@ -55,7 +55,7 @@ export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Sh
     if (kind === "github") {
       const g = parseGithub(repo);
       if (!g) {
-        setProblem("Scrivi il repository come proprietario/nome, per esempio anthropics/skills, oppure incolla il suo indirizzo github.com.");
+        setProblem("Scrivi il repository nella forma proprietario/nome (per esempio anthropics/skills) oppure incolla il suo indirizzo github.com.");
         return null;
       }
       const wanted = ref.trim() || g.ref;
@@ -67,7 +67,7 @@ export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Sh
     }
     const url = declared.trim();
     if (url && !/^https:\/\/\S+$/.test(url)) {
-      setProblem("L'indirizzo d'origine deve iniziare con https://. Puoi anche lasciarlo vuoto.");
+      setProblem("L'indirizzo d'origine deve cominciare con https://. Se non lo sai, lascialo vuoto.");
       return null;
     }
     return url ? { kind, path: path.trim(), declared_url: url } : { kind, path: path.trim() };
@@ -95,7 +95,7 @@ export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Sh
       setPreview(await call<ImportPreview>("import_preview", { source: s }));
     } catch (err) {
       const ae = err as AppError;
-      setProblem(`${ae.message ?? "Anteprima non riuscita."}${ae.code === "rate_limited" ? retryHint(ae) : ""}`);
+      setProblem(`${ae.message ?? "Non sono riuscito a preparare l'anteprima."}${ae.code === "rate_limited" ? retryHint(ae) : ""}`);
     } finally {
       setBusy(false);
     }
@@ -109,7 +109,7 @@ export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Sh
         timer.current = window.setTimeout(() => poll(jobId), 300);
         return;
       }
-      if (s.status === "completed") say("Importazione conclusa. Nessuno script è stato eseguito.");
+      if (s.status === "completed") say("Importazione finita. Plutonio non ha avviato nessuno script.");
     } catch (e) {
       fail(e);
     }
@@ -141,7 +141,7 @@ export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Sh
   return (
     <section aria-labelledby="import-title" className="import">
       <h1 id="import-title">Importa</h1>
-      <p className="lead">Plutonio legge i file senza eseguirli e li conserva in un suo archivio. Script, hook e programmi vengono solo elencati.</p>
+      <p className="lead">Plutonio legge i file senza avviarli e ne conserva una copia nel suo archivio. Script, azioni automatiche (hook) e programmi vengono solo elencati, mai avviati.</p>
 
       {!status && (
         <form onSubmit={showPreview} className="import-form" aria-describedby="import-note">
@@ -185,11 +185,11 @@ export function ImportScreen({ shell, onOpenSource, onOpenCatalog }: { shell: Sh
           )}
           <p id="import-note" className="muted small">
             {kind === "github"
-              ? "Per l'anteprima servono due richieste a GitHub. Senza account GitHub ne concede 60 l'ora."
-              : "Se indichi l'indirizzo d'origine, verrà segnato come «dichiarato da te»: Plutonio non lo controlla."}
+              ? "Per l'anteprima Plutonio fa due richieste a GitHub. Senza un account, GitHub ne permette 60 all'ora."
+              : "Se scrivi l'indirizzo d'origine, verrà segnato come «inserito da te»: Plutonio non lo controlla."}
           </p>
           <div className="bar-actions">
-            <button type="submit" disabled={busy}>{busy ? "Leggo l'origine…" : "Mostra l'anteprima"}</button>
+            <button type="submit" disabled={busy}>{busy ? "Sto leggendo…" : "Mostra l'anteprima"}</button>
           </div>
         </form>
       )}
@@ -227,23 +227,23 @@ function PreviewPanel({ preview: p, onStart, onBack }: { preview: ImportPreview;
       <h2>{p.display_name}</h2>
       <table className="facts">
         <tbody>
-          <tr><th scope="row">Origine</th><td>{label(t.sourceKind, p.source.kind)}{"path" in p.source && <span className="path block">{p.source.path}</span>}</td></tr>
-          <tr><th scope="row">Versione esatta</th><td>{p.commit_sha === "unknown" ? <em className="unknown">{t.unknown}: verrà identificata dall'impronta del contenuto</em> : <span className="path">{p.commit_sha}</span>}
+          <tr><th scope="row">Da dove viene</th><td>{label(t.sourceKind, p.source.kind)}{"path" in p.source && <span className="path block">{p.source.path}</span>}</td></tr>
+          <tr><th scope="row">Versione esatta</th><td>{p.commit_sha === "unknown" ? <em className="unknown">{t.unknown}: Plutonio la riconoscerà dall'impronta del contenuto</em> : <span className="path">{p.commit_sha}</span>}
             {p.resolved_ref && <span className="muted small block">ramo o tag: {p.resolved_ref}</span>}</td></tr>
-          <tr><th scope="row">File</th><td>{p.file_count === "unknown" ? <em className="unknown">si sapranno dopo lo scaricamento</em> : `${p.file_count} file, ${size(p.total_bytes as number)}`}</td></tr>
+          <tr><th scope="row">File</th><td>{p.file_count === "unknown" ? <em className="unknown">si sapranno dopo averli scaricati</em> : `${p.file_count} file, ${size(p.total_bytes as number)}`}</td></tr>
           <tr><th scope="row">Licenza</th><td>{lic.value === "unknown" ? <em className="unknown">{t.unknown}</em> : lic.value}
-            {lic.evidence && <span className="muted small block">{lic.origin === "inferred" ? "dedotta da" : "fonte:"} {lic.evidence}</span>}</td></tr>
+            {lic.evidence && <span className="muted small block">{lic.origin === "inferred" ? "dedotta da" : "trovata in"} {lic.evidence}</span>}</td></tr>
           {p.metrics?.pushed_at && (
             // Le stelle compaiono solo nella schermata Sorgenti (blueprint §4, invariante 8).
             <tr><th scope="row">Ultima modifica su GitHub</th><td>{when(p.metrics.pushed_at)}
-              <span className="muted small block">Dato letto il {when(p.metrics.observed_at)}.</span></td></tr>
+              <span className="muted small block">Informazione letta il {when(p.metrics.observed_at)}.</span></td></tr>
           )}
         </tbody>
       </table>
       {p.warnings.length > 0 && (
         <ul className="warnings" aria-label="Avvisi">{p.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
       )}
-      {p.already_imported && <p className="muted">Questa versione è già stata importata: reimportarla non crea doppioni.</p>}
+      {p.already_imported && <p className="muted">Hai già importato questa versione: importarla di nuovo non crea doppioni.</p>}
       <div className="bar-actions">
         <button type="button" onClick={onStart}>Importa</button>
         <button type="button" className="quiet" onClick={onBack}>Torna indietro</button>
@@ -260,9 +260,9 @@ function ResultPanel({ status, onAgain, onOpenSource, onOpenCatalog }: {
     const cancelled = status.status === "cancelled" || status.error?.code === "cancelled";
     return (
       <div className="preview">
-        <h2>{cancelled ? "Importazione annullata" : "Importazione non riuscita"}</h2>
+        <h2>{cancelled ? "Importazione annullata" : "L'importazione non è riuscita"}</h2>
         <p className={cancelled ? "verdict verdict-ok" : "verdict verdict-bad"} role={cancelled ? "status" : "alert"}>
-          {cancelled ? "Non è stato salvato nulla." : `${status.error?.message ?? "Errore imprevisto."} Non è stato salvato nulla.`}
+          {cancelled ? "Non è stato salvato nulla." : `${status.error?.message ?? "È successo un errore imprevisto."} Non è stato salvato nulla.`}
           {status.error?.code === "rate_limited" && retryHint(status.error)}
         </p>
         <button type="button" onClick={onAgain}>Ricomincia</button>
@@ -275,14 +275,14 @@ function ResultPanel({ status, onAgain, onOpenSource, onOpenCatalog }: {
   const totalFindings = findings.reduce((n, [, c]) => n + c, 0);
   return (
     <div className="preview" data-testid="import-result">
-      <h2>Importazione conclusa</h2>
-      <p className="verdict verdict-ok">Letti {r.file_count} file ({size(r.total_bytes)}) in {(r.duration_ms / 1000).toFixed(1)} secondi. Nessuno script eseguito.</p>
+      <h2>Importazione finita</h2>
+      <p className="verdict verdict-ok">Letti {r.file_count} file ({size(r.total_bytes)}) in {(r.duration_ms / 1000).toFixed(1).replace(".", ",")} secondi. Plutonio non ha avviato nessuno script.</p>
       <dl className="ledger">
         <div><dt>Componenti riconosciuti</dt><dd data-testid="result-components">{totalComponents}</dd>
           <span className="muted small">{r.versions_created} nuovi o cambiati, {r.versions_unchanged} già presenti</span></div>
         <div><dt>Segnalazioni</dt><dd data-testid="result-findings">{totalFindings}</dd></div>
-        <div><dt>Parti che possono eseguire codice</dt><dd>{r.executable_surfaces}</dd>
-          <span className="muted small">elencate, non eseguite</span></div>
+        <div><dt>Parti che contengono programmi</dt><dd>{r.executable_surfaces}</dd>
+          <span className="muted small">elencate, mai avviate</span></div>
       </dl>
       <div className="columns">
         <div>
@@ -300,14 +300,14 @@ function ResultPanel({ status, onAgain, onOpenSource, onOpenCatalog }: {
       </div>
       {r.skipped.length > 0 && (
         <details className="skipped">
-          <summary>{r.skipped.length} file non letti, con il motivo</summary>
+          <summary>{r.skipped.length} file non letti (vedi il motivo)</summary>
           <ul>{r.skipped.slice(0, 200).map((s) => <li key={s.path}><span className="path">{s.path}</span>: {s.reason}</li>)}</ul>
         </details>
       )}
       <div className="bar-actions">
         <button type="button" onClick={() => onOpenCatalog(r.repository_id)}>Vedi i componenti nel catalogo</button>
-        <button type="button" className="quiet" onClick={() => onOpenSource(r.repository_id)}>Vedi la sorgente</button>
-        <button type="button" className="quiet" onClick={onAgain}>Importa altro</button>
+        <button type="button" className="quiet" onClick={() => onOpenSource(r.repository_id)}>Vedi la fonte</button>
+        <button type="button" className="quiet" onClick={onAgain}>Importa qualcos'altro</button>
       </div>
     </div>
   );

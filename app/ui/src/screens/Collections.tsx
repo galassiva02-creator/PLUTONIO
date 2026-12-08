@@ -6,7 +6,7 @@ import { when } from "../it";
 import type { AppError, CollectionItemPreview, CollectionRow, ComponentSummary, KeyStatus, SearchResult } from "../types";
 import type { Shell } from "../App";
 
-const STATE: Record<string, string> = { signed_by_me: "Firmata da te", trusted: "Firmata da una chiave di cui ti fidi", unknown_key: "Firmata da una chiave sconosciuta", invalid: "Firma non valida: rifiutata" };
+const STATE: Record<string, string> = { signed_by_me: "Firmata da te", trusted: "Firmata da una chiave di cui ti fidi", unknown_key: "Firmata da una chiave sconosciuta", invalid: "Firma non valida: raccolta rifiutata" };
 const FORMAT: Record<string, string> = { claude_plugin: "plugin di Claude Code", agent_skill: "skill nel formato aperto" };
 
 type Pending =
@@ -45,7 +45,7 @@ export function Collections({ shell }: { shell: Shell }) {
     try {
       const k = await call<KeyStatus>("collection_key_create", { confirmed: true });
       setKey(k);
-      say("Chiave di firma creata sul tuo PC.");
+      say("Chiave di firma creata sul tuo computer.");
     } catch (e) {
       fail(e);
     } finally {
@@ -80,7 +80,7 @@ export function Collections({ shell }: { shell: Shell }) {
       // Firma a posto: i componenti entrano con l'importazione normale, in sola lettura, poi la verifica.
       const p = await call<{ job_id: string }>("import_preview", { source: { kind: "local_dir", path: r.import_path } });
       await call("import_start", { job_id: p.job_id });
-      say(`Raccolta controllata (${STATE[r.signature_state].toLowerCase()}): i componenti entrano nel catalogo da verificare.`);
+      say(`Raccolta controllata (${STATE[r.signature_state].toLowerCase()}): i componenti sono entrati nel catalogo e vanno verificati.`);
       load();
     } catch (e) {
       const ae = e as AppError;
@@ -110,30 +110,30 @@ export function Collections({ shell }: { shell: Shell }) {
   return (
     <section aria-labelledby="collections-title">
       <h1 id="collections-title">Raccolte</h1>
-      <p className="lead">Una raccolta è una cartella con i componenti approvati, firmata dal tuo PC: la puoi copiare su un altro computer o mettere in un tuo repository privato. Plutonio non la pubblica.</p>
+      <p className="lead">Una raccolta è una cartella con dei componenti che hai approvato, firmata dal tuo computer. Puoi copiarla su un altro computer o metterla in un tuo repository privato. Plutonio non la pubblica da nessuna parte.</p>
 
       <div className="bar" data-testid="collection-key">
         {key?.exists
-          ? <p>Chiave di firma: <code>{key.fingerprint}</code>{key.protected ? " — protetta da Windows" : " — non protetta su questo sistema (solo prove)"}</p>
-          : <><p className="muted">Per firmare serve una chiave, che Plutonio crea sul tuo PC e non esce mai da lì.</p>
+          ? <p>Chiave di firma: <code>{key.fingerprint}</code>{key.protected ? " (protetta da Windows)" : " (non protetta su questo sistema: va bene solo per le prove)"}</p>
+          : <><p className="muted">Per firmare serve una chiave. Plutonio la crea sul tuo computer e non la fa mai uscire da lì.</p>
               <button type="button" onClick={() => setPending({ kind: "key" })}>Crea la chiave…</button></>}
       </div>
 
       <h2>Nuova raccolta</h2>
       <form className="filters" onSubmit={(e) => { e.preventDefault(); create(false); }}>
-        <label className="grow"><span>Nome della raccolta</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="minuscole-e-trattini" /></label>
+        <label className="grow"><span>Nome della raccolta</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="per-esempio-le-mie-skill" /></label>
         <label className="grow"><span>Descrizione</span><input value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <fieldset className="choices" style={{ flexBasis: "100%" }} data-testid="collection-choose">
           <legend>Componenti approvati</legend>
-          {approved.length === 0 && <p className="muted">Nessun componente approvato da mettere in una raccolta.</p>}
+          {approved.length === 0 && <p className="muted">Non hai ancora componenti approvati da mettere in una raccolta.</p>}
           {approved.map((c) => (
             <label key={c.id} className="choice">
               <input type="checkbox" checked={chosen.includes(c.version_id)} disabled={c.license === "unknown"} onChange={() => toggle(c.version_id)} /> {c.name}
-              <span className="muted small"> ({c.component_type}, {c.license === "unknown" ? "licenza non nota: non si può ridistribuire" : `licenza ${c.license}`})</span>
+              <span className="muted small"> ({c.component_type}, {c.license === "unknown" ? "licenza non nota: non si può condividere" : `licenza ${c.license}`})</span>
             </label>
           ))}
         </fieldset>
-        <button type="submit" disabled={!key?.exists || !name || chosen.length === 0 || busy}>Mostra che cosa entra</button>
+        <button type="submit" disabled={!key?.exists || !name || chosen.length === 0 || busy}>Mostra che cosa ci va dentro</button>
       </form>
 
       <h2>Importa una raccolta</h2>
@@ -146,7 +146,7 @@ export function Collections({ shell }: { shell: Shell }) {
 
       {rows.length > 0 && (
         <table className="grid" data-testid="collections">
-          <thead><tr><th>Raccolta</th><th>Firma</th><th>Elementi</th><th>Quando</th></tr></thead>
+          <thead><tr><th>Raccolta</th><th>Firma</th><th>Componenti</th><th>Quando</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.collection_id}>
@@ -165,7 +165,7 @@ export function Collections({ shell }: { shell: Shell }) {
           <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="collection-confirm-title">
             {pending.kind === "key" && <>
               <h2 id="collection-confirm-title">Creare la chiave di firma?</h2>
-              <p>Plutonio crea una chiave sul tuo PC, protetta da Windows e legata al tuo utente. Non esce mai dal PC: nelle raccolte c'è solo la sua parte pubblica.</p>
+              <p>Plutonio crea una chiave sul tuo computer, protetta da Windows e legata al tuo utente. La chiave non esce mai dal computer: nelle raccolte finisce solo la parte pubblica, che serve a controllare la firma.</p>
               <div className="dialog-actions">
                 <button type="button" className="quiet" onClick={() => setPending(null)}>Annulla</button>
                 <button type="button" onClick={createKey}>Conferma: crea la chiave</button>
@@ -183,9 +183,9 @@ export function Collections({ shell }: { shell: Shell }) {
             {pending.kind === "import" && <>
               <h2 id="collection-confirm-title">Importare la raccolta «{pending.name}»?</h2>
               <p data-testid="collection-signature"><strong>{STATE[pending.state]}</strong></p>
-              {pending.state === "unknown_key" && <p>Impronta della chiave: <code>{pending.fingerprint}</code>. Fidati solo se sai da chi viene.</p>}
+              {pending.state === "unknown_key" && <p>Impronta della chiave: <code>{pending.fingerprint}</code>. Fidati solo se sai con certezza da chi viene.</p>}
               <ul>{pending.items.map((i) => <li key={`${i.name}-${i.format}`}>{i.name}: {FORMAT[i.format] ?? i.format}, licenza {i.license}</li>)}</ul>
-              <p className="muted small">I componenti entrano nel catalogo da verificare: nulla viene installato.</p>
+              <p className="muted small">I componenti entrano nel catalogo e andranno verificati: non viene installato nulla.</p>
               <div className="dialog-actions">
                 <button type="button" className="quiet" onClick={() => setPending(null)}>Annulla</button>
                 <button type="button" onClick={() => importFrom(true, pending.state === "unknown_key")}>

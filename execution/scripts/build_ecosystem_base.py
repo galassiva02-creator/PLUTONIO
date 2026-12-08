@@ -18,7 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs" / "repository-research.csv"
 OUT = ROOT / "app" / "core" / "seed" / "ecosystem-base.json"
-GENERATED_AT = "2026-12-08T00:40:00Z"
+GENERATED_AT = "2026-12-08T01:20:00Z"
 
 # Campi: id, nome, descrizione, url, tipo tecnico, ruolo, categoria, requisiti,
 # compatibilità con Claude Code, modo d'installazione, stato, motivo, rimando al manuale, note.
@@ -26,10 +26,11 @@ GENERATED_AT = "2026-12-08T00:40:00Z"
 E = []
 
 
-def add(id, name, desc, url, ttype, role, cat, req, cc, mode, ready, reason, ref, repo=None, notes="", license=None, kind=None):
+def add(id, name, desc, url, ttype, role, cat, req, cc, mode, ready, reason, ref, repo=None, notes="", license=None, kind=None, commit=None, warning=None):
     E.append(dict(id=id, name=name, description=desc, url=url, technical_type=ttype, functional_role=role,
                   category=cat, requirements=req, claude_code=cc, install_mode=mode, readiness=ready,
-                  readiness_reason=reason, manual_ref=ref, repo=repo, notes=notes, license=license, kind=kind))
+                  readiness_reason=reason, manual_ref=ref, repo=repo, notes=notes, license=license, kind=kind,
+                  commit=commit, warning=warning))
 
 
 IMPORT = "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema"
@@ -131,8 +132,6 @@ add("browser-use/video-use", "Video Use", "Montaggio video con agenti.", "https:
     "da_verificare", "Il manuale chiede di verificare identità e funzione del repository", "§25.6", "browser-use/video-use")
 add("browser-use/browser-use", "Browser Use", "Framework di agenti per il browser.", "https://github.com/browser-use/browser-use", "framework", "domain", "Browser", ["Python"],
     "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§5.6", "browser-use/browser-use")
-add("heygen-com/hyperframes", "HyperFrames", "Video da HTML, CSS e JavaScript.", "https://github.com/heygen-com/hyperframes", "framework", "domain", "Video", [],
-    "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§5.6", "heygen-com/hyperframes")
 add("elevenlabs", "ElevenLabs", "Servizio esterno di voce e sintesi vocale.", "https://elevenlabs.io/", "service", "integration", "Audio",
     ["Account e chiave del servizio", "Possibili costi"], "not_applicable", "not_installable_by_plutonio", "solo_riferimento",
     "Servizio esterno: termini, costi e privacy da verificare; nessuna credenziale in Plutonio", "§5.6", license="unknown", kind="website")
@@ -148,6 +147,39 @@ add("google-antigravity", "Google Antigravity", "Ambiente di sviluppo AI di Goog
     [], "not_applicable", "reference_only", "solo_riferimento", "Ambiente da valutare, non un componente del catalogo", "§25.7", license="unknown", kind="website")
 
 
+# Richiesta di Valerio del 2026-12-08 01:08 UTC: social e «creazione di contenuti per social».
+# Repository letti dal cloud con git fetch --depth 1 il 2026-12-08; commit fissati qui sotto.
+SOCIAL = "richiesta di Valerio 2026-12-08 (social)"
+CODE = "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)"
+add("jakeschincariol/instagram-agent-skill", "Instagram Agent", "Tredici skill per gestire un account Instagram: Reel con formule di apertura, didascalie, caroselli, storie, piano settimanale, commenti, risposte, messaggi, riuso dei contenuti, revisione del profilo e un controllo che rende i testi meno artificiali.",
+    "https://github.com/Jakeschincariol/instagram-agent-skill", "plugin", "domain", "Social", ["Python 3 per sei piccoli script facoltativi"],
+    "declared", "claude_plugin", "da_verificare", CODE, SOCIAL, license="MIT", commit="d03c56bb598be770c60b201f94237e5d1a4268a6",
+    notes="Plugin Claude Code (.claude-plugin/plugin.json, versione 1.0.0) con marketplace proprio; skills/ig-reel/hooks.json è un elenco di formule, non un'azione automatica di Claude Code.")
+add("heygen-com/hyperframes", "HyperFrames", "Video scritti in HTML e trasformati in filmati: composizioni, animazioni, sottotitoli, voce fuori campo, effetti che seguono l'audio, riprese di siti web.",
+    "https://github.com/heygen-com/hyperframes", "plugin", "domain", "Contenuti per social", ["Node.js 22+", "FFmpeg", "Il programma hyperframes (npm) viene avviato dalle skill"],
+    "declared", "claude_plugin", "da_verificare", CODE, "§5.6; " + SOCIAL, license="Apache-2.0", commit="76014856b9ffd466f5daf7b3c40a652eddf29df2",
+    notes="Prima era solo un programma di riferimento; dal 2026-12-08 ha un plugin Claude Code (.claude-plugin/plugin.json, versione 0.10.21) con 9 skill. Repository grande (oltre 11.000 file): si importa solo il plugin.")
+add("megatroll222/vox-collage-broll", "Collage B-roll", "Trasforma una frase di circa 5 secondi in una breve animazione in stile collage di carta, con voce facoltativa; chiede conferma prima di creare immagini e video.",
+    "https://github.com/MegaTroll222/VOX-COLLAGE-BROLL", "skill", "domain", "Contenuti per social", ["Connettore MaxFusion (servizio esterno con account, possibili costi)", "FFmpeg"],
+    "declared", "skill_folder", "da_importare", IMPORT, SOCIAL, license="MIT", commit="2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+    warning="Funziona solo con il servizio esterno MaxFusion (https://mcp.maxfusion.ai/mcp): account e costi sono da verificare; l'accesso lo fa Valerio in Claude",
+    notes="Una sola skill senza programmi; usa il modello video gemini-omni-flash tramite MaxFusion.")
+add("artemnovitckii/claude-animation-skills", "Animation Skills", "Undici skill per creare animazioni per i Reel senza girare video: low-poly, stile Minecraft, stile Kurzgesagt, omini stilizzati, grafiche minimali, mappe con percorso, grafici e altro.",
+    "https://github.com/artemnovitckii/claude-animation-skills", "plugin", "domain", "Contenuti per social", ["Node.js 18+", "Python 3.9+", "FFmpeg", "HyperFrames, three.js e Playwright (li prepara il suo kit)"],
+    "declared", "claude_plugin", "da_verificare", CODE, SOCIAL, license="MIT", commit="53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+    notes="Plugin Claude Code versione 1.1.0. Il kit di preparazione (kit/setup.ps1) installa FFmpeg con winget e scarica librerie: Plutonio non lo lancia, prepara i requisiti dai canali ufficiali.")
+add("feitangyuan/onetake", "onetake", "Brevi video animati su un prodotto (10-60 secondi), costruiti come una pagina HTML resa fotogramma per fotogramma, con suono, voce e sottotitoli.",
+    "https://github.com/feitangyuan/onetake", "skill", "domain", "Contenuti per social", ["Node.js", "Python 3", "FFmpeg"],
+    "declared", "skill_folder", "da_verificare", CODE, SOCIAL, license="PolyForm-Noncommercial-1.0.0", commit="10ca725efa17697e31fd48394df0921b18509d97",
+    warning="Licenza solo per uso non commerciale: Valerio lo tiene per uso personale (scelta del 2026-12-08); per video di lavoro o per clienti serve onetake Pro",
+    notes="Una skill (SKILL.md alla radice) con script in lib/ e scripts/.")
+add("lemomo-ai/lemo-opuscar", "Lemo Opuscar", "Crea brevi film in uno degli stili grafici della raccolta: Claude fa da regista, disegna, aggiunge musica e mixa il suono.",
+    "https://github.com/lemomo-ai/lemo-opuscar", "plugin", "domain", "Contenuti per social", ["Python 3 (numpy, scipy, soundfile, soxr, pillow, fonttools)", "Node.js", "FFmpeg"],
+    "declared", "claude_plugin", "da_verificare", CODE, SOCIAL, license="MIT AND CC-BY-NC-4.0", commit="439b98af08b04400f8fd8a8dd19cd773c0c96532",
+    warning="Testi e istruzioni con licenza non commerciale (CC BY-NC 4.0); i film che crei sono tuoi, anche per uso commerciale",
+    notes="Plugin in plugin/.claude-plugin; repository grande (circa 4.000 file).")
+
+
 # D-35 / D-36 (2026-12-08): Valerio vuole nel pacchetto iniziale anche connettori e programmi esterni.
 # (modo, stato, motivo, avviso) che sostituiscono i valori sopra.
 PROG = "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì"
@@ -160,7 +192,6 @@ OVERRIDE = {
     "remotion-dev/remotion": ("external_program", "da_verificare", PROG + "; licenza da leggere", None),
     "browser-use/video-use": ("external_program", "da_verificare", PROG + "; identità del repository da verificare", None),
     "browser-use/browser-use": ("external_program", "da_verificare", PROG, None),
-    "heygen-com/hyperframes": ("external_program", "da_verificare", PROG, None),
     "wisprflow": ("external_program", "da_verificare", PROG + "; app con account proprio", None),
     "google-antigravity": ("external_program", "da_verificare", PROG + "; app con account Google", None),
     "vercel-labs/skills": ("external_program", "da_verificare", PROG, None),
@@ -179,7 +210,7 @@ def main() -> int:
     entries = []
     for e in E:
         row = rows.get((e["repo"] or "").lower())
-        commit = (row or {}).get("commit_ispezionato") or "unknown"
+        commit = e["commit"] or (row or {}).get("commit_ispezionato") or "unknown"
         if not __import__("re").fullmatch(r"[0-9a-f]{7,40}", commit):
             commit = "unknown"
         checked = ((row or {}).get("snapshot_utc") or "")[:10] or ("2026-12-08" if e["notes"] else "unknown")
@@ -198,6 +229,8 @@ def main() -> int:
             "readiness_reason": e["readiness_reason"], "manual_ref": e["manual_ref"],
         }
         ov = OVERRIDE.get(entry["id"])
+        if e["warning"]:
+            entry["warning"] = e["warning"]
         if ov:
             entry["install_mode"], entry["readiness"], entry["readiness_reason"] = ov[0], ov[1], ov[2]
             if ov[3]:
@@ -213,7 +246,7 @@ def main() -> int:
     assert len(ids) == len(set(ids)), "id doppi"
     doc = {"schema_version": "0.1", "generated_at": GENERATED_AT,
            "sources": ["docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25", "docs/repository-research.csv (2026-12-07)",
-                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything", "Decisioni D-05, D-35, D-36 del 2026-12-08"],
+                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything", "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)", "Decisioni D-05, D-35, D-36 del 2026-12-08"],
            "entries": entries}
     text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:

@@ -8,8 +8,8 @@ import { InstallFlow } from "./InstallFlow";
 import { SkillFlow } from "./SkillFlow";
 import type { AppError, PortReport } from "../types";
 
-const VERDICT: Record<string, string> = { cross_agent: "Si porta agli altri programmi", host_specific: "Usa parti solo di Claude Code", unknown: "Portabilità non nota" };
-const FORMATS: [string, string][] = [["agent_skill", "Cartella nel formato aperto"], ["gemini_extension", "Estensione di Gemini CLI"], ["codex_plugin", "Plugin di Codex"]];
+const VERDICT: Record<string, string> = { cross_agent: "Funziona anche negli altri programmi", host_specific: "Usa parti che esistono solo in Claude Code", unknown: "Non si sa se funziona negli altri programmi" };
+const FORMATS: [string, string][] = [["agent_skill", "Cartella nel formato aperto delle skill"], ["gemini_extension", "Estensione di Gemini CLI"], ["codex_plugin", "Plugin di Codex"]];
 
 /** Fase 8: una skill approvata verso Gemini CLI e Codex (portabilità, esportazione, installazione). */
 function OtherPrograms({ versionId, name, shell }: { versionId: string; name: string; shell: Shell }) {
@@ -33,8 +33,8 @@ function OtherPrograms({ versionId, name, shell }: { versionId: string; name: st
   }
   return (
     <div className="bar" data-testid="card-other">
-      <p className="muted small">Altri programmi: la skill si può usare anche in Gemini CLI e Codex.</p>
-      <button type="button" className="quiet" onClick={check}>Controlla la portabilità</button>
+      <p className="muted small">Questa skill si può usare anche in altri programmi: Gemini CLI e Codex.</p>
+      <button type="button" className="quiet" onClick={check}>Controlla se funziona negli altri programmi</button>
       <select aria-label="Formato di esportazione" value={format} onChange={(e) => setFormat(e.target.value)}>
         {FORMATS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -79,7 +79,7 @@ function Row({ name, children, origin, detail }: { name: string; children: React
 function tri(v: boolean | string): string {
   if (v === true) return "sì";
   if (v === false) return "no";
-  if (v === "not_applicable") return "non applicabile";
+  if (v === "not_applicable") return "non serve";
   return t.unknown;
 }
 
@@ -102,14 +102,14 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
   async function archive() {
     try {
       await call("component_archive", { id });
-      say("Componente archiviato. Resta nei dati e nel registro, ma non compare più negli elenchi.");
+      say("Componente archiviato. Resta salvato e nel registro, ma non compare più negli elenchi.");
       onArchived();
     } catch (e) {
       fail(e);
     }
   }
 
-  if (!detail) return <aside className="card" aria-label="Scheda del componente"><p className="muted">Apro la scheda…</p></aside>;
+  if (!detail) return <aside className="card" aria-label="Scheda del componente"><p className="muted">Sto aprendo la scheda…</p></aside>;
   const r = detail.record;
   const v = r.version;
   const hosts = v.supported_hosts === "unknown" ? null : v.supported_hosts;
@@ -127,7 +127,7 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
 
       {["skill", "agent", "command", "plugin"].includes(r.component_type) && (detail.state === "approved" || detail.state === "restricted") && (
         <div className="bar" data-testid="card-install">
-          <p className="muted small">Approvato: puoi installarlo nel tuo Claude Code. Vedrai prima che cosa cambia.</p>
+          <p className="muted small">L'hai approvato, quindi puoi installarlo in Claude Code. Prima vedrai che cosa cambia.</p>
           <button type="button" onClick={() => setInstalling(true)}>Installa in Claude Code…</button>
         </div>
       )}
@@ -137,17 +137,17 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
       {installing && <InstallFlow shell={shell} request={{ action: "install", name: r.name, version_id: detail.version_id }} onClose={() => setInstalling(false)} />}
 
       <table className="facts">
-        <thead><tr><th>Dato</th><th>Valore</th><th>Da dove viene</th></tr></thead>
+        <thead><tr><th>Voce</th><th>Valore</th><th>Da dove viene</th></tr></thead>
         <tbody>
           <Row name="Tipo" origin="extracted">{label(t.type, r.component_type)}</Row>
           <Row name="Descrizione" detail={v.description}>{v.description.value || <Unknown />}</Row>
           <Row name="Stato in Plutonio">{label(t.state, detail.state)}</Row>
-          <Row name="Fiducia">{label(t.trust, detail.trust_level)}</Row>
+          <Row name="Affidabilità">{label(t.trust, detail.trust_level)}</Row>
           <Row name="Ruolo" origin={detail.roles_origin === "user" ? "user" : "inferred"}>
             {(detail.functional_roles ?? r.functional_roles).map((x) => label(t.role, x)).join(", ") || <Unknown />}
           </Row>
           <Row name="Portabilità">{r.portability === "unknown" ? <Unknown /> : label(t.portability, r.portability)}</Row>
-          <Row name="Host supportati" origin={hosts?.[0]?.origin}>
+          <Row name="Funziona con" origin={hosts?.[0]?.origin}>
             {hosts ? hosts.map((h) => h.value).join(", ") : <Unknown />}
           </Row>
           <Row name="Licenza" origin={v.license.value === "unknown" ? undefined : "extracted"}>
@@ -157,7 +157,7 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
             {r.source.repository_url ?? (r.source.kind === "local_dir" ? "cartella locale" : r.source.kind === "archive" ? "file .zip" : <Unknown />)}
             {r.source.path && <span className="muted small"> in <span className="path">{r.source.path}</span></span>}
             {detail.source_repository_id && onOpenSource && (
-              <button type="button" className="link block" onClick={() => onOpenSource(detail.source_repository_id!)}>Vedi la sorgente</button>
+              <button type="button" className="link block" onClick={() => onOpenSource(detail.source_repository_id!)}>Vedi la fonte</button>
             )}
           </Row>
           <Row name="Versione esatta" origin="extracted">
@@ -168,27 +168,27 @@ export function ComponentCard({ id, shell, onClose, onArchived, onOpenSource, on
         </tbody>
       </table>
 
-      <h3>Che cosa può eseguire</h3>
+      <h3>Programmi e script che contiene</h3>
       {v.executable_surfaces.length === 0 ? (
-        <p className="muted">Niente: questo componente è solo testo.</p>
+        <p className="muted">Nessuno: questo componente è solo testo.</p>
       ) : (
         <ul className="surfaces">
           {v.executable_surfaces.map((s, i) => (
             <li key={i}>
               <strong>{label(t.surface, s.kind)}</strong>{s.event && ` all'evento ${s.event}`}
               {s.command && <span className="path block">{s.command}</span>}
-              <span className="muted small">Scarica dalla rete: {tri(s.fetches_from_network)}. Versione fissata: {tri(s.pinned)}.</span>
+              <span className="muted small">Scarica qualcosa da Internet: {tri(s.fetches_from_network)}. Versione bloccata: {tri(s.pinned)}.</span>
             </li>
           ))}
         </ul>
       )}
-      <p className="muted small">Plutonio non ha eseguito nulla di questo componente.</p>
+      <p className="muted small">Plutonio non ha mai avviato nulla di questo componente.</p>
 
       <Findings versionId={detail.version_id} shell={shell} />
 
-      <h3>Permessi richiesti</h3>
+      <h3>Permessi che chiede</h3>
       {v.permissions.length === 0 ? (
-        <p className="muted">Nessuno dichiarato o rilevato.</p>
+        <p className="muted">Nessuno: né dichiarato dall'autore né trovato da Plutonio.</p>
       ) : (
         <table className="facts">
           <thead><tr><th>Permesso</th><th>Perché</th><th>Da dove viene</th></tr></thead>
@@ -238,7 +238,7 @@ function Findings({ versionId, shell }: { versionId: string; shell: Shell }) {
   return (
     <>
       <h3>Segnalazioni</h3>
-      {page.total === 0 ? <p className="muted">Nessuna. Le segnalazioni sono indizi trovati leggendo il testo, non giudizi.</p> : (
+      {page.total === 0 ? <p className="muted">Nessuna. Le segnalazioni sono indizi trovati leggendo il testo, non sentenze.</p> : (
         <ul className="findings" data-testid="findings">
           {page.items.map((f) => (
             <li key={f.id} className={`finding sev-${f.severity} status-${f.status}`}>
@@ -250,7 +250,7 @@ function Findings({ versionId, shell }: { versionId: string; shell: Shell }) {
               {f.excerpt && <pre className="excerpt">{f.excerpt}</pre>}
               {f.path && <span className="muted small">{f.path}{f.line !== null && `, riga ${f.line}`}</span>}
               <div className="inline">
-                {f.status !== "seen" && <button type="button" className="quiet" onClick={() => setStatus(f, "seen")}>Segna come vista</button>}
+                {f.status !== "seen" && <button type="button" className="quiet" onClick={() => setStatus(f, "seen")}>Segna come già vista</button>}
                 {f.status !== "false_positive" && <button type="button" className="quiet" onClick={() => setStatus(f, "false_positive")}>È un falso allarme</button>}
                 {f.status !== "open" && <button type="button" className="quiet" onClick={() => setStatus(f, "open")}>Riapri</button>}
               </div>
@@ -289,9 +289,9 @@ function Classification({ detail, shell, onSaved }: { detail: ComponentDetail; s
           {why.portability_method && <li>Portabilità: {why.portability_method}</li>}
           {why.roles_method && <li>Ruoli: {why.roles_method}</li>}
         </ul>
-      ) : <p className="muted">Nessuna motivazione registrata: il componente non viene da un'importazione.</p>}
+      ) : <p className="muted">Nessuna motivazione salvata: questo componente non viene da un'importazione.</p>}
       <p className="small">
-        {detail.roles_origin === "user" ? "I ruoli li hai scelti tu." : "I ruoli sono dedotti da Plutonio e puoi correggerli."}{" "}
+        {detail.roles_origin === "user" ? "I ruoli li hai scelti tu." : "I ruoli li ha dedotti Plutonio: puoi correggerli."}{" "}
         {!editing && <button type="button" className="link" onClick={() => { setPicked(roles); setEditing(true); }}>Correggi i ruoli</button>}
       </p>
       {editing && (
@@ -343,16 +343,16 @@ function Files({ versionId, shell }: { versionId: string; shell: Shell }) {
   return (
     <>
       <h3>File</h3>
-      <p className="muted small">Il testo viene solo mostrato: Plutonio non apre questi file con altri programmi. Le credenziali sono nascoste.</p>
+      <p className="muted small">Il testo viene solo mostrato: Plutonio non apre questi file con altri programmi. Password e chiavi sono nascoste.</p>
       <ul className="files" data-testid="files">
         {files.map((f) => (
           <li key={f.path}>
             <button type="button" className="link" aria-expanded={open === f.path} onClick={() => show(f)}>{f.path}</button>{" "}
             <span className="muted small">{label(t.fileRole, f.role)}, {size(f.size_bytes)}</span>
             {open === f.path && (
-              text === null ? <p className="muted small">Apro il testo…</p>
+              text === null ? <p className="muted small">Sto aprendo il testo…</p>
                 : text.text === null
-                  ? <p className="muted small">{!text.stored ? "File troppo grande: Plutonio ne conserva solo l'impronta." : "File non di testo: non viene mostrato."}</p>
+                  ? <p className="muted small">{!text.stored ? "File troppo grande: Plutonio ne conserva solo l'impronta." : "Non è un file di testo, quindi non viene mostrato."}</p>
                   : <pre className="file-text" data-testid="file-text">{text.text}{text.truncated && "\n[…testo troncato]"}</pre>
             )}
           </li>

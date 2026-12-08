@@ -35,20 +35,20 @@ interface RunItem { run_id: string; state: string; request: string | null; outco
 interface Diff { path: string; change: string; before: string | null; after: string | null }
 
 const STEP_STATE: Record<string, string> = {
-  pending: "In attesa", running: "Al lavoro", verifying: "In verifica", passed: "Fatto e verificato", failed: "Non riuscito",
-  blocked_by_guard: "Fermato dal guardiano", cancelled: "Annullato",
+  pending: "In attesa", running: "In corso", verifying: "In controllo", passed: "Fatto e controllato", failed: "Non riuscito",
+  blocked_by_guard: "Fermato dal controllo di sicurezza", cancelled: "Annullato",
 };
 const RUN_STATE: Record<string, string> = {
-  planned: "Pronto da avviare", awaiting_approval: "Aspetta la tua conferma", running: "Al lavoro", verifying: "In verifica",
+  planned: "Pronto da avviare", awaiting_approval: "Aspetta la tua conferma", running: "In corso", verifying: "In controllo",
   succeeded: "Riuscito", failed: "Non riuscito", cancelled: "Annullato",
 };
 const OUTCOME: Record<string, string> = {
-  verified: "Fatto e verificato", not_verified: "Fatto, ma non verificato", failed: "Non riuscito", cancelled: "Annullato da te",
+  verified: "Fatto e controllato", not_verified: "Fatto, ma non controllato", failed: "Non riuscito", cancelled: "Annullato da te",
 };
 const REASON: Record<string, string> = {
   tool_not_allowed: "ha provato a usare uno strumento non concesso", skill_not_in_plan: "ha provato a usare una skill fuori dal piano",
-  agent_not_in_plan: "ha provato a usare un agent fuori dal piano", path_outside_workdir: "ha provato a usare un file fuori dalla copia del progetto",
-  unexpected_plugin: "all'avvio c'era un plugin non previsto", unexpected_mcp_server: "all'avvio c'era un server MCP",
+  agent_not_in_plan: "ha provato a usare un agente fuori dal piano", path_outside_workdir: "ha provato a usare un file fuori dalla copia del progetto",
+  unexpected_plugin: "all'avvio c'era un plugin non previsto", unexpected_mcp_server: "all'avvio c'era un connettore (MCP) non previsto",
   unexpected_tools_at_start: "all'avvio aveva strumenti diversi da quelli concessi", plugin_load_error: "un componente non si è caricato",
   write_in_read_step: "ha cambiato un file in un passo di sola lettura", write_outside_paths: "ha cambiato un file non previsto dal piano",
   missing_field: "Claude Code ha risposto in un formato incompleto", unknown_event_shape: "Claude Code ha risposto in un formato sconosciuto",
@@ -168,9 +168,9 @@ export function Tasks({ shell }: { shell: Shell }) {
   return (
     <section aria-labelledby="tasks-title">
       <h1 id="tasks-title">Compiti</h1>
-      <p className="lead">Chiedi un lavoro su un tuo progetto. Plutonio prepara un piano, lo fa eseguire al tuo Claude Code su una copia del progetto, controlla ogni passo e ti mostra il risultato. Il progetto vero cambia solo se premi «Applica».</p>
+      <p className="lead">Chiedi un lavoro su un tuo progetto. Plutonio prepara un piano e lo fa svolgere al tuo Claude Code su una copia del progetto; poi controlla ogni passo e ti mostra il risultato. Il progetto vero cambia solo se premi «Applica».</p>
 
-      {projects.length === 0 && <p className="empty" data-testid="tasks-no-project">Per un compito serve un progetto con una cartella sul PC: crealo in «Progetti».</p>}
+      {projects.length === 0 && <p className="empty" data-testid="tasks-no-project">Per un compito serve un progetto collegato a una cartella del computer: crealo in «Progetti».</p>}
       {projects.length > 0 && (
         <div className="import-form" data-testid="task-form">
           <div className="fields">
@@ -196,7 +196,7 @@ export function Tasks({ shell }: { shell: Shell }) {
 
       {working && (
         <div className="working" role="status" data-testid="task-working">
-          <span>{job?.action === "plan" ? "Claude sta preparando il piano…" : "Claude Code sta lavorando sulla copia del progetto…"}</span>
+          <span>{job?.action === "plan" ? "Claude sta preparando il piano…" : "Claude Code sta lavorando su una copia del progetto…"}</span>
           <button type="button" className="quiet" onClick={() => call("task_cancel").catch(fail)}>Ferma</button>
         </div>
       )}
@@ -220,23 +220,23 @@ export function Tasks({ shell }: { shell: Shell }) {
       {planView && (
         <div className="card" data-testid="task-plan">
           <h2>Il piano</h2>
-          <p className="small muted">Valido fino a {when(planView.plan.expires_at)}. Se il piano cambia, serve una nuova anteprima.</p>
+          <p className="small muted">Vale fino al {when(planView.plan.expires_at)}. Se il piano cambia, serve una nuova anteprima.</p>
           {(planView.plan.assumptions?.length ?? 0) > 0 && <p>Scelte fatte per te: {planView.plan.assumptions!.join("; ")}</p>}
           <ol className="surfaces" data-testid="task-steps-preview">
             {planView.plan.steps.map((s) => (
               <li key={s.id}>
                 <strong>{s.title}</strong> <span className="row-sub">{s.goal}</span>
-                <span className="row-sub">{s.mode === "write" ? `Modifica, solo nella copia: ${(s.write_paths ?? []).join(", ")}` : "Solo lettura"}
+                <span className="row-sub">{s.mode === "write" ? `Modifica, ma solo nella copia: ${(s.write_paths ?? []).join(", ")}` : "Solo lettura"}
                   {s.components.length > 0 && ` · usa ${s.components.map((c) => c.invoke_as).join(", ")}`}
                   {s.depends_on.length > 0 && ` · dopo ${s.depends_on.join(", ")}`}</span>
                 <span className="row-sub">Fatto quando: {s.done_when}</span>
               </li>
             ))}
           </ol>
-          <p data-testid="task-cost">Spesa stimata: circa {usd(planView.plan.estimated_cost_usd)} del tuo abbonamento (limite {usd(planView.plan.limits.max_budget_usd_total)}). Nessun passo può eseguire comandi o andare su internet.</p>
+          <p data-testid="task-cost">Spesa stimata: circa {usd(planView.plan.estimated_cost_usd)} del tuo abbonamento (limite {usd(planView.plan.limits.max_budget_usd_total)}). Nessun passo può avviare programmi o usare Internet.</p>
           {planView.plan.warnings.length > 0 && <ul className="warnings">{planView.plan.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
           {firstUse && (
-            <p className="verdict verdict-bad" data-testid="task-first-use">È il primo compito su questo progetto: i suoi file (tranne password, chiavi e cartelle escluse) saranno mandati a Claude. Serve la tua conferma.</p>
+            <p className="verdict verdict-bad" data-testid="task-first-use">È il primo compito su questo progetto: i suoi file (tranne password, chiavi e cartelle escluse) verranno mandati a Claude. Serve la tua conferma.</p>
           )}
           <div className="bar-actions">
             <button type="button" data-testid="task-start" disabled={busy}
@@ -285,8 +285,8 @@ export function Tasks({ shell }: { shell: Shell }) {
         <div className="dialog-back">
           <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="start-title">
             <h2 id="start-title">Avviare il compito?</h2>
-            {firstUse && <p>I file del progetto «{project?.name}» saranno mandati a Claude per questo e per i prossimi compiti. Puoi ritirare il consenso quando vuoi.</p>}
-            {planView.plan.writes && <p>I passi che modificano lavorano su una copia: il progetto vero non cambia finché non premi «Applica».</p>}
+            {firstUse && <p>I file del progetto «{project?.name}» verranno mandati a Claude per questo compito e per i prossimi. Puoi ritirare il consenso quando vuoi.</p>}
+            {planView.plan.writes && <p>I passi che fanno modifiche lavorano su una copia: il progetto vero non cambia finché non premi «Applica».</p>}
             <p>Spesa stimata: circa {usd(planView.plan.estimated_cost_usd)} del tuo abbonamento.</p>
             <div className="dialog-actions">
               <button type="button" className="quiet" onClick={() => setConfirmStart(false)}>Annulla</button>
@@ -299,10 +299,10 @@ export function Tasks({ shell }: { shell: Shell }) {
         <div className="dialog-back">
           <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="apply-title">
             <h2 id="apply-title">Applicare le modifiche al progetto vero?</h2>
-            <p>{run.changes.length} file in «{project?.name}» saranno creati, modificati o cancellati. Plutonio fa prima una copia di sicurezza di ogni file che sovrascrive o cancella; se uno è cambiato nel frattempo si ferma senza toccare nulla. Potrai tornare indietro.</p>
+            <p>In «{project?.name}» verranno creati, modificati o cancellati {run.changes.length} file. Prima Plutonio salva una copia di ogni file che sostituisce o cancella; se nel frattempo un file è cambiato, si ferma senza toccare nulla. Potrai sempre tornare indietro.</p>
             <div className="dialog-actions">
               <button type="button" className="quiet" onClick={() => setConfirmApply(false)}>Annulla</button>
-              <button type="button" onClick={() => act("task_apply", "Modifiche applicate al progetto, con copia di sicurezza.")}>Conferma: applica</button>
+              <button type="button" onClick={() => act("task_apply", "Modifiche applicate al progetto. Plutonio ha salvato una copia di sicurezza.")}>Conferma: applica</button>
             </div>
           </div>
         </div>
@@ -341,7 +341,7 @@ function RunView({ run, working, busy, onApply, onRevert, onDiscard, onDiff }: {
       </table>
       {stops.length > 0 && (
         <p className="verdict verdict-bad" data-testid="task-guard">
-          Il guardiano ha fermato un passo: {stops.map((e) => `${e.step_id} ${REASON[e.reason ?? ""] ?? e.reason}${e.detail ? ` (${e.detail})` : ""}`).join("; ")}.
+          Il controllo di sicurezza ha fermato un passo: {stops.map((e) => `${e.step_id} ${REASON[e.reason ?? ""] ?? e.reason}${e.detail ? ` (${e.detail})` : ""}`).join("; ")}.
         </p>
       )}
       {limits.length > 0 && <p className="verdict verdict-bad">Limite raggiunto: {limits.map((e) => e.limit).join(", ")}.</p>}
@@ -369,11 +369,11 @@ function RunView({ run, working, busy, onApply, onRevert, onDiscard, onDiff }: {
             </div>
           )}
           {run.changes_state === "applied" && (
-            <p data-testid="task-applied">Applicate al progetto, con copia di sicurezza. <button type="button" className="quiet" onClick={onRevert} disabled={busy}>Torna indietro</button></p>
+            <p data-testid="task-applied">Applicate al progetto (con copia di sicurezza). <button type="button" className="quiet" onClick={onRevert} disabled={busy}>Torna indietro</button></p>
           )}
           {run.changes_state === "reverted" && <p data-testid="task-reverted">Tolte: il progetto è tornato com'era.</p>}
           {run.changes_state === "discarded" && <p>Scartate: il progetto non è cambiato.</p>}
-          {run.changes_state === "none" && r && r.outcome !== "verified" && <p className="small muted">Il compito non è verificato: queste modifiche non si possono applicare.</p>}
+          {run.changes_state === "none" && r && r.outcome !== "verified" && <p className="small muted">Il compito non ha superato il controllo: queste modifiche non si possono applicare.</p>}
         </div>
       )}
     </div>
@@ -403,7 +403,7 @@ export function ProjectConsent({ projectId, shell }: { projectId: string; shell:
       <summary>{c.granted ? `File mandati a Claude: consenso dato il ${when(c.granted_at)}` : "File mandati a Claude: il consenso si chiede al primo compito"}</summary>
       <p className="small">Non partono mai: {c.default_excluded.join(", ")}.</p>
       <label className="field">
-        <span>Altri file o cartelle da non mandare (nomi o schemi come *.log, separati da virgole)</span>
+        <span>Altri file o cartelle da non mandare mai (nomi o modelli come *.log, separati da virgole)</span>
         <input type="text" value={extra} onChange={(e) => setExtra(e.target.value)} data-testid="task-excluded" />
       </label>
       <div className="bar-actions">
@@ -442,17 +442,17 @@ export function TaskSettings({ shell }: { shell: Shell }) {
   return (
     <fieldset className="choices" data-testid="task-settings">
       <legend className="sr">Limiti dei compiti</legend>
-      {num("max_budget_usd_total", "Spesa stimata massima per compito ($)", 0.1, 50, 0.1)}
-      {num("max_budget_usd_per_step", "Spesa stimata massima per passo ($)", 0.1, 20, 0.1)}
-      {num("max_turns_per_step", "Turni massimi per passo", 1, 100)}
+      {num("max_budget_usd_total", "Spesa massima stimata per compito ($)", 0.1, 50, 0.1)}
+      {num("max_budget_usd_per_step", "Spesa massima stimata per passo ($)", 0.1, 20, 0.1)}
+      {num("max_turns_per_step", "Numero massimo di scambi con Claude per passo", 1, 100)}
       {num("timeout_s_per_step", "Tempo massimo per passo (secondi)", 30, 3600)}
-      {num("max_parallel_read", "Passi di sola lettura in parallelo", 1, 4)}
+      {num("max_parallel_read", "Passi di sola lettura che possono andare insieme", 1, 4)}
       <label className="field">
         <span>Modello usato dai compiti</span>
         <select value={s.model} onChange={(e) => save({ model: e.target.value })}>
           <option value="sonnet">Sonnet (consigliato)</option>
-          <option value="opus">Opus (più accurato, consuma di più l'abbonamento)</option>
-          <option value="haiku">Haiku (più veloce, meno accurato)</option>
+          <option value="opus">Opus (più preciso, consuma più abbonamento)</option>
+          <option value="haiku">Haiku (più veloce, meno preciso)</option>
         </select>
       </label>
       <button type="button" onClick={() => save({ limits: draft })} data-testid="task-limits-save">Salva i limiti</button>

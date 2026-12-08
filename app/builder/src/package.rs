@@ -330,18 +330,18 @@ pub fn build_files(ids: &BuildIds, spec: &Value, plan: &Value, set: &Value, reus
                 let tools = frontmatter_value(&text, "tools");
                 let ok = tools.as_deref().is_some_and(|t| t.split(',').map(str::trim).filter(|t| !t.is_empty()).all(|t| AGENT_TOOLS.contains(&t)));
                 if !ok {
-                    notes.push(format!("L'agent riusato «{n}» può usare strumenti oltre alla sola lettura: è copiato com'era (regola G-10)."));
+                    notes.push(format!("L'agente riusato «{n}» può usare strumenti oltre alla sola lettura: è copiato com'era (regola G-10)."));
                 }
             }
         }
         if c.license_files.is_empty() {
-            notes.push(format!("Per «{n}» la sorgente non contiene il testo della licenza {}: sono riportati l'identificativo e la fonte.", c.license));
+            notes.push(format!("Per «{n}» la fonte non contiene il testo della licenza {}: sono riportati l'identificativo e la fonte.", c.license));
         }
         for (file, bytes) in &c.license_files {
             files.push(PackageFile { path: format!("licenses/{n}/{file}"), bytes: bytes.clone(), provenance: "original", source: Some(source.clone()) });
         }
         if c.license.eq_ignore_ascii_case("Apache-2.0") && !c.license_files.iter().any(|(f, _)| f.to_ascii_uppercase().starts_with("NOTICE")) {
-            notes.push(format!("«{n}» è sotto Apache-2.0 e la sorgente non ha un file NOTICE da riportare."));
+            notes.push(format!("«{n}» ha licenza Apache-2.0 e la sua fonte non ha un file NOTICE da riportare."));
         }
     }
     if files.is_empty() {
@@ -703,7 +703,7 @@ impl Builder<'_> {
     /// Passi 7–8: testi dal modello, file da Plutonio, verifica. `data_dir` è la cartella dati di Plutonio.
     pub fn generate(&self, session_id: &str, plan_id: &str, data_dir: &Path, verifier: &Verifier) -> Result<PackageView> {
         if self.status(session_id)? != "plan_ready" {
-            return Err(AppError::new(ErrorCode::InvalidTransition, "Il pacchetto si costruisce dopo il piano."));
+            return Err(AppError::new(ErrorCode::InvalidTransition, "Prima di costruire il pacchetto serve il piano."));
         }
         let (plan, spec, spec_id) = self.confirmed_plan(session_id, plan_id)?;
         let reused = match load_reused(self.conn, data_dir, &plan) {

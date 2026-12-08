@@ -41,21 +41,21 @@ export function Audit({ shell }: { shell: Shell }) {
     <section aria-labelledby="audit-title">
       <header className="bar">
         <h1 id="audit-title">Registro attività</h1>
-        <button type="button" onClick={verify}>Verifica che il registro sia integro</button>
+        <button type="button" onClick={verify}>Controlla che il registro sia intatto</button>
       </header>
-      <p className="lead">Ogni modifica viene scritta qui e non si può cambiare né cancellare.</p>
+      <p className="lead">Qui viene scritta ogni modifica. Le righe del registro non si possono cambiare né cancellare.</p>
 
       {report && (
         <p className={report.intact ? "verdict verdict-ok" : "verdict verdict-bad"} role="status">
           {report.intact
             ? `Registro integro: ${report.checked} eventi controllati, nessuna alterazione.`
-            : `Registro alterato a partire dall'evento numero ${report.first_broken_seq}. Gli eventi precedenti (${report.checked}) sono integri.`}
+            : `Il registro è stato manomesso a partire dalla riga ${report.first_broken_seq}. Le righe precedenti (${report.checked}) sono intatte.`}
         </p>
       )}
 
       <form className="filters" onSubmit={(e) => e.preventDefault()}>
         <label>
-          <span>Esito</span>
+          <span>Risultato</span>
           <select value={outcome} onChange={(e) => { setPage(0); setOutcome(e.target.value); }}>
             <option value="">Tutti</option>
             <option value="ok">{t.outcome.ok}</option>
@@ -65,10 +65,10 @@ export function Audit({ shell }: { shell: Shell }) {
         </label>
       </form>
 
-      {data && data.items.length === 0 && <p className="empty">Nessun evento con questo esito.</p>}
+      {data && data.items.length === 0 && <p className="empty">Nessuna attività con questo risultato.</p>}
       {data && data.items.length > 0 && (
         <table className="grid">
-          <thead><tr><th>N.</th><th>Quando</th><th>Chi</th><th>Che cosa</th><th>Esito</th></tr></thead>
+          <thead><tr><th>N.</th><th>Quando</th><th>Chi</th><th>Che cosa</th><th>Risultato</th></tr></thead>
           <tbody>
             {data.items.map((e) => (
               <tr key={e.id}>
@@ -80,7 +80,7 @@ export function Audit({ shell }: { shell: Shell }) {
                   {typeof e.details.name === "string" && <span className="row-sub">{e.details.name}</span>}
                   {typeof e.details.plugin === "string" && <span className="row-sub">{e.details.plugin}</span>}
                   {e.subject_type === "installation" && e.subject_id && e.action !== "install.package_prepared" && e.action !== "install.refused" && (
-                    <button type="button" className="link block" onClick={() => openInstall(e.subject_id!)}>Vedi piano, passi ed esito</button>
+                    <button type="button" className="link block" onClick={() => openInstall(e.subject_id!)}>Vedi i dettagli della modifica</button>
                   )}
                 </td>
                 <td><span className={`outcome outcome-${e.outcome}`}>{t.outcome[e.outcome]}</span></td>
@@ -92,20 +92,20 @@ export function Audit({ shell }: { shell: Shell }) {
       {data && data.total > PAGE && !outcome && (
         <div className="pager">
           <button type="button" className="quiet" disabled={page === 0} onClick={() => setPage(page - 1)}>Più recenti</button>
-          <span>{data.total} eventi in tutto</span>
+          <span>{data.total} attività in tutto</span>
           <button type="button" className="quiet" disabled={(page + 1) * PAGE >= data.total} onClick={() => setPage(page + 1)}>Meno recenti</button>
         </div>
       )}
       {install && (
         <div className="dialog-back">
           <div className="dialog install-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-install-title" data-testid="audit-install">
-            <h2 id="audit-install-title">{install.preview?.title ?? "Operazione su Claude Code"}</h2>
+            <h2 id="audit-install-title">{install.preview?.title ?? "Modifica a Claude Code"}</h2>
             <dl className="install-facts">
-              <dt>Esito</dt><dd>{t.installState[install.installation.state] ?? install.installation.state}</dd>
+              <dt>Risultato</dt><dd>{t.installState[install.installation.state] ?? install.installation.state}</dd>
               <dt>Dove</dt><dd>{install.preview?.where ?? t.unknown}</dd>
-              <dt>Impronta del piano</dt><dd className="path">{install.installation.plan_hash}</dd>
-              <dt>Approvazione</dt><dd>{install.installation.approval_id ? <>tua, <span className="path">{install.installation.approval_id}</span></> : "nessuna: l'operazione non è partita"}</dd>
-              <dt>Copia di sicurezza</dt><dd>{install.installation.backup_id ? "fatta e verificata" : "non fatta (l'operazione non è arrivata a quel punto)"}</dd>
+              <dt>Impronta della modifica</dt><dd className="path">{install.installation.plan_hash}</dd>
+              <dt>Approvazione</dt><dd>{install.installation.approval_id ? <>tua, <span className="path">{install.installation.approval_id}</span></> : "nessuna: la modifica non è partita"}</dd>
+              <dt>Copia di sicurezza</dt><dd>{install.installation.backup_id ? "fatta e controllata" : "non fatta (la modifica si è fermata prima)"}</dd>
               <dt>Iniziata</dt><dd>{when(install.installation.started_at)}</dd>
             </dl>
             {install.installation.steps.length > 0 && (

@@ -111,7 +111,7 @@ pub fn download_model(store: &mut Store, confirmed: bool, get: &dyn Fn(&str, &st
     if failure.is_none() {
         for f in spec.files {
             if sha256_file(&dir.join(f.path)).ok().as_deref() != f.sha256 {
-                failure = Some(AppError::new(ErrorCode::ValidationFailed, format!("{}: impronta diversa da quella attesa.", f.path)));
+                failure = Some(AppError::new(ErrorCode::ValidationFailed, format!("{}: il file non è quello atteso (impronta diversa).", f.path)));
                 break;
             }
         }
@@ -182,7 +182,7 @@ pub fn index_pending(store: &Store, provider: &mut dyn EmbeddingProvider, projec
     let mut done = 0;
     for batch in rows.chunks(16) {
         let texts: Vec<&str> = batch.iter().map(|r| r.2.as_str()).collect();
-        let vecs = provider.embed_passages(&texts).map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Calcolo dei vettori: {e}")))?;
+        let vecs = provider.embed_passages(&texts).map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Non sono riuscito a preparare i documenti per la ricerca per significato: {e}")))?;
         for ((id, project, _), v) in batch.iter().zip(vecs) {
             conn.execute(
                 "INSERT INTO chunk_vector (chunk_id, model_id, project_id, vector, created_at) VALUES (?1, ?2, ?3, ?4, strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
@@ -217,7 +217,7 @@ pub fn search_meaning(conn: &Connection, provider: &mut dyn EmbeddingProvider, p
     if q.is_empty() {
         return Ok(Vec::new());
     }
-    let qv = provider.embed_query(q).map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Calcolo del vettore della domanda: {e}")))?;
+    let qv = provider.embed_query(q).map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Non sono riuscito a preparare la domanda per la ricerca per significato: {e}")))?;
     let mut stmt = conn.prepare(&format!("SELECT v.chunk_id, v.vector FROM chunk_vector v WHERE v.model_id = ?2 AND v.chunk_id IN ({VISIBLE_CHUNKS})"))?;
     let mut scored: Vec<(String, f64)> = stmt
         .query_map(params![project_id, mid], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)))?

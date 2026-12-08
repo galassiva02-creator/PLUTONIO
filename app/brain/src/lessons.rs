@@ -38,7 +38,7 @@ fn item_kind(conn: &Connection, project_id: &str, item_id: &str) -> Result<Strin
 fn stage(conn: &Connection, item_id: &str) -> Result<String> {
     conn.query_row("SELECT stage FROM lesson_review WHERE item_id = ?1", [item_id], |r| r.get(0))
         .optional()?
-        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Questa voce non è una lezione o una procedura in revisione."))
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Questa voce non è una lezione o una procedura da controllare."))
 }
 
 /// Propone una lezione (`lesson`) o una procedura (`sop`). `by_model`: proposta nata da un compito (resta
@@ -102,7 +102,7 @@ pub fn check_repeatability(store: &mut Store, project_id: &str, item_id: &str, s
     item_kind(store.conn(), project_id, item_id)?;
     let st = stage(store.conn(), item_id)?;
     if !matches!(st.as_str(), "proposed" | "repeatability_check") {
-        return Err(AppError::new(ErrorCode::InvalidTransition, "La lezione ha già passato il controllo di ripetibilità."));
+        return Err(AppError::new(ErrorCode::InvalidTransition, "Per questa lezione hai già confermato che vale."));
     }
     let n: i64 = store.conn().query_row("SELECT json_array_length(incident_refs_json) FROM lesson_review WHERE item_id = ?1", [item_id], |r| r.get(0))?;
     let ok = n >= 2 || single_case_confirmed;
@@ -121,7 +121,7 @@ pub fn check_repeatability(store: &mut Store, project_id: &str, item_id: &str, s
 pub fn approve(store: &mut Store, project_id: &str, item_id: &str) -> Result<()> {
     item_kind(store.conn(), project_id, item_id)?;
     if stage(store.conn(), item_id)? != "under_review" {
-        return Err(AppError::new(ErrorCode::InvalidTransition, "Si può approvare solo una lezione in revisione."));
+        return Err(AppError::new(ErrorCode::InvalidTransition, "Si può approvare solo una lezione che è nello stato «Da controllare»."));
     }
     audit(store, Actor::User, "brain.lesson.approve", item_id, json!({"project_id": project_id}), |c| {
         c.execute("UPDATE lesson_review SET stage = 'approved', approved_by = 'user', approved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE item_id = ?1", [item_id])?;

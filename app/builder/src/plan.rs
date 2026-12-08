@@ -103,7 +103,7 @@ pub fn find_candidates(conn: &rusqlite::Connection, spec: &Value) -> Result<(Vec
         } else if !matches!(state.as_str(), "approved" | "restricted") {
             Some(out("not_approved", format!("«{name}» non è approvato da te.")))
         } else if !REUSABLE_KINDS.contains(&kind.as_str()) {
-            Some(out("unsupported_kind", format!("«{name}» è di tipo {kind}: il Builder riusa solo skill, agent e comandi.")))
+            Some(out("unsupported_kind", format!("«{name}» è di tipo {kind}: «Crea» riusa solo skill, agenti e comandi.")))
         } else if exec != 0 {
             Some(out("executes_code", format!("«{name}» contiene parti che eseguono codice.")))
         } else if license == "unknown" || redistribution.as_deref() == Some("blocked") || redistribution.is_none() {
@@ -184,14 +184,14 @@ impl Builder<'_> {
             )
             .optional()
             .map_err(AppError::storage)?;
-        let (id, text) = row.ok_or_else(|| AppError::new(ErrorCode::InvalidTransition, "Manca la specifica."))?;
+        let (id, text) = row.ok_or_else(|| AppError::new(ErrorCode::InvalidTransition, "La richiesta non è ancora chiara: rispondi alle domande."))?;
         Ok((id, serde_json::from_str(&text).unwrap_or_default()))
     }
 
     /// Passi 4–5: candidati e piano. La persona lo legge e lo conferma con [`Builder::confirm_plan`].
     pub fn plan(&self, session_id: &str) -> Result<View> {
         if self.status(session_id)? != "spec_ready" {
-            return Err(AppError::new(ErrorCode::InvalidTransition, "Il piano si prepara dopo la specifica."));
+            return Err(AppError::new(ErrorCode::InvalidTransition, "Prima di preparare il piano, la richiesta deve essere chiara: rispondi alle domande."));
         }
         let (spec_id, spec) = self.spec_of(session_id)?;
         let (candidates, excluded) = find_candidates(self.conn, &spec)?;

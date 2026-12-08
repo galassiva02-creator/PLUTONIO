@@ -380,7 +380,7 @@ pub fn find(items: &[Item], cfg: &Config) -> Found {
                 origin: "extracted",
                 confidence: None,
                 score: Some(1.0),
-                method: Some("stessa impronta sha256 del contenuto".into()),
+                method: Some("contenuto identico (stessa impronta)".into()),
                 rule: "R-01",
                 explanation: "Contenuto identico (stessa impronta).".into(),
                 consequence: None,

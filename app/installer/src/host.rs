@@ -70,7 +70,7 @@ impl InstallHost {
         let cli_ref: Option<&dyn PluginCli> = cli.as_deref().map(|c| c as &dyn PluginCli);
         let env = Env { cli: cli_ref, target, config, managed, timeout: self.timeout, fail_at: None };
         if matches!(command, "install_prepare" | "install_run" | "install_check") && self.inner.busy() {
-            return Err(AppError::new(ErrorCode::Conflict, "Il Builder sta lavorando con Claude Code: attendi che finisca."));
+            return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         match command {
             "install_environment" => {
@@ -101,14 +101,14 @@ impl InstallHost {
                     "install" => match (opt(args, "package_id"), opt(args, "version_id")) {
                         (Some(package_id), _) => Request::Install { package_id, scope, project_id: opt(args, "project_id") },
                         (None, Some(version_id)) => Request::InstallComponent { version_id, scope, project_id: opt(args, "project_id") },
-                        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Manca che cosa installare.")),
+                        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Non hai scelto che cosa installare.")),
                     },
                     "update" => Request::Update { current, package_id: arg(args, "package_id") },
                     "rollback_version" => Request::RollbackVersion { current },
                     "enable" => Request::Enable { current },
                     "disable" => Request::Disable { current },
                     "remove" => Request::Remove { current },
-                    _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Azione non prevista.")),
+                    _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Questa azione non esiste.")),
                 };
                 let p = prepare(self.inner.app_mut().store_mut(), &env, request)?;
                 Ok(json!({"installation_id": p.installation_id, "plan_hash": p.plan["plan_hash"], "preview": p.preview,
@@ -139,7 +139,7 @@ impl InstallHost {
             }
             "install_check" => check(self.inner.app().store(), &env, arg(args, "installation_id")),
             "install_backups" => Ok(json!({"backups": list_backups(self.inner.app().store())?})),
-            _ => Err(AppError::new(ErrorCode::ValidationFailed, "Comando non previsto.")),
+            _ => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")),
         }
     }
 }

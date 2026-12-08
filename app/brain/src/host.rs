@@ -95,7 +95,7 @@ fn label_links(conn: &rusqlite::Connection, pid: &str, links: Vec<graph::Link>) 
 }
 
 fn busy_err() -> AppError {
-    AppError::new(ErrorCode::Conflict, "Il Second Brain sta già lavorando: attendi che finisca o fermalo.")
+    AppError::new(ErrorCode::Conflict, "Il Second Brain sta già lavorando: aspetta che finisca o fermalo.")
 }
 
 impl<I: Inner> BrainHost<I> {
@@ -158,9 +158,9 @@ impl<I: Inner> BrainHost<I> {
         if st.state != "ready" {
             return None;
         }
-        let Some(lib) = runtime else { return Some("Manca la libreria ONNX Runtime che viaggia con Plutonio: reinstalla l'app.".into()) };
+        let Some(lib) = runtime else { return Some("Manca un file di Plutonio che serve alla ricerca per significato (onnxruntime.dll): reinstalla Plutonio.".into()) };
         if let Err(e) = plutonio_embed::init_runtime(lib) {
-            return Some(format!("Il motore del modello non parte: {e}"));
+            return Some(format!("Il motore per la ricerca per significato non parte: {e}"));
         }
         match plutonio_embed::OnnxE5::load(&semantic::model_dir(self.inner.store(), &E5_SMALL), E5_SMALL, E5_SMALL.revision) {
             Ok(m) => {
@@ -168,7 +168,7 @@ impl<I: Inner> BrainHost<I> {
                 *slot = Some(Box::new(m));
                 None
             }
-            Err(e) => Some(format!("Il modello non si carica: {e}")),
+            Err(e) => Some(format!("Il modello per la ricerca per significato non si apre: {e}")),
         }
     }
 
@@ -334,7 +334,7 @@ impl<I: Inner> BrainHost<I> {
                 self.cancel.store(true, Ordering::SeqCst);
                 Ok(json!({"cancelling": self.busy()}))
             }
-            _ => Err(AppError::new(ErrorCode::ValidationFailed, "Comando del Second Brain sconosciuto.")),
+            _ => Err(AppError::new(ErrorCode::ValidationFailed, "Il Second Brain non conosce questo comando.")),
         }
     }
 
@@ -406,7 +406,7 @@ impl<I: Inner> BrainHost<I> {
         if !confirmed {
             return Err(AppError::new(ErrorCode::ApprovalRequired, "Per scaricare il modello serve la tua conferma."));
         }
-        let getter = self.getter.clone().ok_or_else(|| AppError::new(ErrorCode::NetworkUnavailable, "Lo scaricamento del modello non è disponibile in questa versione."))?;
+        let getter = self.getter.clone().ok_or_else(|| AppError::new(ErrorCode::NetworkUnavailable, "Questa versione di Plutonio non può scaricare il modello."))?;
         let progress = self.progress.clone();
         let (embedder, loaded) = (self.embedder.clone(), self.loaded.clone());
         let runtime = match &self.source {
@@ -418,9 +418,9 @@ impl<I: Inner> BrainHost<I> {
             // Modello pronto: si carica e si calcolano i vettori di tutti i pezzi.
             let mut done = 0;
             if let Some(lib) = runtime {
-                plutonio_embed::init_runtime(&lib).map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Il motore del modello non parte: {e}")))?;
+                plutonio_embed::init_runtime(&lib).map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Il motore per la ricerca per significato non parte: {e}")))?;
                 let m = plutonio_embed::OnnxE5::load(&semantic::model_dir(store, &E5_SMALL), E5_SMALL, E5_SMALL.revision)
-                    .map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Il modello non si carica: {e}")))?;
+                    .map_err(|e| AppError::new(ErrorCode::ModelFailed, format!("Il modello per la ricerca per significato non si apre: {e}")))?;
                 let mut slot = embedder.lock().expect("modello");
                 *loaded.lock().expect("modello") = Some(m.info().clone());
                 *slot = Some(Box::new(m));
@@ -539,7 +539,7 @@ impl<I: Inner> BrainHost<I> {
                 params![item_id, to, at],
             )
             .map_err(|e| match e.to_string().contains("share_same_project") {
-                true => AppError::new(ErrorCode::ValidationFailed, "La voce è già di quel progetto."),
+                true => AppError::new(ErrorCode::ValidationFailed, "La voce fa già parte di quel progetto."),
                 false => e.into(),
             })?;
         } else {

@@ -156,7 +156,7 @@ impl Importer {
 
     fn remote(&self) -> Result<Arc<dyn RemoteSource>> {
         self.remote.clone().ok_or_else(|| {
-            AppError::new(ErrorCode::NetworkUnavailable, "Questa copia di Plutonio non ha il modulo di rete: si possono importare solo cartelle e file .zip.")
+            AppError::new(ErrorCode::NetworkUnavailable, "Questa versione di Plutonio non può usare Internet: puoi importare solo cartelle e file .zip.")
         })
     }
 
@@ -185,7 +185,7 @@ impl Importer {
                 let wanted = reference.clone().unwrap_or_else(|| info.default_branch.clone());
                 let commit = if is_sha(&wanted) { wanted.clone() } else { remote.resolve_commit(repo, &wanted)? };
                 if !is_sha(&commit) {
-                    return Err(AppError::new(ErrorCode::SourceNotFound, "GitHub non ha restituito un commit valido per questo riferimento."));
+                    return Err(AppError::new(ErrorCode::SourceNotFound, "GitHub non ha trovato una versione valida per questo ramo o tag."));
                 }
                 let license = match info.license_spdx.as_deref() {
                     Some(spdx) => json!({"value": spdx, "evidence": format!("GitHub REST API, campo license.spdx_id, letto il {now}"), "scope": "repository", "origin": "declared"}),
@@ -347,7 +347,7 @@ impl Importer {
                 let outcome = run(&ctx, &c2, &s2);
                 s2.lock().expect("stato del lavoro").outcome = Some(outcome);
             })
-            .map_err(|e| AppError::new(ErrorCode::Internal, "Impossibile avviare l'importazione.").with_details(json!({"cause": e.to_string()})))?;
+            .map_err(|e| AppError::new(ErrorCode::Internal, "Non sono riuscito ad avviare l'importazione. Riprova.").with_details(json!({"cause": e.to_string()})))?;
         self.jobs.insert(job_id.to_string(), Job { cancel, shared });
         self.status(store, job_id)
     }
@@ -453,7 +453,7 @@ impl Importer {
             .ok_or_else(|| not_found("Sorgente"))?;
         let repo = url.as_deref().and_then(|u| u.strip_prefix("https://github.com/")).filter(|_| kind == "github");
         let Some(repo) = repo else {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Il controllo degli aggiornamenti esiste solo per le sorgenti di GitHub: per cartelle e archivi basta reimportare."));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Il controllo degli aggiornamenti c'è solo per le fonti di GitHub: per cartelle e file .zip basta importarle di nuovo."));
         };
         let remote = self.remote()?;
         let info = remote.repo_info(repo)?;
@@ -608,7 +608,7 @@ fn run(ctx: &WorkerCtx, cancel: &AtomicBool, shared: &Mutex<Shared>) -> std::res
     let (locator_kind, locator) = locator_of(&ctx.source, &ctx.display_name);
     let (inv, repository_url, url_origin, commit, identity) = match &ctx.source {
         Source::Github { repo, .. } => {
-            let remote = ctx.remote.as_ref().ok_or_else(|| AppError::new(ErrorCode::NetworkUnavailable, "Modulo di rete non disponibile."))?;
+            let remote = ctx.remote.as_ref().ok_or_else(|| AppError::new(ErrorCode::NetworkUnavailable, "Questa versione di Plutonio non può usare Internet."))?;
             let commit = ctx.commit.clone().ok_or_else(|| AppError::new(ErrorCode::Internal, "Anteprima senza commit."))?;
             let staging = ctx.data_dir.join("staging");
             std::fs::create_dir_all(&staging).map_err(AppError::io)?;
@@ -752,7 +752,7 @@ pub(crate) fn save(store: &mut Store, job_id: &str, p: Prepared) -> Result<Value
         let mut cfile = tx.prepare("INSERT OR IGNORE INTO component_file (version_id, path, blob_hash, role) VALUES (?1,?2,?3,?4)")?;
         for record in &p.parsed.records {
             if let Some(why) = catalog::validate_record(record) {
-                return Err(AppError::new(ErrorCode::Internal, "Un componente riconosciuto non rispetta lo schema: importazione annullata.")
+                return Err(AppError::new(ErrorCode::Internal, "Un componente trovato non ha il formato previsto: per sicurezza l'importazione è stata annullata.")
                     .with_details(json!({"cause": why, "path": record["source"]["path"]})));
             }
             let id = record["id"].as_str().unwrap_or_default();
@@ -803,7 +803,7 @@ pub(crate) fn save(store: &mut Store, job_id: &str, p: Prepared) -> Result<Value
             if exists.exists(params![from, to])? {
                 continue;
             }
-            insert.execute(params![ulid::Ulid::generate().to_string(), from, to, now, "Il marketplace elenca la skill in questo plugin."])?;
+            insert.execute(params![ulid::Ulid::generate().to_string(), from, to, now, "L'elenco di plugin della fonte mette questa skill dentro questo plugin."])?;
         }
     }
 

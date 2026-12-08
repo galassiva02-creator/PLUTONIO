@@ -98,7 +98,7 @@ fn encode_ref(reference: &str) -> String {
 }
 
 fn network(e: impl std::fmt::Display) -> AppError {
-    AppError::new(ErrorCode::NetworkUnavailable, "GitHub non è raggiungibile. Controlla la connessione a internet e riprova.")
+    AppError::new(ErrorCode::NetworkUnavailable, "GitHub non è raggiungibile. Controlla la connessione a Internet e riprova.")
         .with_details(json!({"cause": e.to_string()}))
 }
 
@@ -189,7 +189,7 @@ impl GithubFetcher {
         if status == 404 || status == 451 {
             return Err(AppError::new(ErrorCode::SourceNotFound, format!("{what} non trovato su GitHub, oppure privato. Plutonio legge solo repository pubblici.")).with_details(json!({"status": status})));
         }
-        let mut e = AppError::new(ErrorCode::NetworkUnavailable, format!("GitHub ha risposto con un errore ({status}).")).with_details(json!({"status": status}));
+        let mut e = AppError::new(ErrorCode::NetworkUnavailable, format!("GitHub ha risposto con un errore ({status}). Riprova tra poco.")).with_details(json!({"status": status}));
         e.retryable = status >= 500;
         Err(e)
     }
@@ -225,7 +225,7 @@ impl RemoteSource for GithubFetcher {
 
     fn resolve_commit(&self, repo: &str, reference: &str) -> Result<String, AppError> {
         if !valid_repo(repo) || !valid_ref(reference) {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Repository o riferimento non valido."));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Repository, ramo o tag non validi."));
         }
         // La documentazione indica `heads/RAMO` o `tags/TAG`; si prova prima il ramo, poi il tag.
         let candidates: Vec<String> = if reference.len() == 40 && reference.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -256,7 +256,7 @@ impl RemoteSource for GithubFetcher {
 
     fn download_archive(&self, repo: &str, commit_sha: &str, dest: &Path, max_bytes: u64, cancel: &AtomicBool, progress: &dyn Fn(u64)) -> Result<u64, AppError> {
         if !valid_repo(repo) || !(commit_sha.len() == 40 && commit_sha.bytes().all(|b| b.is_ascii_hexdigit())) {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Repository o commit non valido."));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Repository o versione non validi."));
         }
         let mut url = format!("{}/repos/{repo}/zipball/{commit_sha}", self.api_base);
         let mut hops = 0;

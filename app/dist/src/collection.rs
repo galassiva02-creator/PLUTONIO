@@ -29,7 +29,7 @@ fn valid_name(n: &str) -> bool {
 }
 
 fn io(e: std::io::Error) -> AppError {
-    AppError::new(ErrorCode::IoDenied, format!("Scrittura della raccolta non riuscita: {e}"))
+    AppError::new(ErrorCode::IoDenied, format!("Non sono riuscito a scrivere la raccolta: {e}"))
 }
 
 fn pretty(v: &Value) -> Vec<u8> {
@@ -75,7 +75,7 @@ fn gather(store: &Store, version_ids: &[String]) -> Result<(Vec<Item>, Vec<Value
             .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Un componente scelto non è più nel catalogo."))?;
         let wrapped = plutonio_installer::wrap_component(store, vid)?;
         if license == "unknown" {
-            return Err(AppError::new(ErrorCode::DecisionBlocked, "Un componente scelto non ha una licenza nota: non si può mettere in una raccolta (regola L-01).")
+            return Err(AppError::new(ErrorCode::DecisionBlocked, "Un componente scelto ha una licenza non nota: non si può mettere in una raccolta, perché non sappiamo se si può condividere.")
                 .with_details(json!({"version_id": vid, "rule": "L-01"})));
         }
         let (plugin_name, staging, files_json): (String, String, String) = store
@@ -175,7 +175,7 @@ pub fn create(store: &Store, req: &CreateRequest, confirmed: bool) -> Result<Val
         std::fs::write(staging.join(MANIFEST_FILE), pretty(&m)).map_err(io)?;
         let check = verify_folder(&staging);
         if !check.valid {
-            return Err(AppError::new(ErrorCode::Internal, "La raccolta appena scritta non supera il controllo.").with_details(json!({"problems": check.problems})));
+            return Err(AppError::new(ErrorCode::Internal, "La raccolta appena creata non ha superato il controllo: non è stata salvata.").with_details(json!({"problems": check.problems})));
         }
         std::fs::rename(&staging, &dest).map_err(io)
     };
@@ -272,7 +272,7 @@ pub fn import(store: &Store, folder: &Path, confirmed: bool, trust_new_key: bool
     let again = verify_folder(&dest);
     if !again.valid || again.manifest_sha256 != checked.manifest_sha256 {
         let _ = std::fs::remove_dir_all(&dest);
-        return Err(AppError::new(ErrorCode::DecisionBlocked, "La raccolta è cambiata mentre la leggevo: rifiutata.").with_details(json!({"signature_state": "invalid", "problems": again.problems})));
+        return Err(AppError::new(ErrorCode::DecisionBlocked, "La raccolta è cambiata mentre la leggevo: per sicurezza l'ho rifiutata.").with_details(json!({"signature_state": "invalid", "problems": again.problems})));
     }
     let conn = store.conn();
     let now = now_utc(conn)?;

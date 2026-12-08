@@ -29,8 +29,8 @@ export interface Shell {
 }
 
 const TICK_OUTCOME: Record<string, string> = {
-  ok: "fatto", failed: "non riuscita", stopped_budget: "fermata per il tetto di spesa", stopped_plan_changed: "fermata, il piano è cambiato: guarda «Automazioni»",
-  stopped_offline: "fermata, manca la connessione", running: "partita",
+  ok: "fatta", failed: "non riuscita", stopped_budget: "fermata: ha raggiunto il limite di spesa", stopped_plan_changed: "fermata perché il piano è cambiato: guarda «Automazioni»",
+  stopped_offline: "fermata: manca la connessione a Internet", running: "partita",
 };
 
 const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "programs", "collections", "checks", "projects", "tasks", "automations", "brain", "data", "audit"];
@@ -45,7 +45,7 @@ export function App() {
   const say = useCallback((text: string) => setNotice({ kind: "ok", text }), []);
   const fail = useCallback((e: unknown) => {
     const err = e as AppError;
-    setNotice({ kind: "error", text: err?.message ?? "Errore imprevisto." });
+    setNotice({ kind: "error", text: err?.message ?? "È successo un errore imprevisto." });
   }, []);
   const go = useCallback((s: Screen) => {
     setNotice(null);
@@ -101,7 +101,7 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-foot">Tutto resta su questo computer. Rete solo verso GitHub, in sola lettura e senza account, e verso Hugging Face per scaricare una volta il modello del Second Brain, con la tua conferma. Il Builder usa il tuo Claude Code, solo con il tuo consenso. Plutonio installa in Claude Code solo ciò che hai approvato, mostrandoti prima che cosa cambia.</p>
+        <p className="rail-foot">I tuoi dati restano su questo computer. Plutonio usa Internet solo per leggere da GitHub e, una volta sola e con la tua conferma, per scaricare il modello del Second Brain. «Crea» usa il tuo Claude Code solo con il tuo consenso. In Claude Code Plutonio installa solo ciò che hai approvato, e prima ti mostra che cosa cambia.</p>
       </nav>
       <main className="stage">
         {notice && (

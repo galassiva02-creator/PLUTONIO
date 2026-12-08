@@ -154,7 +154,7 @@ impl<B: Below> EcoHost<B> {
             }
             "automation_update" => automation::update(self.inner.store(), arg(args, "automation_id"), &args["changes"], args["confirmed"] == true),
             "automation_tick" => self.tick(),
-            _ => Err(bad("Comando non previsto.")),
+            _ => Err(bad("Plutonio non conosce questo comando.")),
         }
     }
 

@@ -25,7 +25,7 @@ fn validator() -> &'static jsonschema::Validator {
 pub fn validate_request(request: &Value) -> Result<()> {
     if let Some(err) = validator().iter_errors(request).next() {
         let known = request.get("command").and_then(Value::as_str).unwrap_or("");
-        return Err(AppError::new(ErrorCode::ValidationFailed, "Richiesta non prevista o non valida.")
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non ha capito la richiesta: riprova.")
             .with_details(json!({ "command": known, "cause": err.to_string().chars().take(300).collect::<String>() })));
     }
     Ok(())
@@ -40,12 +40,12 @@ pub struct App {
 
 fn out<T: Serialize>(value: T) -> Result<Value> {
     serde_json::to_value(value)
-        .map_err(|e| AppError::new(ErrorCode::Internal, "Errore interno.").with_details(json!({ "cause": e.to_string() })))
+        .map_err(|e| AppError::new(ErrorCode::Internal, "C'è stato un errore interno di Plutonio. Riprova; se succede ancora, riavvia Plutonio.").with_details(json!({ "cause": e.to_string() })))
 }
 
 fn parse<T: serde::de::DeserializeOwned>(args: &Value) -> Result<T> {
     serde_json::from_value(args.clone()).map_err(|e| {
-        AppError::new(ErrorCode::ValidationFailed, "Richiesta non valida.").with_details(json!({ "cause": e.to_string() }))
+        AppError::new(ErrorCode::ValidationFailed, "Plutonio non ha capito la richiesta: riprova.").with_details(json!({ "cause": e.to_string() }))
     })
 }
 
@@ -151,7 +151,7 @@ impl App {
             "backup_list" => out(backup::list(store)?),
             "backup_restore" => {
                 if importer.is_busy() || verifier.is_busy() {
-                    return Err(AppError::new(ErrorCode::Conflict, "C'è un'importazione o una verifica in corso: attendi che finisca o annullala, poi ripristina."));
+                    return Err(AppError::new(ErrorCode::Conflict, "C'è un'importazione o una verifica in corso: aspetta che finisca o annullala, poi ripristina."));
                 }
                 out(backup::restore(store, text(args, "id"), args.get("approval_id").and_then(Value::as_str))?)
             }
@@ -206,7 +206,7 @@ impl App {
             )?),
 
             // Irraggiungibile: lo schema ammette solo i comandi elencati sopra.
-            other => Err(AppError::new(ErrorCode::ValidationFailed, "Comando non previsto.")
+            other => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")
                 .with_details(json!({ "command": other }))),
         }
     }

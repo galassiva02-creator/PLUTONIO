@@ -211,7 +211,7 @@ impl Host {
                 // Dentro la cartella scelta si crea una cartella nuova con il nome del plugin.
                 package::export(self.app.store(), id, &parent.join(name))
             }
-            other => Err(AppError::new(ErrorCode::ValidationFailed, "Comando non previsto.").with_details(json!({"command": other}))),
+            other => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.").with_details(json!({"command": other}))),
         }
     }
 
@@ -228,7 +228,7 @@ impl Host {
 
     fn ensure_idle(&self) -> Result<()> {
         if self.job.lock().expect("stato del lavoro").running {
-            return Err(AppError::new(ErrorCode::Conflict, "Il Builder sta già lavorando: attendi che finisca o fermalo."));
+            return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta già lavorando: aspetta che finisca oppure fermalo."));
         }
         Ok(())
     }

@@ -265,7 +265,7 @@ pub fn refresh_all(conn: &Connection) -> Result<(usize, usize)> {
 /// regole e del modello) e resta valida ai ricalcoli; i fatti scritti nei file non si tolgono.
 pub fn set_user_capability(conn: &Connection, version_id: &str, key: &str, direction: &str, present: bool) -> Result<Value> {
     if !valid_key(key) || !matches!(direction, "provides" | "requires") {
-        return Err(AppError::new(ErrorCode::ValidationFailed, "Capacità non valida: usa parole minuscole separate da punti."));
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Nome della capacità non valido: usa parole minuscole separate da punti."));
     }
     let declared: bool = conn.query_row(
         "SELECT count(*) FROM component_capability WHERE version_id = ?1 AND capability = ?2 AND direction = ?3 AND origin = 'declared'",

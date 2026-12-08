@@ -229,7 +229,7 @@ pub(crate) fn check(input: &Input, raw: Option<&Raw>, acc: &mut Acc) {
             if handler.get("type").and_then(Value::as_str) == Some("http") {
                 let url = handler.get("url").and_then(Value::as_str).unwrap_or("");
                 let host = url.split("//").nth(1).and_then(|r| r.split(['/', ':']).next()).unwrap_or(url);
-                acc.condition("D-04", "network", host, format!("L'hook invia i dati dell'evento a {host}."), vec![Evidence::at(input.path())]);
+                acc.condition("D-04", "network", host, format!("L'azione automatica (hook) manda i dati dell'evento a {host}."), vec![Evidence::at(input.path())]);
             }
         }
     }

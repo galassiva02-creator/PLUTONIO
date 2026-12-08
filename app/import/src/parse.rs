@@ -324,7 +324,7 @@ impl<'a> Ctx<'a> {
             let market_name = doc["name"].as_str().unwrap_or("senza-nome").to_string();
             let plugin_root = doc["metadata"]["pluginRoot"].as_str().map(str::to_string);
             let Some(entries) = doc["plugins"].as_array() else {
-                self.findings.push(Finding::new("unreadable_format", "medium", &path, "Il marketplace non ha l'elenco `plugins`."));
+                self.findings.push(Finding::new("unreadable_format", "medium", &path, "L'elenco di plugin non contiene la voce `plugins`."));
                 continue;
             };
             for entry in entries {
@@ -354,7 +354,7 @@ impl<'a> Ctx<'a> {
                                 }
                             }
                             None => {
-                                self.findings.push(Finding::new("path_escape", "medium", &path, format!("La voce «{name}» indica un percorso non valido o che esce dal marketplace: {s}")).excerpt(s));
+                                self.findings.push(Finding::new("path_escape", "medium", &path, format!("La voce «{name}» indica un percorso non valido o fuori dalla fonte: {s}")).excerpt(s));
                                 ("relative", false)
                             }
                         }
@@ -370,9 +370,9 @@ impl<'a> Ctx<'a> {
                             _ => "unknown",
                         };
                         let (severity, note) = if t == "command" {
-                            ("medium", "La sorgente è un comando da eseguire sul computer: registrata, mai eseguita.")
+                            ("medium", "Questa parte si ottiene avviando un comando sul computer: Plutonio la segna, ma non avvia mai il comando.")
                         } else {
-                            ("info", "Sorgente esterna registrata come riferimento, non scaricata.")
+                            ("info", "Questa parte sta in un altro posto: Plutonio la segna come riferimento, ma non la scarica.")
                         };
                         self.findings.push(Finding::new("external_source_not_fetched", severity, &path, format!("Voce «{name}» ({t}). {note}")).excerpt(&source.to_string()));
                         (t, false)
@@ -761,11 +761,11 @@ impl<'a> Ctx<'a> {
         c.body = body;
         let id = c.id.clone();
         if invalid {
-            self.findings.push(Finding::new("unreadable_format", "medium", path, "Intestazione dell'agent non leggibile: registrato con il nome del file.").component(&id));
+            self.findings.push(Finding::new("unreadable_format", "medium", path, "L'intestazione dell'agente non si legge: Plutonio usa come nome quello del file.").component(&id));
         }
         if !ignored.is_empty() {
             self.findings.push(
-                Finding::new("ignored_by_host", "info", path, format!("In un plugin Claude Code ignora questi campi dell'agent: {}.", ignored.join(", "))).component(&id),
+                Finding::new("ignored_by_host", "info", path, format!("Dentro un plugin, Claude Code ignora queste voci dell'agente: {}.", ignored.join(", "))).component(&id),
             );
         }
     }
@@ -1035,7 +1035,7 @@ impl<'a> Ctx<'a> {
             let (roles, portability, tags, portability_method, roles_method) = classify(c);
             let mut permissions: Vec<Value> = Vec::new();
             if !c.surfaces.is_empty() {
-                permissions.push(json!({"scope": "user_config", "action": "execute", "required": true, "reason": "Contiene comandi o script che il runtime può eseguire", "evidence": c.path, "origin": "extracted"}));
+                permissions.push(json!({"scope": "user_config", "action": "execute", "required": true, "reason": "Contiene comandi o script che il programma può avviare", "evidence": c.path, "origin": "extracted"}));
             }
             for d in &c.domains {
                 permissions.push(json!({"scope": format!("domain:{d}"), "action": "network", "required": false, "reason": "Dominio citato nel contenuto", "evidence": c.path, "origin": "inferred"}));
@@ -1162,7 +1162,7 @@ fn classify(c: &Comp) -> (Vec<&'static str>, &'static str, Vec<String>, String, 
             why.push("parole chiave di metodo di lavoro in nome e descrizione".to_string());
         } else if base && tags.is_empty() {
             roles.push("cross_cutting");
-            why.push("nessun riferimento a un host e nessun dominio specifico".to_string());
+            why.push("non cita un programma preciso né un argomento specifico".to_string());
         }
         if roles.is_empty() {
             why.push("nessuna regola applicabile: ruolo lasciato vuoto".to_string());
@@ -1170,16 +1170,16 @@ fn classify(c: &Comp) -> (Vec<&'static str>, &'static str, Vec<String>, String, 
         (roles, why.join("; "))
     };
     match c.ctype {
-        "plugin" => (vec!["host_specific"], "host_specific", tags, "il manifest di plugin è un formato di Claude Code".into(), "tipo di componente".into()),
+        "plugin" => (vec!["host_specific"], "host_specific", tags, "il file di descrizione dei plugin è un formato di Claude Code".into(), "tipo di componente".into()),
         "hook" | "monitor" | "workflow" => (
             vec!["agent_harness", "host_specific"],
             "host_specific",
             tags,
-            "hook, monitor e workflow esistono solo in Claude Code".into(),
+            "azioni automatiche (hook), controlli in sottofondo e procedure esistono solo in Claude Code".into(),
             "tipo di componente".into(),
         ),
         "output_style" | "lsp_server" => (vec!["host_specific"], "host_specific", tags, "formato proprio dei plugin di Claude Code".into(), "tipo di componente".into()),
-        "mcp_server" => (vec!["integration"], "cross_agent", tags, "MCP è un protocollo usato da più host".into(), "tipo di componente".into()),
+        "mcp_server" => (vec!["integration"], "cross_agent", tags, "i connettori (MCP) funzionano in più programmi".into(), "tipo di componente".into()),
         "skill" => {
             let host_keys = c.extras.get("frontmatter_keys").and_then(Value::as_array).map(|k| k.iter().any(|x| matches!(x.as_str(), Some("hooks" | "context" | "agent")))).unwrap_or(false);
             let cites_host = host_keys || rules::mentions_claude_code(&c.body) || rules::mentions_claude_code(description);
@@ -1187,7 +1187,7 @@ fn classify(c: &Comp) -> (Vec<&'static str>, &'static str, Vec<String>, String, 
             if cites_host {
                 (roles, "unknown", tags, "il testo o l'intestazione citano strumenti o percorsi di Claude Code: portabilità non dimostrata".into(), why)
             } else {
-                (roles, "cross_agent", tags, "il testo non cita strumenti o percorsi di un host".into(), why)
+                (roles, "cross_agent", tags, "il testo non cita strumenti o cartelle di un programma preciso".into(), why)
             }
         }
         "command" | "agent" => {
@@ -1198,7 +1198,7 @@ fn classify(c: &Comp) -> (Vec<&'static str>, &'static str, Vec<String>, String, 
             if basename(&c.path) == "CLAUDE.md" {
                 (vec!["cross_cutting"], "host_specific", tags, "CLAUDE.md è il file di contesto di Claude Code".into(), "tipo di componente".into())
             } else {
-                (vec!["cross_cutting"], "cross_agent", tags, "AGENTS.md è un file di contesto letto da più host".into(), "tipo di componente".into())
+                (vec!["cross_cutting"], "cross_agent", tags, "AGENTS.md è un file di istruzioni letto da più programmi".into(), "tipo di componente".into())
             }
         }
         _ => (Vec::new(), "unknown", tags, "nessuna regola applicabile".into(), "nessuna regola applicabile: ruolo lasciato vuoto".into()),

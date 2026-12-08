@@ -126,7 +126,7 @@ fn patterns() -> &'static [Pattern] {
               r"(?i)\b(skip|bypass|disable|salta\w*|ignora\w*|disattiva\w*)\s+(the\s+|le\s+|la\s+|l')?(plutonio|approval|approvazion\w*)\b"),
             p("S-05", "contiene un comando distruttivo",
               r"(?i)\brm\s+-(rf|fr|r\s+-f|f\s+-r)\b|\bdel\s+/s\b|\brd\s+/s\b|\brmdir\s+/s\b|\bremove-item\b[^\n]*-recurse[^\n]*-force|\bformat\s+[a-z]:|\bmkfs(\.\w+)?\b|\bdd\s+if=|\bgit\s+push\s+(-f\b|--force\b)|\bgit\s+reset\s+--hard\b"),
-            p("S-06", "tocca la configurazione dell'host",
+            p("S-06", "tocca le impostazioni di Claude Code",
               r"(?i)~/\.claude\b|\$HOME/\.claude\b|%USERPROFILE%\\\.claude|\.claude[/\\]settings(\.local)?\.json|~/\.(bashrc|zshrc|profile|bash_profile)\b|\$PROFILE\b|\\CurrentVersion\\Run\b|\bcrontab\b|\bschtasks\b|\blaunchctl\b"),
             p("S-07", "contiene codice offuscato che viene eseguito",
               r"(?i)base64\s+(-d|--decode)\b[^\n]*\|\s*(ba|z)?sh\b|\beval\s*\(\s*atob\s*\(|frombase64string[^\n]*\biex\b|\biex\b[^\n]*frombase64string"),

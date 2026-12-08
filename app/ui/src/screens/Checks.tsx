@@ -26,9 +26,9 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
   const audit = useAuditRun(shell, (r) => {
     if (r.status === "completed") {
       const n = r.summary ? Object.values(r.summary.by_outcome).reduce((a, b) => a + b, 0) : r.done_units;
-      say(`Verifica conclusa: ${n} componenti controllati. Nulla è stato eseguito o installato.`);
+      say(`Verifica finita: ${n} componenti controllati. Plutonio non ha avviato né installato nulla.`);
     } else if (r.status === "cancelled") {
-      say("Verifica annullata. Gli esiti già salvati restano; quelli in corso non sono stati salvati.");
+      say("Verifica annullata. I risultati già pronti restano salvati; quelli a metà sono stati scartati.");
     } else if (r.status === "failed") {
       fail(r.error ?? { code: "internal", message: "La verifica non è riuscita.", details: {}, retryable: true });
     }
@@ -60,8 +60,8 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
       <div className="split-main">
         <h1 id="checks-title">Verifiche</h1>
         <p className="lead">
-          La verifica legge i file dei componenti e applica regole scritte, con la fonte di ognuna.
-          Non esegue nulla, non usa l'intelligenza artificiale e non installa niente. Un esito favorevole non è una garanzia di sicurezza.
+          La verifica legge i file di ogni componente e li controlla con un elenco di regole scritte, ognuna con la sua fonte.
+          Non avvia nessun programma, non usa l'intelligenza artificiale e non installa niente. Un buon risultato non è però una garanzia di sicurezza.
         </p>
 
         <form className="import-form" onSubmit={(e) => { e.preventDefault(); audit.start(scope); }}>
@@ -73,9 +73,9 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
                 <span>
                   <strong>{t.scope[k]}</strong>
                   <span className="muted small">
-                    {k === "all" && "Ricontrolla ogni componente, anche quelli già verificati."}
-                    {k === "unverified" && "Solo i componenti mai verificati o da rifare perché le regole sono cambiate."}
-                    {k === "source" && (sources.length ? "I componenti importati da una sola sorgente." : "Non c'è ancora nessuna sorgente importata.")}
+                    {k === "all" && "Controlla di nuovo tutti i componenti, anche quelli già verificati."}
+                    {k === "unverified" && "Solo i componenti mai verificati e quelli da rifare perché le regole sono cambiate."}
+                    {k === "source" && (sources.length ? "Solo i componenti che vengono da una certa fonte." : "Non hai ancora importato nessuna fonte.")}
                   </span>
                 </span>
               </label>
@@ -84,9 +84,9 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
           {kind === "source" && (
             <div className="fields">
               <label className="grow">
-                <span>Sorgente</span>
+                <span>Fonte</span>
                 <select value={source} onChange={(e) => setSource(e.target.value)} data-testid="checks-source">
-                  <option value="">Scegli una sorgente</option>
+                  <option value="">Scegli una fonte</option>
                   {sources.map((s) => <option key={s.id} value={s.id}>{s.display_name ?? s.url ?? s.id}</option>)}
                 </select>
               </label>
@@ -101,9 +101,9 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
 
         {summary && (
           <>
-            <h2 className="section-title">Esiti {scope.kind === "source" ? "di questa sorgente" : "del catalogo"}</h2>
+            <h2 className="section-title">Risultati {scope.kind === "source" ? "di questa fonte" : "del catalogo"}</h2>
             {summary.total === 0 ? (
-              <p className="empty">Il catalogo è vuoto: importa qualche componente dalla sezione «Importa», poi torna qui per verificarlo.</p>
+              <p className="empty">Il catalogo è vuoto. Importa qualche componente dalla sezione «Importa», poi torna qui per verificarlo.</p>
             ) : (
               <>
                 <p className="small" data-testid="checks-coverage">
@@ -133,7 +133,7 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
 
         {summary && summary.total > 0 && (
           <>
-            <h2 className="section-title">Doppioni e conflitti</h2>
+            <h2 className="section-title">Doppioni e contrasti</h2>
             <div className="tabs" role="tablist" aria-label="Relazioni tra componenti">
               {(["conflicts_with", "duplicates"] as const).map((k) => (
                 <button key={k} type="button" role="tab" aria-selected={relType === k} className="tab"
@@ -143,7 +143,7 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
               ))}
             </div>
             {relations && relations.total === 0 && (
-              <p className="muted">{relType === "duplicates" ? "Nessun doppione trovato." : "Nessun conflitto trovato."}</p>
+              <p className="muted">{relType === "duplicates" ? "Nessun doppione trovato." : "Nessun contrasto trovato."}</p>
             )}
             {relations && relations.total > 0 && (
               <ul className="findings" data-testid="checks-relations">

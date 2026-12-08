@@ -479,7 +479,7 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
             }
             ("plugin_copy", pname, pver, files)
         }
-        _ => return Err(unsupported("In questa versione Plutonio installa skill, agent, comandi e plugin senza parti eseguibili.")),
+        _ => return Err(unsupported("In questa versione Plutonio installa skill, agenti, comandi e plugin che non contengono programmi.")),
     };
     let id = ulid::Ulid::generate().to_string();
     let staging = format!("install-packages/{id}/{plugin_name}");
@@ -627,13 +627,13 @@ pub fn permissions_of(root: &Path, parts: &[Part]) -> Vec<Permission> {
             out.push(Permission {
                 action: if write { "write".into() } else { "read".into() },
                 scope: format!("agent {}: {tools}", p.name),
-                reason: "strumenti che l'agent può usare in Claude Code".into(),
+                reason: "strumenti che l'agente può usare in Claude Code".into(),
             });
         }
     }
     if let Some(hosts) = read_json(&root.join(".claude-plugin/plugin.json")).value().and_then(|m| m["network"]["hosts"].as_array().cloned()) {
         for h in hosts.iter().filter_map(Value::as_str) {
-            out.push(Permission { action: "network".into(), scope: h.into(), reason: "host dichiarato nel manifest (network)".into() });
+            out.push(Permission { action: "network".into(), scope: h.into(), reason: "sito Internet dichiarato nel file di descrizione".into() });
         }
     }
     out
@@ -1036,7 +1036,7 @@ pub fn execute(store: &mut Store, env: &Env, installation_id: &str) -> Result<Va
         let res: std::result::Result<Option<CliOutput>, String> = match kind.as_str() {
             "write_marketplace_files" => {
                 if plugin_dir.exists() && action == Action::Install {
-                    Err("nel marketplace di Plutonio esiste già una cartella con questo nome".into())
+                    Err("nell'elenco di plugin di Plutonio c'è già una cartella con questo nome".into())
                 } else {
                     let moved = if plugin_dir.exists() {
                         std::fs::create_dir_all(kept_dir.parent().unwrap()).and_then(|_| std::fs::rename(&plugin_dir, &kept_dir)).map_err(|e| e.to_string())

@@ -68,7 +68,7 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
     try {
       const r = await call<LoadReport>("catalog_load_fixtures");
       setReport(r);
-      say(`Dati di prova caricati: ${r.accepted} nuovi, ${r.unchanged} già presenti.`);
+      say(`Esempi caricati: ${r.accepted} nuovi, ${r.unchanged} c'erano già.`);
       refresh();
     } catch (e) {
       fail(e);
@@ -99,8 +99,8 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
         <header className="bar">
           <h1 id="catalog-title">Catalogo</h1>
           <div className="bar-actions">
-            <button type="button" onClick={() => file.current?.click()}>Carica da file JSON</button>
-            <button type="button" className="quiet" onClick={loadFixtures}>Carica i dati di prova</button>
+            <button type="button" onClick={() => file.current?.click()}>Carica da un file JSON</button>
+            <button type="button" className="quiet" onClick={loadFixtures}>Carica degli esempi</button>
             <input ref={file} type="file" accept=".json,application/json" hidden aria-label="File JSON da caricare"
               onChange={(e) => loadFile(e.target.files?.[0])} />
           </div>
@@ -113,7 +113,7 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
           </label>
           {sources.length > 0 && (
             <label>
-              <span>Sorgente</span>
+              <span>Fonte</span>
               <select value={source} onChange={(e) => changed(onSource)(e.target.value)} data-testid="filter-source">
                 <option value="">Tutte</option>
                 {sources.map((s) => <option key={s.id} value={s.id}>{s.display_name ?? s.url ?? s.id}</option>)}
@@ -149,15 +149,15 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
             </select>
           </label>
           <label>
-            <span>Può eseguire codice</span>
+            <span>Contiene programmi</span>
             <select value={risk} onChange={(e) => changed(setRisk)(e.target.value)}>
-              <option value="">Indifferente</option>
+              <option value="">Non importa</option>
               <option value="yes">Sì</option>
               <option value="no">No</option>
             </select>
           </label>
           <label>
-            <span>Host</span>
+            <span>Funziona con</span>
             <input type="text" value={host} placeholder="claude-code" onChange={(e) => changed(setHost)(e.target.value)} />
           </label>
           <label>
@@ -168,7 +168,7 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
 
         {report && report.rejected.length > 0 && (
           <details className="rejected" open>
-            <summary>{report.rejected.length} record rifiutati dall'ultimo file</summary>
+            <summary>{report.rejected.length} voci dell'ultimo file non accettate</summary>
             <ol>
               {report.rejected.slice(0, 20).map((r) => (
                 <li key={r.index}>Record {r.index + 1}: {r.reason}</li>
@@ -178,21 +178,21 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
         )}
 
         <p className="muted small" aria-live="polite" data-testid="result-count">
-          {result === null ? "Cerco…" : total === 1 ? "1 componente" : `${total} componenti`}
+          {result === null ? "Sto cercando…" : total === 1 ? "1 componente" : `${total} componenti`}
         </p>
 
         {result && total === 0 && (
           <p className="empty">
             {filtered
-              ? "Nessun componente corrisponde a questa ricerca. Togli un filtro o cambia le parole."
-              : "Il catalogo è vuoto. Importa un repository GitHub, una cartella o un file .zip dalla sezione «Importa», oppure carica i dati di prova per vedere come funziona."}
+              ? "Nessun componente corrisponde alla ricerca. Togli un filtro o prova con altre parole."
+              : "Il catalogo è vuoto. Importa un repository GitHub, una cartella o un file .zip dalla sezione «Importa», oppure carica degli esempi per vedere come funziona."}
           </p>
         )}
 
         {result && total > 0 && (
           <table className="grid">
             <thead>
-              <tr><th>Nome</th><th>Tipo</th><th>Host</th><th>Licenza</th><th>Verifica</th><th>Stato</th></tr>
+              <tr><th>Nome</th><th>Tipo</th><th>Funziona con</th><th>Licenza</th><th>Verifica</th><th>Stato</th></tr>
             </thead>
             <tbody>
               {result.items.map((c) => (
@@ -203,7 +203,7 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
                   </td>
                   <td>
                     {label(t.type, c.component_type)}
-                    {c.has_executable_surface && <span className="flag" title="Contiene qualcosa che può eseguire codice">esegue codice</span>}
+                    {c.has_executable_surface && <span className="flag" title="Contiene script o programmi che possono essere avviati">contiene programmi</span>}
                   </td>
                   <td>{c.hosts.map((h) => (h === "unknown" ? t.unknown : h)).join(", ")}</td>
                   <td>{c.license === "unknown" ? <em>{t.unknown}</em> : c.license}</td>

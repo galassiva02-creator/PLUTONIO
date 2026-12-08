@@ -102,7 +102,7 @@ pub trait ModelProvider {
 }
 
 /// Messaggio unico per l'assenza di rete, uguale in Builder, Second Brain e compiti.
-pub const OFFLINE_MESSAGE: &str = "Manca la connessione a internet: Claude non è raggiungibile. Collegati e riprova.";
+pub const OFFLINE_MESSAGE: &str = "Manca la connessione a Internet: Claude non è raggiungibile. Collegati e riprova.";
 
 /// Quanti tentativi senza risposta dalla rete aspettare prima di dire «manca la connessione».
 /// Due, per non scambiare un singolo intoppo per un'assenza di rete.

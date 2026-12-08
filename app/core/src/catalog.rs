@@ -65,7 +65,7 @@ pub fn load_fixtures(store: &mut Store) -> Result<LoadReport> {
 
 pub fn load_text(store: &mut Store, text: &str, label: &str) -> Result<LoadReport> {
     let doc: Value = serde_json::from_str(text).map_err(|e| {
-        AppError::new(ErrorCode::ValidationFailed, "Il file non è un JSON valido.")
+        AppError::new(ErrorCode::ValidationFailed, "Il file non è scritto nel formato JSON corretto.")
             .with_details(json!({ "cause": e.to_string() }))
     })?;
     let records = match doc {
@@ -75,11 +75,11 @@ pub fn load_text(store: &mut Store, text: &str, label: &str) -> Result<LoadRepor
             _ => {
                 return Err(AppError::new(
                     ErrorCode::ValidationFailed,
-                    "Il file deve contenere un elenco di componenti.",
+                    "Il file deve contenere un elenco di componenti, e questo non lo contiene.",
                 ))
             }
         },
-        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Il file deve contenere un elenco di componenti.")),
+        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Il file deve contenere un elenco di componenti, e questo non lo contiene.")),
     };
 
     let masker = store.masker().clone();

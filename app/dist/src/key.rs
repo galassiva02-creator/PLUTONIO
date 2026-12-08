@@ -47,11 +47,11 @@ pub fn ensure_key(store: &Store, confirmed: bool) -> Result<Value> {
         return Ok(status);
     }
     if !confirmed {
-        return Err(AppError::new(ErrorCode::ApprovalRequired, "Per firmare le raccolte Plutonio deve creare una chiave sul tuo PC: serve la tua conferma.")
+        return Err(AppError::new(ErrorCode::ApprovalRequired, "Per firmare le raccolte, Plutonio deve creare una chiave sul tuo computer: serve la tua conferma.")
             .with_details(json!({"action": "create_signing_key"})));
     }
     let mut secret = [0u8; 32];
-    getrandom::fill(&mut secret).map_err(|e| AppError::new(ErrorCode::Internal, format!("Generatore casuale del sistema non disponibile: {e}")))?;
+    getrandom::fill(&mut secret).map_err(|e| AppError::new(ErrorCode::Internal, format!("Windows non ha fornito i numeri casuali necessari per creare la chiave: {e}")))?;
     let signing = SigningKey::from_bytes(&secret);
     secret.fill(0);
     let public = signing.verifying_key();
@@ -59,8 +59,8 @@ pub fn ensure_key(store: &Store, confirmed: bool) -> Result<Value> {
     let rel = format!("keys/{id}.key");
     let path = store.data_dir().join(&rel);
     let container = plutonio_keyprotect::protect(signing.as_bytes()).map_err(|e| AppError::new(ErrorCode::Internal, format!("Protezione della chiave non riuscita: {e}")))?;
-    std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Cartella delle chiavi non scrivibile: {e}")))?;
-    std::fs::write(&path, container).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Chiave non salvata: {e}")))?;
+    std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Non riesco a scrivere nella cartella delle chiavi: {e}")))?;
+    std::fs::write(&path, container).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Non sono riuscito a salvare la chiave: {e}")))?;
     let fp = fingerprint(&public);
     let public_b64 = b64().encode(public.as_bytes());
     let conn = store.conn();
@@ -91,9 +91,9 @@ pub fn load_signing(store: &Store) -> Result<(SigningKey, String, String)> {
         .query_row("SELECT protected_path, public_key, fingerprint FROM signing_key WHERE state = 'active'", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
         .optional()
         .map_err(st)?
-        .ok_or_else(|| AppError::new(ErrorCode::ApprovalRequired, "Manca la chiave di firma: creala prima.").with_details(json!({"action": "create_signing_key"})))?;
+        .ok_or_else(|| AppError::new(ErrorCode::ApprovalRequired, "Manca la chiave di firma: creala prima di continuare.").with_details(json!({"action": "create_signing_key"})))?;
     let container = std::fs::read(store.data_dir().join(&rel)).map_err(|_| AppError::new(ErrorCode::NotFound, "Il file della chiave di firma non c'è più: creane una nuova."))?;
-    let mut secret = plutonio_keyprotect::unprotect(&container).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Chiave di firma illeggibile: {e}")))?;
+    let mut secret = plutonio_keyprotect::unprotect(&container).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Non riesco a leggere la chiave di firma: {e}")))?;
     let bytes: [u8; 32] = secret.as_slice().try_into().map_err(|_| AppError::new(ErrorCode::IoDenied, "Chiave di firma rovinata."))?;
     secret.fill(0);
     let signing = SigningKey::from_bytes(&bytes);

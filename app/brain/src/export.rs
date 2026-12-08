@@ -193,7 +193,7 @@ pub fn restore(store: &mut Store, project_id: &str, src: &Path, confirmed: bool)
         for (_, sha, text) in vs {
             let stored = blobs.put_stream(&mut text.as_bytes(), &Limits::default(), 64 * 1024 * 1024).map_err(|e| AppError::new(ErrorCode::StorageError, e.message))?;
             if &stored.hash != sha {
-                return Err(AppError::new(ErrorCode::StorageError, "Archivio dei file incoerente durante il ripristino."));
+                return Err(AppError::new(ErrorCode::StorageError, "Durante il ripristino l'archivio dei file non tornava: non è stato cambiato nulla."));
             }
         }
     }

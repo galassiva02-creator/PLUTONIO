@@ -78,7 +78,7 @@ fn clean_profile(p: &Option<String>) -> Result<Option<Profile>> {
         None => Ok(None),
         Some(s) => Profile::parse(s)
             .map(Some)
-            .ok_or_else(|| AppError::new(ErrorCode::ValidationFailed, "Profilo di autonomia non ammesso.")),
+            .ok_or_else(|| AppError::new(ErrorCode::ValidationFailed, "Questo livello di autonomia non esiste.")),
     }
 }
 

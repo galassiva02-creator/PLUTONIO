@@ -90,7 +90,7 @@ impl BlobStore {
             }
             size += n as u64;
             if size > budget {
-                return Err(ImportError::limit("La sorgente supera la dimensione massima consentita."));
+                return Err(ImportError::limit("La fonte è troppo grande: supera il limite di Plutonio."));
             }
             hasher.update(&buf[..n]);
             if sample.len() < 8192 {

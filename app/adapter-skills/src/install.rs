@@ -124,7 +124,7 @@ pub fn plan(store: &Store, env: &Env, req: &Request) -> Result<Value> {
     match req {
         Request::Install { version_id: v, runtime, target: t, project_id: pid } => {
             if !t.fits(*runtime) {
-                return Err(AppError::new(ErrorCode::ValidationFailed, format!("La cartella scelta non è letta da {}.", runtime.label())));
+                return Err(AppError::new(ErrorCode::ValidationFailed, format!("{} non legge questa cartella.", runtime.label())));
             }
             let project_root = match pid {
                 Some(id) => {
@@ -409,7 +409,7 @@ fn do_install(store: &Store, inst_id: &str, plan: &Value) -> std::result::Result
     }
     let health = health_of(&dest, &want);
     if health["status"] != "ok" {
-        return Err(rollback(AppError::new(ErrorCode::Internal, "Dopo la copia i file non corrispondono: tutto è stato rimesso com'era.")));
+        return Err(rollback(AppError::new(ErrorCode::Internal, "Dopo la copia i file non erano uguali a quelli attesi: ho rimesso tutto com'era.")));
     }
     // Si ricorda come «da rimettere» solo ciò che non era di Plutonio; se si sostituisce una versione di
     // Plutonio, si eredita la copia di ciò che c'era prima di lei.

@@ -202,7 +202,7 @@ fn walk(
             }
         } else if ft.is_file() {
             if inv.entries.len() as u64 >= limits.max_files {
-                return Err(ImportError::limit(format!("La sorgente contiene più di {} file.", limits.max_files)));
+                return Err(ImportError::limit(format!("La fonte contiene più di {} file: è oltre il limite di Plutonio.", limits.max_files)));
             }
             let budget = limits.max_total_bytes.saturating_sub(inv.total_bytes);
             match fs::File::open(child.path()) {

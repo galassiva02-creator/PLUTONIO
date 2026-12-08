@@ -69,7 +69,7 @@ fn capped_plan(conn: &Connection, template_plan_id: &str, max_run: f64) -> Resul
         .query_row("SELECT project_id, plan_json FROM task_plan WHERE id = ?1", [template_plan_id], |r| Ok((r.get(0)?, r.get(1)?)))
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Il compito da ripetere non c'è più."))?;
-    let mut p: Value = serde_json::from_str(&plan_json).map_err(|_| AppError::new(ErrorCode::Internal, "Piano illeggibile."))?;
+    let mut p: Value = serde_json::from_str(&plan_json).map_err(|_| AppError::new(ErrorCode::Internal, "Il piano salvato non si legge più: preparane uno nuovo."))?;
     let lim = &mut p["limits"];
     let total = lim["max_budget_usd_total"].as_f64().unwrap_or(max_run).min(max_run);
     let step = lim["max_budget_usd_per_step"].as_f64().unwrap_or(max_run).min(total);
@@ -128,7 +128,7 @@ pub fn create(store: &Store, a: &NewAutomation, confirmed: bool) -> Result<Value
     let preview = json!({"request": plan["request"], "steps": plan["steps"].as_array().map_or(0, Vec::len), "writes": plan["writes"],
                          "max_usd_per_run": run_cap, "max_usd_per_month": month_cap, "every_minutes": a.every_minutes, "plan_hash": plan["plan_hash"]});
     if !confirmed {
-        return Err(AppError::new(ErrorCode::ApprovalRequired, "Un compito ricorrente parte da solo: controlla piano, orario e tetti, poi conferma.").with_details(json!({"preview": preview})));
+        return Err(AppError::new(ErrorCode::ApprovalRequired, "Un compito ricorrente parte da solo: controlla il piano, l'orario e la spesa massima, poi conferma.").with_details(json!({"preview": preview})));
     }
     let approval = ulid_new();
     let tx = conn.unchecked_transaction()?;
@@ -186,7 +186,7 @@ pub fn update(store: &Store, id: &str, changes: &Value, confirmed: bool) -> Resu
     let (run, month) = caps(&a)?;
     let (_, plan) = capped_plan(conn, plan_id.as_deref().unwrap_or_default(), run)?;
     if !confirmed {
-        return Err(AppError::new(ErrorCode::ApprovalRequired, "Cambiano orario, tetti o ripresa di un compito ricorrente: serve la tua conferma.")
+        return Err(AppError::new(ErrorCode::ApprovalRequired, "Stai cambiando orario o spesa massima di un compito ricorrente, oppure lo stai riprendendo: serve la tua conferma.")
             .with_details(json!({"preview": {"every_minutes": new_every, "max_usd_per_run": run, "max_usd_per_month": month, "state": want, "plan_hash": plan["plan_hash"]}})));
     }
     let approval = ulid_new();
@@ -357,7 +357,7 @@ pub fn prepare_task(store: &Store, automation_run_id: &str) -> Result<Option<Str
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)),
         )
         .optional()?
-        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Esecuzione non trovata o già chiusa."))?;
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non trovo questa esecuzione, oppure è già finita."))?;
     let now = now_utc(conn)?;
     let stop = |outcome: &str, reason: &str, needs_approval: bool| -> Result<Option<String>> {
         close(conn, automation_run_id, outcome, None, 0.0, &json!({"reason": reason}))?;
@@ -422,7 +422,7 @@ pub fn finish_task(store: &Store, automation_run_id: &str) -> Result<Value> {
         [automation_run_id],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
-    let task = task.ok_or_else(|| AppError::new(ErrorCode::NotFound, "L'esecuzione non ha un compito."))?;
+    let task = task.ok_or_else(|| AppError::new(ErrorCode::NotFound, "Questa esecuzione non è collegata a un compito."))?;
     let (state, cost, error, changes): (String, f64, Option<String>, String) = conn
         .query_row("SELECT state, cost_usd_total, error_json, changes_state FROM task_run WHERE id = ?1", [&task], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?;
     let err = error.unwrap_or_default();

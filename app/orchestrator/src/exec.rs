@@ -203,7 +203,7 @@ impl Executor<'_> {
             })
             .optional()?
             .ok_or_else(|| err(ErrorCode::NotFound, "Compito non trovato."))?;
-        let plan: Value = serde_json::from_str(&plan_json).map_err(|_| err(ErrorCode::Internal, "Piano illeggibile."))?;
+        let plan: Value = serde_json::from_str(&plan_json).map_err(|_| err(ErrorCode::Internal, "Il piano salvato non si legge più: preparane uno nuovo."))?;
         let approval_id = approval_id.ok_or_else(|| err(ErrorCode::ApprovalRequired, "Questo compito non è stato approvato."))?;
         // La base dati rifiuta la partenza senza approvazione valida per l'impronta e senza consenso del progetto.
         c.execute("UPDATE task_run SET state = 'running', started_at = ?1 WHERE id = ?2", params![now_utc(c)?, run_id]).map_err(|e| {

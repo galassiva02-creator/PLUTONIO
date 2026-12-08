@@ -14,7 +14,7 @@ const STEP: Record<string, string> = {
   start: "Claude sta leggendo la tua richiesta…",
   answer: "Claude sta leggendo la tua risposta…",
   plan: "Plutonio cerca nel catalogo e Claude prepara il piano…",
-  generate: "Claude scrive le istruzioni, poi Plutonio costruisce e verifica il pacchetto…",
+  generate: "Claude scrive le istruzioni, poi Plutonio costruisce il pacchetto e lo controlla…",
 };
 
 export function Builder({ shell }: { shell: Shell }) {
@@ -90,14 +90,14 @@ export function Builder({ shell }: { shell: Shell }) {
       const r = await call<{ started: string }>(command, args);
       setJob({ running: true, action: r.started, session_id: (args.session_id as string) ?? null, result: null, error: null });
     } catch (e) {
-      setProblem((e as AppError).message ?? "Non riuscito.");
+      setProblem((e as AppError).message ?? "Non è riuscito.");
     }
   }
 
   async function giveConsent() {
     try {
       setSettings(await call<BuilderSettings>("builder_settings_set", { consent: true }));
-      say("Consenso registrato. Puoi ritirarlo da Impostazioni e dati.");
+      say("Consenso salvato. Puoi ritirarlo quando vuoi da «Impostazioni e dati».");
     } catch (e) {
       fail(e);
     }
@@ -130,7 +130,7 @@ export function Builder({ shell }: { shell: Shell }) {
       await call("builder_confirm", { session_id: detail.session.id, plan_id: detail.plan.id });
       await run("builder_generate", { session_id: detail.session.id, plan_id: detail.plan.id });
     } catch (e) {
-      setProblem((e as AppError).message ?? "Non riuscito.");
+      setProblem((e as AppError).message ?? "Non è riuscito.");
     }
   }
 
@@ -155,18 +155,18 @@ export function Builder({ shell }: { shell: Shell }) {
           <button type="button" className="quiet" onClick={newSession} disabled={busy}>Nuova conversazione</button>
         </div>
       </div>
-      <p className="lead">Descrivi che cosa ti serve, con parole tue. Claude fa al massimo cinque domande, una alla volta; le scelte tecniche le fa Plutonio e te le mostra nel riepilogo.</p>
+      <p className="lead">Descrivi con parole tue che cosa ti serve. Claude ti farà al massimo cinque domande, una alla volta. Le scelte tecniche le fa Plutonio, e alla fine te le mostra nel riepilogo.</p>
 
       {runtime && !runtime.ready && (
         <div className="verdict verdict-bad" role="alert" data-testid="runtime-problem">
           {runtime.message}
-          <span className="block small">Il Builder usa Claude Code già installato sul tuo computer, con il tuo abbonamento.</span>
+          <span className="block small">Per lavorare usa il Claude Code già installato sul tuo computer, con il tuo abbonamento.</span>
         </div>
       )}
       {runtime?.ready && settings && !settings.consent && (
         <div className="consent" data-testid="consent">
           <h2>Prima di cominciare</h2>
-          <p>Per costruire un plugin Plutonio invia a Claude, tramite Claude Code, la tua richiesta, le tue risposte e nome e descrizione dei componenti del catalogo che potrebbero servire. I segreti riconosciuti vengono mascherati prima dell'invio. I file del catalogo non vengono inviati.</p>
+          <p>Per costruire un plugin, Plutonio manda a Claude (tramite Claude Code) la tua richiesta, le tue risposte e il nome e la descrizione dei componenti del catalogo che potrebbero servire. Prima dell'invio nasconde password e chiavi. I file del catalogo non vengono mandati.</p>
           <button type="button" onClick={giveConsent}>Va bene, usa Claude Code</button>
         </div>
       )}
@@ -174,7 +174,7 @@ export function Builder({ shell }: { shell: Shell }) {
       <div className="builder-layout">
         <aside className="builder-history" aria-label="Conversazioni">
           <h2 className="section-title">Conversazioni</h2>
-          {sessions.length === 0 && <p className="muted small">Ancora nessuna.</p>}
+          {sessions.length === 0 && <p className="muted small">Non ce ne sono ancora.</p>}
           <ul className="files">
             {sessions.map((s) => (
               <li key={s.id}>
@@ -222,7 +222,7 @@ export function Builder({ shell }: { shell: Shell }) {
 
           {busy && (
             <div className="working" role="status" data-testid="builder-working">
-              <span>{STEP[job?.action ?? ""] ?? "Al lavoro…"}</span>
+              <span>{STEP[job?.action ?? ""] ?? "Sto lavorando…"}</span>
               <button type="button" className="quiet" onClick={stop}>Ferma</button>
             </div>
           )}
@@ -256,14 +256,14 @@ export function Builder({ shell }: { shell: Shell }) {
 
           {detail && !busy && (status === "failed" || status === "cancelled") && (
             <p className="verdict verdict-bad" data-testid="builder-ended">
-              {status === "cancelled" ? "Hai fermato questa conversazione." : detail.session.error?.message ?? "La conversazione si è interrotta."}
-              <span className="block small">La conversazione resta salvata. Puoi cominciarne una nuova.</span>
+              {status === "cancelled" ? "Hai fermato questa conversazione." : detail.session.error?.message ?? "La conversazione si è interrotta per un errore."}
+              <span className="block small">La conversazione resta salvata. Se vuoi, cominciane una nuova.</span>
             </p>
           )}
           {detail && (
             <p className="muted small">
               Chiamate a Claude: {detail.model_calls}
-              {detail.cost_usd_estimate !== null && <> · Costo stimato da Claude Code: {detail.cost_usd_estimate.toFixed(3)} $ (con l'abbonamento è solo un'indicazione)</>}
+              {detail.cost_usd_estimate !== null && <> · Costo stimato da Claude Code: {detail.cost_usd_estimate.toFixed(3).replace(".", ",")} $ (con l'abbonamento è solo un'indicazione, non lo paghi a parte)</>}
               {" "}· Modello: {detail.session.model}
             </p>
           )}
@@ -290,7 +290,7 @@ function Summary({ detail, busy, onBuild }: { detail: BuilderSessionDetail; busy
             {plan.generate.map((g) => <li key={g.name}><strong>{label(t.type, g.kind)} {g.name}</strong><span className="row-sub">{g.purpose}</span></li>)}
           </ul>
           <h3>Componenti riusati dal catalogo</h3>
-          {plan.reuse.length === 0 && <p className="muted small">Nessuno: nel catalogo non c'era nulla di adatto e approvato.</p>}
+          {plan.reuse.length === 0 && <p className="muted small">Nessuno: nel catalogo non c'era nulla di adatto che tu avessi approvato.</p>}
           <ul className="tally">
             {plan.reuse.map((r) => (
               <li key={r.version_id}>
@@ -300,7 +300,7 @@ function Summary({ detail, busy, onBuild }: { detail: BuilderSessionDetail; busy
               </li>
             ))}
           </ul>
-          {plan.excluded.length > 0 && <p className="muted small">{plan.excluded.length} componenti del catalogo esclusi (non approvati, bloccati, senza licenza, in conflitto o di un tipo non riusabile).</p>}
+          {plan.excluded.length > 0 && <p className="muted small">{plan.excluded.length} componenti del catalogo lasciati fuori (perché non approvati, bloccati, senza licenza, in contrasto con altri o di un tipo che non si può riusare).</p>}
         </div>
         <div>
           <h3>Come si comporterà</h3>
@@ -315,7 +315,7 @@ function Summary({ detail, busy, onBuild }: { detail: BuilderSessionDetail; busy
       </div>
       {!confirmed && (
         <div className="bar">
-          <p className="muted small">Costruire crea solo file in una cartella di Plutonio. Niente viene installato nel tuo Claude Code.</p>
+          <p className="muted small">«Costruisci» crea solo dei file in una cartella di Plutonio. Nel tuo Claude Code non viene installato nulla.</p>
           <button type="button" onClick={onBuild} disabled={busy} data-testid="builder-build">Costruisci</button>
         </div>
       )}
@@ -343,7 +343,7 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
     setBusy(true);
     try {
       await call("builder_package_save", { package_id: pkg.id });
-      shell.say("Salvato nel catalogo come «creato da Plutonio». Resta da approvare: trovi la verifica e la decisione nella sua scheda.");
+      shell.say("Salvato nel catalogo come «creato da Plutonio». Ora va approvato: trovi la verifica e la decisione nella sua scheda.");
       onChange();
     } catch (e) {
       shell.fail(e);
@@ -373,15 +373,15 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
   }
 
   const checks: { name: string; status: string; note?: string }[] = [
-    { name: "Regole di Plutonio (G-01…G-13)", status: "ok", note: v.notes.length ? v.notes.join(" ") : undefined },
-    { name: "Dati riservati", status: v.sensitive_data_in.length ? "failed" : "ok", note: v.sensitive_data_in.length ? `Trovati in: ${v.sensitive_data_in.join(", ")}` : undefined },
+    { name: "Regole di Plutonio per i plugin creati", status: "ok", note: v.notes.length ? v.notes.join(" ") : undefined },
+    { name: "Password, chiavi e dati personali", status: v.sensitive_data_in.length ? "failed" : "ok", note: v.sensitive_data_in.length ? `Trovati in: ${v.sensitive_data_in.join(", ")}` : undefined },
     {
-      name: "Verifica dei componenti (regole della Fase 3)",
+      name: "Verifica come per gli altri componenti",
       status: v.audit.components.some((c) => c.outcome === "blocked") ? "failed" : v.audit.components.every((c) => c.outcome === "compatible") && v.audit.findings.length === 0 ? "ok" : "limits",
       note: v.audit.components.filter((c) => c.outcome !== "compatible").map((c) => `${c.name}: ${label(t.verdict, c.outcome)}`).join("; ") || undefined,
     },
-    { name: "Controllo ufficiale di Claude Code (claude plugin validate)", status: v.validate.status, note: v.validate.errors.map((e) => e.message).join(" ") || undefined },
-    { name: "Installazione di prova in un profilo separato", status: v.trial_install.status, note: v.trial_install.errors.map((e) => e.message).join(" ") || undefined },
+    { name: "Controllo ufficiale di Claude Code", status: v.validate.status, note: v.validate.errors.map((e) => e.message).join(" ") || undefined },
+    { name: "Installazione di prova in un Claude Code separato", status: v.trial_install.status, note: v.trial_install.errors.map((e) => e.message).join(" ") || undefined },
   ];
 
   return (
@@ -399,7 +399,7 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
           </li>
         ))}
       </ul>
-      <p className="muted small">La prova è strutturale: non verifica che Claude usi bene le istruzioni in una conversazione.</p>
+      <p className="muted small">Questi controlli guardano com'è fatto il pacchetto: non provano che Claude usi bene le istruzioni durante una conversazione.</p>
 
       <h3>File ({pkg.files.length})</h3>
       <ul className="files">
@@ -422,7 +422,7 @@ function PackageView({ pkg, shell, onChange }: { pkg: GeneratedPackage; shell: S
           {pkg.version_id
             ? (
               <>
-                <p className="muted">È nel catalogo. Dopo la tua approvazione nella sua scheda lo puoi installare.</p>
+                <p className="muted">È nel catalogo. Quando lo avrai approvato dalla sua scheda, potrai installarlo.</p>
                 <button type="button" onClick={() => setInstalling(true)} disabled={busy} data-testid="package-install">Installa in Claude Code…</button>
               </>
             )

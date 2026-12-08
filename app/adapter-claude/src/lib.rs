@@ -161,7 +161,7 @@ pub fn trial_install(cli: Option<&dyn PluginCli>, package_dir: &Path, plugin_nam
         std::fs::create_dir_all(market.join(".claude-plugin"))?;
         let manifest = json!({
             "name": MARKETPLACE,
-            "description": "Marketplace locale e temporaneo di Plutonio, solo per la prova d'installazione.",
+            "description": "Elenco di plugin temporaneo di Plutonio, usato solo per la prova d'installazione.",
             "owner": {"name": "Plutonio"},
             "plugins": [{"name": plugin_name, "source": format!("./plugins/{plugin_name}"), "description": description}],
         });

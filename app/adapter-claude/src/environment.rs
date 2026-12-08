@@ -403,7 +403,7 @@ pub fn health_check(cli: Option<&dyn PluginCli>, target: &CliTarget, want: &Expe
                 })
             }).collect();
             push("components", missing.is_empty(), if missing.is_empty() {
-                "presenti nei file del marketplace (details non vede l'ambito local)".into()
+                "presenti nei file dell'elenco di plugin di Plutonio (Claude Code non mostra i dettagli dei plugin installati solo per un progetto)".into()
             } else {
                 format!("mancano: {missing:?}")
             });

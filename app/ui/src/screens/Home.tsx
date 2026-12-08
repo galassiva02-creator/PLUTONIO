@@ -10,7 +10,7 @@ export function Home({ shell }: { shell: Shell }) {
     call<AppStatus>("app_status").then(setStatus).catch(shell.fail);
   }, [shell.fail]);
 
-  if (!status) return <p className="muted">Apro l'archivio…</p>;
+  if (!status) return <p className="muted">Sto aprendo i tuoi dati…</p>;
   const empty = status.components === 0;
   return (
     <section aria-labelledby="home-title">
@@ -36,9 +36,9 @@ export function Home({ shell }: { shell: Shell }) {
           </button>
         </div>
         <div>
-          <dt>Ultimo backup</dt>
+          <dt>Ultima copia di sicurezza</dt>
           <dd className="ledger-text">{when(status.last_backup_at)}</dd>
-          <button type="button" className="link" onClick={() => shell.go("data")}>Vai ai backup</button>
+          <button type="button" className="link" onClick={() => shell.go("data")}>Vai alle copie di sicurezza</button>
         </div>
         <div>
           <dt>Attività registrate</dt>
@@ -47,7 +47,7 @@ export function Home({ shell }: { shell: Shell }) {
         </div>
       </dl>
       <p className="muted small">
-        Versione {status.core_version}, schema dei dati {status.schema_version}. I dati sono in <span className="path">{status.data_dir}</span>
+        Plutonio {status.core_version} (formato dei dati {status.schema_version}). I tuoi dati sono nella cartella <span className="path">{status.data_dir}</span>
       </p>
     </section>
   );

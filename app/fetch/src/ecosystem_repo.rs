@@ -106,7 +106,7 @@ impl EcosystemRepo {
 
     fn url(&self, path: &str) -> Result<String, AppError> {
         if !(path.is_empty() || valid_path(path)) {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Percorso non ammesso nel repository dell'ecosistema.").with_details(json!({"path": path.chars().take(120).collect::<String>()})));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Questo percorso non è ammesso nel repository dell'ecosistema.").with_details(json!({"path": path.chars().take(120).collect::<String>()})));
         }
         Ok(format!("{}/repos/{}/contents/{}", self.api_base, self.repo, path))
     }
@@ -123,7 +123,7 @@ impl EcosystemRepo {
                 e
             }
             s => {
-                let mut e = AppError::new(ErrorCode::NetworkUnavailable, format!("GitHub ha risposto con un errore ({s}).")).with_details(json!({"status": s}));
+                let mut e = AppError::new(ErrorCode::NetworkUnavailable, format!("GitHub ha risposto con un errore ({s}). Riprova tra poco.")).with_details(json!({"status": s}));
                 e.retryable = s >= 500;
                 e
             }
@@ -184,7 +184,7 @@ impl EcosystemRepo {
     /// Crea un file (`sha` = `None`) o lo aggiorna (`sha` = versione letta prima). Restituisce il nuovo `sha`.
     pub fn put_file(&self, path: &str, bytes: &[u8], sha: Option<&str>, message: &str) -> Result<String, AppError> {
         if path.is_empty() || bytes.len() > MAX_FILE {
-            return Err(AppError::new(ErrorCode::LimitExceeded, "File dell'ecosistema vuoto nel nome o troppo grande.").with_details(json!({"path": path})));
+            return Err(AppError::new(ErrorCode::LimitExceeded, "Un file dell'ecosistema ha un nome vuoto o è troppo grande.").with_details(json!({"path": path})));
         }
         let url = self.url(path)?;
         let mut body = json!({"message": message.chars().take(200).collect::<String>(), "content": base64::engine::general_purpose::STANDARD.encode(bytes)});

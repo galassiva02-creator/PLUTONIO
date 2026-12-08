@@ -135,7 +135,7 @@ pub fn inspect(remote: &dyn EcoRemote) -> Result<Value> {
     let (bytes, _) = remote.get(ECOSYSTEM_FILE)?.ok_or_else(|| AppError::new(ErrorCode::SourceNotFound, "In questo repository non c'è ancora un ecosistema: scegli «Crea un ecosistema nuovo».").with_details(json!({"action": "create"})))?;
     let c = check(&bytes).map_err(|why| AppError::new(ErrorCode::ValidationFailed, format!("Il file dell'ecosistema non è valido ({why}): Plutonio non si collega.")))?;
     if c.doc["kind"] != "ecosystem" || c.doc["id"].as_str().is_none() {
-        return Err(AppError::new(ErrorCode::ValidationFailed, "Il file dell'ecosistema non è del tipo atteso."));
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Il file dell'ecosistema non è quello che Plutonio si aspetta."));
     }
     Ok(json!({
         "id": c.doc["id"], "name": c.doc["name"], "created_at": c.doc["created_at"],
@@ -226,7 +226,7 @@ pub fn decide_member(store: &Store, fingerprint: &str, accept: bool, confirmed: 
 pub fn record_change(store: &Store, kind: &str, payload: Value) -> Result<Value> {
     let eco = current(store)?.ok_or_else(|| AppError::new(ErrorCode::NotFound, "Questo computer non fa parte di un ecosistema."))?;
     if kind.is_empty() || kind.len() > 60 || !kind.bytes().all(|b| b.is_ascii_lowercase() || b == b'_' || b == b'.') {
-        return Err(AppError::new(ErrorCode::ValidationFailed, "Tipo di cambio non valido."));
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Tipo di modifica dell'ecosistema non valido."));
     }
     let (fp, _) = require_device(store)?;
     let (key, _, _) = plutonio_dist::key::load_signing(store)?;

@@ -53,12 +53,12 @@ impl AppError {
     }
 
     pub fn storage(e: impl std::fmt::Display) -> Self {
-        AppError::new(ErrorCode::StorageError, "Errore nell'archivio dei dati.")
+        AppError::new(ErrorCode::StorageError, "C'è un problema nell'archivio dei dati di Plutonio.")
             .with_details(json!({ "cause": e.to_string() }))
     }
 
     pub fn io(e: impl std::fmt::Display) -> Self {
-        AppError::new(ErrorCode::IoDenied, "Impossibile leggere o scrivere nella cartella dei dati.")
+        AppError::new(ErrorCode::IoDenied, "Plutonio non riesce a leggere o scrivere nella sua cartella dei dati.")
             .with_details(json!({ "cause": e.to_string() }))
     }
 }
@@ -76,9 +76,9 @@ impl From<rusqlite::Error> for AppError {
         // I trigger del database segnalano le regole violate con un messaggio preciso.
         let text = e.to_string();
         if text.contains("invalid_transition") || text.contains("invalid initial state") {
-            AppError::new(ErrorCode::InvalidTransition, "Passaggio di stato non ammesso.")
+            AppError::new(ErrorCode::InvalidTransition, "Questa azione non si può fare adesso.")
         } else if text.contains("approval_required") {
-            AppError::new(ErrorCode::ApprovalRequired, "Serve un'approvazione esplicita dell'utente.")
+            AppError::new(ErrorCode::ApprovalRequired, "Serve la tua conferma.")
         } else if text.contains("decision_blocked") {
             AppError::new(ErrorCode::DecisionBlocked, "La verifica ha bloccato questo componente: non si può approvare.")
         } else if text.contains("append-only") || text.contains("is immutable") {

@@ -107,3 +107,24 @@ Valerio lavora sempre in Claude Code. Aggiunti al blueprint il §5-ter, la tappa
   - **T-32**: PC configurato, primo avvio ripetuto due volte → tutti i passi a posto, nessuna azione, nessuna installazione, importazione o cambio nell'ecosistema;
   - **T-33**: Claude Code assente → «da fare» con `winget install Anthropic.ClaudeCode` col sì (o la pagina ufficiale se WinGet manca); accesso non fatto → «da fare» con l'accesso nel browser; dopo l'accesso il rilancio è a posto.
 - Limite: i fatti veri del PC (Windows, WebView2, `claude -v`/`auth status`/`doctor`, modello locale) si collegano con le schermate (9.5) e si provano sul PC (9.8).
+
+## Testi dell'interfaccia riscritti (FR-036, richiesta di Valerio del 2026-12-08 00:41 UTC)
+
+- Regole e glossario in `docs/ui-text-guide.md`; controllo automatico `execution/scripts/check_ui_text.py` (0 problemi in 24 file dell'interfaccia).
+- Riscritti i testi di tutte le schermate (`app/ui/src`) e circa 90 messaggi dei moduli Rust (errori, avvisi, esiti): parole semplici, niente gergo (fonte, copia di sicurezza, «Crea», connettore, azione automatica), grammatica controllata.
+- Prove: `cargo test --no-fail-fast` **301/301**; prova nel browser `node e2e/run.mjs` **50/50** (aggiornata ai testi nuovi, nessuna prova tolta).
+
+## Base dell'ecosistema: sei repository per i social (richiesta di Valerio del 2026-12-08 01:08 UTC)
+
+Letti dal cloud con `git fetch --depth 1` il 2026-12-08, commit fissati nella base (ora **49 voci**):
+
+| Voce | Tipo | Licenza | Commit | Note |
+|---|---|---|---|---|
+| Jakeschincariol/instagram-agent-skill | plugin, 13 skill | MIT | d03c56b | 6 script Python facoltativi |
+| heygen-com/hyperframes | plugin, 9 skill (prima solo riferimento) | Apache-2.0 | 7601485 | Node.js 22+, FFmpeg; repository di oltre 11.000 file |
+| MegaTroll222/VOX-COLLAGE-BROLL | skill | MIT | 2e9b8a9 | nessun programma; richiede il servizio esterno MaxFusion (account, costi da verificare) |
+| artemnovitckii/claude-animation-skills | plugin, 11 skill | MIT | 53f914f | Node.js, Python, FFmpeg; il kit di preparazione non lo lancia Plutonio |
+| feitangyuan/onetake | skill | PolyForm-Noncommercial-1.0.0 | 10ca725 | Valerio lo tiene per uso personale (scheda del 2026-12-08 01:12 UTC) |
+| lemomo-ai/lemo-opuscar | plugin | MIT AND CC-BY-NC-4.0 | 439b98a | i film creati sono di chi li crea, anche per uso commerciale |
+
+Valerio ha scelto il 2026-12-08 01:08 UTC che i componenti della base con programmi si installino in automatico (dopo la verifica): regola D-40, da scrivere. Il connettore MaxFusion non è nella base: è un connettore nuovo e chiede il sì (D-40 A). Prove: `ecosystem_base` 4/4, schemi 247/247, `build_ecosystem_base.py --check` uguale.

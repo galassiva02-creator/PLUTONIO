@@ -64,7 +64,7 @@ pub fn load_skill(store: &Store, version_id: &str) -> Result<Loaded> {
         return Err(AppError::new(ErrorCode::NotFound, "Il componente non è più nel catalogo."));
     };
     if kind != "skill" {
-        return Err(AppError::new(ErrorCode::DecisionBlocked, "Verso gli altri programmi si portano solo le skill (blueprint della Fase 8): agent, comandi, hook e server MCP restano di Claude Code.")
+        return Err(AppError::new(ErrorCode::DecisionBlocked, "Negli altri programmi si possono portare solo le skill: agenti, comandi, azioni automatiche (hook) e connettori (MCP) funzionano solo in Claude Code.")
             .with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"})));
     }
     let plan = json!({"reuse": [{"version_id": version_id, "role": "", "license": license}], "generate": []});

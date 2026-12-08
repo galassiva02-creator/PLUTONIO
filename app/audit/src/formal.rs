@@ -79,7 +79,7 @@ fn manifest(input: &Input, doc: Option<&Value>, has_text: bool, path: &str, acc:
         return;
     }
     let Some(doc) = doc.and_then(Value::as_object) else {
-        let msg = if has_text { "Il manifest del plugin non è JSON valido: Claude Code non lo carica." } else { "Il manifest del plugin non si legge." };
+        let msg = if has_text { "Il file di descrizione del plugin (plugin.json) è scritto male: Claude Code non lo carica." } else { "Il file di descrizione del plugin (plugin.json) non si riesce a leggere." };
         acc.reason("F-01", Effect::Block, msg, vec![Evidence::at(path)]);
         return;
     };
@@ -89,7 +89,7 @@ fn manifest(input: &Input, doc: Option<&Value>, has_text: bool, path: &str, acc:
                 acc.reason("F-01", Effect::Block, format!("Il nome del plugin «{n}» contiene caratteri non ammessi (spazi, @, :, barre)."), vec![Evidence::at(path)]);
             }
         }
-        _ => acc.reason("F-01", Effect::Block, "Il manifest del plugin non ha il campo obbligatorio `name`.", vec![Evidence::at(path)]),
+        _ => acc.reason("F-01", Effect::Block, "Al file di descrizione del plugin (plugin.json) manca il nome (campo `name`), che è obbligatorio.", vec![Evidence::at(path)]),
     }
     // F-02: percorsi dei componenti.
     acc.performed("F-02");
@@ -123,7 +123,7 @@ fn manifest(input: &Input, doc: Option<&Value>, has_text: bool, path: &str, acc:
     acc.performed("F-14");
     let unknown: Vec<&String> = doc.keys().filter(|k| !MANIFEST_FIELDS.contains(&k.as_str())).collect();
     if !unknown.is_empty() {
-        acc.reason("F-14", Effect::Info, format!("Campi del manifest non documentati, ignorati da Claude Code: {}.", join_names(&unknown)), vec![Evidence::at(path)]);
+        acc.reason("F-14", Effect::Info, format!("Il file di descrizione del plugin contiene voci che Claude Code non conosce e ignora: {}.", join_names(&unknown)), vec![Evidence::at(path)]);
     }
 }
 
@@ -154,7 +154,7 @@ fn join_names(names: &[&String]) -> String {
 fn markdown(ctype: &str, fm: &Frontmatter, path: &str, acc: &mut Acc) {
     acc.performed("F-03");
     if let Frontmatter::Invalid(e) = fm {
-        let consequence = if ctype == "agent" { "l'agent non ha i campi obbligatori" } else { "Claude Code la carica senza nessun campo" };
+        let consequence = if ctype == "agent" { "all'agente mancano dei campi obbligatori" } else { "Claude Code la carica senza nessun campo" };
         acc.reason("F-03", Effect::NotVerifiable, format!("L'intestazione YAML non si legge ({e}): {consequence}."), vec![Evidence::at(path).line1()]);
         return;
     }
@@ -171,17 +171,17 @@ fn markdown(ctype: &str, fm: &Frontmatter, path: &str, acc: &mut Acc) {
         "agent" => {
             acc.performed("F-05");
             match fm.str("name") {
-                None => acc.reason("F-05", Effect::Block, "L'agent non ha il campo obbligatorio `name`: Claude Code non lo carica.", vec![Evidence::at(path).line1()]),
+                None => acc.reason("F-05", Effect::Block, "All'agente manca il nome (campo `name`), che è obbligatorio: Claude Code non lo carica.", vec![Evidence::at(path).line1()]),
                 Some(n) if n.starts_with('-') || n.contains(':') || n.chars().count() > 256 => acc.reason(
                     "F-05",
                     Effect::Block,
-                    format!("Il nome dell'agent «{}» inizia con `-`, contiene `:` o supera 256 caratteri: Claude Code salta il file.", plutonio_import::text::truncate(&n, 80)),
+                    format!("Il nome dell'agente «{}» inizia con `-`, contiene `:` o supera 256 caratteri: Claude Code salta il file.", plutonio_import::text::truncate(&n, 80)),
                     vec![Evidence::at(path).line1()],
                 ),
                 _ => {}
             }
             if fm.str("description").is_none() {
-                acc.reason("F-05", Effect::Block, "L'agent non ha il campo obbligatorio `description`.", vec![Evidence::at(path).line1()]);
+                acc.reason("F-05", Effect::Block, "All'agente manca la descrizione (campo `description`), che è obbligatoria.", vec![Evidence::at(path).line1()]);
             }
             unknown_fields(fm, AGENT_FIELDS, path, acc);
         }

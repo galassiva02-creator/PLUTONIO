@@ -319,7 +319,7 @@ impl Store {
         )?;
         let mut warnings = Vec::new();
         if last_backup_at.is_none() {
-            warnings.push("Nessun backup ancora eseguito.".to_string());
+            warnings.push("Non hai ancora fatto una copia di sicurezza.".to_string());
         }
         if !audit_log::verify(&self.conn)?.intact {
             warnings.push("Il registro delle attività risulta alterato.".to_string());
@@ -359,7 +359,7 @@ pub fn verify_database_file(path: &Path) -> Result<String> {
     let copy = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let integrity: String = copy.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
     if integrity != "ok" {
-        return Err(AppError::new(ErrorCode::BackupUnverified, "Il file di backup è danneggiato."));
+        return Err(AppError::new(ErrorCode::BackupUnverified, "Il file della copia di sicurezza è rovinato."));
     }
     content_fingerprint(&copy)
 }

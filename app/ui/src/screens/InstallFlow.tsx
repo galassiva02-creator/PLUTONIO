@@ -39,7 +39,7 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
       }
       setPrepared(await call<InstallPrepared>("install_prepare", args));
     } catch (e) {
-      setProblem((e as AppError).message ?? "Errore imprevisto.");
+      setProblem((e as AppError).message ?? "È successo un errore imprevisto.");
     } finally {
       setBusy(false);
     }
@@ -60,7 +60,7 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
       if (prepared.preview.confirmation.needed) args.confirmed_plan_hash = prepared.plan_hash;
       setRun(await call<InstallRun>("install_run", args));
     } catch (e) {
-      setProblem((e as AppError).message ?? "Errore imprevisto.");
+      setProblem((e as AppError).message ?? "È successo un errore imprevisto.");
     } finally {
       setBusy(false);
     }
@@ -86,12 +86,12 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
               <legend className="section-title">Dove lo vuoi installare?</legend>
               <label className="choice">
                 <input type="radio" name="scope" checked={scope === "user"} onChange={() => setScope("user")} />
-                <span><strong>In tutto Claude Code</strong><span className="muted small">Disponibile in tutti i tuoi progetti.</span></span>
+                <span><strong>In tutti i progetti (consigliato)</strong><span className="muted small">Claude Code lo può usare in qualunque progetto.</span></span>
               </label>
               <label className="choice">
                 <input type="radio" name="scope" checked={scope === "local"} disabled={projects.length === 0} onChange={() => setScope("local")} />
                 <span><strong>Solo in un progetto, solo per te</strong>
-                  <span className="muted small">{projects.length === 0 ? "Serve un progetto con una cartella (schermata «Progetti»)." : "Claude Code lo annota nel file personale del progetto, che non finisce nel repository."}</span></span>
+                  <span className="muted small">{projects.length === 0 ? "Prima crea un progetto con una cartella (schermata «Progetti»)." : "Claude Code lo segna nelle impostazioni personali di quel progetto, che non finiscono nel repository."}</span></span>
               </label>
             </fieldset>
             {scope === "local" && (
@@ -110,7 +110,7 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
           </>
         )}
 
-        {!prepared && !isInstall && !problem && <p className="muted">Preparo l'anteprima…</p>}
+        {!prepared && !isInstall && !problem && <p className="muted">Sto preparando l'anteprima…</p>}
         {!prepared && !isInstall && problem && (
           <div className="dialog-actions"><button type="button" onClick={() => onClose(false)}>Chiudi</button></div>
         )}
@@ -130,7 +130,7 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
             )}
             {prepared.file_changes.length > 0 && (
               <>
-                <h3 className="section-title">Differenze, file per file</h3>
+                <h3 className="section-title">Che cosa cambia, file per file</h3>
                 <ul className="files" data-testid="install-file-changes">
                   {prepared.file_changes.map((f) => <li key={f.path}><span className="path">{f.path}</span><span className="row-sub">{t.fileChange[f.change]}</span></li>)}
                 </ul>
@@ -142,9 +142,9 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
             </ul>
             <h3 className="section-title">Che cosa cambia in Claude Code</h3>
             {p.settings_changes.length === 0
-              ? <p className="muted small">Nessuna riga delle impostazioni cambia.</p>
+              ? <p className="muted small">Le impostazioni di Claude Code non cambiano.</p>
               : <ul className="files">{p.settings_changes.map((c) => <li key={c.file + c.line}>{c.file}<span className="row-sub path">{c.line}</span></li>)}</ul>}
-            <p className="muted small">I file di Claude Code li cambia Claude Code con i suoi comandi; Plutonio scrive solo nella propria cartella e fa prima una copia di sicurezza delle impostazioni.</p>
+            <p className="muted small">I file di Claude Code li modifica Claude Code stesso, con i suoi comandi ufficiali. Plutonio scrive solo nella propria cartella e prima salva una copia delle impostazioni.</p>
             {notes.length > 0 && <ul className="warnings" data-testid="install-warnings">{notes.map((w) => <li key={w}>{w}</li>)}</ul>}
             {isInstall && <p className="muted small">{p.how_to_remove}</p>}
             {p.confirmation.needed && (
@@ -189,10 +189,10 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
               </>
             )}
             {run.result.files_left && run.result.files_left.length > 0 && (
-              <p className="small">File lasciati perché modificati a mano: {run.result.files_left.join(", ")}</p>
+              <p className="small">File lasciati dove sono perché modificati a mano: {run.result.files_left.join(", ")}</p>
             )}
-            {run.result.previous_version_kept_at && <p className="small">La versione di prima, con i file modificati a mano, è in: <span className="path">{run.result.previous_version_kept_at}</span></p>}
-            {good && <p className="muted small">Se Claude Code è già aperto, scrivi <span className="path">/reload-plugins</span> oppure riavvialo per vedere il cambiamento.</p>}
+            {run.result.previous_version_kept_at && <p className="small">La versione di prima, con i file modificati a mano, è stata salvata qui: <span className="path">{run.result.previous_version_kept_at}</span></p>}
+            {good && <p className="muted small">Se Claude Code è già aperto, scrivi <span className="path">/reload-plugins</span> oppure chiudilo e riaprilo per vedere il cambiamento.</p>}
             <div className="dialog-actions"><button type="button" onClick={() => onClose(true)} data-testid="install-close">Chiudi</button></div>
           </div>
         )}

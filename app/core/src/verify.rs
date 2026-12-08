@@ -128,7 +128,7 @@ impl Verifier {
 
     pub fn start(&mut self, store: &mut Store, scope: Scope) -> Result<Value> {
         if self.is_busy() {
-            return Err(AppError::new(ErrorCode::Conflict, "C'è già una verifica in corso: attendi che finisca o annullala."));
+            return Err(AppError::new(ErrorCode::Conflict, "C'è già una verifica in corso: aspetta che finisca o annullala."));
         }
         check_scope(store.conn(), &scope)?;
         let (versions, files) = load(store.conn(), &scope)?;
@@ -159,7 +159,7 @@ impl Verifier {
                 let outcome = run(&versions, &files, &blobs, &config, &c2, &s2, delay);
                 s2.lock().expect("stato della verifica").outcome = Some(outcome);
             })
-            .map_err(|e| AppError::new(ErrorCode::Internal, "Impossibile avviare la verifica.").with_details(json!({"cause": e.to_string()})))?;
+            .map_err(|e| AppError::new(ErrorCode::Internal, "Non sono riuscito ad avviare la verifica. Riprova.").with_details(json!({"cause": e.to_string()})))?;
         self.jobs.insert(run_id.clone(), Job { cancel, shared });
         self.status(store, &run_id)
     }
@@ -218,7 +218,7 @@ fn check_scope(conn: &Connection, scope: &Scope) -> Result<()> {
     if exists {
         Ok(())
     } else {
-        Err(AppError::new(ErrorCode::NotFound, "L'ambito della verifica non esiste."))
+        Err(AppError::new(ErrorCode::NotFound, "Non trovo che cosa verificare: scegline di nuovo."))
     }
 }
 
@@ -358,7 +358,7 @@ fn run(
     shared: &Mutex<Shared>,
     delay: std::time::Duration,
 ) -> std::result::Result<Done, AppError> {
-    let cancelled = || AppError::new(ErrorCode::Cancelled, "Verifica annullata. Nessun esito è stato salvato.");
+    let cancelled = || AppError::new(ErrorCode::Cancelled, "Verifica annullata. Non è stato salvato nessun risultato.");
     let mut reports = Vec::new();
     let mut items = Vec::new();
     for (n, v) in versions.iter().enumerate() {
@@ -737,7 +737,7 @@ pub fn decide(store: &mut Store, version_id: &str, plan_hash: &str, decision: &s
     }
     let state = preview["state"].as_str().unwrap_or("");
     if !matches!(state, "reviewed" | "approved" | "restricted" | "rejected") {
-        return Err(AppError::new(ErrorCode::InvalidTransition, "Il componente va prima verificato."));
+        return Err(AppError::new(ErrorCode::InvalidTransition, "Prima di decidere, il componente va verificato."));
     }
     let id = ulid::Ulid::generate().to_string();
     let tx = store.conn_mut().transaction()?;

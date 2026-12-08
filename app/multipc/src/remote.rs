@@ -47,14 +47,14 @@ impl FolderRemote {
 
     fn path(&self, rel: &str) -> Result<PathBuf, AppError> {
         if !(rel.is_empty() || valid_path(rel)) {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Percorso non ammesso nella cartella dell'ecosistema.").with_details(json!({"path": rel})));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Questo percorso non è ammesso nella cartella dell'ecosistema.").with_details(json!({"path": rel})));
         }
         Ok(rel.split('/').filter(|p| !p.is_empty()).fold(self.root.clone(), |p, part| p.join(part)))
     }
 }
 
 fn io(e: std::io::Error) -> AppError {
-    AppError::new(ErrorCode::IoDenied, format!("Cartella dell'ecosistema non accessibile: {e}"))
+    AppError::new(ErrorCode::IoDenied, format!("Non riesco ad aprire la cartella dell'ecosistema: {e}"))
 }
 
 impl EcoRemote for FolderRemote {
@@ -65,7 +65,7 @@ impl EcoRemote for FolderRemote {
         }
         let meta = std::fs::symlink_metadata(&p).map_err(io)?;
         if meta.file_type().is_symlink() {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Collegamento non ammesso nella cartella dell'ecosistema."));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Nella cartella dell'ecosistema non sono ammessi collegamenti ad altri file."));
         }
         if meta.len() > plutonio_fetch::ecosystem_repo::MAX_FILE as u64 {
             return Err(AppError::new(ErrorCode::LimitExceeded, "File dell'ecosistema troppo grande (oltre 1 MB)."));

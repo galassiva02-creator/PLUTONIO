@@ -23,8 +23,8 @@ pub fn save(store: &mut Store, token: &str) -> Result<String> {
     store.masker_mut().register(token);
     let container = plutonio_keyprotect::protect(token.as_bytes()).map_err(|e| AppError::new(ErrorCode::Internal, format!("Protezione del token non riuscita: {e}")))?;
     let path = store.data_dir().join(TOKEN_FILE);
-    std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Cartella delle chiavi non scrivibile: {e}")))?;
-    std::fs::write(&path, container).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Token non salvato: {e}")))?;
+    std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Non riesco a scrivere nella cartella delle chiavi: {e}")))?;
+    std::fs::write(&path, container).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Non sono riuscito a salvare la chiave di accesso a GitHub: {e}")))?;
     Ok(TOKEN_FILE.to_string())
 }
 
@@ -36,9 +36,9 @@ pub fn attach(store: &Store, rel: &str) -> Result<()> {
 
 pub fn load(store: &mut Store) -> Result<String> {
     let bytes = std::fs::read(store.data_dir().join(TOKEN_FILE))
-        .map_err(|_| AppError::new(ErrorCode::ApprovalRequired, "Manca il token del repository dell'ecosistema: incollalo di nuovo.").with_details(json!({"action": "set_token"})))?;
-    let plain = plutonio_keyprotect::unprotect(&bytes).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Token illeggibile: {e}")))?;
-    let token = String::from_utf8(plain).map_err(|_| AppError::new(ErrorCode::IoDenied, "Token rovinato."))?;
+        .map_err(|_| AppError::new(ErrorCode::ApprovalRequired, "Manca la chiave di accesso (token) al repository dell'ecosistema: incollala di nuovo.").with_details(json!({"action": "set_token"})))?;
+    let plain = plutonio_keyprotect::unprotect(&bytes).map_err(|e| AppError::new(ErrorCode::IoDenied, format!("Non riesco a leggere la chiave di accesso a GitHub: {e}")))?;
+    let token = String::from_utf8(plain).map_err(|_| AppError::new(ErrorCode::IoDenied, "La chiave di accesso a GitHub salvata è rovinata: incollala di nuovo."))?;
     store.masker_mut().register(&token);
     Ok(token)
 }

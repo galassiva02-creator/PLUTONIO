@@ -66,11 +66,11 @@ export function RunProgress({ run, onCancel }: { run: AuditRun; onCancel: () => 
       <p className="small">
         Verifico {run.total_units ? `${Math.min(run.done_units, run.total_units)} di ${run.total_units} componenti` : "i componenti"}
         {run.phase && <span className="muted">, fase: {run.phase}</span>}.
-        Plutonio legge soltanto: non esegue nulla.
+        Plutonio legge soltanto: non avvia nulla.
       </p>
       <progress max={run.total_units || 1} value={run.total_units ? Math.min(run.done_units, run.total_units) : undefined} aria-label="Avanzamento della verifica" />
       <button type="button" className="quiet" onClick={onCancel} disabled={run.cancel_requested}>
-        {run.cancel_requested ? "Annullo…" : "Annulla la verifica"}
+        {run.cancel_requested ? "Sto annullando…" : "Annulla la verifica"}
       </button>
     </div>
   );
@@ -152,7 +152,7 @@ export function VerificationSection({ componentId, versionId, shell, onChanged, 
   const [busy, setBusy] = useState(false);
   const { fail, say } = shell;
   const audit = useAuditRun(shell, (r) => {
-    if (r.status === "completed") say("Verifica conclusa. Nulla è stato eseguito.");
+    if (r.status === "completed") say("Verifica finita. Plutonio non ha avviato nulla.");
     setReload((n) => n + 1);
     onChanged();
   });
@@ -170,7 +170,7 @@ export function VerificationSection({ componentId, versionId, shell, onChanged, 
         version_id: versionId, plan_hash: preview.plan_hash, decision: asking,
         ...(asking === "restricted" ? { conditions: limits.trim() } : {}),
       });
-      say(`Decisione registrata: ${label(t.decision, asking).toLowerCase()}. Non è stato installato nulla.`);
+      say(`Decisione salvata: ${label(t.decision, asking).toLowerCase()}. Non è stato installato nulla.`);
       setAsking(null);
       setLimits("");
       setReload((n) => n + 1);
@@ -200,14 +200,14 @@ export function VerificationSection({ componentId, versionId, shell, onChanged, 
       {audit.run && <RunProgress run={audit.run} onCancel={audit.cancel} />}
 
       {!res ? (
-        <p className="muted">Non ancora verificato. La verifica legge i file e applica regole scritte: non esegue nulla e non usa modelli di intelligenza artificiale.</p>
+        <p className="muted">Non ancora verificato. La verifica legge i file e li controlla con regole scritte: non avvia nulla e non usa l'intelligenza artificiale.</p>
       ) : (
         <>
           <div className={`verdict-box verdict-${res.outcome}`}>
             <OutcomeMark outcome={res.outcome} stale={res.stale} />
             <p className="small">{t.verdictHelp[res.outcome]}</p>
-            {res.stale && <p className="small"><strong>Le regole sono cambiate dopo questa verifica: va rifatta prima di approvare.</strong></p>}
-            <p className="muted small">Verificato il {when(res.created_at)} con le regole {res.rules_version}.</p>
+            {res.stale && <p className="small"><strong>Dopo questa verifica le regole sono cambiate: va rifatta prima di approvare.</strong></p>}
+            <p className="muted small">Verificato il {when(res.created_at)} con le regole del {res.rules_version}.</p>
           </div>
 
           {res.reasons.length > 0 && (
@@ -230,7 +230,7 @@ export function VerificationSection({ componentId, versionId, shell, onChanged, 
             </>
           )}
 
-          <h4>Ridistribuzione</h4>
+          <h4>Si può condividere?</h4>
           <p className="small"><strong>{label(t.redistribution, res.redistribution.status)}</strong>
             {res.redistribution.reasons.length > 0 && `: ${res.redistribution.reasons.join(" ")}`}
           </p>
@@ -276,18 +276,18 @@ export function VerificationSection({ componentId, versionId, shell, onChanged, 
         <div className="dialog-back">
           <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="decide-title">
             <h2 id="decide-title">{t.decideAction[asking]} «{preview.name}»?</h2>
-            <p>La decisione vale solo per questo contenuto esatto (<span className="path">{preview.plan_hash.slice(0, 19)}…</span>). Se il componente cambia, la verifica e la decisione vanno rifatte.</p>
-            {preview.outcome && <p>Esito della verifica: <OutcomeMark outcome={preview.outcome} /></p>}
+            <p>La decisione vale solo per questo contenuto esatto. Se il componente cambia anche di poco, la verifica e la decisione vanno rifatte.</p>
+            {preview.outcome && <p>Risultato della verifica: <OutcomeMark outcome={preview.outcome} /></p>}
             {asking !== "rejected" && (preview.conditions?.length ?? 0) > 0 && (
               <p>Condizioni: {preview.conditions!.map((c) => `${label(t.conditionKind, c.kind).toLowerCase()} (${c.value})`).join("; ")}.</p>
             )}
             {asking === "restricted" && (
               <label className="field">
-                <span>Limiti da rispettare (obbligatori)</span>
+                <span>Limiti da rispettare (da scrivere)</span>
                 <input type="text" value={limits} onChange={(e) => setLimits(e.target.value)} placeholder="Per esempio: solo nel progetto del sito" />
               </label>
             )}
-            <p>Approvare non installa nulla e non cambia il livello di fiducia. La decisione resta nel registro attività.</p>
+            <p>Approvare non installa nulla. La decisione resta scritta nel registro attività.</p>
             <div className="dialog-actions">
               <button type="button" className="quiet" onClick={() => setAsking(null)} disabled={busy}>Annulla</button>
               <button type="button" className={asking === "rejected" ? "danger" : undefined} onClick={decide}

@@ -96,11 +96,11 @@ macro_rules! rule {
 
 /// Catalogo delle regole in vigore (`architecture/audit-rules.md`).
 pub static RULES: &[Rule] = &[
-    rule!("F-01", "Manifest del plugin leggibile, con name", PLUGINS),
-    rule!("F-02", "Percorsi del manifest con ./ e dentro il plugin", PLUGINS),
+    rule!("F-01", "File di descrizione del plugin leggibile e con il nome", PLUGINS),
+    rule!("F-02", "Percorsi del file di descrizione corretti e dentro il plugin", PLUGINS),
     rule!("F-03", "Intestazione YAML leggibile", SKILLS),
     rule!("F-04", "Skill o comando con description", SKILLS),
-    rule!("F-05", "Agent con name e description validi", AGENTS),
+    rule!("F-05", "Agente con nome e descrizione validi", AGENTS),
     rule!("F-06", "Evento di hook documentato", HOOKS),
     rule!("F-07", "Tipo di gestore di hook documentato", HOOKS),
     rule!("F-08", "Campi obbligatori del gestore di hook", HOOKS),
@@ -125,7 +125,7 @@ pub static RULES: &[Rule] = &[
     rule!("S-03", 2, "Credenziale in chiaro", CATALOG),
     rule!("S-04", 2, "Autoapprovazione", CATALOG),
     rule!("S-05", 2, "Comandi distruttivi", CATALOG),
-    rule!("S-06", "Modifica della configurazione dell'host", CATALOG),
+    rule!("S-06", "Cambia le impostazioni di Claude Code", CATALOG),
     rule!("S-07", 2, "Codice offuscato", CATALOG),
     rule!("S-08", 2, "Scaricare ed eseguire", CATALOG),
     rule!("S-09", "Server MCP con accesso ampio", CATALOG),

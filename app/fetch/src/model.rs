@@ -38,7 +38,7 @@ pub struct ModelFetcher {
 }
 
 fn net(e: impl std::fmt::Display) -> AppError {
-    AppError::new(ErrorCode::NetworkUnavailable, "Hugging Face non è raggiungibile. Controlla la connessione a internet e riprova.")
+    AppError::new(ErrorCode::NetworkUnavailable, "Hugging Face non è raggiungibile. Controlla la connessione a Internet e riprova.")
         .with_details(serde_json::json!({"cause": e.to_string()}))
 }
 
@@ -118,7 +118,7 @@ impl ModelFetcher {
     ) -> Result<Downloaded, AppError> {
         let ok_seg = |s: &str| !s.is_empty() && s != ".." && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));
         if !repo.split('/').all(ok_seg) || repo.split('/').count() != 2 || !(revision.len() == 40 && revision.bytes().all(|b| b.is_ascii_hexdigit())) || !path.split('/').all(ok_seg) {
-            return Err(AppError::new(ErrorCode::ValidationFailed, "Modello, revisione o file non validi."));
+            return Err(AppError::new(ErrorCode::ValidationFailed, "Il modello da scaricare non è valido."));
         }
         let mut url = format!("{}/{repo}/resolve/{revision}/{path}", self.base);
         let mut hops = 0;
@@ -152,7 +152,7 @@ impl ModelFetcher {
             let mut total = 0u64;
             loop {
                 if cancel.load(Ordering::Relaxed) {
-                    return Err(AppError::new(ErrorCode::Cancelled, "Scaricamento annullato."));
+                    return Err(AppError::new(ErrorCode::Cancelled, "Download annullato."));
                 }
                 let n = reader.read(&mut buf).map_err(net)?;
                 if n == 0 {
@@ -169,7 +169,7 @@ impl ModelFetcher {
             file.sync_all().map_err(AppError::io)?;
             let sha = format!("{:x}", h.finalize());
             if sha != expected_sha256 {
-                return Err(AppError::new(ErrorCode::ValidationFailed, format!("{path}: impronta diversa da quella attesa, file scartato.")).with_details(serde_json::json!({"sha256": sha, "expected": expected_sha256})));
+                return Err(AppError::new(ErrorCode::ValidationFailed, format!("{path}: il file non è quello atteso (impronta diversa) ed è stato scartato.")).with_details(serde_json::json!({"sha256": sha, "expected": expected_sha256})));
             }
             Ok(Downloaded { bytes: total, sha256: sha, final_host: host.clone() })
         })();

@@ -30,7 +30,7 @@ pub fn get(conn: &Connection) -> Result<Settings> {
 }
 
 pub fn set(store: &mut Store, key: &str, value: &Value) -> Result<Settings> {
-    let invalid = || AppError::new(ErrorCode::ValidationFailed, "Valore non ammesso per questa impostazione.");
+    let invalid = || AppError::new(ErrorCode::ValidationFailed, "Questo valore non è ammesso per questa impostazione.");
     match key {
         "default_autonomy_profile" => {
             value.as_str().and_then(Profile::parse).ok_or_else(invalid)?;
@@ -40,7 +40,7 @@ pub fn set(store: &mut Store, key: &str, value: &Value) -> Result<Settings> {
                 return Err(invalid());
             }
         }
-        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Impostazione sconosciuta.")),
+        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questa impostazione.")),
     }
     let masker = store.masker().clone();
     let tx = store.conn_mut().transaction()?;

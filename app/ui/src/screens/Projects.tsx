@@ -50,7 +50,7 @@ export function Projects({ shell }: { shell: Shell }) {
   async function changeProfile(id: string, value: string) {
     try {
       await call("project_update", { id, autonomy_profile: value || null });
-      say("Profilo del progetto modificato.");
+      say("Autonomia del progetto cambiata.");
       load();
     } catch (err) {
       fail(err);
@@ -70,7 +70,7 @@ export function Projects({ shell }: { shell: Shell }) {
   return (
     <section aria-labelledby="projects-title">
       <h1 id="projects-title">Progetti</h1>
-      <p className="lead">Un progetto tiene separati documenti e decisioni, e può avere regole più strette di quelle generali.</p>
+      <p className="lead">Un progetto tiene in ordine i documenti e le decisioni di un lavoro, e può avere regole più prudenti di quelle generali.</p>
 
       <form className="filters" onSubmit={create} aria-label="Nuovo progetto">
         <label className="grow">
@@ -78,7 +78,7 @@ export function Projects({ shell }: { shell: Shell }) {
           <input type="text" value={name} required maxLength={200} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="grow">
-          <span>Cartella (facoltativa)</span>
+          <span>Cartella sul computer (facoltativa)</span>
           <input type="text" value={folder} placeholder="K:\Lavori\sito" onChange={(e) => setFolder(e.target.value)} />
         </label>
         <label>
@@ -88,10 +88,10 @@ export function Projects({ shell }: { shell: Shell }) {
             {PROFILES.map((p) => <option key={p} value={p}>{t.profile[p]}</option>)}
           </select>
         </label>
-        <button type="submit">Crea progetto</button>
+        <button type="submit">Crea il progetto</button>
       </form>
 
-      {items && items.length === 0 && <p className="empty">Non c'è ancora nessun progetto. Dagli un nome qui sopra per crearne uno.</p>}
+      {items && items.length === 0 && <p className="empty">Non hai ancora progetti. Scrivi un nome qui sopra per crearne uno.</p>}
       {items && items.length > 0 && (
         <table className="grid">
           <thead><tr><th>Nome</th><th>Cartella</th><th>Autonomia</th><th>Creato</th><th></th></tr></thead>
@@ -102,7 +102,7 @@ export function Projects({ shell }: { shell: Shell }) {
                   {editing === p.id ? (
                     <span className="inline">
                       <input type="text" aria-label="Nuovo nome" value={draft} onChange={(e) => setDraft(e.target.value)} />
-                      <button type="button" onClick={() => rename(p.id)}>Salva nome</button>
+                      <button type="button" onClick={() => rename(p.id)}>Salva il nome</button>
                       <button type="button" className="quiet" onClick={() => setEditing(null)}>Annulla</button>
                     </span>
                   ) : (
@@ -126,7 +126,7 @@ export function Projects({ shell }: { shell: Shell }) {
           </tbody>
         </table>
       )}
-      <p className="muted small">Un progetto non può avere più autonomia di quella generale: se lo imposti più largo, vale comunque quella generale.</p>
+      <p className="muted small">Un progetto non può avere più autonomia di quella generale: se ne scegli di più, vale comunque quella generale.</p>
     </section>
   );
 }

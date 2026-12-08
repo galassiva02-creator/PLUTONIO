@@ -31,14 +31,14 @@ interface Status {
 type Confirm = { title: string; text: string; ok: string; run: () => Promise<void> } | null;
 
 const KIND: Record<string, string> = {
-  document: "Documento", decision: "Decisione", sop: "Procedura", incident: "Incidente", lesson: "Lezione", note: "Nota", task_result: "Risultato di un compito",
+  document: "Documento", decision: "Decisione", sop: "Procedura", incident: "Problema capitato", lesson: "Lezione", note: "Nota", task_result: "Risultato di un compito",
 };
 const TRUTH: Record<string, string> = {
-  verified_fact: "fatto verificato", source_claim: "dice la fonte", inference: "deduzione", hypothesis: "ipotesi da verificare",
+  verified_fact: "fatto controllato", source_claim: "lo dice la fonte", inference: "deduzione", hypothesis: "ipotesi da controllare",
   preference: "preferenza", approved_decision: "decisione approvata",
 };
 const STAGE: Record<string, string> = {
-  proposed: "Proposta", repeatability_check: "Da confermare: è successo una volta sola", under_review: "In revisione",
+  proposed: "Proposta", repeatability_check: "Da confermare: è successo una volta sola", under_review: "Da controllare",
   approved: "Approvata", published: "Pubblicata", rejected: "Scartata",
 };
 const LINK: Record<string, string> = {
@@ -112,8 +112,8 @@ export function Brain({ shell }: { shell: Shell }) {
           setJob(null);
           if (j.error) fail(j.error);
           else if (j.action === "ask") { setAsked(j.result as Asked); loadHistory(pid); }
-          else if (j.action === "download") say("Modello scaricato e controllato: la ricerca per significato è attiva.");
-          else if (j.action === "index") say("Vettori calcolati.");
+          else if (j.action === "download") say("Modello scaricato e controllato: ora puoi cercare anche per significato.");
+          else if (j.action === "index") say("Documenti preparati per la ricerca per significato.");
           loadStatus(pid);
         }
       } catch (e) {
@@ -156,7 +156,7 @@ export function Brain({ shell }: { shell: Shell }) {
     e.preventDefault();
     try {
       const a = await call<{ version: number; outcome: string; held_for_secret: boolean }>("brain_add_text", { project_id: pid, name: noteName.trim(), text: noteText });
-      say(a.outcome === "unchanged" ? "Nessun cambiamento: il documento è già uguale." : `«${noteName.trim()}» aggiunto (versione ${a.version}).${a.held_for_secret ? " Contiene qualcosa che sembra un segreto: è in revisione e il segreto è nascosto nella ricerca." : ""}`);
+      say(a.outcome === "unchanged" ? "Nessun cambiamento: il documento era già uguale." : `«${noteName.trim()}» aggiunto (versione ${a.version}).${a.held_for_secret ? " Contiene qualcosa che sembra una password o una chiave: resta da controllare e nella ricerca quella parte è nascosta." : ""}`);
       setNoteName(""); setNoteText(""); loadItems(pid, kind); loadStatus(pid);
     } catch (err) { fail(err); }
   }
@@ -179,7 +179,7 @@ export function Brain({ shell }: { shell: Shell }) {
   async function lessonAction(itemId: string, action: string, extra: Record<string, unknown> = {}) {
     try {
       const r = await call<{ passed?: boolean }>("brain_lesson_action", { project_id: pid, item_id: itemId, action, ...extra });
-      if (action === "repeatability") say(r.passed ? "La lezione passa in revisione." : "È collegata a un solo incidente: conferma che vale lo stesso, oppure aspetta un secondo caso.");
+      if (action === "repeatability") say(r.passed ? "La lezione passa al controllo." : "È successo una volta sola: conferma che vale lo stesso, oppure aspetta che succeda di nuovo.");
       loadItems(pid, kind);
       if (detail?.item.item_id === itemId) openItem(itemId);
     } catch (e) { fail(e); }
@@ -188,7 +188,7 @@ export function Brain({ shell }: { shell: Shell }) {
     e.preventDefault();
     try {
       await call("brain_lesson_propose", { project_id: pid, ...lesson });
-      say("Proposta registrata. Diventa una regola solo se la approvi e la pubblichi.");
+      say("Proposta salvata. Diventa una regola solo se la approvi e la pubblichi.");
       setLesson({ kind: "lesson", title: "", text: "" }); loadItems(pid, kind);
     } catch (err) { fail(err); }
   }
@@ -211,18 +211,18 @@ export function Brain({ shell }: { shell: Shell }) {
           </select>
         </label>
       </div>
-      <p className="lead">La conoscenza di un progetto: documenti, decisioni, incidenti, lezioni. Ogni risultato dice da dove viene; un progetto non vede quella degli altri, se non gliela condividi tu.</p>
+      <p className="lead">Qui c'è ciò che sai su un progetto: documenti, decisioni, problemi capitati e lezioni imparate. Ogni risultato dice da dove viene. Un progetto non vede quello degli altri, a meno che non sia tu a condividerlo.</p>
       {!projects.length && <p className="empty">Crea prima un progetto nella sezione «Progetti».</p>}
       {job?.running && (
         <p className="working" data-testid="brain-working">
-          {job.action === "ask" ? "Claude sta scrivendo la risposta…" : job.action === "download" ? `Scaricamento del modello: ${mb(job.progress_bytes)} di ${mb(status?.model.download_bytes ?? 0)}…` : "Calcolo dei vettori…"}{" "}
+          {job.action === "ask" ? "Claude sta scrivendo la risposta…" : job.action === "download" ? `Sto scaricando il modello: ${mb(job.progress_bytes)} di ${mb(status?.model.download_bytes ?? 0)}…` : "Sto preparando i documenti per la ricerca…"}{" "}
           <button type="button" className="quiet" onClick={() => call("brain_cancel").catch(fail)}>Ferma</button>
         </p>
       )}
       {pid && (
         <>
           <div className="tabs" role="tablist">
-            {([["search", "Cerca"], ["ask", "Domanda"], ["add", "Aggiungi"], ["lessons", "Lezioni e procedure"], ["settings", "Impostazioni"]] as [Tab, string][]).map(([k, label]) => (
+            {([["search", "Cerca"], ["ask", "Fai una domanda"], ["add", "Aggiungi"], ["lessons", "Lezioni e procedure"], ["settings", "Impostazioni"]] as [Tab, string][]).map(([k, label]) => (
               <button key={k} type="button" role="tab" className="tab" aria-selected={tab === k} onClick={() => { setTab(k); loadStatus(pid); }}>{label}</button>
             ))}
           </div>
@@ -232,13 +232,13 @@ export function Brain({ shell }: { shell: Shell }) {
               <div>
                 <form className="inline" onSubmit={search}>
                   <label className="sr" htmlFor="brain-q">Cerca</label>
-                  <input id="brain-q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Parole o una frase, anche con parole diverse" />
+                  <input id="brain-q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Scrivi parole o una frase: trova anche testi detti con altre parole" />
                   <button type="submit">Cerca</button>
                 </form>
                 {found && (
                   <div data-testid="brain-results">
                     <p className="small muted" data-testid="brain-semantic">
-                      {found.semantic.active ? "Ricerca per parole e per significato." : "Ricerca per parole."} {found.semantic.reason ?? ""}
+                      {found.semantic.active ? "Ho cercato per parole e per significato." : "Ho cercato solo per parole."} {found.semantic.reason ?? ""}
                     </p>
                     {!found.results.length && <p className="empty">Nessun risultato in questo progetto.</p>}
                     <ol className="findings">
@@ -265,7 +265,7 @@ export function Brain({ shell }: { shell: Shell }) {
                     {Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </label>
-                {!items.length && <p className="empty">Ancora niente: aggiungi un documento, oppure lavora con i compiti.</p>}
+                {!items.length && <p className="empty">Ancora niente. Aggiungi un documento oppure fai lavorare un compito: i risultati finiscono qui.</p>}
                 <table className="ledger" data-testid="brain-items">
                   <tbody>
                     {items.map((i) => (
@@ -291,7 +291,7 @@ export function Brain({ shell }: { shell: Shell }) {
                 {detail && (
                   <div className="card">
                     <h3>{detail.item.title}</h3>
-                    <p className="small muted">{KIND[detail.item.kind]} · {TRUTH[detail.item.epistemic_status]} · {detail.item.origin === "user" ? "aggiunta da te" : detail.item.origin === "model" ? "proposta dal modello" : "registrata da Plutonio"}{detail.item.origin_ref && detail.item.origin !== "user" ? ` (${detail.item.origin_ref})` : ""}</p>
+                    <p className="small muted">{KIND[detail.item.kind]} · {TRUTH[detail.item.epistemic_status]} · {detail.item.origin === "user" ? "aggiunta da te" : detail.item.origin === "model" ? "proposta da Claude" : "salvata da Plutonio"}{detail.item.origin_ref && detail.item.origin !== "user" ? ` (${detail.item.origin_ref})` : ""}</p>
                     <h3>Versioni</h3>
                     <ul>
                       {detail.versions.map((v) => (
@@ -319,7 +319,7 @@ export function Brain({ shell }: { shell: Shell }) {
                       ))}
                     </ul>
                     {!more && detail.links.length > 0 && (
-                      <button type="button" className="quiet" onClick={() => call<{ links: Link[] }>("brain_graph", { project_id: pid, node: `item:${detail.item.item_id}`, depth: 2 }).then((r) => setMore(r.links)).catch(fail)}>Mostra anche a due passi</button>
+                      <button type="button" className="quiet" onClick={() => call<{ links: Link[] }>("brain_graph", { project_id: pid, node: `item:${detail.item.item_id}`, depth: 2 }).then((r) => setMore(r.links)).catch(fail)}>Mostra anche i collegamenti indiretti</button>
                     )}
                     {!detail.item.shared && projects.length > 1 && (
                       <>
@@ -348,9 +348,9 @@ export function Brain({ shell }: { shell: Shell }) {
 
           {tab === "ask" && (
             <div>
-              {!status?.claude_available && <p className="notice notice-error">Claude Code non è disponibile su questo computer: le domande non possono partire.</p>}
+              {!status?.claude_available && <p className="notice notice-error">Claude Code non è disponibile su questo computer, quindi non puoi fare domande.</p>}
               {status?.project && !status.project.consent && (
-                <p className="consent" data-testid="brain-consent">Per fare domande serve il consenso del progetto (lo stesso dei Compiti): i pezzi di documento trovati per ogni domanda vengono mandati a Claude. Lo dai nella sezione «Compiti».</p>
+                <p className="consent" data-testid="brain-consent">Per fare domande serve il consenso del progetto (lo stesso dei «Compiti»), perché i pezzi di documento trovati vengono mandati a Claude. Il consenso si dà nella sezione «Compiti».</p>
               )}
               <form onSubmit={ask}>
                 <label className="field">Domanda
@@ -358,7 +358,7 @@ export function Brain({ shell }: { shell: Shell }) {
                 </label>
                 <button type="submit" disabled={!question.trim() || !!job?.running || !status?.project?.consent}>Chiedi</button>
               </form>
-              <p className="small muted">Claude risponde solo con i documenti di questo progetto. Plutonio controlla ogni fonte citata: le frasi senza fonte sono segnate.</p>
+              <p className="small muted">Claude risponde usando solo i documenti di questo progetto. Plutonio controlla ogni fonte citata e segnala le frasi che non hanno una fonte.</p>
               {asked && (
                 <div className="card" data-testid="brain-answer">
                   {asked.answer.parts.map((p, i) => (
@@ -368,15 +368,15 @@ export function Brain({ shell }: { shell: Shell }) {
                         const s = sources.get(c);
                         return s ? <button key={c} type="button" className="link" title={`${s.title}, righe ${s.line_start}–${s.line_end}`} onClick={() => { setTab("search"); openOriginal(s.title, s.version, s.version_id, [s.line_start, s.line_end]); }}>[{n + 1}: {s.title}]</button> : null;
                       })}
-                      {!p.supported && <span className="small"> (non sostenuta dalle fonti)</span>}
+                      {!p.supported && <span className="small"> (nessuna fonte la conferma)</span>}
                     </p>
                   ))}
-                  {asked.answer.rejected_citations.length > 0 && <p className="small">Fonti citate ma scartate perché non fra quelle del progetto: {asked.answer.rejected_citations.length}.</p>}
+                  {asked.answer.rejected_citations.length > 0 && <p className="small">Fonti citate ma scartate perché non fanno parte del progetto: {asked.answer.rejected_citations.length}.</p>}
                   <p className="small muted">Consumo stimato: {usd(asked.answer.cost_usd)} del tuo abbonamento. Fonti mandate a Claude: {asked.sources.length}.</p>
                 </div>
               )}
               <h2>Domande precedenti</h2>
-              {!history.length && <p className="empty">Nessuna domanda ancora.</p>}
+              {!history.length && <p className="empty">Non hai ancora fatto domande.</p>}
               <ul>
                 {history.map((q) => (
                   <li key={q.question_id}>{q.question} <span className="small muted">— {q.state === "answered" ? "con risposta" : q.state === "failed" ? "non riuscita" : q.state} · {when(q.created_at)}</span></li>
@@ -391,15 +391,15 @@ export function Brain({ shell }: { shell: Shell }) {
                 <h2>Scrivi o incolla un documento</h2>
                 <label className="field">Nome<input value={noteName} onChange={(e) => setNoteName(e.target.value)} placeholder="procedura-backup.md" /></label>
                 <label className="field">Testo<textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} rows={8} /></label>
-                <p className="small muted">Stesso nome con testo diverso: diventa una versione nuova, la vecchia resta.</p>
+                <p className="small muted">Se usi lo stesso nome con un testo diverso, nasce una versione nuova e quella vecchia resta.</p>
                 <button type="submit" disabled={!noteName.trim() || !noteText.trim()}>Aggiungi</button>
               </form>
               <form onSubmit={addPaths} className="card">
                 <h2>Aggiungi file o una cartella</h2>
-                <p className="small muted">Solo file di testo (Markdown, testo, HTML, JSON, YAML, CSV, codice), al massimo 5 MB. File con password o chiavi (come .env) sono rifiutati. Plutonio conserva l'originale così com'è.</p>
+                <p className="small muted">Solo file di testo (per esempio Markdown, testo semplice, HTML, JSON, CSV o codice), fino a 5 MB l'uno. I file con password o chiavi (come .env) vengono rifiutati. Plutonio conserva l'originale così com'è.</p>
                 <label className="field">Percorsi, uno per riga<textarea value={paths} onChange={(e) => setPaths(e.target.value)} rows={4} /></label>
                 <div className="row-actions">
-                  <button type="button" className="quiet" onClick={() => choose(false, setPaths)}>Scegli documenti…</button>
+                  <button type="button" className="quiet" onClick={() => choose(false, setPaths)}>Scegli i documenti…</button>
                   <button type="button" className="quiet" onClick={() => choose(true, setPaths)}>Scegli una cartella…</button>
                   <button type="submit" disabled={!paths.trim()}>Aggiungi</button>
                 </div>
@@ -416,20 +416,20 @@ export function Brain({ shell }: { shell: Shell }) {
           {tab === "lessons" && (
             <div>
               <p className="lead">Una lezione o una procedura diventa una regola solo se la approvi e la pubblichi. Plutonio non lo fa mai da solo.</p>
-              {!lessons.length && <p className="empty">Nessuna lezione o procedura.</p>}
+              {!lessons.length && <p className="empty">Non ci sono ancora lezioni o procedure.</p>}
               <table className="ledger" data-testid="brain-lessons">
                 <tbody>
                   {lessons.map((l) => (
                     <tr key={l.item_id}>
-                      <td><button type="button" className="row-link" onClick={() => { setTab("search"); openItem(l.item_id); }}>{l.title}</button><span className="row-sub small muted">{KIND[l.kind]} · {l.origin === "model" ? "proposta dal modello" : "proposta da te"}</span></td>
+                      <td><button type="button" className="row-link" onClick={() => { setTab("search"); openItem(l.item_id); }}>{l.title}</button><span className="row-sub small muted">{KIND[l.kind]} · {l.origin === "model" ? "proposta da Claude" : "proposta da te"}</span></td>
                       <td className="small">{STAGE[l.lesson_stage ?? ""] ?? l.lesson_stage}</td>
                       <td className="row-actions">
                         {(l.lesson_stage === "proposed" || l.lesson_stage === "repeatability_check") && <>
-                          <button type="button" className="quiet" onClick={() => lessonAction(l.item_id, "repeatability")}>Controlla ripetibilità</button>
+                          <button type="button" className="quiet" onClick={() => lessonAction(l.item_id, "repeatability")}>È successo più di una volta?</button>
                           {l.lesson_stage === "repeatability_check" && <button type="button" className="quiet" onClick={() => lessonAction(l.item_id, "repeatability", { single_case_confirmed: true })}>Vale lo stesso</button>}
                         </>}
-                        {l.lesson_stage === "under_review" && <button type="button" onClick={() => setConfirm({ title: "Approvare?", ok: "Conferma: approva", text: `«${l.title}» diventa approvata. Per usarla nei compiti va anche pubblicata.`, run: () => lessonAction(l.item_id, "approve", { confirmed: true }) })}>Approva</button>}
-                        {l.lesson_stage === "approved" && <button type="button" onClick={() => setConfirm({ title: "Pubblicare?", ok: "Conferma: pubblica", text: `«${l.title}» sarà pubblicata. Se attivi l'uso nei compiti, il pianificatore la riceverà come dato.`, run: () => lessonAction(l.item_id, "publish", { confirmed: true }) })}>Pubblica</button>}
+                        {l.lesson_stage === "under_review" && <button type="button" onClick={() => setConfirm({ title: "Approvare?", ok: "Conferma: approva", text: `«${l.title}» sarà approvata. Per usarla nei compiti dovrai anche pubblicarla.`, run: () => lessonAction(l.item_id, "approve", { confirmed: true }) })}>Approva</button>}
+                        {l.lesson_stage === "approved" && <button type="button" onClick={() => setConfirm({ title: "Pubblicare?", ok: "Conferma: pubblica", text: `«${l.title}» sarà pubblicata. Se attivi l'uso nei compiti, Plutonio la passerà a Claude quando prepara il piano, come informazione e non come ordine.`, run: () => lessonAction(l.item_id, "publish", { confirmed: true }) })}>Pubblica</button>}
                         {l.lesson_stage !== "rejected" && l.lesson_stage !== "published" && <button type="button" className="quiet" onClick={() => lessonAction(l.item_id, "reject")}>Scarta</button>}
                       </td>
                     </tr>
@@ -454,42 +454,42 @@ export function Brain({ shell }: { shell: Shell }) {
             <div className="columns">
               <div className="card" data-testid="brain-model">
                 <h2>Ricerca per significato</h2>
-                <p>Modello locale {status.model.model} (licenza {status.model.license}), {mb(status.model.download_bytes)} da scaricare una volta da Hugging Face. Dopo funziona senza internet: i testi non escono dal computer.</p>
-                <p><strong>{status.semantic_active ? "Attiva" : status.model.state === "ready" ? "Scaricato" : status.model.state === "downloading" ? "In scaricamento" : status.model.state === "failed" ? "Scaricamento non riuscito" : "Non scaricato"}</strong>{status.semantic_problem ? ` — ${status.semantic_problem}` : ""}</p>
+                <p>Usa un modello che gira sul tuo computer ({status.model.model}, licenza {status.model.license}). Va scaricato una volta sola da Hugging Face ({mb(status.model.download_bytes)}); poi funziona anche senza Internet e i tuoi testi non escono dal computer.</p>
+                <p><strong>{status.semantic_active ? "Attiva" : status.model.state === "ready" ? "Modello scaricato" : status.model.state === "downloading" ? "Download in corso" : status.model.state === "failed" ? "Download non riuscito" : "Modello non ancora scaricato"}</strong>{status.semantic_problem ? ` — ${status.semantic_problem}` : ""}</p>
                 {status.project && status.semantic_active && status.project.pending_vectors > 0 && (
-                  <p>{status.project.pending_vectors} pezzi senza vettore. <button type="button" className="quiet" onClick={() => call("brain_index").then(() => setJob({ running: true, action: "index", result: null, error: null, progress_bytes: 0 })).catch(fail)}>Calcola ora</button></p>
+                  <p>{status.project.pending_vectors} pezzi di documento non ancora preparati per la ricerca per significato. <button type="button" className="quiet" onClick={() => call("brain_index").then(() => setJob({ running: true, action: "index", result: null, error: null, progress_bytes: 0 })).catch(fail)}>Preparali ora</button></p>
                 )}
                 {status.can_download && status.model.state !== "ready" && (
                   <button type="button" disabled={!!job?.running} onClick={() => setConfirm({
                     title: "Scaricare il modello?", ok: "Conferma: scarica",
-                    text: `Plutonio scaricherà ${mb(status.model.download_bytes)} da Hugging Face e controllerà ogni file con la sua impronta. Nessun tuo dato viene inviato.`,
+                    text: `Plutonio scaricherà ${mb(status.model.download_bytes)} da Hugging Face e controllerà che ogni file sia quello giusto. Nessun tuo dato viene mandato fuori.`,
                     run: async () => { await call("brain_model_download", { confirmed: true }); setJob({ running: true, action: "download", result: null, error: null, progress_bytes: 0 }); },
                   })}>Scarica il modello</button>
                 )}
               </div>
               <div className="card">
                 <h2>Uso nei compiti</h2>
-                <p>Se attivo, il pianificatore dei compiti di «{project?.name}» riceve le lezioni e le procedure pubblicate di questo progetto, come dati e non come ordini. Il piano dice quali ha ricevuto.</p>
+                <p>Se lo attivi, quando Plutonio prepara il piano di un compito in «{project?.name}» passa a Claude le lezioni e le procedure pubblicate, come informazioni e non come ordini. Il piano dice quali ha usato.</p>
                 <label className="choice">
                   <input type="checkbox" data-testid="brain-use-in-tasks" checked={!!status.project?.use_in_tasks} onChange={(e) => {
                     const on = e.target.checked;
                     if (!on) { call("brain_settings_set", { project_id: pid, use_in_tasks: false, confirmed: true }).then(() => loadStatus(pid)).catch(fail); return; }
-                    setConfirm({ title: "Usare le procedure nei compiti?", ok: "Conferma: attiva", text: "Le lezioni e procedure pubblicate di questo progetto andranno al pianificatore dei compiti, che le manda a Claude.",
+                    setConfirm({ title: "Usare le procedure nei compiti?", ok: "Conferma: attiva", text: "Le lezioni e le procedure pubblicate di questo progetto verranno mandate a Claude quando prepara il piano dei compiti.",
                       run: async () => { await call("brain_settings_set", { project_id: pid, use_in_tasks: true, confirmed: true }); loadStatus(pid); } });
-                  }} /> Usa le procedure pubblicate nei compiti
+                  }} /> Usa le lezioni e le procedure pubblicate nei compiti
                 </label>
               </div>
               <div className="card">
-                <h2>Esporta e ripristina</h2>
-                <p className="small muted">L'esportazione crea, nella cartella scelta, una cartella leggibile con gli originali, una scheda per voce e i collegamenti. Il ripristino controlla ogni impronta prima di scrivere.</p>
+                <h2>Esporta e riporta indietro</h2>
+                <p className="small muted">«Esporta» crea nella cartella scelta una copia leggibile: i documenti originali, una scheda per ogni voce e i collegamenti. «Ripristina» riporta quella copia in Plutonio, controllando prima che nessun file sia stato cambiato.</p>
                 <label className="field">Cartella<input value={folder} onChange={(e) => setFolder(e.target.value)} /></label>
                 <div className="row-actions">
                   <button type="button" className="quiet" onClick={() => choose(true, setFolder)}>Scegli…</button>
                   <button type="button" disabled={!folder.trim()} onClick={() => call<{ folder: string; report: { items: number } }>("brain_export", { project_id: pid, folder: folder.trim() }).then((r) => say(`Esportate ${r.report.items} voci in ${r.folder}.`)).catch(fail)}>Esporta</button>
                   <button type="button" className="quiet" disabled={!folder.trim()} onClick={() => setConfirm({
                     title: "Ripristinare in questo progetto?", ok: "Conferma: ripristina",
-                    text: `Le voci dell'esportazione saranno aggiunte a «${project?.name}». Lezioni e procedure tornano da approvare.`,
-                    run: async () => { const r = await call<{ restored: number; already_present: number }>("brain_restore", { project_id: pid, folder: folder.trim(), confirmed: true }); say(`Ripristinate ${r.restored} voci (${r.already_present} erano già presenti).`); loadItems(pid, kind); },
+                    text: `Le voci esportate verranno aggiunte a «${project?.name}». Lezioni e procedure andranno approvate di nuovo.`,
+                    run: async () => { const r = await call<{ restored: number; already_present: number }>("brain_restore", { project_id: pid, folder: folder.trim(), confirmed: true }); say(`Ho riportato ${r.restored} voci (${r.already_present} c'erano già).`); loadItems(pid, kind); },
                   })}>Ripristina</button>
                 </div>
               </div>

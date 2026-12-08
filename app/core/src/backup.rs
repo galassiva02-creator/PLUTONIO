@@ -73,7 +73,7 @@ fn find(store: &Store, id: &str) -> Result<Snapshot> {
     list(store)?
         .into_iter()
         .find(|s| s.id == id)
-        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Backup non trovato."))
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Copia di sicurezza non trovata."))
 }
 
 fn prune_automatic(store: &Store) -> Result<()> {
@@ -123,14 +123,14 @@ pub fn restore(store: &mut Store, backup_id: &str, approval_id: Option<&str>) ->
     // Il file deve essere quello della scheda, integro, e non di una versione futura.
     let bytes = std::fs::read(&snap.path).map_err(AppError::io)?;
     if sha256_hex(&bytes) != snap.file_sha256 {
-        return Err(fail(store, AppError::new(ErrorCode::BackupUnverified, "Il file di backup non corrisponde alla sua scheda: non viene usato.")));
+        return Err(fail(store, AppError::new(ErrorCode::BackupUnverified, "Il file della copia di sicurezza non corrisponde a quello registrato: Plutonio non lo usa.")));
     }
     match verify_database_file(&snap.path) {
         Ok(f) if f == snap.content_fingerprint => {}
-        _ => return Err(fail(store, AppError::new(ErrorCode::BackupUnverified, "Il backup non ha superato la verifica: non viene usato."))),
+        _ => return Err(fail(store, AppError::new(ErrorCode::BackupUnverified, "La copia di sicurezza è rovinata: Plutonio non la usa."))),
     }
     if snap.schema_version > store.schema_version()? {
-        return Err(fail(store, AppError::new(ErrorCode::SchemaTooNew, "Il backup è stato creato da una versione più recente di Plutonio.")));
+        return Err(fail(store, AppError::new(ErrorCode::SchemaTooNew, "Questa copia di sicurezza è stata fatta con una versione più recente di Plutonio: aggiorna Plutonio prima di usarla.")));
     }
 
     // Il backup deve venire da questi stessi dati: il suo registro è l'inizio del registro attuale.
@@ -141,7 +141,7 @@ pub fn restore(store: &mut Store, backup_id: &str, approval_id: Option<&str>) ->
     let same_lineage: bool = store.conn().query_row(
         "SELECT count(*) = 1 FROM audit_event WHERE seq = ?1 AND event_hash = ?2", params![b_seq, b_hash], |r| r.get(0))?;
     if !same_lineage {
-        return Err(fail(store, AppError::new(ErrorCode::Conflict, "Questo backup non appartiene ai dati attuali: non viene ripristinato.")));
+        return Err(fail(store, AppError::new(ErrorCode::Conflict, "Questa copia di sicurezza appartiene a un altro archivio di Plutonio: non viene usata.")));
     }
 
     // Prima di sostituire qualcosa: copia verificata dello stato attuale.

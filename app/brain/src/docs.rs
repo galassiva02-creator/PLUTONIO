@@ -124,7 +124,7 @@ pub fn add_document(store: &mut Store, project_id: &str, name: &str, bytes: &[u8
     let limits = Limits { max_stored_file_bytes: MAX_DOC_BYTES, ..Limits::default() };
     let stored = blobs
         .put_stream(&mut &bytes[..], &limits, MAX_DOC_BYTES)
-        .map_err(|e| AppError::new(ErrorCode::StorageError, format!("Archivio dei documenti: {}", e.message)))?;
+        .map_err(|e| AppError::new(ErrorCode::StorageError, format!("Problema nell'archivio dei documenti: {}", e.message)))?;
     let sha = stored.hash.clone();
 
     let origin_ref = format!("doc:{}", key.to_lowercase());
@@ -271,6 +271,6 @@ pub fn original_text(store: &Store, project_id: &str, version_id: &str) -> Resul
     let sha = sha.ok_or_else(|| AppError::new(ErrorCode::NotFound, "Versione non trovata in questo progetto."))?;
     let text = blob_store(store)
         .read_text(&sha, MAX_DOC_BYTES)
-        .map_err(|_| AppError::new(ErrorCode::StorageError, "L'originale manca dall'archivio: la voce è danneggiata."))?;
+        .map_err(|_| AppError::new(ErrorCode::StorageError, "Il documento originale manca dall'archivio: questa voce è rovinata."))?;
     Ok(store.masker().mask_text(&text))
 }

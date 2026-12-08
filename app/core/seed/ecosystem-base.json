@@ -1,10 +1,11 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-12-08T00:40:00Z",
+  "generated_at": "2026-12-08T01:20:00Z",
   "sources": [
     "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
     "docs/repository-research.csv (2026-12-07)",
     "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything",
+    "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)",
     "Decisioni D-05, D-35, D-36 del 2026-12-08"
   ],
   "entries": [
@@ -1010,31 +1011,6 @@
       "notes": "Rischi annotati il 2026-12-07: alto se usato (browser reale, rete)."
     },
     {
-      "id": "heygen-com/hyperframes",
-      "name": "HyperFrames",
-      "description": "Video da HTML, CSS e JavaScript.",
-      "source": {
-        "kind": "github",
-        "url": "https://github.com/heygen-com/hyperframes",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
-      },
-      "technical_type": "framework",
-      "functional_role": "domain",
-      "category": "Video",
-      "requirements": [],
-      "compatibility": {
-        "claude_code": "not_applicable",
-        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
-      },
-      "install_mode": "external_program",
-      "license": "Apache-2.0",
-      "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
-      "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
-    },
-    {
       "id": "elevenlabs",
       "name": "ElevenLabs",
       "description": "Servizio esterno di voce e sintesi vocale.",
@@ -1165,6 +1141,181 @@
       "readiness": "da_verificare",
       "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; app con account Google",
       "manual_ref": "§25.7"
+    },
+    {
+      "id": "jakeschincariol/instagram-agent-skill",
+      "name": "Instagram Agent",
+      "description": "Tredici skill per gestire un account Instagram: Reel con formule di apertura, didascalie, caroselli, storie, piano settimanale, commenti, risposte, messaggi, riuso dei contenuti, revisione del profilo e un controllo che rende i testi meno artificiali.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
+        "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Social",
+      "requirements": [
+        "Python 3 per sei piccoli script facoltativi"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "notes": "Plugin Claude Code (.claude-plugin/plugin.json, versione 1.0.0) con marketplace proprio; skills/ig-reel/hooks.json è un elenco di formule, non un'azione automatica di Claude Code."
+    },
+    {
+      "id": "heygen-com/hyperframes",
+      "name": "HyperFrames",
+      "description": "Video scritti in HTML e trasformati in filmati: composizioni, animazioni, sottotitoli, voce fuori campo, effetti che seguono l'audio, riprese di siti web.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/heygen-com/hyperframes",
+        "commit": "76014856b9ffd466f5daf7b3c40a652eddf29df2",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Node.js 22+",
+        "FFmpeg",
+        "Il programma hyperframes (npm) viene avviato dalle skill"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "§5.6; richiesta di Valerio 2026-12-08 (social)",
+      "notes": "Prima era solo un programma di riferimento; dal 2026-12-08 ha un plugin Claude Code (.claude-plugin/plugin.json, versione 0.10.21) con 9 skill. Repository grande (oltre 11.000 file): si importa solo il plugin."
+    },
+    {
+      "id": "megatroll222/vox-collage-broll",
+      "name": "Collage B-roll",
+      "description": "Trasforma una frase di circa 5 secondi in una breve animazione in stile collage di carta, con voce facoltativa; chiede conferma prima di creare immagini e video.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/MegaTroll222/VOX-COLLAGE-BROLL",
+        "commit": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Connettore MaxFusion (servizio esterno con account, possibili costi)",
+        "FFmpeg"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "warning": "Funziona solo con il servizio esterno MaxFusion (https://mcp.maxfusion.ai/mcp): account e costi sono da verificare; l'accesso lo fa Valerio in Claude",
+      "notes": "Una sola skill senza programmi; usa il modello video gemini-omni-flash tramite MaxFusion."
+    },
+    {
+      "id": "artemnovitckii/claude-animation-skills",
+      "name": "Animation Skills",
+      "description": "Undici skill per creare animazioni per i Reel senza girare video: low-poly, stile Minecraft, stile Kurzgesagt, omini stilizzati, grafiche minimali, mappe con percorso, grafici e altro.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/artemnovitckii/claude-animation-skills",
+        "commit": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Node.js 18+",
+        "Python 3.9+",
+        "FFmpeg",
+        "HyperFrames, three.js e Playwright (li prepara il suo kit)"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "notes": "Plugin Claude Code versione 1.1.0. Il kit di preparazione (kit/setup.ps1) installa FFmpeg con winget e scarica librerie: Plutonio non lo lancia, prepara i requisiti dai canali ufficiali."
+    },
+    {
+      "id": "feitangyuan/onetake",
+      "name": "onetake",
+      "description": "Brevi video animati su un prodotto (10-60 secondi), costruiti come una pagina HTML resa fotogramma per fotogramma, con suono, voce e sottotitoli.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/feitangyuan/onetake",
+        "commit": "10ca725efa17697e31fd48394df0921b18509d97",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Node.js",
+        "Python 3",
+        "FFmpeg"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "warning": "Licenza solo per uso non commerciale: Valerio lo tiene per uso personale (scelta del 2026-12-08); per video di lavoro o per clienti serve onetake Pro",
+      "notes": "Una skill (SKILL.md alla radice) con script in lib/ e scripts/."
+    },
+    {
+      "id": "lemomo-ai/lemo-opuscar",
+      "name": "Lemo Opuscar",
+      "description": "Crea brevi film in uno degli stili grafici della raccolta: Claude fa da regista, disegna, aggiunge musica e mixa il suono.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/lemomo-ai/lemo-opuscar",
+        "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Python 3 (numpy, scipy, soundfile, soxr, pillow, fonttools)",
+        "Node.js",
+        "FFmpeg"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT AND CC-BY-NC-4.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "warning": "Testi e istruzioni con licenza non commerciale (CC BY-NC 4.0); i film che crei sono tuoi, anche per uso commerciale",
+      "notes": "Plugin in plugin/.claude-plugin; repository grande (circa 4.000 file)."
     }
   ]
 }

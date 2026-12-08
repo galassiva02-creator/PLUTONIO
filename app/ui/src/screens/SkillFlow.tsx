@@ -15,7 +15,7 @@ export const RUNTIME_NAME: Record<string, string> = { gemini_cli: "Gemini CLI", 
 export const TARGET_NAME: Record<string, string> = {
   gemini_own: "Cartella delle skill di Gemini CLI",
   codex_own: "Cartella delle skill di Codex",
-  shared_agents: "Cartella comune (la leggono Gemini CLI e Codex)",
+  shared_agents: "Cartella comune, che leggono sia Gemini CLI sia Codex",
 };
 const TITLE = { install: "Installa in un altro programma", disable: "Disattiva la skill", enable: "Riattiva la skill", remove: "Rimuovi la skill" };
 
@@ -47,7 +47,7 @@ export function SkillFlow({ shell, request, onClose }: { shell: Shell; request: 
     setBusy(true);
     try {
       const r = await call<{ state: string; warnings: string[] }>("skill_apply", { plan_id: plan.plan_id, plan_hash: plan.plan_hash, confirmed: true });
-      setDone(r.state === "installed" ? "Fatto: la skill è al suo posto." : r.state === "disabled" ? "Fatto: la skill è messa da parte." : "Fatto.");
+      setDone(r.state === "installed" ? "Fatto: la skill è al suo posto." : r.state === "disabled" ? "Fatto: la skill è disattivata." : "Fatto.");
     } catch (e) {
       setProblem((e as AppError).message);
       shell.fail(e);
@@ -89,10 +89,10 @@ export function SkillFlow({ shell, request, onClose }: { shell: Shell; request: 
           <div data-testid="skill-preview">
             <p><strong>{plan.preview.what}</strong></p>
             <p>La leggono: {plan.preview.readers.map((r) => RUNTIME_NAME[r] ?? r).join(" e ")}
-              {plan.preview.readers_found.length < plan.preview.readers.length && <span className="muted"> (non tutti sono installati su questo PC)</span>}.</p>
+              {plan.preview.readers_found.length < plan.preview.readers.length && <span className="muted"> (non tutti sono installati su questo computer)</span>}.</p>
             {plan.preview.changes.length > 0 && <ul>{plan.preview.changes.map((c) => <li key={c}>{c}</li>)}</ul>}
             {plan.preview.warnings.length > 0 && <ul className="warnings" data-testid="skill-warnings">{plan.preview.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
-            <p className="muted small">{plan.needs_confirmation ? "Serve la tua conferma." : "Con il tuo profilo di autonomia basta questo gesto."} Si può annullare: ciò che c'era viene messo da parte, non cancellato.</p>
+            <p className="muted small">{plan.needs_confirmation ? "Serve la tua conferma." : "Con l'autonomia che hai scelto non serve altro."} Si può annullare: ciò che c'era prima viene messo da parte, non cancellato.</p>
           </div>
         )}
         {done && <p className="verdict verdict-ok" data-testid="skill-done">{done}</p>}
@@ -100,7 +100,7 @@ export function SkillFlow({ shell, request, onClose }: { shell: Shell; request: 
         <div className="dialog-actions">
           <button type="button" className="quiet" onClick={() => onClose(!!done)} data-testid="skill-close">{done ? "Chiudi" : "Annulla"}</button>
           {!plan && !done && <button type="button" onClick={preview} disabled={busy}>Mostra l'anteprima</button>}
-          {plan && !done && <button type="button" onClick={go} disabled={busy} data-testid="skill-go">{plan.needs_confirmation ? "Conferma" : "Esegui"}</button>}
+          {plan && !done && <button type="button" onClick={go} disabled={busy} data-testid="skill-go">{plan.needs_confirmation ? "Conferma" : "Procedi"}</button>}
         </div>
       </div>
     </div>

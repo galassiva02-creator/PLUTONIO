@@ -44,7 +44,7 @@ fn p1_01_first_start_creates_database() {
     assert_eq!(events[0].action, "store.created");
     let status = store.status().unwrap();
     assert_eq!((status.components, status.projects, status.audit_events), (0, 0, 1));
-    assert!(status.warnings.iter().any(|w| w.contains("backup")));
+    assert!(status.warnings.iter().any(|w| w.contains("copia di sicurezza")));
     // Riaprire non cambia nulla.
     let before = store.content_fingerprint().unwrap();
     drop(store);

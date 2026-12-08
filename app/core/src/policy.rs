@@ -109,7 +109,7 @@ pub fn plan_hash(plan: &Value) -> String {
 pub fn request(store: &Store, subject_type: &str, subject_id: &str) -> Result<PlanPreview> {
     let (action, plan) = match subject_type {
         "backup" => ("backup.restore", crate::backup::restore_plan(store, subject_id)?),
-        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Questo tipo di azione non prevede un'approvazione.")),
+        _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Questa azione non ha bisogno di approvazione.")),
     };
     Ok(PlanPreview {
         subject_type: subject_type.to_string(),
@@ -123,7 +123,7 @@ pub fn request(store: &Store, subject_type: &str, subject_id: &str) -> Result<Pl
 /// Registra la decisione dell'utente su un piano che ha visto. Solo l'utente decide.
 pub fn decide(store: &mut Store, subject_type: &str, subject_id: &str, seen_plan_hash: &str, decision: &str) -> Result<Approval> {
     if !matches!(decision, "approved" | "rejected") {
-        return Err(AppError::new(ErrorCode::ValidationFailed, "Decisione non ammessa."));
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Questa decisione non è tra quelle possibili."));
     }
     let current = request(store, subject_type, subject_id)?;
     let masker = store.masker().clone();

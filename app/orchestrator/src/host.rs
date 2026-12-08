@@ -137,7 +137,7 @@ impl TaskHost {
                     for (k, v) in l {
                         cur[k] = v.clone();
                     }
-                    limits = serde_json::from_value(cur).map_err(|_| AppError::new(ErrorCode::ValidationFailed, "Limiti non validi."))?;
+                    limits = serde_json::from_value(cur).map_err(|_| AppError::new(ErrorCode::ValidationFailed, "Uno dei limiti non è valido: controlla i numeri."))?;
                     put_setting(conn, "limits", &serde_json::to_string(&limits).unwrap_or_default())?;
                 }
                 if let Some(m) = args.get("model").and_then(Value::as_str) {
@@ -233,7 +233,7 @@ impl TaskHost {
             "task_get" => self.get(arg(args, "run_id")),
             "task_apply" => {
                 if self.busy() {
-                    return Err(AppError::new(ErrorCode::Conflict, "Un compito sta lavorando: attendi che finisca."));
+                    return Err(AppError::new(ErrorCode::Conflict, "Un compito sta lavorando: aspetta che finisca."));
                 }
                 let run = arg(args, "run_id");
                 changes::confirm_apply(store, run)?;
@@ -246,7 +246,7 @@ impl TaskHost {
                 Ok(json!({"discarded": true}))
             }
             "task_change_diff" => self.diff(arg(args, "run_id"), arg(args, "path")),
-            _ => Err(AppError::new(ErrorCode::ValidationFailed, "Comando non previsto.")),
+            _ => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")),
         }
     }
 
@@ -292,7 +292,7 @@ impl TaskHost {
                 |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )
             .optional()?
-            .ok_or_else(|| AppError::new(ErrorCode::NotFound, "File non fra le modifiche del compito."))?;
+            .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Questo file non è tra quelli cambiati dal compito."))?;
         let read = |p: PathBuf| std::fs::read(p).ok().map(|b| store.masker().mask_text(&String::from_utf8_lossy(&b).chars().take(200_000).collect::<String>()));
         let backup = store.data_dir().join(format!("tasks/{run}/backup/{path}"));
         let before = if change == "added" { None } else { read(PathBuf::from(&root).join(path)).or_else(|| read(backup)) };
@@ -305,10 +305,10 @@ impl TaskHost {
         F: FnOnce(&Store, &TaskEngine, Duration) -> Result<Value> + Send + 'static,
     {
         if self.busy() {
-            return Err(AppError::new(ErrorCode::Conflict, "Un compito sta già lavorando: attendi che finisca o fermalo."));
+            return Err(AppError::new(ErrorCode::Conflict, "Un compito sta già lavorando: aspetta che finisca o fermalo."));
         }
         if self.inner.inner().busy() {
-            return Err(AppError::new(ErrorCode::Conflict, "Il Builder sta lavorando con Claude Code: attendi che finisca."));
+            return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         let engine = self.engine.as_ref().ok_or_else(not_available)?;
         let e = TaskEngine { model: engine.model.clone(), runner: engine.runner.clone(), cancel: engine.cancel.clone() };
