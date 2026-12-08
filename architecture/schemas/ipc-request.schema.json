@@ -4204,6 +4204,34 @@
       ],
       "properties": {
         "command": {
+          "const": "setup_action"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "claude_login",
+                "install_claude_winget"
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
           "const": "setup_report"
         },
         "args": {

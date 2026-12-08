@@ -13,6 +13,7 @@
 use plutonio_adapter_claude::environment::{self, read_json, settings_equivalent, sha256_hex, ConfigDir, Expected, FileState, Managed};
 use plutonio_adapter_claude::plan::{self, Action, Part, Permission, PlanInput};
 use plutonio_adapter_claude::{trial_install, validate_with, MARKETPLACE};
+pub use plutonio_adapter_claude::plan::ALREADY_INSTALLED;
 use plutonio_core::audit_log::{self, now_utc, Actor, NewEvent, Outcome as AuditOutcome};
 use plutonio_builder::package as builder_pkg;
 use plutonio_core::error::{AppError, ErrorCode, Result};
@@ -480,7 +481,10 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                 files.push((rel.to_string(), bytes));
             }
             if granted {
-                files = adapt_copied_plugin(files, &name, &description, &record).map_err(|e| unsupported(&e))?;
+                files = adapt_copied_plugin(files, &name, &description, &record).map_err(|e| {
+                    let dup = e.starts_with(DUPLICATE_PREFIX);
+                    err(ErrorCode::DecisionBlocked, e).with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE", "duplicate": dup}))
+                })?;
                 builder_pkg::check_copied_paths(&files).map_err(|e| unsupported(&e.message))?;
             } else {
                 builder_pkg::check_copied_plugin(&files).map_err(|e| unsupported(&e.message))?;
@@ -1550,10 +1554,22 @@ fn semver_of(v: &str) -> String {
 /// `strict: false`, come `anthropics/skills`) lo scrive Plutonio con le sole skill della voce sotto `skills/`;
 /// se il nome o la versione non sono nel formato che Claude Code elenca in modo stabile, li riscrive
 /// (nome con trattini, versione x.y.z). Nessun altro file cambia.
+/// Inizio del messaggio con cui [`adapt_copied_plugin`] segnala una voce doppione (si salta, non è un errore).
+pub const DUPLICATE_PREFIX: &str = "Doppione: ";
+
 pub(crate) fn adapt_copied_plugin(mut files: Vec<(String, Vec<u8>)>, name: &str, description: &str, record: &Value) -> std::result::Result<Vec<(String, Vec<u8>)>, String> {
     const MANIFEST: &str = ".claude-plugin/plugin.json";
     let mut manifest: Value = match files.iter().find(|(p, _)| p == MANIFEST) {
-        Some((_, b)) => serde_json::from_slice(b).map_err(|_| "Il file .claude-plugin/plugin.json del plugin non si legge.".to_string())?,
+        Some((_, b)) => {
+            let m: Value = serde_json::from_slice(b).map_err(|_| "Il file .claude-plugin/plugin.json del plugin non si legge.".to_string())?;
+            // Più voci di marketplace sulla stessa cartella, che ha già il suo plugin.json con un altro nome
+            // (HyperFrames: `hyperframes` e la vecchia `core-skills`): la voce è un sottoinsieme del plugin vero.
+            let shared = record["version"]["host_extras"]["shared_directory"] == true;
+            if shared && m["name"].as_str().is_some_and(|n| n != name) {
+                return Err(format!("{DUPLICATE_PREFIX}le sue skill sono già nel plugin «{}» della stessa fonte.", m["name"].as_str().unwrap_or("")));
+            }
+            m
+        }
         None => {
             // Skill della voce: quelle elencate dal marketplace, altrimenti tutte le cartelle con SKILL.md.
             let prefix = record["source"]["path"].as_str().unwrap_or("").trim_end_matches(".claude-plugin/plugin.json").trim_matches('/').to_string();
@@ -1609,6 +1625,13 @@ pub(crate) fn adapt_copied_plugin(mut files: Vec<(String, Vec<u8>)>, name: &str,
         }
         manifest["name"] = json!(fixed);
     }
+    // Claude Code riserva ad Anthropic i nomi «claude», «anthropic» e quelli che iniziano con «claude-»,
+    // «anthropic-», «anthropics-», «cc-plugin-» (verificato il 2026-12-08 con Claude Code 2.1.339 su `claude-api`
+    // di anthropics/skills): fuori dal marketplace ufficiale il nome prende il prefisso «plutonio-».
+    let current = manifest["name"].as_str().unwrap_or("").to_string();
+    if is_reserved_name(&current) {
+        manifest["name"] = json!(format!("plutonio-{current}").chars().take(64).collect::<String>());
+    }
     let pver = manifest["version"].as_str().unwrap_or("").to_string();
     if !is_semver(&pver) {
         manifest["version"] = json!(semver_of(&pver));
@@ -1655,4 +1678,8 @@ pub fn outside_base(store: &Store) -> Result<Vec<Value>> {
         }
     }
     Ok(out)
+}
+
+fn is_reserved_name(n: &str) -> bool {
+    matches!(n, "claude" | "anthropic" | "anthropics") || ["claude-", "anthropic-", "anthropics-", "cc-plugin-"].iter().any(|p| n.starts_with(p))
 }

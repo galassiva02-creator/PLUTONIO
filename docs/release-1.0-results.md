@@ -335,3 +335,14 @@ nel catalogo come componenti normali.
   marketplace ufficiale, `frontend-design`, `feature-dev`, `code-review`, `code-simplifier`, `pr-review-toolkit`, `security-guidance`,
   `typescript-lsp`, più il programma `typescript-language-server` 6.1.0 (npm, Apache-2.0, verificato sul registro il 2026-12-08) che serve
   a `typescript-lsp`. Base: 60 voci. Gli altri plugin del marketplace installati per errore restano nel riquadro «Installati fuori dalla base».
+- «Prepara tutto» sul PC, quarto tentativo (13:50 UTC, dopo `p9_08` 16/16): tutto a posto tranne due voci, corrette:
+  `claude-api` (anthropics/skills) rifiutato da Claude Code perché i nomi «claude-…», «anthropic-…», «anthropics-…», «cc-plugin-…»
+  sono riservati ad Anthropic fuori dal marketplace ufficiale: nella copia il nome prende il prefisso «plutonio-»; `core-skills` di HyperFrames
+  è una vecchia voce sulla stessa cartella del plugin `hyperframes` (che ha già il suo plugin.json): ora si salta come doppione, e «già
+  installato con lo stesso nome» vale «già a posto». `ffmpeg-skill` resta bloccato dalla verifica.
+- Domanda di Valerio: su un PC nuovo con un altro account Claude? Il passo «Claude Code» del primo avvio riconosceva «non installato» e
+  «senza accesso», ma le azioni non erano collegate a nulla. Aggiunto il comando `setup_action` (IPC 157): «Accedi a Claude» apre
+  `claude auth login --claudeai` in una finestra visibile (l'accesso lo fa la persona nel browser, con qualunque account), «Installa
+  Claude Code» apre `winget install --exact --id Anthropic.ClaudeCode` (blueprint della Fase 9, D-33). Plutonio usa l'account con cui è
+  collegato Claude Code su quel PC. Provato in cloud solo il percorso del comando; l'apertura delle finestre si vede solo su Windows.
+  `cargo test` 318/318, e2e 52/52, schemi 247/247.

@@ -336,6 +336,11 @@ impl Prepare {
         match r {
             Ok(v) if v["installation"]["state"] == "installed" => item(&mut self.log, &exp, &name, "install", "ok", "Installato in Claude Code (per tutti i progetti)."),
             Ok(v) => item(&mut self.log, &exp, &name, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
+            Err(e) if e.details["duplicate"] == true => item(&mut self.log, &exp, &name, "install", "skipped", e.message),
+            // Stesso testo di `plutonio_adapter_claude::plan::ALREADY_INSTALLED` (crate non visibile da qui).
+            Err(e) if e.message == "Il plugin è già installato in questo posto." => {
+                item(&mut self.log, &exp, &name, "install", "skipped", "In Claude Code c'è già un plugin con questo nome, installato da Plutonio da un'altra voce della stessa fonte.")
+            }
             Err(e) => item(&mut self.log, &exp, &name, "install", "failed", e.message),
         }
         // Finiti plugin e skill, il turno successivo passa a connettori, programmi e ponte.
