@@ -128,16 +128,28 @@ pub fn expected_for(conn: &Connection, version_id: &str) -> Result<Option<String
     let Some(key) = repo_key(&url) else { return Ok(None) };
     let mut stmt = conn.prepare("SELECT id, entry_json FROM expected_component WHERE excluded = 0 ORDER BY id")?;
     let rows: Vec<(String, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+    // La scheda più precisa vince: una scheda su una sottocartella (`…/plugins/plugin-dev`) prima di quella
+    // sull'intero repository. Una scheda di tipo «marketplace» non copre i suoi plugin: sono un elenco da
+    // cui si sceglie uno per uno (caso A), non componenti previsti.
+    let mut best: Option<(usize, String, bool)> = None;
     for (id, entry) in rows {
         let entry: Value = serde_json::from_str(&entry).unwrap_or(Value::Null);
         let Some(u) = entry["source"]["url"].as_str() else { continue };
         if repo_key(u).as_deref() != Some(key.as_str()) {
             continue;
         }
-        match subpath(u) {
+        let depth = match subpath(u) {
             Some(sp) if !(path == sp || path.starts_with(&format!("{sp}/"))) => continue,
-            _ => return Ok(Some(id)),
+            Some(sp) => sp.len() + 1,
+            None => 0,
+        };
+        let catalog_only = entry["technical_type"] == "marketplace";
+        if best.as_ref().is_none_or(|(d, _, _)| depth > *d) {
+            best = Some((depth, id, catalog_only));
         }
+    }
+    if let Some((_, id, catalog_only)) = best {
+        return Ok((!catalog_only).then_some(id));
     }
     Ok(None)
 }

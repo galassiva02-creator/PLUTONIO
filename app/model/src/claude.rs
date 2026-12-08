@@ -289,6 +289,9 @@ pub fn model_schema(schema: &serde_json::Value) -> serde_json::Value {
 pub enum PluginCommand {
     /// `claude plugin validate --strict <cartella>`
     Validate(PathBuf),
+    /// `claude plugin validate <cartella>` senza `--strict`: per i plugin previsti copiati com'è (D-40),
+    /// dove gli avvisi dell'autore non sono errori; gli errori veri fanno fallire lo stesso.
+    ValidateLenient(PathBuf),
     /// `claude plugin marketplace add <cartella>`
     MarketplaceAdd(PathBuf),
     /// `claude plugin install <plugin>@<marketplace> --scope user`
@@ -436,6 +439,9 @@ impl PluginCommand {
             PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } | PluginCommand::McpList | PluginCommand::McpAddJson { .. } => unreachable!(),
             PluginCommand::Validate(dir) => {
                 a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
+            }
+            PluginCommand::ValidateLenient(dir) => {
+                a.extend(["validate".into(), dir.as_os_str().to_owned()]);
             }
             PluginCommand::MarketplaceAdd(dir) => {
                 a.extend(["marketplace".into(), "add".into(), dir.as_os_str().to_owned()]);

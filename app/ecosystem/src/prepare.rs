@@ -232,7 +232,20 @@ impl Prepare {
         }
         for (exp, parts) in by_expected {
             // Se la fonte ha uno o più plugin, si installano quelli (le loro skill viaggiano dentro).
-            let plugins: Vec<&(String, String, String)> = parts.iter().filter(|p| p.2 == "plugin").collect();
+            let mut plugins: Vec<&(String, String, String)> = vec![];
+            // Due plugin con lo stesso nome nella stessa fonte (un plugin.json nella radice e uno in una
+            // sottocartella, come `impeccable` e `hallmark`): Claude Code ne tiene uno solo. Si installa
+            // quello già in salute, altrimenti il primo; l'altro si segna come doppione.
+            for p in parts.iter().filter(|p| p.2 == "plugin") {
+                match plugins.iter().position(|q| q.1 == p.1) {
+                    None => plugins.push(p),
+                    Some(i) => {
+                        let (keep, drop) = if installed_ok(ops.store(), &p.0)? && !installed_ok(ops.store(), &plugins[i].0)? { (p, plugins[i]) } else { (plugins[i], p) };
+                        plugins[i] = keep;
+                        item(&mut self.log, &exp, &drop.1, "install", "skipped", "Doppione: la stessa fonte ha un altro plugin con questo nome, si installa uno solo.");
+                    }
+                }
+            }
             let chosen: Vec<&(String, String, String)> = if plugins.is_empty() {
                 parts.iter().filter(|p| matches!(p.2.as_str(), "skill" | "agent" | "command")).collect()
             } else {

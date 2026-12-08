@@ -150,6 +150,7 @@ impl InstallHost {
                 Ok(json!({"installation": get(store, id)?, "preview": preview.and_then(|p| serde_json::from_str::<Value>(&p).ok())}))
             }
             "install_check" => check(self.inner.app().store(), &env, arg(args, "installation_id")),
+            "install_outside_base" => Ok(json!({"items": crate::outside_base(self.inner.app().store())?})),
             "install_backups" => Ok(json!({"backups": list_backups(self.inner.app().store())?})),
             // Programmi esterni (Fase 9, tappa 9.7): canali ufficiali, versione fissata, D-40.
             "install_program_list" => Ok(json!({"programs": crate::program::list(self.inner.app().store())?})),

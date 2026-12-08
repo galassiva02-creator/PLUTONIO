@@ -91,6 +91,11 @@ fn run(cli: &dyn PluginCli, cmd: &PluginCommand, profile: &Path, timeout: Durati
 
 /// G-13: `claude plugin validate --strict` sul pacchetto. Senza Claude Code l'esito è «non verificato».
 pub fn validate(cli: Option<&dyn PluginCli>, package_dir: &Path, work: &Path, timeout: Duration) -> Value {
+    validate_with(cli, package_dir, work, timeout, true)
+}
+
+/// Come [`validate`]; con `strict = false` gli avvisi non fanno fallire (plugin previsti copiati com'è, D-40).
+pub fn validate_with(cli: Option<&dyn PluginCli>, package_dir: &Path, work: &Path, timeout: Duration, strict: bool) -> Value {
     let runtime = cli.and_then(|c| c.version());
     let mut op = Op::new("validate_component", runtime.clone());
     let Some(cli) = cli.filter(|_| runtime.is_some()) else {
@@ -102,7 +107,8 @@ pub fn validate(cli: Option<&dyn PluginCli>, package_dir: &Path, work: &Path, ti
         op.error("VALIDATION_FAILED", "Plutonio non riesce a preparare il profilo separato.", true);
         return op.finish("failed");
     }
-    let result = run(cli, &PluginCommand::Validate(package_dir.to_path_buf()), &profile, timeout);
+    let cmd = if strict { PluginCommand::Validate(package_dir.to_path_buf()) } else { PluginCommand::ValidateLenient(package_dir.to_path_buf()) };
+    let result = run(cli, &cmd, &profile, timeout);
     let _ = std::fs::remove_dir_all(&profile);
     match result {
         Err(e) if e.outcome == Outcome::NotInstalled => {
@@ -114,7 +120,7 @@ pub fn validate(cli: Option<&dyn PluginCli>, package_dir: &Path, work: &Path, ti
             op.finish("failed")
         }
         Ok(out) => {
-            op.output("validate", "claude plugin validate --strict", &out);
+            op.output("validate", if strict { "claude plugin validate --strict" } else { "claude plugin validate" }, &out);
             if out.timed_out {
                 op.error("VALIDATION_FAILED", "Il controllo ufficiale non ha risposto in tempo.", true);
                 op.finish("failed")
