@@ -175,3 +175,25 @@ CREATE TABLE brain_proposal (
   item_id     TEXT REFERENCES knowledge_item(id),
   CHECK ((decision IS NULL) = (decided_at IS NULL))
 ) STRICT;
+
+-- ---------- Ciò che c'era già in Claude Code (D-39, D-40 B, tappa 9.10) ----------
+-- Voci trovate in Claude Code e non installate da Plutonio. Si tolgono solo col sì, con copia; si rimettono com'erano.
+CREATE TABLE existing_component (
+  id            TEXT PRIMARY KEY,                       -- tipo:nome (es. plugin:foo@mano)
+  kind          TEXT NOT NULL CHECK (kind IN ('plugin','skill','connector')),
+  name          TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),
+  scope         TEXT NOT NULL CHECK (scope IN ('user','local','project','managed','unknown')),
+  location      TEXT,                                   -- cartella del plugin o della skill; per i connettori l'indirizzo o il comando
+  detail_json   TEXT NOT NULL DEFAULT '{}',
+  present       INTEGER NOT NULL CHECK (present IN (0,1)),
+  version_id    TEXT REFERENCES component_version(id),  -- copia in sola lettura nel catalogo, se verificabile
+  verdict       TEXT NOT NULL DEFAULT 'unknown' CHECK (verdict IN ('ok','warning','blocked','not_verifiable','unknown')),
+  verdict_note  TEXT,
+  proposal      TEXT NOT NULL DEFAULT 'keep' CHECK (proposal IN ('keep','keep_warn','remove','view_only')),
+  state         TEXT NOT NULL DEFAULT 'present' CHECK (state IN ('present','removed','restored','gone')),
+  backup_path   TEXT,
+  first_seen    TEXT NOT NULL,
+  last_seen     TEXT NOT NULL,
+  removed_at    TEXT,
+  restored_at   TEXT
+) STRICT;

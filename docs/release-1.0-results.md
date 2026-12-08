@@ -249,3 +249,35 @@ Prove:
 Limiti: lo stato «collegato» del connettore e l'uso dentro Claude Code (orchestratore che chiama gli agenti, `cerca` da Claude) si provano
 sul PC (9.8). Se Plutonio si aggiorna mentre Claude Code tiene aperto `plutonio-mcp.exe`, Windows può bloccare la sostituzione del file:
 da controllare alla 9.8 (**dedotto**, non provato). Il riquadro delle note proposte non ha una prova nel browser (la logica è provata in Rust).
+
+## Tappa 9.10 — ciò che c'era già in Claude Code (2026-12-08, in cloud)
+
+Comandi verificati il 2026-12-08 con Claude Code 2.1.339 in un profilo separato: `claude plugin list --json` dà per ogni plugin
+`id`, `scope`, `version`, `enabled` e `installPath`; `claude mcp list` scrive una riga «nome: indirizzo o comando (tipo) - stato»;
+i connettori in ambito utente stanno in `mcpServers` del file `.claude.json` del profilo; `claude mcp add-json --scope user <nome> <json>`
+rimette un connettore con la configurazione esatta di prima (intestazioni comprese).
+
+Fatto:
+- `installer/src/existing.rs`: lettura (plugin non di Plutonio, skill nella cartella `skills` del profilo, connettori non aggiunti da
+  Plutonio), tabella `existing_component` (migrazione 0009), proposta per voce («tenere», «tenere con avviso», «togliere», «solo da
+  vedere» fuori dall'ambito utente); rimozione solo con la conferma e solo in ambito utente, con copia di `settings.json` e `.claude.json`
+  in `existing-backup/`: plugin con `claude plugin uninstall` (il marketplace resta, così si può reinstallare), connettori con
+  `claude mcp remove` (configurazione salvata nella copia), skill **spostate** nella copia; dopo, controllo che Claude Code risponda;
+  «Rimetti com'era» con `claude plugin install`, `claude mcp add-json` o spostando indietro la skill (mai sopra una skill con lo stesso nome).
+- `ecosystem/src/existing.rs`: `setup_existing_check` / `setup_existing_tick` importano **in sola lettura** le cartelle trovate e le
+  passano alla verifica della Fase 3; nulla si approva o si installa.
+- 7 comandi nuovi (IPC 152); riquadro «Altro in Claude Code» nella schermata «Installati» con «Controlla Claude Code», «Togli da Claude
+  Code» (mostra prima che cosa cambia) e «Rimetti com'era».
+
+Prove:
+- **T-41** (`ecosystem/tests/existing_t41.rs`, con Claude Code vero): un plugin da un marketplace locale, una skill e un connettore con
+  un'intestazione messi a mano; trovati 3, verificati (plugin e skill con esito, connettore «non verificabile»), nulla approvato;
+  senza sì nulla cambia; col sì tolti con copia e Claude Code risponde; «Rimetti com'era» li riporta (connettore identico a prima);
+  una voce dell'organizzazione resta solo da vedere e la rimozione è rifiutata; 6 eventi nel registro.
+- Prova nel browser: skill messa a mano trovata, verificata, tolta solo dopo «Sì, toglilo», rimessa. **52/52**.
+- `cargo test --no-fail-fast` **315/315**; schemi 247/247; testi 0 problemi.
+
+Limiti: l'ambito «organizzazione» (managed) non si può creare in cloud senza permessi di amministratore: la regola è provata con una voce
+scritta nel database, non con un plugin managed vero. I connettori aggiunti in Claude Desktop o claude.ai che `claude mcp list` non vede
+restano invisibili. Il passo 5 del primo avvio rimanda per ora alla schermata «Installati». Le cartelle importate per la verifica restano
+nel catalogo come componenti normali.

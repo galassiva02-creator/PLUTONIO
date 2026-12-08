@@ -76,7 +76,7 @@ impl InstallHost {
         let (target, config, managed) = self.config();
         let cli_ref: Option<&dyn PluginCli> = cli.as_deref().map(|c| c as &dyn PluginCli);
         let env = Env { cli: cli_ref, target, config, managed, timeout: self.timeout, fail_at: None };
-        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove") && self.inner.busy() {
+        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove" | "install_existing_scan" | "install_existing_remove" | "install_existing_restore") && self.inner.busy() {
             return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         match command {
@@ -175,6 +175,12 @@ impl InstallHost {
                 };
                 crate::connector::add_brain(self.inner.app().store(), claude(&env)?, &env.target, &exe, runtime.as_deref())
             }
+            // Ciò che c'era già in Claude Code (Fase 9, tappa 9.10, D-39, D-40 B).
+            "install_existing_scan" => crate::existing::scan(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref()),
+            "install_existing_list" => Ok(json!({"items": crate::existing::list(self.inner.app().store())?})),
+            "install_existing_preview" => crate::existing::preview_remove(self.inner.app().store(), arg(args, "id")),
+            "install_existing_remove" => crate::existing::remove(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), arg(args, "id"), args["confirmed"] == true),
+            "install_existing_restore" => crate::existing::restore(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), arg(args, "id")),
             "install_connector_check" => crate::connector::check(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name")),
             "install_connector_remove" => crate::connector::remove(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name"), args["confirmed"] == true),
             _ => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")),

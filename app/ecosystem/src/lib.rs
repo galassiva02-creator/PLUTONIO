@@ -18,6 +18,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 pub mod bridge;
+pub mod existing;
 pub mod prepare;
 pub mod probe;
 use plutonio_multipc::setup::SetupProbe;
@@ -63,6 +64,8 @@ pub struct EcoHost<B: Below> {
     pub probe: Option<Box<dyn SetupProbe + Send>>,
     /// «Prepara tutto» in corso (D-40).
     prepare: Option<prepare::Prepare>,
+    /// Controllo di ciò che c'era già in Claude Code (tappa 9.10).
+    existing: Option<existing::Check>,
 }
 
 fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
@@ -75,7 +78,7 @@ fn bad(msg: &str) -> AppError {
 
 impl<B: Below> EcoHost<B> {
     pub fn new(inner: B, env: Option<Env>) -> Self {
-        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None }
+        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None }
     }
 
     pub fn inner(&self) -> &B {
@@ -209,6 +212,22 @@ impl<B: Below> EcoHost<B> {
                 let mut p = self.prepare.take().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non c'è una preparazione in corso: premi «Prepara tutto»."))?;
                 let r = p.tick(&mut OpsOf(&mut self.inner));
                 self.prepare = Some(p);
+                r
+            }
+            // ---- Fase 9, tappa 9.10: ciò che c'era già in Claude Code (D-39) ----
+            "setup_existing_check" => {
+                if self.existing.as_ref().is_none_or(|c| c.done()) {
+                    self.existing = Some(existing::Check::default());
+                }
+                let mut c = self.existing.take().unwrap_or_default();
+                let r = c.tick(&mut OpsOf(&mut self.inner));
+                self.existing = Some(c);
+                r
+            }
+            "setup_existing_tick" => {
+                let mut c = self.existing.take().ok_or_else(existing::not_started)?;
+                let r = c.tick(&mut OpsOf(&mut self.inner));
+                self.existing = Some(c);
                 r
             }
             // ---- Fase 9: più computer nello stesso ecosistema (§3) ----

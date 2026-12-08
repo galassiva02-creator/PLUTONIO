@@ -119,6 +119,7 @@ case "$1" in
   -v) echo "2.1.337 (Claude Code)"; exit 0;;
   auth) echo '{"loggedIn":true,"authMethod":"claude.ai"}'; exit 0;;
   plugin) exec "${process.execPath}" "$D/plugin.mjs" "$@";;
+  mcp) if [ "$2" = "list" ]; then echo "No MCP servers configured."; exit 0; fi;;
 esac
 # Dalla Fase 8 anche le chiamate al modello usano stream-json: i passi dei compiti sono quelle senza --json-schema.
 case " $* " in *" --json-schema "*) ;; *" stream-json "*) exec "${process.execPath}" "$D/step.mjs" "$@";; esac
@@ -853,6 +854,28 @@ try {
     await flow().getByTestId("install-state").getByText("Attivo").waitFor({ timeout: 30000 });
     await flow().getByTestId("install-close").click();
     await row.getByText("Attivo").waitFor();
+  });
+
+  await check("T-41 Altro in Claude Code: controllo, rimozione col sì e «Rimetti com'era»", async () => {
+    const skillDir = join(installProfile, "skills", "manuale");
+    mkdirSync(skillDir, { recursive: true });
+    writeFileSync(join(skillDir, "SKILL.md"), "---\nname: manuale\ndescription: Skill messa a mano\n---\nRispondi in breve.\n");
+    await page.getByTestId("existing-panel").getByRole("button", { name: "Controlla Claude Code" }).click();
+    const row = page.getByTestId("existing-manuale");
+    await row.getByRole("button", { name: "Togli da Claude Code" }).waitFor({ timeout: 30000 });
+    const text = await row.innerText();
+    expect(/verifica superata|con avvisi|bloccato dalla verifica/.test(text), `verifica mancante: ${text}`);
+    expect((await page.getByTestId(`existing-${PLUGIN}`).count()) === 0, "il plugin di Plutonio è finito tra gli altri");
+    await row.getByRole("button", { name: "Togli da Claude Code" }).click();
+    await row.getByText("si sposta nella copia di Plutonio").waitFor();
+    expect(existsSync(join(skillDir, "SKILL.md")), "tolta prima del sì");
+    await shot("31b-altro-in-claude-code");
+    await row.getByRole("button", { name: "Sì, toglilo" }).click();
+    await row.getByRole("button", { name: "Rimetti com'era" }).waitFor();
+    expect(!existsSync(skillDir), "la skill è ancora nella cartella di Claude Code");
+    await row.getByRole("button", { name: "Rimetti com'era" }).click();
+    await row.getByRole("button", { name: "Togli da Claude Code" }).waitFor();
+    expect(existsSync(join(skillDir, "SKILL.md")), "la skill non è tornata");
   });
 
   await check("P5-14 File modificato a mano: il controllo lo vede, la rimozione chiede conferma e non lo cancella", async () => {

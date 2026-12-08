@@ -26,6 +26,7 @@ use std::time::Duration;
 
 pub mod connector;
 pub mod program;
+pub mod existing;
 pub mod host;
 
 /// Validità di un piano e della sua approvazione (blueprint §6).

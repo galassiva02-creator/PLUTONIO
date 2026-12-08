@@ -67,7 +67,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-032 | P0 | Programmi esterni installati dal canale ufficiale con versione fissata (dal D-40 senza un sì per voce), anteprima, registrazione e disinstallazione col sì | Installer | 9 | Fatto in cloud (tappa 9.7); WinGet si prova sul PC alla 9.8 | T-38 |
 | FR-033 | P0 | Plugin `plutonio` (orchestratore e agenti) generato dai componenti pronti e installato in ambito utente in Claude Code | Installer/Builder | 9 | Fatto in cloud (tappa 9.9); uso in Claude Code si prova sul PC alla 9.8 | T-39 |
 | FR-034 | P0 | Connettore locale `plutonio-brain` (stdio) per usare il Second Brain da Claude Code, con consenso e proposte solo col sì | Second Brain | 9 | Fatto in cloud (tappa 9.9); stato «collegato» si prova sul PC alla 9.8 | T-40 |
-| FR-035 | P0 | Componenti già presenti in Claude Code: lettura, verifica, proposta e rimozione reversibile con un sì per voce | Installer | 9 | Progettato (D-39) | T-41 |
+| FR-035 | P0 | Componenti già presenti in Claude Code: lettura, verifica, proposta e rimozione reversibile con un sì per voce | Installer | 9 | Fatto in cloud (tappa 9.10); sul PC alla 9.8 | T-41 |
 | FR-036 | P1 | Testi dell'interfaccia in italiano semplice e corretto per chi non è tecnico (guida `docs/ui-text-guide.md`) | Interfaccia | 1.0 | Fatto (2026-12-08, e2e 50/50) | controllo `check_ui_text.py` + prova nel browser |
 | FR-037 | P0 | Regola generale delle autorizzazioni: configurazione standard in automatico; permesso solo per componenti nuovi (con spiegazione) e per le rimozioni (con motivo e conseguenze) | Installer / Orchestratore / Primo avvio | 9 | Progettato (D-40) | T-42 |
 

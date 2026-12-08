@@ -325,6 +325,10 @@ pub enum PluginCommand {
     /// solo il connettore `plutonio-brain` di Plutonio stesso). Programma con percorso assoluto, argomenti senza
     /// caratteri di controllo; nessuna variabile d'ambiente, nessuna intestazione.
     McpAddStdio { name: String, command: PathBuf, args: Vec<OsString> },
+    /// `claude mcp list` (tutti i connettori che Claude Code vede, in testo; tappa 9.10).
+    McpList,
+    /// `claude mcp add-json --scope user <nome> <json>`: rimette un connettore tolto, con la sua configurazione di prima (tappa 9.10).
+    McpAddJson { name: String, json: String },
 }
 
 /// Indirizzo di un connettore remoto: solo https, senza credenziali, spazi o caratteri di controllo.
@@ -362,6 +366,12 @@ fn is_kebab(s: &str) -> bool {
     !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') && !s.starts_with('-')
 }
 
+/// Nomi di connettori che si possono leggere o togliere: anche quelli messi a mano (lettere, cifre, `-`, `_`, `.`),
+/// mai con spazi o un trattino iniziale (non deve sembrare un'opzione).
+fn is_mcp_name(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 64 && !s.starts_with('-') && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+}
+
 fn check_names(plugin: &str, marketplace: &str) -> Result<(), ModelError> {
     if is_kebab(plugin) && is_kebab(marketplace) {
         Ok(())
@@ -387,16 +397,24 @@ impl PluginCommand {
                 return Ok(["mcp", "add", "--transport", "http", "--scope", "user", name, url].iter().map(OsString::from).collect());
             }
             PluginCommand::McpRemove { name } => {
-                if !is_kebab(name) {
+                if !is_mcp_name(name) {
                     return Err(bad_mcp(name));
                 }
                 return Ok(["mcp", "remove", "--scope", "user", name].iter().map(OsString::from).collect());
             }
             PluginCommand::McpGet { name } => {
-                if !is_kebab(name) {
+                if !is_mcp_name(name) {
                     return Err(bad_mcp(name));
                 }
                 return Ok(["mcp", "get", name].iter().map(OsString::from).collect());
+            }
+            PluginCommand::McpList => return Ok(["mcp", "list"].iter().map(OsString::from).collect()),
+            PluginCommand::McpAddJson { name, json } => {
+                let ok = serde_json::from_str::<serde_json::Value>(json).map(|v| v.is_object()).unwrap_or(false);
+                if !is_mcp_name(name) || !ok || json.len() > 16_000 {
+                    return Err(bad_mcp(name));
+                }
+                return Ok(vec!["mcp".into(), "add-json".into(), "--scope".into(), "user".into(), name.into(), json.into()]);
             }
             PluginCommand::McpAddStdio { name, command, args } => {
                 let clean = |s: &std::ffi::OsStr| {
@@ -415,7 +433,7 @@ impl PluginCommand {
         }
         let mut a: Vec<OsString> = vec!["plugin".into()];
         match self {
-            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } => unreachable!(),
+            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } | PluginCommand::McpList | PluginCommand::McpAddJson { .. } => unreachable!(),
             PluginCommand::Validate(dir) => {
                 a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
             }
