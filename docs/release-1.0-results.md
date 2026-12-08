@@ -98,3 +98,12 @@ Valerio lavora sempre in Claude Code. Aggiunti al blueprint il §5-ter, la tappa
   - **T-35**: con le sole schede nessuna voce è pronta; importato → da verificare; approvato → da installare; installato senza salute → da configurare; installazione fallita → non pronto; salute ok → pronto; esclusione reversibile;
   - **T-31**: due PC. Sul secondo: parte uguale e installata, parte con **impronta diversa → «da verificare», non installata**, parte assente → da prendere da GitHub, plugin del Builder → da copiare, esclusione fatta sul primo PC → esclusa anche qui.
 - Limite: il piano non installa nulla; il collegamento con l'installatore arriva con il primo avvio (9.4) e le schermate (9.5).
+
+## Tappa 9.4 — primo avvio guidato (2026-12-08, in cloud)
+
+- `app/multipc/src/setup.rs`: sette passi (0 ecosistema, 1 computer, 2 Claude Code, 3 Second Brain, 4 orchestratore, 5 componenti, 6 verifica finale), esiti «a posto» / «da fare» / «non possibile», con motivo in parole semplici e azioni proposte (ognuna con il sì quando cambia qualcosa). Il motore non installa, non scarica e non cambia Claude Code: legge i fatti da un'interfaccia `SetupProbe` (il PC vero si collega alla 9.5) e scrive il rapporto in `setup_run` e `setup_step`, più un evento nel registro.
+- Prove (`cargo test -p plutonio-multipc --test p9_04`, **3/3**; multipc 9/9 in tutto):
+  - **T-28**: cartella dati vuota → PC nuovo, passo 0 «crea l'identità»; poi le due scelte «crea un ecosistema» / «collegati»; nessuna scheda «pronta»;
+  - **T-32**: PC configurato, primo avvio ripetuto due volte → tutti i passi a posto, nessuna azione, nessuna installazione, importazione o cambio nell'ecosistema;
+  - **T-33**: Claude Code assente → «da fare» con `winget install Anthropic.ClaudeCode` col sì (o la pagina ufficiale se WinGet manca); accesso non fatto → «da fare» con l'accesso nel browser; dopo l'accesso il rilancio è a posto.
+- Limite: i fatti veri del PC (Windows, WebView2, `claude -v`/`auth status`/`doctor`, modello locale) si collegano con le schermate (9.5) e si provano sul PC (9.8).

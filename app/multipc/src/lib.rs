@@ -4,6 +4,7 @@
 pub mod align;
 pub mod ecosystem;
 pub mod remote;
+pub mod setup;
 pub mod signed;
 pub mod token;
 
