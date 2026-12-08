@@ -293,3 +293,7 @@ nel catalogo come componenti normali.
   Claude Code e non si elencano né si tolgono. Corretto anche l'indirizzo dei connettori letto da `claude mcp list` (senza « (HTTP)»).
   Siccome `cargo test` si ferma alla prima prova fallita, le prove dei crate successivi su Windows vanno rifatte.
 - Il programma installato alla 0.9.0 ha ancora il difetto: si reinstalla con il rilancio (lo script ora accetta lo schema già a 9).
+- Rilancio al commit ce61529 (11:19 UTC): `p9_08` **16/16** (0.9.0 corretta reinstallata, backup conservati); `cargo test` su Windows 235 passate,
+  1 fallita: la prova del comando `McpAddStdio` usava un percorso «/opt/…» che su Windows non è assoluto (difetto della prova, non del
+  programma). Corretta con un percorso assoluto su entrambi i sistemi; `build_windows.ps1` ora usa `--no-fail-fast`, così una prova
+  fallita non nasconde le altre.

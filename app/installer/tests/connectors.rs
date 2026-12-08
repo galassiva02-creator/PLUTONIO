@@ -56,12 +56,15 @@ fn mcp_commands_refuse_unsafe_names_and_urls() {
         .args().unwrap().iter().map(|s| s.to_string_lossy().into_owned()).collect();
     assert_eq!(a, ["mcp", "add", "--transport", "http", "--scope", "user", "figma", "https://mcp.figma.com/mcp"]);
     // Connettore locale (tappa 9.9): percorso assoluto, argomenti senza caratteri di controllo.
-    let stdio = |cmd: &str, args: &[&str]| PluginCommand::McpAddStdio { name: "plutonio-brain".into(), command: cmd.into(), args: args.iter().map(Into::into).collect() }.args();
-    assert!(stdio("plutonio-mcp", &["--data", "/d"]).is_err());
-    assert!(stdio("/opt/p/plutonio-mcp", &["--data", "/d\n--x"]).is_err());
-    assert!(stdio("/opt/p/plutonio-mcp", &["--data", ""]).is_err());
-    let a: Vec<String> = stdio("/opt/p q/plutonio-mcp", &["--data", "/d d"]).unwrap().iter().map(|s| s.to_string_lossy().into_owned()).collect();
-    assert_eq!(a, ["mcp", "add", "--scope", "user", "plutonio-brain", "--", "/opt/p q/plutonio-mcp", "--data", "/d d"]);
+    let stdio = |cmd: &std::path::Path, args: &[&str]| PluginCommand::McpAddStdio { name: "plutonio-brain".into(), command: cmd.into(), args: args.iter().map(Into::into).collect() }.args();
+    // Percorso assoluto sia su Linux sia su Windows.
+    let exe = std::env::temp_dir().join("p q").join("plutonio-mcp");
+    assert!(stdio(std::path::Path::new("plutonio-mcp"), &["--data", "/d"]).is_err());
+    assert!(stdio(&exe, &["--data", "/d\n--x"]).is_err());
+    assert!(stdio(&exe, &["--data", ""]).is_err());
+    let a: Vec<String> = stdio(&exe, &["--data", "/d d"]).unwrap().iter().map(|s| s.to_string_lossy().into_owned()).collect();
+    let shown = exe.to_string_lossy().into_owned();
+    assert_eq!(a, ["mcp", "add", "--scope", "user", "plutonio-brain", "--", shown.as_str(), "--data", "/d d"]);
 }
 
 #[test]

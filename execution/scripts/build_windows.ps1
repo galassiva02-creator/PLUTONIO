@@ -30,7 +30,7 @@ $report.versions = [ordered]@{
 }
 
 $ok = $true
-$ok = (Step 'core-tests' { Set-Location $app; cargo test --locked }) -and $ok
+$ok = (Step 'core-tests' { Set-Location $app; cargo test --locked --no-fail-fast }) -and $ok
 $ok = (Step 'ui-install' { Set-Location (Join-Path $app 'ui'); npm ci }) -and $ok
 $ok = (Step 'ui-build' { Set-Location (Join-Path $app 'ui'); npm run build }) -and $ok
 # Fase 7: libreria ONNX Runtime 1.31.1 ufficiale di Microsoft (GitHub), per la ricerca per significato.
