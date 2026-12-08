@@ -67,6 +67,8 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-032 | P0 | Programmi esterni installati dal canale ufficiale con versione fissata, un sì per ognuno, anteprima, registrazione e disinstallazione | Installer | 9 | Progettato (D-36) | T-38 |
 | FR-033 | P0 | Plugin `plutonio` (orchestratore e agenti) generato dai componenti pronti e installato in ambito utente in Claude Code | Installer/Builder | 9 | Progettato (D-38) | T-39 |
 | FR-034 | P0 | Connettore locale `plutonio-brain` (stdio) per usare il Second Brain da Claude Code, con consenso e proposte solo col sì | Second Brain | 9 | Progettato (D-38) | T-40 |
+| FR-035 | P0 | Componenti già presenti in Claude Code: lettura, verifica, proposta e rimozione reversibile con un sì per voce | Installer | 9 | Progettato (D-39) | T-41 |
+| FR-036 | P1 | Testi dell'interfaccia in italiano semplice e corretto per chi non è tecnico (guida `docs/ui-text-guide.md`) | Interfaccia | 1.0 | In corso (richiesta di Valerio, 2026-12-08) | controllo `check_ui_text.py` + prova nel browser |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 

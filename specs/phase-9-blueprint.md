@@ -162,6 +162,17 @@ Fonti: https://code.claude.com/docs/en/plugins-reference (componenti `skills/`, 
 
 Prove aggiunte: T-39 (plugin `plutonio` generato dal catalogo: valido con `--strict`, elenca solo i componenti pronti, installato e tolto in un profilo Claude separato) e T-40 (connettore `plutonio-brain`: risponde a `initialize`, `tools/list`, `tools/call`; non mostra progetti senza consenso; `proponi_nota` non scrive nel Second Brain finché Valerio non approva; nessun segreto nelle risposte; visibile con `claude mcp list` in un profilo separato).
 
+## 5-quater. Ciò che c'è già in Claude Code: controllo e pulizia (D-39)
+
+Valerio ha deciso (2026-12-08, 00:46 UTC) che Plutonio controlli anche plugin, skill e connettori già presenti in Claude Code che **non** ha installato lui (installati a mano, da Claude Desktop o da altri programmi), e che possa toglierli.
+
+- **Lettura:** con i comandi ufficiali (`claude plugin list --json`, `claude mcp list`) e leggendo le cartelle delle skill di Claude Code (`~/.claude/skills`) e dei plugin già scaricati, senza avviare nulla.
+- **Controllo:** ogni voce trovata si importa **in sola lettura** nel catalogo (origine «già presente sul PC») e passa la stessa verifica della Fase 3 (sicurezza, doppioni, contrasti con la base e con ciò che Plutonio installa). Il risultato compare nel passo 5 del primo avvio e nella schermata «Installati», sezione «Altro in Claude Code», con una proposta per voce: tenere, tenere con avviso, togliere.
+- **Rimozione:** solo con un sì per ogni voce, mostrando prima che cosa cambia. Plugin con `claude plugin uninstall` (e `claude plugin marketplace remove` se l'elenco resta vuoto), connettori con `claude mcp remove`, skill spostate in una cartella di copia di Plutonio (non cancellate). Prima: copia delle impostazioni di Claude Code; dopo: controllo che Claude Code funzioni. Ogni rimozione si può annullare («Rimetti com'era»).
+- **Limiti:** Plutonio non tocca i plugin gestiti dall'organizzazione (ambito `managed`) né i file dei progetti (ambito `project`): li mostra e basta. I connettori aggiunti dentro Claude Desktop o claude.ai e non visibili da `claude mcp list` restano «non verificabili».
+
+Prova aggiunta: T-41 (profilo Claude separato con un plugin, una skill e un connettore messi a mano: Plutonio li trova, li verifica, propone; senza sì non toglie nulla; col sì toglie e salva la copia; «Rimetti com'era» riporta tutto come prima; ambito managed non toccato).
+
 ## 6. Dati (migrazione 0009, da progettare in dettaglio alla tappa 9.0)
 
 Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC accettati, impronte), `ecosystem_change` (cambi letti e applicati, con firma), `expected_component` (voce della base o dell'ecosistema, stato di preparazione, legame al componente del catalogo), `setup_run` e `setup_step` (ogni giro del primo avvio con esito per passo). Schemi JSON nuovi con esempi validi e non validi: `ecosystem`, `ecosystem-member`, `ecosystem-change`, `ecosystem-base-entry`, `alignment-plan`, `setup-report`.
@@ -180,6 +191,7 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 | T-35 | Una scheda presente non viene mai mostrata come installata se il controllo di salute non lo conferma | cloud |
 | T-39 | Plugin `plutonio` dal catalogo: valido, solo componenti pronti, installato e tolto in profilo separato | cloud + PC |
 | T-40 | Connettore `plutonio-brain`: protocollo, consenso, proposte solo con sì, niente segreti | cloud + PC |
+| T-41 | Componenti già presenti in Claude Code: trovati, verificati, tolti solo col sì e rimessi com'erano | cloud + PC |
 | T-36 | Due PC veri: secondo PC di Valerio collegato all'ecosistema, allineato, verifica finale | PC (solo se Valerio ha un secondo PC disponibile; altrimenti "non provato") |
 
 ## 8. Ordine di lavoro
@@ -195,6 +207,7 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 | 9.6 | Connettori (MCP) con `claude mcp add`, verificati in un profilo Claude separato (T-37) | No |
 | 9.7 | Programmi esterni: canale ufficiale e versione di ogni voce verificati alla fonte, anteprima, installazione e disinstallazione (T-38) | No in cloud; sì per ogni programma sul PC |
 | 9.8 | Prove sul PC: primo avvio su dati separati, connettori e programmi scelti da Valerio, poi (se c'è) secondo PC | Sì, uno alla volta |
+| 9.10 | Ciò che c'è già in Claude Code: lettura, verifica, rimozione reversibile col sì (§5-quater, D-39, T-41) | No in cloud; sì per ogni rimozione sul PC |
 | 9.9 | Il ponte (§5-ter, D-38): plugin `plutonio` con orchestratore e agenti, connettore locale `plutonio-brain` (T-39, T-40); poi prova sul PC dentro il Claude Code di Valerio | No in cloud; sì per la prova sul PC |
 
 Poi si riprende la rifinitura (R.1-R.6 di `specs/release-1.0-blueprint.md`) con tutto dentro.
