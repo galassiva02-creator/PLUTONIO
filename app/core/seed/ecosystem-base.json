@@ -6,7 +6,7 @@
     "docs/repository-research.csv (2026-12-07)",
     "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything",
     "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)",
-    "Decisioni D-05, D-35, D-36 del 2026-12-08"
+    "Decisioni D-05, D-35, D-36, D-47 del 2026-12-08"
   ],
   "entries": [
     {
@@ -1126,7 +1126,7 @@
         "kind": "github",
         "url": "https://github.com/remotion-dev/remotion",
         "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-07"
       },
       "technical_type": "framework",
       "functional_role": "domain",
@@ -1138,17 +1138,11 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "external_program",
+      "install_mode": "reference_only",
       "license": "unknown",
-      "readiness": "da_verificare",
-      "readiness_reason": "Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Si usa dentro ogni progetto video (npx create-video): le skill ufficiali sono nella voce «Remotion Skills» (D-47); licenza speciale per le aziende",
       "manual_ref": "§5.6",
-      "program": {
-        "channel": "none",
-        "why_none": "Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
-        "source_doc": "https://github.com/remotion-dev/remotion",
-        "checked_at": "2026-12-08"
-      },
       "notes": "Rischi annotati il 2026-12-07: LICENZA non standard (NOASSERTION): licenza Remotion propria, verificare condizioni d'uso commerciale."
     },
     {
@@ -1185,6 +1179,33 @@
         "checked_at": "2026-12-08"
       },
       "notes": "Rischi annotati il 2026-12-07: LICENZA GPL-3.0 (copyleft); ultimo push 2024-04-02: non mantenuto."
+    },
+    {
+      "id": "remotion-dev/skills",
+      "name": "Remotion Skills",
+      "description": "Skill ufficiali di Remotion: creare, animare, sottotitolare e rendere video con React.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/remotion-dev/skills",
+        "commit": "1441a11e95db35443bd76bb318386c0d3ca00053",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "domain",
+      "category": "Video",
+      "requirements": [
+        "Node.js (Remotion parte da solo dentro ogni progetto video, con npx)"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "unknown",
+      "readiness": "da_importare",
+      "readiness_reason": "Skill ufficiali: Plutonio le installa in automatico",
+      "manual_ref": "§5.6",
+      "notes": "Aggiunte per scelta di Valerio (D-47)."
     },
     {
       "id": "kajisho5/ffmpeg-skill",
@@ -1242,33 +1263,31 @@
     {
       "id": "browser-use/video-use",
       "name": "Video Use",
-      "description": "Montaggio video con agenti.",
+      "description": "Montaggio video con agenti: trascrive, taglia, rende e corregge il colore partendo dalla conversazione.",
       "source": {
         "kind": "github",
         "url": "https://github.com/browser-use/video-use",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "43cfc566833548093455c9d4a46bd69913b7e552",
+        "checked_at": "2026-12-07"
       },
-      "technical_type": "tool",
+      "technical_type": "skill",
       "functional_role": "domain",
       "category": "Video",
-      "requirements": [],
+      "requirements": [
+        "FFmpeg",
+        "Python 3.10+ con requests, librosa, matplotlib, pillow, numpy (le chiede Claude al primo uso)",
+        "Chiave ElevenLabs (la inserisci tu al primo uso)"
+      ],
       "compatibility": {
-        "claude_code": "unknown",
+        "claude_code": "declared",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "external_program",
+      "install_mode": "skill_folder",
       "license": "MIT",
-      "readiness": "da_verificare",
-      "readiness_reason": "Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
+      "readiness": "da_importare",
+      "readiness_reason": "Skill: Plutonio la installa in automatico (D-47); le librerie Python e la chiave ElevenLabs le chiede Claude al primo uso",
       "manual_ref": "§25.6",
-      "program": {
-        "channel": "none",
-        "why_none": "Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
-        "source_doc": "https://github.com/browser-use/video-use",
-        "checked_at": "2026-12-08"
-      },
-      "notes": "Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08."
+      "notes": "README letto il 2026-12-08: SKILL.md nella radice, script accanto; si installa come skill (D-47). Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08."
     },
     {
       "id": "browser-use/browser-use",

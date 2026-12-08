@@ -147,12 +147,16 @@ export function useHealth(shell: Shell, autoStart: boolean) {
   const repair = useCallback(async () => {
     setRepairing("Avvio la riparazione…");
     try {
-      let s = await call<{ done: boolean; phase: string }>("setup_prepare_all");
+      type Step = { done: boolean; phase: string; log?: { name: string; outcome: string; detail: string }[] };
+      let s = await call<Step>("setup_prepare_all");
       for (let i = 0; i < 5000 && !s.done; i++) {
         setRepairing(REPAIR_PHASE[s.phase] ?? "Sto riparando…");
         await new Promise((r) => setTimeout(r, 200));
-        s = await call<{ done: boolean; phase: string }>("setup_prepare_tick");
+        s = await call<Step>("setup_prepare_tick");
       }
+      // Ciò che non è riuscito si dice subito, con il motivo: non resta nascosto dietro il numero di «Ripara».
+      const failed = (s.log ?? []).filter((l) => l.outcome === "failed" || l.outcome === "blocked");
+      const notDone = failed.length > 0 ? ` Non riuscito: ${failed.map((l) => `«${l.name}»: ${l.detail}`).join("; ")}.` : "";
       // Il modello locale del Second Brain (D-40: configurazione standard del Second Brain): si scarica qui,
       // perché «Prepara tutto» non lo fa. Premere «Ripara» è la conferma nell'app (D-27).
       const needsModel = report?.areas.some((a) => a.problems.some((p) => p.fix === "brain_model" && p.auto_fix));
@@ -173,7 +177,7 @@ export function useHealth(shell: Shell, autoStart: boolean) {
           say(`Il modello non si è scaricato: ${e instanceof Error ? e.message : String(e)}.`);
         }
       }
-      say("Riparazione finita: ora ricontrollo.");
+      say(`Riparazione finita: ora ricontrollo.${notDone}`);
       setRepairing(null);
       await start(false);
     } catch (e) {

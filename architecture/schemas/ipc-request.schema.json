@@ -1987,7 +1987,7 @@
         "args": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {},
+          "properties": {"plugins_only": {"type": "boolean"}},
           "required": []
         }
       }

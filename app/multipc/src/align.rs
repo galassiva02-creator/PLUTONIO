@@ -110,6 +110,7 @@ struct Local {
     installed: Option<(String, Option<String>)>, // stato dell'installazione e salute
     name: String,
     blocked: bool, // l'ultima verifica l'ha bloccato
+    kind: String,  // tipo del componente (skill, agent, command, plugin, documentation, …)
 }
 
 fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
@@ -117,7 +118,7 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
         .conn()
         .prepare(
             "SELECT c.id, c.name, COALESCE(c.path_in_source, ''), s.url,
-                    v.content_hash, v.state, v.has_executable_surface, v.id
+                    v.content_hash, v.state, v.has_executable_surface, v.id, c.component_type
              FROM component c JOIN source_repository s ON s.id = c.source_repository_id
              JOIN component_version v ON v.component_id = c.id
              WHERE s.kind = 'github' AND c.archived_at IS NULL
@@ -125,14 +126,14 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
              ORDER BY c.name",
         )
         .map_err(st)?;
-    type Row = (String, String, String, String, String, String, bool, String);
+    type Row = (String, String, String, String, String, String, bool, String, String);
     let rows: Vec<Row> = stmt
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)))
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?)))
         .map_err(st)?
         .collect::<std::result::Result<_, _>>()
         .map_err(st)?;
     let mut out = vec![];
-    for (id, name, path, url, hash, state, exe, vid) in rows {
+    for (id, name, path, url, hash, state, exe, vid, kind) in rows {
         if repo_key(&url).as_deref() != Some(repo) {
             continue;
         }
@@ -147,7 +148,7 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
             .map_err(st)?;
         // D-40: con il consenso permanente anche i componenti previsti con programmi si installano.
         let exe = exe && !plutonio_core::consent::granted(store.conn(), &vid)?;
-        out.push(Local { path, hash, state, executable: exe, installed, name, blocked });
+        out.push(Local { path, hash, state, executable: exe, installed, name, blocked, kind });
     }
     Ok(out)
 }
@@ -329,6 +330,10 @@ pub fn plan(store: &Store) -> Result<Value> {
             ("da_configurare", "Installato, ma il controllo di salute non è superato o non è stato fatto: si controlla di nuovo prima di dirlo pronto.".into(), "health_check")
         } else if ok_approved > 0 {
             ("da_installare", format!("{ok_approved} parte/i approvate, non ancora installate in Claude Code."), "install")
+        } else if matches!(mode.as_str(), "claude_plugin" | "skill_folder") && !locals.iter().any(|l| matches!(l.kind.as_str(), "plugin" | "skill" | "agent" | "command")) {
+            // Per esempio Agency Agents: gli agenti stanno in cartelle per argomento, non in `agents/`, e Claude Code
+            // non li legge da solo; Plutonio non trova parti da installare e «Ripara» non può fare nulla.
+            ("da_verificare", format!("Importato ({} parte/i), ma Plutonio non trova parti che Claude Code sa usare (plugin, skill, agenti, comandi): per ora non si installa.", locals.len()), "none")
         } else if !audit_blocked.is_empty() && ok_approved == 0 {
             ("da_verificare", format!("Bloccato dai controlli di sicurezza ({}): Plutonio non lo installa. Puoi lasciarlo fuori dalla configurazione standard.", audit_blocked.join(", ")), "none")
         } else if blocked_exec > 0 {

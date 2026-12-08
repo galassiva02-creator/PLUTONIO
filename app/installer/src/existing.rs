@@ -102,6 +102,13 @@ fn upsert(store: &Store, f: &Found, now: &str) -> Result<()> {
 
 /// Legge plugin, skill e connettori presenti in Claude Code e non installati da Plutonio.
 pub fn scan(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config: Option<&ConfigDir>) -> Result<Value> {
+    scan_with(store, cli, target, config, false)
+}
+
+/// Come [`scan`]; con `plugins_only` legge solo `claude plugin list` (pochi secondi). `claude mcp list` prova a
+/// collegarsi a ogni connettore e, con molti connettori, impiega più di un minuto: «Prepara tutto» non lo usa
+/// (sul PC di Valerio, 2026-12-08, l'app restava ferma durante «Ripara»).
+pub fn scan_with(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config: Option<&ConfigDir>, plugins_only: bool) -> Result<Value> {
     let now = now_utc(store.conn())?;
     let mut found: Vec<Found> = vec![];
 
@@ -133,7 +140,7 @@ pub fn scan(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config: Opti
     }
 
     // Skill sciolte nel profilo (ambito utente).
-    if let Some(c) = config {
+    if let Some(c) = config.filter(|_| !plugins_only) {
         let dir = c.path.join("skills");
         if let Ok(rd) = std::fs::read_dir(&dir) {
             let mut names: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.join("SKILL.md").is_file()).collect();
@@ -160,8 +167,8 @@ pub fn scan(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config: Opti
         r
     };
     let user_servers = config.and_then(claude_json).map(|v| v["mcpServers"].clone()).unwrap_or(Value::Null);
-    let out = run(cli, &PluginCommand::McpList, target, LIST_TIMEOUT)?;
-    for (name, where_, status) in parse_mcp_list(&out.stdout) {
+    let mcp = if plugins_only { String::new() } else { run(cli, &PluginCommand::McpList, target, LIST_TIMEOUT)?.stdout };
+    for (name, where_, status) in parse_mcp_list(&mcp) {
         if mine.contains(&name) {
             continue;
         }
@@ -183,7 +190,10 @@ pub fn scan(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config: Opti
     }
     // Voci viste prima e ora sparite (tolte fuori da Plutonio): restano nell'elenco come «non più presenti».
     let ids: Vec<String> = found.iter().map(|f| f.id.clone()).collect();
-    let mut q = store.conn().prepare("SELECT id FROM existing_component WHERE present = 1").map_err(st)?;
+    let mut q = store
+        .conn()
+        .prepare(if plugins_only { "SELECT id FROM existing_component WHERE present = 1 AND kind = 'plugin'" } else { "SELECT id FROM existing_component WHERE present = 1" })
+        .map_err(st)?;
     let before: Vec<String> = q.query_map([], |r| r.get(0)).map_err(st)?.collect::<std::result::Result<_, _>>().map_err(st)?;
     for id in before.into_iter().filter(|i| !ids.contains(i)) {
         store

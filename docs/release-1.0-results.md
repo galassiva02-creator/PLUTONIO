@@ -416,3 +416,17 @@ Valerio ha segnalato doppioni in Claude Code, connettori «invisibili» e un «R
 
 Prove in cloud: cargo 321/321 (nuova prova `blocked_and_already_in_claude_code_elsewhere` in `multipc/tests/p9_03.rs`), e2e 55/55,
 schemi 247/247, testi 0 problemi. Sul PC: da fare con il sì di Valerio (build_windows + p9_08, poi «Ripara»).
+
+## 1.0.2 — dopo la prima sera d'uso (2026-12-08, sera)
+
+- **App ferma durante «Ripara».** Il controllo dei doppioni chiedeva a Claude Code anche `claude mcp list`, che prova a collegarsi a ogni
+  connettore (63 sul PC di Valerio): oltre un minuto con l'app bloccata. Ora «Prepara tutto» legge solo `claude plugin list`
+  (`install_existing_scan` con `plugins_only`).
+- **«Ripara» sembrava fare una cosa sola.** Ciò che non riesce ora si dice alla fine, con il motivo; una voce senza parti installabili
+  (Agency Agents: gli agenti stanno in cartelle per argomento, non in `agents/`) non conta più come riparabile.
+- **D-47 (Valerio, 20:47 UTC):** entrano Remotion Skills (`remotion-dev/skills` al commit 1441a11, fonte
+  https://www.remotion.dev/docs/ai/skills) e Video Use come skill (`browser-use/video-use` al commit 43cfc56, MIT; librerie Python e chiave
+  ElevenLabs al primo uso, chieste da Claude). Remotion resta riferimento (si avvia con npx dentro i progetti). FFmpeg Skill: eccezione da
+  definire quando si legge la regola che la blocca (il pacchetto npm 4.40.11, verificato in cloud, risulta compatibile: 72/72).
+  MiroFish e RobustVideoMatting restano fuori.
+- Prove in cloud: cargo 321/321, e2e 55/55, schemi 247/247, testi 0 problemi. Base: 61 voci.

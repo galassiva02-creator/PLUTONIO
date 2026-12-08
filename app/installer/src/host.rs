@@ -177,7 +177,7 @@ impl InstallHost {
                 crate::connector::add_brain(self.inner.app().store(), claude(&env)?, &env.target, &exe, runtime.as_deref())
             }
             // Ciò che c'era già in Claude Code (Fase 9, tappa 9.10, D-39, D-40 B).
-            "install_existing_scan" => crate::existing::scan(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref()),
+            "install_existing_scan" => crate::existing::scan_with(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), args["plugins_only"] == true),
             "install_existing_list" => Ok(json!({"items": crate::existing::list(self.inner.app().store())?})),
             "install_existing_preview" => crate::existing::preview_remove(self.inner.app().store(), arg(args, "id")),
             "install_existing_remove" => crate::existing::remove(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), arg(args, "id"), args["confirmed"] == true),

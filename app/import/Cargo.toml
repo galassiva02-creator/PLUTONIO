@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-import"
-version = "1.0.1"
+version = "1.0.2"
 edition.workspace = true
 publish.workspace = true
 description = "Importazione in sola lettura di PLUTONIO: inventario, archivio dei file, parser, classificazione, licenze, segnalazioni. Nessuna rete, nessun processo."
