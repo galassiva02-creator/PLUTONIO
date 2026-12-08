@@ -3251,6 +3251,7 @@ name = "plutonio-fetch"
 version = "0.8.0"
 dependencies = [
  "aws-lc-rs",
+ "base64 0.23.1",
  "plutonio-core",
  "serde",
  "serde_json",

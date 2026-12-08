@@ -22,11 +22,20 @@ fn fetch_only_reads_and_never_spawns_processes() {
         "std::process", "Command::new", "TcpListener", "UdpSocket", ".post(", ".put(", ".patch(", ".delete(",
         "Authorization", "authorization", "GITHUB_TOKEN", "env::var", "set_permissions",
     ];
+    // Fase 9 (D-34): il solo `ecosystem_repo.rs` può scrivere (`PUT`) con il token, e solo sul repository dell'ecosistema.
+    let write_ok = ["ecosystem_repo.rs"];
     for (name, text) in &files {
+        let exempt = write_ok.iter().any(|f| name.ends_with(f));
         for word in forbidden {
+            if exempt && matches!(word, ".put(" | "Authorization") {
+                continue;
+            }
             assert!(!text.contains(word), "{name} contiene `{word}`");
         }
     }
+    let eco = files.iter().find(|(n, _)| n.ends_with("ecosystem_repo.rs")).expect("ecosystem_repo.rs");
+    assert_eq!(eco.1.matches(".put(").count(), 1, "una sola scrittura, nel solo `put_file`");
+    assert!(eco.1.contains("const API: &str = \"https://api.github.com\";"), "solo api.github.com");
 }
 
 #[test]

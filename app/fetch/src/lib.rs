@@ -8,11 +8,15 @@
 //!   contro la stessa lista prima di essere seguito;
 //! - limiti di dimensione e di tempo su ogni risposta.
 //!
+//! Unica eccezione (Fase 9, D-34): il sottomodulo [`ecosystem_repo`] legge e scrive, con il token di
+//! Valerio, il solo repository privato dell'ecosistema.
+//!
 //! Endpoint usati (documentazione di GitHub letta il 7 dicembre 2026):
 //! - `GET /repos/{owner}/{repo}` — https://docs.github.com/en/rest/repos/repos#get-a-repository
 //! - `GET /repos/{owner}/{repo}/commits/{ref}` con `Accept: application/vnd.github.sha`
 //!   — https://docs.github.com/en/rest/commits/commits
 //! - `GET /repos/{owner}/{repo}/zipball/{ref}` (risposta 302) — https://docs.github.com/en/rest/repos/contents
+pub mod ecosystem_repo;
 pub mod model;
 use plutonio_core::import::{RemoteSource, RepoInfo};
 use plutonio_core::{AppError, ErrorCode};
