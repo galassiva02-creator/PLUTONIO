@@ -12,6 +12,7 @@ use plutonio_core::store::Store;
 use plutonio_core::{AppError, ErrorCode};
 use plutonio_multipc::align;
 use serde_json::{json, Value};
+use rusqlite::OptionalExtension;
 
 type Result<T> = std::result::Result<T, AppError>;
 
@@ -223,6 +224,9 @@ impl Prepare {
             let r = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<std::result::Result<Vec<_>, _>>()?;
             r
         };
+        // Che cosa c'è già in Claude Code fuori da Plutonio (D-39): un plugin con lo stesso nome preso da un
+        // altro elenco non si installa una seconda volta (doppione visto sul PC di Valerio il 2026-12-08, «ecc»).
+        let _ = ops.call("install_existing_scan", json!({}));
         let mut by_expected: std::collections::BTreeMap<String, Vec<(String, String, String)>> = Default::default();
         for (vid, name, kind) in rows {
             if let Some(exp) = consent::expected_for(ops.store().conn(), &vid)?.filter(|e| e != consent::BRIDGE_ID) {
@@ -251,7 +255,13 @@ impl Prepare {
             } else {
                 plugins
             };
-            for (vid, name, _) in chosen {
+            for (vid, name, kind) in chosen {
+                if kind == "plugin" && !installed_ok(ops.store(), vid)? {
+                    if let Some(m) = elsewhere(ops.store(), name)? {
+                        item(&mut self.log, &exp, name, "install", "skipped", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."));
+                        continue;
+                    }
+                }
                 let r = consent::auto_approve(ops.store_mut(), vid)?;
                 if r["approved"] == true {
                     if installed_ok(ops.store(), vid)? {
@@ -447,4 +457,33 @@ fn installed_ok(store: &Store, version_id: &str) -> Result<bool> {
         |r| r.get(0),
     )?;
     Ok(n > 0)
+}
+
+/// L'elenco (marketplace) da cui Claude Code ha già, fuori da Plutonio, un plugin con questo nome
+/// (anche con il prefisso `plutonio-` dei nomi riservati). Dall'ultimo controllo di «Altro in Claude Code».
+fn elsewhere(store: &Store, name: &str) -> Result<Option<String>> {
+    let mut k = String::new();
+    for c in name.chars() {
+        if c.is_ascii_alphanumeric() {
+            k.push(c.to_ascii_lowercase());
+        } else if !k.ends_with('-') && !k.is_empty() {
+            k.push('-');
+        }
+    }
+    let k = k.trim_end_matches('-').to_string();
+    for n in [k.clone(), format!("plutonio-{k}")] {
+        let m: Option<String> = store
+            .conn()
+            .query_row(
+                "SELECT json_extract(detail_json, '$.marketplace') FROM existing_component
+                 WHERE kind = 'plugin' AND present = 1 AND state IN ('present','restored') AND json_extract(detail_json, '$.plugin') = ?1 LIMIT 1",
+                [&n],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if m.is_some() {
+            return Ok(m);
+        }
+    }
+    Ok(None)
 }

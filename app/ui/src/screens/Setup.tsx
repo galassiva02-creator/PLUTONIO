@@ -387,7 +387,7 @@ function ProgramsPanel({ shell, plan, reload }: { shell: Shell; plan: Plan | nul
   );
 }
 
-type Outside = { installation_id: string; plugin: string; version: string; scope: string; source: string | null };
+type Outside = { installation_id: string; plugin: string; version: string; scope: string; source: string | null; why?: string; duplicate?: boolean };
 
 /** Plugin che «Prepara tutto» ha installato ma che non sono nella base (per esempio un marketplace intero):
  *  si tolgono da Claude Code solo con il sì della persona, tutti insieme (D-40 B). */
@@ -425,11 +425,11 @@ function OutsideBasePanel({ shell, plan, reload }: { shell: Shell; plan: Plan | 
   if (list.length === 0) return null;
   return (
     <div data-testid="setup-outside-base">
-      <h2>Installati fuori dalla base</h2>
-      <p className="small">Questi {list.length} plugin sono stati installati in Claude Code da «Prepara tutto», ma non fanno parte della base:
-        vengono da un elenco intero di plugin (marketplace) che andava solo messo nel catalogo. Se li togli, Claude Code non li avrà più;
-        puoi sempre rimetterli uno per uno dal catalogo. Le copie di sicurezza delle impostazioni restano.</p>
-      <p className="small">{list.map((it) => it.plugin).join(", ")}</p>
+      <h2>Da togliere: fuori dalla base o doppioni</h2>
+      <p className="small">Questi {list.length} plugin sono stati installati in Claude Code da «Prepara tutto», ma non servono:
+        o non fanno parte della base, o in Claude Code c'era già lo stesso plugin, preso da un altro elenco. Se li togli, i doppioni restano
+        nella versione che avevi già; gli altri puoi sempre rimetterli uno per uno dal catalogo. Le copie di sicurezza delle impostazioni restano.</p>
+      <ul className="small">{list.map((it) => <li key={it.installation_id}><b>{it.plugin}</b>: {it.why ?? "non fa parte della base."}</li>)}</ul>
       {asking ? (
         <div className="actions">
           <span className="row-sub">{busy ? `Tolgo «${busy}»…` : `Togliere questi ${list.length} plugin da Claude Code?`}</span>

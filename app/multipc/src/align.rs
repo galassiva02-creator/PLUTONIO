@@ -108,6 +108,8 @@ struct Local {
     state: String,
     executable: bool,
     installed: Option<(String, Option<String>)>, // stato dell'installazione e salute
+    name: String,
+    blocked: bool, // l'ultima verifica l'ha bloccato
 }
 
 fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
@@ -135,12 +137,56 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
             continue;
         }
         let installed = latest_installation(store, &id)?;
-        let _ = name;
+        let blocked: bool = store
+            .conn()
+            .query_row(
+                "SELECT COALESCE((SELECT outcome = 'blocked' FROM audit_result WHERE version_id = ?1 ORDER BY created_at DESC, id DESC LIMIT 1), 0)",
+                [&vid],
+                |r| r.get(0),
+            )
+            .map_err(st)?;
         // D-40: con il consenso permanente anche i componenti previsti con programmi si installano.
         let exe = exe && !plutonio_core::consent::granted(store.conn(), &vid)?;
-        out.push(Local { path, hash, state, executable: exe, installed });
+        out.push(Local { path, hash, state, executable: exe, installed, name, blocked });
     }
     Ok(out)
+}
+
+/// Nome del plugin come lo installa Plutonio (minuscole e trattini; i nomi riservati prendono `plutonio-`).
+fn plugin_names(name: &str) -> Vec<String> {
+    let mut k = String::new();
+    for c in name.chars() {
+        if c.is_ascii_alphanumeric() {
+            k.push(c.to_ascii_lowercase());
+        } else if !k.ends_with('-') && !k.is_empty() {
+            k.push('-');
+        }
+    }
+    let k = k.trim_end_matches('-').to_string();
+    vec![format!("plutonio-{k}"), k]
+}
+
+/// L'elenco (marketplace) da cui Claude Code ha già un plugin con lo stesso nome di una parte prevista,
+/// installato fuori da Plutonio (ultimo controllo di «Altro in Claude Code»).
+fn present_elsewhere(store: &Store, locals: &[Local]) -> Result<Option<String>> {
+    for l in locals {
+        for n in plugin_names(&l.name) {
+            let m: Option<String> = store
+                .conn()
+                .query_row(
+                    "SELECT json_extract(detail_json, '$.marketplace') FROM existing_component
+                     WHERE kind = 'plugin' AND present = 1 AND state IN ('present','restored') AND json_extract(detail_json, '$.plugin') = ?1 LIMIT 1",
+                    [&n],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(st)?;
+            if m.is_some() {
+                return Ok(m);
+            }
+        }
+    }
+    Ok(None)
 }
 
 /// Ultima installazione in Claude Code (Fase 5) di una qualsiasi versione del componente.
@@ -214,6 +260,9 @@ pub fn plan(store: &Store) -> Result<Value> {
         let unhealthy = locals.iter().filter(|l| installed_not_healthy(l)).count();
         let ok_approved = locals.iter().filter(|l| approved(l) && !l.executable).count();
         let blocked_exec = locals.iter().filter(|l| approved(l) && l.executable).count();
+        let audit_blocked: Vec<&str> = locals.iter().filter(|l| l.blocked && !approved(l)).map(|l| l.name.as_str()).collect();
+        // Un plugin con lo stesso nome già in Claude Code da un altro elenco (installato a mano): non si fa un doppione.
+        let elsewhere = if ready == 0 && mode == "claude_plugin" { present_elsewhere(store, &locals)? } else { None };
 
         let (readiness, reason, action): (&str, String, &str) = if excluded {
             ("escluso", "Tolto da Valerio dai componenti previsti.".into(), "none")
@@ -272,12 +321,16 @@ pub fn plan(store: &Store) -> Result<Value> {
             } else {
                 ("da_importare", format!("Da prendere da GitHub ({}) in sola lettura{}.", repo.as_deref().unwrap_or("?"), entry["source"]["commit"].as_str().filter(|c| *c != "unknown").map(|c| format!(" al commit {c}")).unwrap_or_default()), "import")
             }
+        } else if let Some(m) = elsewhere {
+            ("pronto", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."), "none")
         } else if ready > 0 {
             ("pronto", format!("{ready} parte/i installate in Claude Code con controllo di salute superato su questo PC."), "none")
         } else if unhealthy > 0 {
             ("da_configurare", "Installato, ma il controllo di salute non è superato o non è stato fatto: si controlla di nuovo prima di dirlo pronto.".into(), "health_check")
         } else if ok_approved > 0 {
             ("da_installare", format!("{ok_approved} parte/i approvate, non ancora installate in Claude Code."), "install")
+        } else if !audit_blocked.is_empty() && ok_approved == 0 {
+            ("da_verificare", format!("Bloccato dai controlli di sicurezza ({}): Plutonio non lo installa. Puoi lasciarlo fuori dalla configurazione standard.", audit_blocked.join(", ")), "none")
         } else if blocked_exec > 0 {
             ("da_verificare", "Approvato a mano, ma contiene programmi: si installa in automatico solo dopo «Prepara tutto» (regola D-40).".into(), "none")
         } else {

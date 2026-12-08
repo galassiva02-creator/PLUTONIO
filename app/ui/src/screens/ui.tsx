@@ -36,7 +36,7 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 // ------------------------------------------------------------------ Stato reale (§4-bis)
 
 export type HealthStatus = "working" | "warning" | "broken" | "unchecked";
-export interface HealthProblem { what: string; why: string; auto_fix: boolean; needs_you: string | null; section: string }
+export interface HealthProblem { what: string; why: string; auto_fix: boolean; needs_you: string | null; section: string; fix?: string }
 export interface HealthArea {
   id: string;
   name: string;
@@ -153,6 +153,26 @@ export function useHealth(shell: Shell, autoStart: boolean) {
         await new Promise((r) => setTimeout(r, 200));
         s = await call<{ done: boolean; phase: string }>("setup_prepare_tick");
       }
+      // Il modello locale del Second Brain (D-40: configurazione standard del Second Brain): si scarica qui,
+      // perché «Prepara tutto» non lo fa. Premere «Ripara» è la conferma nell'app (D-27).
+      const needsModel = report?.areas.some((a) => a.problems.some((p) => p.fix === "brain_model" && p.auto_fix));
+      if (needsModel) {
+        setRepairing("Scarico il modello locale per la ricerca per significato (circa 490 MB)…");
+        try {
+          await call("brain_model_download", { confirmed: true });
+          for (let i = 0; i < 20000; i++) {
+            await new Promise((r) => setTimeout(r, 500));
+            const j = await call<{ running: boolean; error: { message?: string } | null; progress_bytes: number }>("brain_job");
+            if (!j.running) {
+              if (j.error) say(`Il modello non si è scaricato: ${j.error.message ?? "errore"}.`);
+              break;
+            }
+            setRepairing(`Scarico il modello locale: ${Math.round(j.progress_bytes / 1_000_000)} MB…`);
+          }
+        } catch (e) {
+          say(`Il modello non si è scaricato: ${e instanceof Error ? e.message : String(e)}.`);
+        }
+      }
       say("Riparazione finita: ora ricontrollo.");
       setRepairing(null);
       await start(false);
@@ -160,7 +180,7 @@ export function useHealth(shell: Shell, autoStart: boolean) {
       setRepairing(null);
       fail(e);
     }
-  }, [fail, say, start]);
+  }, [fail, report, say, start]);
 
   return { report, run, start, repair, repairing, loaded };
 }

@@ -415,15 +415,23 @@ fn to_req(store: &Store, r: Request) -> Result<Req> {
 pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
     check_installable(store, version_id, version_id)?;
     let conn = store.conn();
-    let existing: Option<(String, String, String)> = conn
-        .query_row("SELECT id, staging_path, files_json FROM wrapped_package WHERE version_id = ?1 ORDER BY created_at DESC LIMIT 1", [version_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+    let existing: Option<(String, String, String, String, String)> = conn
+        .query_row(
+            "SELECT id, staging_path, files_json, kind, plugin_name FROM wrapped_package WHERE version_id = ?1 ORDER BY created_at DESC LIMIT 1",
+            [version_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )
         .optional()
         .map_err(st)?;
-    if let Some((id, staging, files)) = existing {
+    if let Some((id, staging, files, kind, plugin_name)) = existing {
         let files: Vec<Value> = serde_json::from_str(&files).unwrap_or_default();
         let root = store.data_dir().join(staging);
         let intact = files.iter().all(|f| std::fs::read(root.join(f["path"].as_str().unwrap_or(""))).map(|b| Some(sha256_hex(&b).as_str()) == f["sha256"].as_str()).unwrap_or(false));
-        if intact && !files.is_empty() {
+        // Un pacchetto fatto con regole vecchie non si riusa: nome riservato (prima del prefisso `plutonio-`)
+        // o copia di plugin senza `.claude-plugin/plugin.json` (voci strict:false prima del 2026-12-08).
+        let current = !is_reserved_name(&plugin_name)
+            && (kind != "plugin_copy" || files.iter().any(|f| f["path"].as_str().map(|p| p.replace('\\', "/")) == Some(".claude-plugin/plugin.json".into())));
+        if intact && current && !files.is_empty() {
             return Ok(id);
         }
     }
@@ -1664,7 +1672,22 @@ pub fn outside_base(store: &Store) -> Result<Vec<Value>> {
         .map_err(st)?;
     let mut out = vec![];
     for (id, name, version, version_id, scope) in rows {
-        if plutonio_core::consent::expected_for(conn, &version_id)?.is_none() {
+        // Doppione: lo stesso plugin c'è già in Claude Code da un altro elenco, installato fuori da Plutonio.
+        let twin: Option<String> = conn
+            .query_row(
+                "SELECT json_extract(detail_json, '$.marketplace') FROM existing_component
+                 WHERE kind = 'plugin' AND present = 1 AND state IN ('present','restored') AND json_extract(detail_json, '$.plugin') = ?1 LIMIT 1",
+                [&name],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(st)?;
+        let outside = plutonio_core::consent::expected_for(conn, &version_id)?.is_none();
+        if outside || twin.is_some() {
+            let why = match &twin {
+                Some(m) => format!("Doppione: in Claude Code c'è già «{name}» dall'elenco «{m}»."),
+                None => "Non fa parte della base: viene da un elenco intero di plugin che andava solo messo nel catalogo.".to_string(),
+            };
             let source: Option<String> = conn
                 .query_row(
                     "SELECT s.url FROM component_version v JOIN component c ON c.id = v.component_id LEFT JOIN source_repository s ON s.id = c.source_repository_id WHERE v.id = ?1",
@@ -1674,7 +1697,7 @@ pub fn outside_base(store: &Store) -> Result<Vec<Value>> {
                 .optional()
                 .map_err(st)?
                 .flatten();
-            out.push(json!({"installation_id": id, "plugin": name, "version": version, "scope": scope, "source": source}));
+            out.push(json!({"installation_id": id, "plugin": name, "version": version, "scope": scope, "source": source, "why": why, "duplicate": twin.is_some()}));
         }
     }
     Ok(out)

@@ -165,3 +165,36 @@ fn t31_alignment_plan_between_two_pcs() {
 
     assert!(summary_text(&p).contains("da copiare"));
 }
+
+/// Correzione dopo la prova sul PC del 2026-12-08: un plugin bloccato dalla verifica non è «da riparare»
+/// (azione «none»), e un plugin previsto che Claude Code ha già da un altro elenco conta come pronto.
+#[test]
+fn blocked_and_already_in_claude_code_elsewhere() {
+    let (_d, s) = pc("pc-a");
+    seed_base(&s).unwrap();
+    let url = "https://github.com/affaan-m/ECC";
+    let v = component(&s, url, "", "ECC", "sha256:ee", "imported", false);
+    let i = item(&plan(&s).unwrap(), "affaan-m/ecc").clone();
+    assert_eq!(i["action"], "verify", "{i}");
+
+    let c = s.conn();
+    c.execute("INSERT INTO audit_run (id, scope_kind, analyzer_version, rules_version, status, started_at) VALUES ('r1', 'all', 't', 't', 'running', ?1)", [NOW]).unwrap();
+    c.execute(
+        "INSERT INTO audit_result (id, audit_run_id, version_id, content_hash, analyzer_version, rules_version, outcome, redistribution, report_json, report_hash, created_at)
+         VALUES ('a1', 'r1', ?1, 'sha256:ee', 't', 't', 'blocked', 'allowed', '{}', 'sha256:00', ?2)",
+        params![v, NOW],
+    )
+    .unwrap();
+    let i = item(&plan(&s).unwrap(), "affaan-m/ecc").clone();
+    assert_eq!((i["readiness"].as_str(), i["action"].as_str()), (Some("da_verificare"), Some("none")), "{i}");
+    assert!(i["reason"].as_str().unwrap().contains("Bloccato"));
+
+    c.execute(
+        "INSERT INTO existing_component (id, kind, name, scope, detail_json, present, first_seen, last_seen) VALUES ('plugin:ecc@ecc:user', 'plugin', 'ecc@ecc', 'user', ?1, 1, ?2, ?2)",
+        params![json!({"plugin": "ecc", "marketplace": "ecc"}).to_string(), NOW],
+    )
+    .unwrap();
+    let i = item(&plan(&s).unwrap(), "affaan-m/ecc").clone();
+    assert_eq!((i["readiness"].as_str(), i["action"].as_str()), (Some("pronto"), Some("none")), "{i}");
+    assert!(i["reason"].as_str().unwrap().contains("«ecc»"));
+}

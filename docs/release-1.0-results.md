@@ -395,3 +395,24 @@ Fatto in cloud il 2026-12-08 sul ramo `claude/project-thread-w321ub` (partito da
 - Restano, come limite scritto: le 4 fonti finte `example-org/fixture-repo-*` nei dati di Plutonio di Valerio (Plutonio 1.0 non ha un comando
   per togliere una fonte; nel controllo delle fonti risultano «non trovate») e le cartelle delle app di prova della Fase 0 (`shellcmp`), che si
   possono cancellare a mano.
+
+## 1.0.1 — correzioni dopo l'uso sul PC (2026-12-08, segnalazione di Valerio alle 17:54 UTC)
+
+Valerio ha segnalato doppioni in Claude Code, connettori «invisibili» e un «Ripara» che non risolveva gli errori. Cause e correzioni:
+
+- **Doppioni (ECC).** Claude Code aveva già `ecc@ecc`, installato da Valerio; «Prepara tutto» ha installato anche `ecc@plutonio-local`.
+  Ora, prima di approvare, «Prepara tutto» rilegge che cosa c'è in Claude Code (`install_existing_scan`, D-39) e non installa un plugin
+  con lo stesso nome preso da un altro elenco; il piano lo dà «pronto». La copia già fatta compare nel riquadro «Da togliere: fuori dalla
+  base o doppioni» e si toglie solo col sì (D-40 B).
+- **claude-api.** Il pacchetto preparato prima della correzione del nome riservato veniva riusato. Ora un pacchetto con nome riservato
+  o una copia di plugin senza `.claude-plugin/plugin.json` si rifà.
+- **«Ripara».** Contava anche ciò che non può fare: connettori che aspettano l'accesso, componenti bloccati dalla verifica (FFmpeg Skill),
+  connettori che non si collegano. Ora questi sono «serve te», con l'istruzione. Il modello locale del Second Brain si scarica premendo
+  «Ripara» (D-40, configurazione del Second Brain; la pressione è la conferma nell'app chiesta dal D-27).
+- **Connettori.** Figma, Hostinger ed ElevenLabs erano registrati bene (`claude mcp list`: «Needs authentication»). Non compaiono tra i
+  connettori dell'app Claude, che mostra solo quelli di claude.ai: l'accesso si fa in Claude Code con `/mcp`.
+- Nell'elenco dei connettori di Valerio c'è il plugin `pdf-helper-pro` con indirizzi finti (`mcp.example.invalid`): è un componente del
+  corpus di prova, non suo; si può togliere da «Altro in Claude Code» col sì.
+
+Prove in cloud: cargo 321/321 (nuova prova `blocked_and_already_in_claude_code_elsewhere` in `multipc/tests/p9_03.rs`), e2e 55/55,
+schemi 247/247, testi 0 problemi. Sul PC: da fare con il sì di Valerio (build_windows + p9_08, poi «Ripara»).
