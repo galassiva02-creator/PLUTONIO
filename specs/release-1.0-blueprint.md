@@ -31,7 +31,7 @@ Valerio ha chiesto tre funzioni nuove (più computer, primo avvio guidato, base 
 | Tappa | Che cosa | Serve il sì di Valerio |
 |---|---|---|
 | R.0 | Inventario: per ogni caso T-01…T-27 e requisito P0, dove è provato (fase, test, rapporto sul PC), con lo stato vero. Risultato in `docs/release-1.0-results.md`. | No |
-| R.1 | Prove mancanti: dove un caso non ha una prova diretta (dall'inventario risultano almeno T-10 "installazione fallita a metà" e T-22 "validazione dell'host", citati solo indirettamente), si aggiunge o si indica la prova. Solo correzioni di difetti. | No |
+| R.1 | Prove mancanti: l'inventario R.0 ha trovato una prova diretta per tutti i 27 casi (`docs/release-1.0-results.md`); restano da rilanciare nel collaudo unico. Solo correzioni di difetti. | No |
 | R.2 | Collaudo unico sul PC: script `execution/scripts/r1_e2e_windows.ps1`, lanciato da Valerio, su dati e profilo Claude **separati** dai suoi (cartella in `.tmp`). Spesa stimata sull'abbonamento: meno di 1 $. | **Sì** |
 | R.3 | Pulizia dei dati di prova: lo script prima **elenca**, poi cancella solo i nomi confermati, dopo una copia di sicurezza. | **Sì** |
 | R.4 | Guida d'uso `docs/guida-utente.md`; aggiornati `specs/acceptance-criteria.md`, `docs/requirements-matrix.md`, `README.md`, `memory/progress.md` e la sezione "Comandi verificati" di `CLAUDE.md` (solo comandi davvero riusciti). | No |

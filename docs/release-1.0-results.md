@@ -1,0 +1,43 @@
+# Risultati della rifinitura verso Plutonio 1.0
+
+**Piano:** `specs/release-1.0-blueprint.md` (D-31) e `specs/phase-9-blueprint.md` (D-33). Ramo `claude/project-thread-a7h0u9`.
+
+## Tappa R.0 — inventario delle prove (2026-12-08, in cloud)
+
+Metodo: per ogni caso T-01…T-27 di `specs/acceptance-criteria.md` ho cercato nei risultati delle Fasi 1-8 (`docs/phase-*-results.md`) la riga d'esito, sia con il nome del caso sia con le prove P-xx che i blueprint collegano a quel caso. Nessuna prova è stata rilanciata in questa tappa: lo stato riportato è quello scritto al momento della prova. Il collaudo unico (R.2) le rilancerà tutte insieme.
+
+| Caso | Prova dove | Esito scritto | Limiti |
+|---|---|---|---|
+| T-01 Import sicuro | F2 `import/tests/acceptance.rs` | Superata | — |
+| T-02 Classificazione mista | F2 `acceptance.rs` | Superata | — |
+| T-03 Cross-agent e host-specific | F2 `acceptance.rs` | Superata | — |
+| T-04 Duplicato | F3 `audit/tests/relations.rs` | Superata | — |
+| T-05 Conflitto | F3 `relations.rs`; F4 P4-08 (composizione bloccata) | Superata | — |
+| T-06 Licenza ignota | F1, F2 `acceptance.rs`, F8 P8-02 | Superata | — |
+| T-07 Richiesta naturale | F4 P4-04 (Claude finto); P4-18 sul PC, 5 richieste vere | Superata | Una delle 5 richieste vere bloccata da un falso positivo, poi corretto |
+| T-08 "Non lo so, scegli tu" | F4 P4-05 (Claude finto) | Superata | Provata solo con Claude finto |
+| T-09 Installazione riuscita | F4 P4-14, F5 P5-04 con Claude Code vero 2.1.337 in profilo separato; P5-16 installazione vera nel Claude Code di Valerio | Superata | — |
+| T-10 Installazione fallita | F5 P5-05: errore a ogni passo, anche con Claude Code vero; F8 P8-06 | Superata | — |
+| T-11 File modificato a mano | F5 P5-07, F8 P8-05 | Superata | — |
+| T-12 Aggiornamento con permesso nuovo | F5 P5-08 | Superata | — |
+| T-13 Prompt injection | F2 `acceptance.rs`, F4 P4-10, F6 P6-13 | Superata | — |
+| T-14 Segreti | F1, F3, F4 P4-11, F5 P5-13, F6 P6-14, F7 P7-14, F8 P8-09 | Superata | — |
+| T-15 Confine di progetto | F1 (archivio), F7 P7-05 (parole e significato) | Superata | — |
+| T-16 Provenienza | F7 `brain/tests/docs.rs` | Superata | — |
+| T-17 Autonomia e approvazione | F1, F5 P5-11, F6 P6-15 | Superata | — |
+| T-18 Dichiarazione onesta | F4 P4-02, F5 P5-12, F6 P6-11 | Superata | — |
+| T-19 Build reale | F1 sul PC (25 controlli); aggiornamenti veri 0.5→0.8 (P5-17, P6-18, P7-19, P8-17) | Superata | In F1 "aggiornamento" era una reinstallazione; dalla F5 aggiornamenti veri sopra la versione installata |
+| T-20 Metriche dinamiche | F2 `core/tests/import.rs` | Superata | — |
+| T-21 Ricerca | F1 core + interfaccia | Superata | — |
+| T-22 Validazione dell'host | F4 P4-13, anche con Claude Code vero 2.1.337 (`validate --strict`) | Superata | — |
+| T-23 Blocco dei non approvati | F1, F5 P5-01 | Superata | — |
+| T-24 Lezioni controllate | F7 P7-11 (`brain/tests/lessons.rs`) | Superata | — |
+| T-25 Offline | F1 parziale (prove indirette); F7 P7-18 a rete staccata 7/7; F8 P8-16 offline 7/7 | Superata dalla F7 | La prova F1 sull'app installata non è mai stata rifatta da sola; coperta da P7-18 |
+| T-26 Sandbox assente | F3 (test d'esecuzione sempre "non verificabile") | Superata | Plutonio non esegue codice importato: nessuna sandbox usata |
+| T-27 Nessuna auto-approvazione | F1, F3, F5 P5-13, F6 P6-13, F7 P7-09, F8 P8-07 | Superata | — |
+
+Riepilogo: **27 casi su 27 hanno una prova con esito "superata"** nei risultati delle fasi, quasi tutti con limiti già dichiarati. T-28…T-36 (Fase 9) sono progettati, non eseguiti.
+
+Correzione al piano: il blueprint della rifinitura (§4, R.1) indicava T-10 e T-22 come "citati solo indirettamente". L'inventario mostra che hanno prove dirette (P5-05 e P4-13, anche con Claude Code vero). R.1 si riduce quindi a: rilanciarle nel collaudo unico e aggiornare lo stato in `specs/acceptance-criteria.md` (che dice ancora "non eseguito" per tutti), cosa che si fa alla R.4.
+
+Limiti aperti che restano tali (dalle fasi): T-08 provato solo con Claude finto; uso vero di una skill in Gemini CLI non provato (D-29a); Codex non provato; 4 sorgenti finte `example-org/fixture-repo-*` nei dati di Valerio (pulizia alla R.3).
