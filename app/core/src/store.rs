@@ -58,6 +58,11 @@ pub static MIGRATIONS: &[Migration] = &[
         name: "ecosystem",
         sql: include_str!("../migrations/0008_ecosystem.sql"),
     },
+    Migration {
+        version: 9,
+        name: "multipc",
+        sql: include_str!("../migrations/0009_multipc.sql"),
+    },
 ];
 
 pub fn hex(bytes: &[u8]) -> String {

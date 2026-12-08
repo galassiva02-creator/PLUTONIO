@@ -85,7 +85,7 @@ pub fn ensure_key(store: &Store, confirmed: bool) -> Result<Value> {
 }
 
 /// Rilegge la chiave privata per firmare; resta in memoria solo per la firma.
-pub(crate) fn load_signing(store: &Store) -> Result<(SigningKey, String, String)> {
+pub fn load_signing(store: &Store) -> Result<(SigningKey, String, String)> {
     let (rel, public_b64, fp): (String, String, String) = store
         .conn()
         .query_row("SELECT protected_path, public_key, fingerprint FROM signing_key WHERE state = 'active'", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))

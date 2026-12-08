@@ -65,6 +65,8 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-030 | P0 | Base dell'ecosistema (`ecosystem-base.json`) con scheda, fonte, tipo, dipendenze, compatibilità, installazione prevista, licenza e stato di preparazione; "installato" solo calcolato dai dati veri | Library | 9 | Progettato | T-34, T-35 |
 | FR-031 | P0 | Connettori MCP aggiunti e tolti con `claude mcp add/remove` in ambito user; accesso fatto dalla persona in Claude, nessuna credenziale in Plutonio | Installer / Adapter | 9 | Progettato (D-36) | T-37 |
 | FR-032 | P0 | Programmi esterni installati dal canale ufficiale con versione fissata, un sì per ognuno, anteprima, registrazione e disinstallazione | Installer | 9 | Progettato (D-36) | T-38 |
+| FR-033 | P0 | Plugin `plutonio` (orchestratore e agenti) generato dai componenti pronti e installato in ambito utente in Claude Code | Installer/Builder | 9 | Progettato (D-38) | T-39 |
+| FR-034 | P0 | Connettore locale `plutonio-brain` (stdio) per usare il Second Brain da Claude Code, con consenso e proposte solo col sì | Second Brain | 9 | Progettato (D-38) | T-40 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 

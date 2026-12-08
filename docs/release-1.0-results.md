@@ -69,3 +69,23 @@ Conseguenze per il primo avvio (passo 2): il controllo si fa con `claude --versi
 - D-36: nuovi modi d'installazione `claude_mcp` ed `external_program` nello schema; avviso obbligatorio (`warning`) per ECC, MiroFish e RobustVideoMatting.
 - Base rigenerata: 44 schede. Modo: 18 plugin, 9 skill, 3 connettori, 13 programmi esterni, 1 solo riferimento (il repository di Claude Code, che è Claude Code stesso, installato dal passo 2). Stato: 16 da importare, 27 da verificare, 1 solo riferimento. Nessuna "pronta" o "installata".
 - Prove: schemi 247/247, base valida per lo schema, `cargo test -p plutonio-core --test ecosystem_base` **4/4**.
+
+## Tappa 9.2 — identità del PC ed ecosistema firmato (2026-12-08, in cloud)
+
+- Migrazione `0009_multipc.sql` (tabelle `device`, `ecosystem`, `ecosystem_member`, `ecosystem_change`, `ecosystem_problem`, `expected_component`, `setup_run`, `setup_step`); schema del database alla versione 9.
+- `plutonio-fetch::ecosystem_repo`: lettura e scrittura con l'API dei contenuti di GitHub sul solo repository dell'ecosistema (token in intestazione, mai nei messaggi; 409/422 = conflitto). È l'unico punto del codice che scrive in rete (controllo automatico in `fetch/tests/no_side_channels.rs`).
+- Crate nuovo `app/multipc`:
+  - `remote.rs`: stessa interfaccia per il repository GitHub e per una cartella (riserva e prove);
+  - `signed.rs`: file JSON firmati Ed25519 con la chiave del PC (Fase 8), prefisso di dominio proprio;
+  - `ecosystem.rs`: identità del PC (chiave creata solo con conferma), crea / guarda / collegati (impronta del fondatore confermata a vista), membri da accettare o togliere con conferma, cambi numerati per PC, invio e lettura;
+  - `token.rs`: token a grana fine controllato nella forma, protetto con DPAPI in un file, mai nel database, noto al mascheratore dei segreti.
+- Prove (`cargo test -p plutonio-multipc`, **3/3**):
+  - **T-29**: due "PC" (due cartelle dati, due chiavi) sulla stessa cartella condivisa. Creazione, collegamento con impronta sbagliata rifiutato, cambio di un PC non accettato in attesa, applicato dopo l'accettazione, cambio nell'altra direzione, nessuna ripetizione, PC tolto → cambi ignorati, il PC non può togliere sé stesso;
+  - **T-30**: cambio manomesso dopo la firma, file senza firma, cambio firmato da un estraneo nella cartella di un membro, nomi non previsti → tutti ignorati e segnalati, solo il cambio buono applicato; `ecosystem.json` sostituito da un altro fondatore → Plutonio si ferma;
+  - token: forma, salvataggio e rilettura, assente dal database, mascherato.
+- `cargo test` completo: **295/295**.
+- Limiti: il percorso GitHub è provato con un GitHub finto (`fetch/tests/ecosystem_repo.rs`), non ancora con il repository vero di Valerio (serve che lo crei, con il token: tappa 9.8). Lo stato "che cosa contiene l'ecosistema" (componenti voluti o esclusi) si usa dalla 9.3.
+
+## Decisione D-38 — il ponte verso Claude Code (2026-12-08 00:30 UTC)
+
+Valerio lavora sempre in Claude Code. Aggiunti al blueprint il §5-ter, la tappa 9.9 e le prove T-39 e T-40: plugin `plutonio` (orchestratore e agenti, senza codice eseguibile) e connettore locale stdio `plutonio-brain` verso il Second Brain, entrambi in ambito utente. Comandi verificati alla fonte (https://code.claude.com/docs/en/mcp e https://code.claude.com/docs/en/plugins-reference, lette il 2026-12-08).

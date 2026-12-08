@@ -141,6 +141,27 @@ Valerio ha deciso (2026-12-08) che il pacchetto iniziale comprende **tutte** le 
 
 Prove aggiunte: T-37 (connettore remoto aggiunto in un profilo Claude separato, visibile con `claude mcp list`, rimosso senza lasciare tracce; nessuna credenziale in Plutonio) e T-38 (programma esterno: anteprima con comando, licenza e requisiti; senza sì nessun comando parte; installazione e disinstallazione registrate; voce senza canale verificato non installabile).
 
+## 5-ter. Il ponte: Claude Code come posto di lavoro (D-38)
+
+Valerio ha deciso (2026-12-08, 00:30 UTC) che lavora **sempre in Claude Code** per progetti e domande. Plutonio installa, aggiorna e controlla; dentro Claude Code arrivano l'orchestratore e il collegamento al Second Brain, in ambito utente (D-37).
+
+**Orchestratore dentro Claude Code: plugin `plutonio`.** Plutonio genera un suo plugin senza codice eseguibile (solo skill e agenti in Markdown, come i plugin del Builder), lo valida con `claude plugin validate --strict` e lo installa con `claude plugin install --scope user` dal marketplace locale `plutonio-local` (regole della Fase 5, invariate). Contiene:
+- la skill `orchestratore`: come smistare un lavoro, quando usare quale componente; l'elenco è **generato dal catalogo di Plutonio** con i soli componenti che il controllo di salute dà «pronti» su quel PC (mai le schede solo catalogate, §5.2);
+- due agenti, `pianificatore` e `controllore`, con gli stessi compiti della Fase 6 (piano a passi, controllo del risultato), senza strumenti in più di quelli che Claude Code già concede;
+- quando cambia ciò che è installato, Plutonio rigenera il plugin con una versione più alta e lo aggiorna (comando `claude plugin update`, già usato in Fase 5).
+Fonti: https://code.claude.com/docs/en/plugins-reference (componenti `skills/`, `agents/`, nomi `plugin:agente`, `.mcp.json`; letta il 2026-12-08). L'orchestratore della Fase 6 dentro l'app resta, per chi vuole il lavoro su copia con «Applica».
+
+**Second Brain: resta in Plutonio, con un connettore locale `plutonio-brain`.** Il database, la ricerca per significato e il modello locale restano dove sono. Plutonio aggiunge a Claude Code un server MCP locale **stdio** (nessuna porta aperta, nessun servizio sempre acceso: lo avvia Claude Code a inizio sessione e lo chiude alla fine) con `claude mcp add --scope user plutonio-brain -- "<percorso>\plutonio-mcp.exe"` (fonte: https://code.claude.com/docs/en/mcp, letta il 2026-12-08: «Stdio servers run as local processes», «Everything after `--` is passed to the server untouched», ambito `user` = tutti i progetti, salvato in `~/.claude.json`). Il connettore è **separato dal plugin** così il plugin resta senza codice eseguibile (regola della Fase 5). `plutonio-mcp.exe` è un programma di Plutonio (non di terzi), nell'installatore dell'app.
+- Strumenti offerti a Claude: `cerca` (testo e significato, con citazioni), `leggi` (un documento o un pezzo citato), `lezioni` (le lezioni approvate), `componenti` (che cosa è pronto su questo PC), `proponi_nota` (una proposta, **non** salvata: entra nel Second Brain solo dopo il sì di Valerio in Plutonio).
+- Solo lettura del database (SQLite in modalità WAL, già attiva: l'app aperta e il connettore convivono), tranne la coda delle proposte.
+- Consenso: il connettore manda a Claude solo l'area «Generale» e i progetti col consenso della Fase 7; gli altri non compaiono. Testi passati dal mascheratore dei segreti.
+- Nessuna rete nel connettore, nessun modello oltre al calcolo locale dei vettori già approvato in Fase 7.
+- La versione esatta del protocollo MCP e il formato dei messaggi si verificano alla fonte alla tappa 9.9 prima del codice.
+
+**Regole che cambiano:** Plutonio aggiunge a Claude Code un connettore **suo** (eseguibile proprio, firmato con l'app) oltre ai connettori della base (D-36), con il comando mostrato prima e un sì. Tutto il resto resta: niente esecuzione di codice importato, niente porte, niente servizi persistenti.
+
+Prove aggiunte: T-39 (plugin `plutonio` generato dal catalogo: valido con `--strict`, elenca solo i componenti pronti, installato e tolto in un profilo Claude separato) e T-40 (connettore `plutonio-brain`: risponde a `initialize`, `tools/list`, `tools/call`; non mostra progetti senza consenso; `proponi_nota` non scrive nel Second Brain finché Valerio non approva; nessun segreto nelle risposte; visibile con `claude mcp list` in un profilo separato).
+
 ## 6. Dati (migrazione 0009, da progettare in dettaglio alla tappa 9.0)
 
 Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC accettati, impronte), `ecosystem_change` (cambi letti e applicati, con firma), `expected_component` (voce della base o dell'ecosistema, stato di preparazione, legame al componente del catalogo), `setup_run` e `setup_step` (ogni giro del primo avvio con esito per passo). Schemi JSON nuovi con esempi validi e non validi: `ecosystem`, `ecosystem-member`, `ecosystem-change`, `ecosystem-base-entry`, `alignment-plan`, `setup-report`.
@@ -157,6 +178,8 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 | T-33 | Claude Code assente o accesso non fatto → passo 2 "da fare" con spiegazione; dopo l'accesso, rilancio "a posto" | PC |
 | T-34 | Base dell'ecosistema: tutte le voci valide per lo schema, nessuna con stato "pronto" o "installato" nella base; campi ignoti `unknown` | cloud |
 | T-35 | Una scheda presente non viene mai mostrata come installata se il controllo di salute non lo conferma | cloud |
+| T-39 | Plugin `plutonio` dal catalogo: valido, solo componenti pronti, installato e tolto in profilo separato | cloud + PC |
+| T-40 | Connettore `plutonio-brain`: protocollo, consenso, proposte solo con sì, niente segreti | cloud + PC |
 | T-36 | Due PC veri: secondo PC di Valerio collegato all'ecosistema, allineato, verifica finale | PC (solo se Valerio ha un secondo PC disponibile; altrimenti "non provato") |
 
 ## 8. Ordine di lavoro
@@ -172,6 +195,7 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 | 9.6 | Connettori (MCP) con `claude mcp add`, verificati in un profilo Claude separato (T-37) | No |
 | 9.7 | Programmi esterni: canale ufficiale e versione di ogni voce verificati alla fonte, anteprima, installazione e disinstallazione (T-38) | No in cloud; sì per ogni programma sul PC |
 | 9.8 | Prove sul PC: primo avvio su dati separati, connettori e programmi scelti da Valerio, poi (se c'è) secondo PC | Sì, uno alla volta |
+| 9.9 | Il ponte (§5-ter, D-38): plugin `plutonio` con orchestratore e agenti, connettore locale `plutonio-brain` (T-39, T-40); poi prova sul PC dentro il Claude Code di Valerio | No in cloud; sì per la prova sul PC |
 
 Poi si riprende la rifinitura (R.1-R.6 di `specs/release-1.0-blueprint.md`) con tutto dentro.
 

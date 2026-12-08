@@ -3308,6 +3308,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-multipc"
+version = "0.8.0"
+dependencies = [
+ "base64 0.23.1",
+ "ed25519-dalek",
+ "jsonschema",
+ "plutonio-core",
+ "plutonio-dist",
+ "plutonio-fetch",
+ "plutonio-keyprotect",
+ "rusqlite",
+ "serde_json",
+ "tempfile",
+ "ulid",
+]
+
+[[package]]
 name = "plutonio-orchestrator"
 version = "0.8.0"
 dependencies = [

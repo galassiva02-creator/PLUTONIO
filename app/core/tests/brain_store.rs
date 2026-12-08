@@ -47,7 +47,7 @@ fn p7_00_migration_from_v6_keeps_data() {
         store.conn().execute("INSERT INTO knowledge_item (id, project_id, kind, title, epistemic_status, created_at) VALUES ('K0', ?1, 'note', 'vecchia', 'hypothesis', ?2)", [A, T]).unwrap();
     }
     let store = Store::open(dir.path()).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 8);
+    assert_eq!(store.schema_version().unwrap(), 9);
     let o: String = store.conn().query_row("SELECT origin FROM knowledge_item WHERE id = 'K0'", [], |r| r.get(0)).unwrap();
     assert_eq!(o, "user");
 }
