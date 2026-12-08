@@ -331,3 +331,7 @@ nel catalogo come componenti normali.
   Doppioni (`impeccable`, `hallmark`: un plugin nella radice e uno in sottocartella con lo stesso nome): se ne installa uno solo.
   `ffmpeg-skill` resta bloccato dalla verifica (corretto così). Prova nuova `installer/tests/base_repos.rs` con Claude Code vero;
   `cargo test` 318/318, e2e 52/52, schemi 247/247.
+- Scelta di Valerio (scheda delle 12:41 UTC, «Tieni i 7 utili, togli il resto»): entrano nella base, come schede su sottocartella del
+  marketplace ufficiale, `frontend-design`, `feature-dev`, `code-review`, `code-simplifier`, `pr-review-toolkit`, `security-guidance`,
+  `typescript-lsp`, più il programma `typescript-language-server` 6.1.0 (npm, Apache-2.0, verificato sul registro il 2026-12-08) che serve
+  a `typescript-lsp`. Base: 60 voci. Gli altri plugin del marketplace installati per errore restano nel riquadro «Installati fuori dalla base».
