@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-ecosystem"
-version = "0.8.0"
+version = "0.9.0"
 edition.workspace = true
 publish.workspace = true
 description = "Comandi della Fase 8 per l'interfaccia (runtime_*, skill_*, collection_*, automation_*): altri programmi, raccolte firmate, automazioni ad app aperta. Sta sopra l'host del Second Brain e usa i comandi esistenti."

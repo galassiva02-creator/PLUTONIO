@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-multipc"
-version = "0.8.0"
+version = "0.9.0"
 edition.workspace = true
 publish.workspace = true
 description = "Fase 9 (blueprint §3): identità del PC, ecosistema condiviso tra più computer in un repository GitHub privato (o in una cartella), file firmati con la chiave del PC, membri accettati da Valerio."
