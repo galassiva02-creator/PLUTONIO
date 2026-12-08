@@ -12,7 +12,7 @@
 //! a file invariato (blueprint §2).
 use plutonio_adapter_claude::environment::{self, read_json, settings_equivalent, sha256_hex, ConfigDir, Expected, FileState, Managed};
 use plutonio_adapter_claude::plan::{self, Action, Part, Permission, PlanInput};
-use plutonio_adapter_claude::{trial_install, validate, MARKETPLACE};
+use plutonio_adapter_claude::{trial_install, validate_with, MARKETPLACE};
 use plutonio_core::audit_log::{self, now_utc, Actor, NewEvent, Outcome as AuditOutcome};
 use plutonio_builder::package as builder_pkg;
 use plutonio_core::error::{AppError, ErrorCode, Result};
@@ -450,6 +450,8 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
             let record: Value = serde_json::from_str(&record).unwrap_or_default();
             let root = root_path.or_else(|| record["source"]["path"].as_str().map(str::to_string)).unwrap_or_default();
             let root = root.trim_end_matches(".claude-plugin/plugin.json").trim_matches('/').to_string();
+            // «.» è la radice della fonte (voce di marketplace con `source: "./"`).
+            let root = if root == "." { String::new() } else { root.trim_start_matches("./").to_string() };
             let prefix = if root.is_empty() { String::new() } else { format!("{root}/") };
             let mut st_ = conn.prepare("SELECT path, entry_kind, blob_hash FROM source_file WHERE import_id = ?1 ORDER BY path").map_err(st)?;
             let rows: Vec<(String, String, Option<String>)> = st_
@@ -458,6 +460,9 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                 .collect::<std::result::Result<_, _>>()
                 .map_err(st)?;
             let blobs = plutonio_import::blobs::BlobStore::new(&store.data_dir().join("blobs"));
+            // D-40: per un plugin previsto, approvato col consenso permanente, Plutonio adatta la copia ai casi
+            // comuni dei repository (collegamenti, voce di marketplace senza plugin.json, versione mancante).
+            let granted = plutonio_core::consent::granted(conn, version_id)?;
             let mut files = vec![];
             for (path, entry, hash) in rows {
                 let Some(rel) = path.strip_prefix(&prefix) else { continue };
@@ -465,14 +470,17 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                     continue;
                 }
                 let Some(hash) = hash.filter(|_| entry == "file") else {
+                    if granted {
+                        // Collegamenti e cartelle speciali: non servono a Claude Code e non si copiano.
+                        continue;
+                    }
                     return Err(unsupported(&format!("Il plugin contiene un elemento che Plutonio non ha importato ({rel}): non si può copiare com'è.")));
                 };
                 let bytes = blobs.read(&hash, 8 * 1024 * 1024).map_err(|_| err(ErrorCode::StorageError, "Un file del plugin non è più nell'archivio di Plutonio."))?;
                 files.push((rel.to_string(), bytes));
             }
-            if plutonio_core::consent::granted(conn, version_id)? {
-                // D-40: componente previsto, approvato col consenso permanente: si copia com'è,
-                // controllando solo che i percorsi restino dentro la cartella del plugin.
+            if granted {
+                files = adapt_copied_plugin(files, &name, &description, &record).map_err(|e| unsupported(&e))?;
                 builder_pkg::check_copied_paths(&files).map_err(|e| unsupported(&e.message))?;
             } else {
                 builder_pkg::check_copied_plugin(&files).map_err(|e| unsupported(&e.message))?;
@@ -481,9 +489,7 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                 .ok_or_else(|| unsupported("Il plugin non ha un file .claude-plugin/plugin.json leggibile."))?;
             let pname = manifest["name"].as_str().unwrap_or("").to_string();
             let pver = manifest["version"].as_str().unwrap_or("").to_string();
-            let kebab = !pname.is_empty() && pname.len() <= 64 && pname.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') && !pname.starts_with('-');
-            let semver = pver.split('.').count() == 3 && pver.split('.').all(|x| !x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()));
-            if !kebab || !semver {
+            if !is_kebab_name(&pname) || !is_semver(&pver) {
                 return Err(unsupported("Il plugin non dichiara un nome e una versione nel formato che serve a Plutonio (nome-con-trattini, versione x.y.z): non si può installare com'è."));
             }
             ("plugin_copy", pname, pver, files)
@@ -992,11 +998,24 @@ pub fn execute(store: &mut Store, env: &Env, installation_id: &str) -> Result<Va
         }
         set_state(store, installation_id, "validating")?;
         let work = staging.join("work");
-        let v = validate(env.cli, &staged, &work, env.timeout);
+        // D-40: un plugin previsto copiato com'è passa il controllo ufficiale senza `--strict` (gli avvisi
+        // dell'autore, come un `author` mancante, non lo fermano); i pacchetti di Plutonio restano severi.
+        let copied: bool = store
+            .conn()
+            .query_row("SELECT EXISTS(SELECT 1 FROM wrapped_package WHERE version_id = ?1 AND kind = 'plugin_copy')", [&pkg.version_id], |r| r.get(0))
+            .map_err(st)?;
+        let strict = !(copied && plutonio_core::consent::granted(store.conn(), &pkg.version_id)?);
+        let v = validate_with(env.cli, &staged, &work, env.timeout, strict);
         let t = trial_install(env.cli, &staged, &pkg.plugin_name, &pkg.description, &work, env.timeout);
         let _ = std::fs::remove_dir_all(&staging);
         if v["status"] != "ok" || t["status"] != "ok" {
-            let mut r = fail_after(store, installation_id, "VALIDATION_FAILED", "Il controllo ufficiale o la prova nel profilo separato non sono riusciti.".into(), vec![])?;
+            let why = failure_hint(&v, &t);
+            let msg = if why.is_empty() {
+                "Il controllo ufficiale o la prova nel profilo separato non sono riusciti.".to_string()
+            } else {
+                format!("Il controllo ufficiale o la prova nel profilo separato non sono riusciti. Claude Code dice: {why}")
+            };
+            let mut r = fail_after(store, installation_id, "VALIDATION_FAILED", msg, vec![])?;
             r["validation"] = json!({"validate": v, "trial_install": t});
             return Ok(r);
         }
@@ -1459,4 +1478,181 @@ pub fn list_backups(store: &Store) -> Result<Vec<Value>> {
         .collect::<std::result::Result<Vec<_>, _>>()
         .map_err(st)?;
     Ok(rows)
+}
+
+/// Prima riga utile dell'uscita di Claude Code quando il controllo o la prova falliscono (al massimo 200 caratteri),
+/// così la persona vede il motivo e non solo «non riuscito».
+fn failure_hint(validate: &Value, trial: &Value) -> String {
+    let mut outs: Vec<&str> = vec![];
+    if validate["status"] != "ok" {
+        outs.extend(validate["data"]["validate"]["output"].as_str());
+    }
+    if trial["status"] != "ok" {
+        for k in ["marketplace_add", "install", "list"] {
+            if trial["data"][k]["exit_code"] != 0 {
+                outs.extend(trial["data"][k]["output"].as_str());
+            }
+        }
+    }
+    for out in outs {
+        let lines: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+        let pick = lines
+            .iter()
+            .find(|l| l.starts_with('>') || l.to_ascii_lowercase().starts_with("error"))
+            .or_else(|| lines.iter().find(|l| l.starts_with('×') || l.starts_with('✘')))
+            .or(lines.first());
+        if let Some(l) = pick {
+            let l = l.trim_start_matches(['>', ' ']);
+            return l.chars().take(200).collect();
+        }
+    }
+    String::new()
+}
+
+fn is_kebab_name(n: &str) -> bool {
+    !n.is_empty() && n.len() <= 64 && n.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') && !n.starts_with('-')
+}
+
+fn is_semver(v: &str) -> bool {
+    v.split('.').count() == 3 && v.split('.').all(|x| !x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Nome in minuscolo con trattini (`Ui UX_Pro` → `ui-ux-pro`).
+fn kebab(n: &str) -> String {
+    let mut out = String::new();
+    for c in n.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    out.trim_end_matches('-').chars().take(64).collect::<String>().trim_end_matches('-').to_string()
+}
+
+/// Versione x.y.z dai numeri dichiarati (`1.2` → `1.2.0`, `v2` → `2.0.0`); senza numeri `0.0.0`.
+fn semver_of(v: &str) -> String {
+    let nums: Vec<String> = v
+        .split(|c: char| !c.is_ascii_digit())
+        .filter(|x| !x.is_empty())
+        .take(3)
+        .map(|x| x.trim_start_matches('0').to_string())
+        .map(|x| if x.is_empty() { "0".to_string() } else { x })
+        .collect();
+    let mut parts = nums;
+    while parts.len() < 3 {
+        parts.push("0".into());
+    }
+    parts.join(".")
+}
+
+/// D-40, copia com'è di un plugin previsto: se manca `.claude-plugin/plugin.json` (voce di marketplace con
+/// `strict: false`, come `anthropics/skills`) lo scrive Plutonio con le sole skill della voce sotto `skills/`;
+/// se il nome o la versione non sono nel formato che Claude Code elenca in modo stabile, li riscrive
+/// (nome con trattini, versione x.y.z). Nessun altro file cambia.
+pub(crate) fn adapt_copied_plugin(mut files: Vec<(String, Vec<u8>)>, name: &str, description: &str, record: &Value) -> std::result::Result<Vec<(String, Vec<u8>)>, String> {
+    const MANIFEST: &str = ".claude-plugin/plugin.json";
+    let mut manifest: Value = match files.iter().find(|(p, _)| p == MANIFEST) {
+        Some((_, b)) => serde_json::from_slice(b).map_err(|_| "Il file .claude-plugin/plugin.json del plugin non si legge.".to_string())?,
+        None => {
+            // Skill della voce: quelle elencate dal marketplace, altrimenti tutte le cartelle con SKILL.md.
+            let prefix = record["source"]["path"].as_str().unwrap_or("").trim_end_matches(".claude-plugin/plugin.json").trim_matches('/').to_string();
+            let prefix = if prefix == "." { String::new() } else { prefix };
+            let listed: Vec<String> = record["version"]["host_extras"]["listed_skills"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(|d| if prefix.is_empty() { d } else { d.strip_prefix(&format!("{prefix}/")).unwrap_or(d) }.trim_matches('/').to_string())
+                .collect();
+            let dirs: Vec<String> = if listed.is_empty() {
+                let mut d: Vec<String> = files
+                    .iter()
+                    .filter(|(p, _)| p == "SKILL.md" || p.ends_with("/SKILL.md"))
+                    .map(|(p, _)| p.rsplit_once('/').map(|(d, _)| d.to_string()).unwrap_or_default())
+                    .collect();
+                d.sort();
+                d.dedup();
+                d
+            } else {
+                listed
+            };
+            if dirs.is_empty() || dirs.iter().any(String::is_empty) && dirs.len() > 1 {
+                return Err("Manca il file di descrizione del plugin (.claude-plugin/plugin.json) e non ci sono skill da raccogliere.".into());
+            }
+            let mut picked: Vec<(String, Vec<u8>)> = vec![];
+            let mut used = std::collections::BTreeSet::new();
+            for dir in &dirs {
+                let base = if dir.is_empty() { kebab(name) } else { dir.rsplit('/').next().unwrap_or(dir).to_string() };
+                if !used.insert(base.clone()) {
+                    continue;
+                }
+                for (p, b) in &files {
+                    let inner = if dir.is_empty() { Some(p.as_str()) } else { p.strip_prefix(&format!("{dir}/")) };
+                    if let Some(inner) = inner {
+                        picked.push((format!("skills/{base}/{inner}"), b.clone()));
+                    }
+                }
+            }
+            if picked.is_empty() {
+                return Err("Manca il file di descrizione del plugin (.claude-plugin/plugin.json) e non ci sono skill da raccogliere.".into());
+            }
+            files = picked;
+            json!({"name": kebab(name), "version": "0.0.0", "description": description})
+        }
+    };
+    let pname = manifest["name"].as_str().unwrap_or("").to_string();
+    if !is_kebab_name(&pname) {
+        let fixed = kebab(if pname.is_empty() { name } else { &pname });
+        if fixed.is_empty() {
+            return Err("Il plugin non ha un nome utilizzabile.".into());
+        }
+        manifest["name"] = json!(fixed);
+    }
+    let pver = manifest["version"].as_str().unwrap_or("").to_string();
+    if !is_semver(&pver) {
+        manifest["version"] = json!(semver_of(&pver));
+    }
+    let bytes = serde_json::to_vec_pretty(&manifest).map_err(|e| e.to_string())?;
+    files.retain(|(p, _)| p != MANIFEST);
+    files.push((MANIFEST.to_string(), bytes));
+    Ok(files)
+}
+
+/// Installazioni fatte da «Prepara tutto» (consenso permanente) per componenti che non sono più nella base:
+/// per esempio i plugin di un marketplace intero, installati per errore prima che le schede di tipo
+/// «marketplace» smettessero di coprire i loro plugin. Si propongono per la rimozione, che resta col sì (caso B).
+pub fn outside_base(store: &Store) -> Result<Vec<Value>> {
+    let conn = store.conn();
+    let mut s = conn
+        .prepare(
+            "SELECT i.id, p.plugin_name, p.plugin_version, p.version_id, p.scope
+             FROM installation i JOIN install_plan p ON p.id = i.plan_id
+             WHERE i.state IN ('installed','disabled') AND p.plugin_name <> 'plutonio'
+               AND NOT EXISTS (SELECT 1 FROM installation j WHERE j.previous_installation_id = i.id AND j.state IN ('installed','disabled','removed'))
+               AND EXISTS (SELECT 1 FROM standing_grant g WHERE g.version_id = p.version_id)
+             ORDER BY p.plugin_name",
+        )
+        .map_err(st)?;
+    let rows: Vec<(String, String, String, String, String)> = s
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))
+        .map_err(st)?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(st)?;
+    let mut out = vec![];
+    for (id, name, version, version_id, scope) in rows {
+        if plutonio_core::consent::expected_for(conn, &version_id)?.is_none() {
+            let source: Option<String> = conn
+                .query_row(
+                    "SELECT s.url FROM component_version v JOIN component c ON c.id = v.component_id LEFT JOIN source_repository s ON s.id = c.source_repository_id WHERE v.id = ?1",
+                    [&version_id],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(st)?
+                .flatten();
+            out.push(json!({"installation_id": id, "plugin": name, "version": version, "scope": scope, "source": source}));
+        }
+    }
+    Ok(out)
 }

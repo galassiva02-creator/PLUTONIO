@@ -263,6 +263,9 @@ pub fn plan(store: &Store) -> Result<Value> {
         } else if mode == "claude_mcp" || mode == "external_program" {
             // Connettori e programmi (tappe 9.6 e 9.7): finché non c'è il controllo vero, mai «pronto».
             ("da_installare", if mode == "claude_mcp" { "Connettore: si aggiunge a Claude Code in automatico con la configurazione standard; l'accesso all'account lo fai tu in Claude." } else { "Programma esterno: si installa in automatico dal canale ufficiale, con la configurazione standard." }.into(), if mode == "claude_mcp" { "add_connector" } else { "install_program" })
+        } else if entry["technical_type"] == "marketplace" && !locals.is_empty() {
+            // Un marketplace intero (D-40 non lo copre): resta nel catalogo, i plugin si scelgono uno per uno.
+            ("solo_riferimento", "Elenco di plugin preso nel catalogo di Plutonio: i singoli plugin si scelgono uno per uno, non si installano tutti.".into(), "none")
         } else if locals.is_empty() {
             if repo.is_none() {
                 ("da_verificare", "Fonte non indicata su GitHub: da controllare a mano.".into(), "manual")

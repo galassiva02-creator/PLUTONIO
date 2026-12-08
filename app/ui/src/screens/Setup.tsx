@@ -172,6 +172,7 @@ export function Setup({ shell }: { shell: Shell }) {
         </div>
       )}
 
+      <OutsideBasePanel shell={shell} plan={plan} reload={load} />
       <ConnectorsPanel shell={shell} plan={plan} reload={load} />
       <ProgramsPanel shell={shell} plan={plan} reload={load} />
 
@@ -352,6 +353,64 @@ function ProgramsPanel({ shell, plan, reload }: { shell: Shell; plan: Plan | nul
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+type Outside = { installation_id: string; plugin: string; version: string; scope: string; source: string | null };
+
+/** Plugin che «Prepara tutto» ha installato ma che non sono nella base (per esempio un marketplace intero):
+ *  si tolgono da Claude Code solo con il sì della persona, tutti insieme (D-40 B). */
+function OutsideBasePanel({ shell, plan, reload }: { shell: Shell; plan: Plan | null; reload: () => void }) {
+  const { fail, say } = shell;
+  const [list, setList] = useState<Outside[]>([]);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const load = useCallback(() => {
+    call<{ items: Outside[] }>("install_outside_base").then((r) => setList(r.items)).catch(fail);
+  }, [fail]);
+  useEffect(load, [load, plan]);
+
+  async function removeAll() {
+    let done = 0;
+    const left: string[] = [];
+    for (const it of list) {
+      setBusy(it.plugin);
+      try {
+        const p = await call<{ installation_id: string; plan_hash: string }>("install_prepare", { action: "remove", installation_id: it.installation_id });
+        const r = await call<{ installation: { state: string } }>("install_run", { installation_id: p.installation_id, confirmed_plan_hash: p.plan_hash });
+        if (r.installation.state === "removed") done += 1;
+        else left.push(it.plugin);
+      } catch {
+        left.push(it.plugin);
+      }
+    }
+    setBusy(null);
+    setAsking(false);
+    say(left.length === 0 ? `Tolti da Claude Code ${done} plugin fuori dalla base.` : `Tolti ${done} plugin; non riuscito per: ${left.join(", ")}.`);
+    load();
+    reload();
+  }
+
+  if (list.length === 0) return null;
+  return (
+    <div data-testid="setup-outside-base">
+      <h2>Installati fuori dalla base</h2>
+      <p className="small">Questi {list.length} plugin sono stati installati in Claude Code da «Prepara tutto», ma non fanno parte della base:
+        vengono da un elenco intero di plugin (marketplace) che andava solo messo nel catalogo. Se li togli, Claude Code non li avrà più;
+        puoi sempre rimetterli uno per uno dal catalogo. Le copie di sicurezza delle impostazioni restano.</p>
+      <p className="small">{list.map((it) => it.plugin).join(", ")}</p>
+      {asking ? (
+        <div className="actions">
+          <span className="row-sub">{busy ? `Tolgo «${busy}»…` : `Togliere questi ${list.length} plugin da Claude Code?`}</span>
+          <button type="button" className="danger" data-testid="outside-base-confirm" onClick={removeAll} disabled={busy !== null}>Sì, toglili</button>{" "}
+          <button type="button" className="quiet" onClick={() => setAsking(false)} disabled={busy !== null}>Annulla</button>
+        </div>
+      ) : (
+        <div className="actions">
+          <button type="button" className="quiet" data-testid="outside-base-remove" onClick={() => setAsking(true)}>Togli questi plugin da Claude Code</button>
+        </div>
+      )}
     </div>
   );
 }

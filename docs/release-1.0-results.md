@@ -311,3 +311,23 @@ nel catalogo come componenti normali.
   che non consumi il limite dell'API è **dedotto**, da confermare sul PC) con ritorno all'API se non va; commit interi nella base
   (14 commit abbreviati risolti il 2026-12-08 con `git fetch --filter=blob:none`), così non serve chiedere a GitHub di risolverli.
   Comandi `setup_github_token_save/status/remove` (IPC 155), riquadro nel «Primo avvio». `cargo test` 317/317, e2e 52/52, schemi 247/247.
+- «Prepara tutto» sul PC, terzo tentativo (12:24 UTC, col token): tutte le prese da GitHub riuscite, connettori aggiunti (accesso da fare in
+  Claude con /mcp), `plutonio-brain` collegato, programmi installati (uv, FFmpeg, Browser Use, Graphify, Playwright, RTK, Skills CLI,
+  Whisper, Wispr Flow). Molti plugin «Non riuscito», per cinque cause, tutte corrette:
+  1. **Marketplace intero installato.** La scheda `anthropics/claude-plugins-official` (tipo «marketplace», «i singoli plugin si scelgono uno
+     per uno») copriva ogni plugin del repository, perché la ricerca della scheda prendeva la prima in ordine alfabetico invece della più
+     precisa. Ora vince la scheda più precisa (`…/plugins/plugin-dev`) e una scheda «marketplace» non copre i suoi plugin: restano nel
+     catalogo, «Solo da consultare». I plugin già installati per questo errore compaiono nel riquadro «Installati fuori dalla base» del Primo
+     avvio, da togliere solo col sì di Valerio (D-40 B; comando `install_outside_base`, IPC 156).
+  2. **`validate --strict`.** Gli avvisi dell'autore (per esempio `author` mancante, tipi TypeScript) facevano fallire il controllo. Per i
+     plugin previsti copiati com'è col consenso permanente si usa `claude plugin validate` senza `--strict` (verificato il 2026-12-08 con
+     Claude Code 2.1.339 su ui-ux-pro-max, ponytail, n8n skills ed ECC: con `--strict` «Validation failed», senza «passed with warnings»);
+     i pacchetti generati da Plutonio restano severi. Il messaggio d'errore ora riporta la prima riga utile di Claude Code.
+  3. **Voce di marketplace senza `plugin.json`** (`anthropics/skills`, Supabase): Plutonio scrive il `plugin.json` con le sole skill della voce
+     sotto `skills/` (la voce `source: "./"` era letta come cartella «.» e non trovava file).
+  4. **Versione mancante o non x.y.z** (context7, emil, CLI-Anything, lemo-opuscar…): nella copia si scrive una versione x.y.z dai numeri
+     dichiarati, `0.0.0` se non ce ne sono; nome riportato a minuscole con trattini se serve.
+  5. **Collegamenti** (`CLAUDE.md`, `.opencode/skills`, script di HyperFrames): non servono a Claude Code e non si copiano più.
+  Doppioni (`impeccable`, `hallmark`: un plugin nella radice e uno in sottocartella con lo stesso nome): se ne installa uno solo.
+  `ffmpeg-skill` resta bloccato dalla verifica (corretto così). Prova nuova `installer/tests/base_repos.rs` con Claude Code vero;
+  `cargo test` 318/318, e2e 52/52, schemi 247/247.

@@ -1807,6 +1807,25 @@
       ],
       "properties": {
         "command": {
+          "const": "install_outside_base"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
           "const": "install_connector_list"
         },
         "args": {
