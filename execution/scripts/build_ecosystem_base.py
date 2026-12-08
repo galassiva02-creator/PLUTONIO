@@ -18,7 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs" / "repository-research.csv"
 OUT = ROOT / "app" / "core" / "seed" / "ecosystem-base.json"
-GENERATED_AT = "2026-12-08T01:20:00Z"
+GENERATED_AT = "2026-12-08T01:40:00Z"
 
 # Campi: id, nome, descrizione, url, tipo tecnico, ruolo, categoria, requisiti,
 # compatibilità con Claude Code, modo d'installazione, stato, motivo, rimando al manuale, note.
@@ -137,6 +137,9 @@ add("elevenlabs", "ElevenLabs", "Servizio esterno di voce e sintesi vocale.", "h
     "Servizio esterno: termini, costi e privacy da verificare; nessuna credenziale in Plutonio", "§5.6", license="unknown", kind="website")
 add("wisprflow", "Wispr Flow", "App di dettatura vocale.", "https://wisprflow.ai/", "service", "integration", "Audio", ["App da installare a parte"],
     "not_applicable", "not_installable_by_plutonio", "solo_riferimento", "App esterna: integrazione da verificare", "§5.6", license="unknown", kind="website")
+add("n8n", "n8n (connettore)", "Connettore MCP del tuo n8n: Claude può vedere e avviare i tuoi workflow.", "https://docs.n8n.io/connect/connect-to-n8n-mcp-server/",
+    "mcp", "integration", "Automazione", ["Un'istanza n8n tua con il server MCP attivo", "Account n8n"], "unknown", "claude_mcp", "da_verificare",
+    "Serve l'indirizzo del tuo n8n", "§5.6", license="unknown", kind="website", notes="Connettore confermato da Valerio il 2026-12-08 (D-35).")
 # §25.7 — integrazioni da chiarire
 add("figma-mcp", "Figma MCP (\"SIGMA MCP\")", "Server MCP remoto ufficiale di Figma; Valerio ha confermato che SIGMA MCP è questo (D-05, 2026-12-08).",
     "https://mcp.figma.com/mcp", "mcp", "integration", "Design", ["Account Figma"], "unknown", "not_installable_by_plutonio", "da_verificare",
@@ -205,6 +208,26 @@ OVERRIDE = {
 }
 
 
+# Connettori remoti (D-36, tappa 9.6): comandi verificati alla fonte il 2026-12-08.
+# command_source 'inferred': la pagina ufficiale non mostra il comando per Claude Code, si usa la forma generica.
+CONNECTOR = {
+    "figma-mcp": dict(name="figma", transport="http", url="https://mcp.figma.com/mcp",
+                      source_doc="https://developers.figma.com/docs/figma-mcp-server/remote-server-installation", checked_at="2026-12-08", command_source="official"),
+    "hostinger": dict(name="hostinger", transport="http", url="https://mcp.hostinger.com",
+                      source_doc="https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/", checked_at="2026-12-08", command_source="official"),
+    "elevenlabs": dict(name="elevenlabs", transport="http", url="https://api.elevenlabs.io/v1/mcp",
+                       source_doc="https://elevenlabs.io/docs/eleven-api/resources/mcp-server", checked_at="2026-12-08", command_source="inferred"),
+    "n8n": dict(name="n8n", transport="http", url="user_supplied", url_hint="https://<indirizzo del tuo n8n>/mcp-server/http",
+                source_doc="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/mcp-client-examples", checked_at="2026-12-08", command_source="official"),
+}
+CONN_REASON = {
+    "figma-mcp": "Connettore ufficiale: Plutonio lo aggiunge in automatico (ambito user); l'accesso a Figma lo fai tu in Claude con /mcp",
+    "hostinger": "Connettore ufficiale: Plutonio lo aggiunge in automatico (ambito user); l'accesso a Hostinger lo fai tu in Claude con /mcp",
+    "elevenlabs": "Connettore ufficiale remoto (comando per Claude Code dedotto dalla forma generica): Plutonio lo aggiunge in automatico; l'accesso lo fai tu in Claude con /mcp; servizio con costi propri",
+    "n8n": "Serve l'indirizzo del tuo n8n: poi Plutonio aggiunge il connettore in automatico; l'accesso lo fai tu in Claude con /mcp",
+}
+
+
 def main() -> int:
     rows = {r["repository"].lower(): r for r in csv.DictReader(CSV.open(encoding="utf-8"))}
     entries = []
@@ -235,6 +258,10 @@ def main() -> int:
             entry["install_mode"], entry["readiness"], entry["readiness_reason"] = ov[0], ov[1], ov[2]
             if ov[3]:
                 entry["warning"] = ov[3]
+        if entry["id"] in CONNECTOR:
+            entry["connector"] = CONNECTOR[entry["id"]]
+            entry["readiness_reason"] = CONN_REASON[entry["id"]]
+            entry["source"]["checked_at"] = "2026-12-08"
         if entry["id"] in ("figma-mcp", "n8n-io/skills", "kajisho5/ffmpeg-skill", "nextlevelbuilder/ui-ux-pro-max-skill", "elevenlabs", "hostinger"):
             e["notes"] = (e["notes"] + " " if e["notes"] else "") + "Connettore confermato da Valerio il 2026-12-08 (D-35)."
         if row:

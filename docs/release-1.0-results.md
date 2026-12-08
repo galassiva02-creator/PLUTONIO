@@ -148,3 +148,32 @@ Valerio ha scelto il 2026-12-08 01:08 UTC che i componenti della base con progra
 - Da fare in 9.5: il controllo vero del PC per il primo avvio (Windows, WebView2, `claude -v` / `auth status` / `doctor`) nell'app desktop, e la schermata dell'ecosistema tra più PC.
 - Aggiunta (stesso giorno): `app/ecosystem/src/probe.rs`, i fatti veri del PC per il primo avvio (sistema, architettura, WebView2 se l'app desktop è aperta, Claude Code con versione e accesso come il controllo preliminare dell'ADR-011, WinGet cercato tra i percorsi senza avviarlo, modello locale, compiti riusciti, plugin visti da `claude plugin list --json`); collegato all'app desktop (non compilabile in cloud: si prova sul PC alla 9.8). Schermata: «Controlla il computer» con i sette passi. Prove: `ecosystem/tests/probe.rs` (il primo avvio con i fatti veri non installa nulla), prova nel browser 51/51.
 - Aggiunta: comandi `ecosystem_*` (stato, identità del PC, chiave protetta, guarda, crea, collegati con l'impronta vista, accetta o togli un PC con conferma, aggiorna; contratto IPC a 133 comandi) e la sezione «Più computer» nella schermata «Prepara tutto». Prove: `ecosystem/tests/ecosystem_cmds.rs` (due PC su una cartella condivisa: impronta sbagliata rifiutata, accettazione solo con conferma, token mai nel database né nel registro), `cargo test --no-fail-fast` **305/305**, prova nel browser **51/51**.
+
+## Tappa 9.6 — connettori remoti (2026-12-08, in cloud)
+
+Comandi verificati alla fonte il 2026-12-08 e provati con Claude Code 2.1.339 in un profilo separato (`CLAUDE_CONFIG_DIR`):
+`claude mcp add --transport http --scope user <nome> <indirizzo>` (doppione: «already exists», codice 1), `claude mcp get <nome>`
+(righe `Scope:`, `Status:`, `URL:`; nome assente: codice 1), `claude mcp remove --scope user <nome>`. L'ambito user sta in
+`<profilo>/.claude.json`, chiave `mcpServers`. Plutonio non scrive mai quel file e non tocca credenziali.
+
+| Connettore | Indirizzo | Fonte (verificata il 2026-12-08) | Comando |
+|---|---|---|---|
+| Figma | `https://mcp.figma.com/mcp` | https://developers.figma.com/docs/figma-mcp-server/remote-server-installation | ufficiale |
+| Hostinger | `https://mcp.hostinger.com` | https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/ | ufficiale |
+| ElevenLabs | `https://api.elevenlabs.io/v1/mcp` | https://elevenlabs.io/docs/eleven-api/resources/mcp-server | **dedotto** dalla forma generica (la pagina mostra solo i connettori di claude.ai) |
+| n8n | dato da Valerio (`https://<suo n8n>/mcp-server/http`) | https://docs.n8n.io/connect/connect-to-n8n-mcp-server/mcp-client-examples | ufficiale |
+
+Fatto:
+- base: campo `connector` nello schema `ecosystem-base` e nel generatore; voce nuova `n8n` (50 voci); schemi 247/247.
+- `model`: `PluginCommand::McpAddHttp/McpRemove/McpGet`, nome solo kebab, indirizzo solo https senza credenziali né spazi.
+- `installer/src/connector.rs`: aggiunta automatica solo per voci previste, non escluse, con «Prepara tutto» attivo (D-40);
+  un connettore con lo stesso nome già presente non si sovrascrive mai («c'era già» o «c'era già, con un altro indirizzo»);
+  rimozione solo con `confirmed: true` (D-40 B); controllo dello stato; registro `connector.*`.
+- migrazione 0009: tabelle `connector_url` e `connector_installation`.
+- piano di allineamento: `pronto` solo se collegato; `da_configurare` se manca l'accesso (/mcp in Claude) o l'indirizzo.
+- «Prepara tutto» aggiunge i connettori dopo plugin e skill, uno per passo; 5 comandi `install_connector_*` (IPC 138).
+- schermata: sezione «Connettori» con indirizzo di n8n, «Controlla», «Togli da Claude Code» con conferma che dice le conseguenze.
+
+Prove: `installer/tests/connectors.rs` (T-37) 3/3 con Claude Code vero; `cargo test` 308/308; e2e 51/51 (passo T-42 esteso
+con l'indirizzo di n8n); testi 0 problemi. Limite: in cloud la rete verso i servizi è chiusa, quindi lo stato «collegato»
+e l'accesso con /mcp si provano solo sul PC (9.8).

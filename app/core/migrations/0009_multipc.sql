@@ -121,3 +121,26 @@ BEGIN
     AND NOT EXISTS (SELECT 1 FROM standing_grant g JOIN standing_consent c ON c.id = g.consent_id
                     WHERE g.version_id = NEW.version_id AND c.revoked_at IS NULL);
 END;
+
+-- ---------- Connettori remoti in Claude Code (D-36, tappa 9.6) ----------
+-- Indirizzo dato dalla persona per i connettori che non ne hanno uno fisso (es. n8n).
+CREATE TABLE connector_url (
+  expected_id TEXT PRIMARY KEY REFERENCES expected_component(id),
+  url         TEXT NOT NULL CHECK (url LIKE 'https://%'),
+  set_at      TEXT NOT NULL
+) STRICT;
+
+-- Connettori visti o aggiunti da Plutonio in ambito user. owned = 1 solo se l'ha aggiunto Plutonio:
+-- un connettore che c'era già non si sovrascrive mai (stesso nome) e si toglie solo col sì (D-40 B).
+CREATE TABLE connector_installation (
+  name        TEXT PRIMARY KEY CHECK (length(name) BETWEEN 1 AND 64),
+  expected_id TEXT REFERENCES expected_component(id),
+  url         TEXT NOT NULL,
+  owned       INTEGER NOT NULL CHECK (owned IN (0,1)),
+  state       TEXT NOT NULL CHECK (state IN ('added','present','conflict','failed','removed')),
+  status      TEXT NOT NULL CHECK (status IN ('connected','needs_auth','failed','unknown')),
+  detail      TEXT,
+  added_at    TEXT NOT NULL,
+  checked_at  TEXT,
+  removed_at  TEXT
+) STRICT;

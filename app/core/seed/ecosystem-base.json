@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-12-08T01:20:00Z",
+  "generated_at": "2026-12-08T01:40:00Z",
   "sources": [
     "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
     "docs/repository-research.csv (2026-12-07)",
@@ -1018,7 +1018,7 @@
         "kind": "website",
         "url": "https://elevenlabs.io/",
         "commit": "unknown",
-        "checked_at": "unknown"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "service",
       "functional_role": "integration",
@@ -1034,8 +1034,16 @@
       "install_mode": "claude_mcp",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Connettore: comando ufficiale da verificare alla fonte; l'accesso all'account lo fa la persona in Claude con /mcp; servizio a pagamento con account proprio",
+      "readiness_reason": "Connettore ufficiale remoto (comando per Claude Code dedotto dalla forma generica): Plutonio lo aggiunge in automatico; l'accesso lo fai tu in Claude con /mcp; servizio con costi propri",
       "manual_ref": "§5.6",
+      "connector": {
+        "name": "elevenlabs",
+        "transport": "http",
+        "url": "https://api.elevenlabs.io/v1/mcp",
+        "source_doc": "https://elevenlabs.io/docs/eleven-api/resources/mcp-server",
+        "checked_at": "2026-12-08",
+        "command_source": "inferred"
+      },
       "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
     },
     {
@@ -1065,6 +1073,43 @@
       "manual_ref": "§5.6"
     },
     {
+      "id": "n8n",
+      "name": "n8n (connettore)",
+      "description": "Connettore MCP del tuo n8n: Claude può vedere e avviare i tuoi workflow.",
+      "source": {
+        "kind": "website",
+        "url": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "mcp",
+      "functional_role": "integration",
+      "category": "Automazione",
+      "requirements": [
+        "Un'istanza n8n tua con il server MCP attivo",
+        "Account n8n"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Serve l'indirizzo del tuo n8n: poi Plutonio aggiunge il connettore in automatico; l'accesso lo fai tu in Claude con /mcp",
+      "manual_ref": "§5.6",
+      "connector": {
+        "name": "n8n",
+        "transport": "http",
+        "url": "user_supplied",
+        "url_hint": "https://<indirizzo del tuo n8n>/mcp-server/http",
+        "source_doc": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server/mcp-client-examples",
+        "checked_at": "2026-12-08",
+        "command_source": "official"
+      },
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+    },
+    {
       "id": "figma-mcp",
       "name": "Figma MCP (\"SIGMA MCP\")",
       "description": "Server MCP remoto ufficiale di Figma; Valerio ha confermato che SIGMA MCP è questo (D-05, 2026-12-08).",
@@ -1072,7 +1117,7 @@
         "kind": "website",
         "url": "https://mcp.figma.com/mcp",
         "commit": "unknown",
-        "checked_at": "unknown"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "mcp",
       "functional_role": "integration",
@@ -1087,8 +1132,16 @@
       "install_mode": "claude_mcp",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Comando ufficiale verificato il 2026-12-08: claude mcp add --transport http figma https://mcp.figma.com/mcp (ambito user); accesso con /mcp in Claude; manca il sì di Valerio",
+      "readiness_reason": "Connettore ufficiale: Plutonio lo aggiunge in automatico (ambito user); l'accesso a Figma lo fai tu in Claude con /mcp",
       "manual_ref": "§25.7",
+      "connector": {
+        "name": "figma",
+        "transport": "http",
+        "url": "https://mcp.figma.com/mcp",
+        "source_doc": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation",
+        "checked_at": "2026-12-08",
+        "command_source": "official"
+      },
       "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
     },
     {
@@ -1099,7 +1152,7 @@
         "kind": "website",
         "url": "https://www.hostinger.com/",
         "commit": "unknown",
-        "checked_at": "unknown"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "service",
       "functional_role": "integration",
@@ -1114,8 +1167,16 @@
       "install_mode": "claude_mcp",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Connettore: comando ufficiale da verificare alla fonte; l'accesso all'account lo fa la persona in Claude con /mcp; distinguere un MCP ufficiale da uno di terzi",
+      "readiness_reason": "Connettore ufficiale: Plutonio lo aggiunge in automatico (ambito user); l'accesso a Hostinger lo fai tu in Claude con /mcp",
       "manual_ref": "§25.7",
+      "connector": {
+        "name": "hostinger",
+        "transport": "http",
+        "url": "https://mcp.hostinger.com",
+        "source_doc": "https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/",
+        "checked_at": "2026-12-08",
+        "command_source": "official"
+      },
       "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
     },
     {

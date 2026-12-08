@@ -314,6 +314,18 @@ pub enum PluginCommand {
     Update { plugin: String, marketplace: String, scope: Scope },
     /// `claude plugin details <plugin>@<marketplace>` (non ha `--json`)
     Details { plugin: String, marketplace: String },
+    // ---- Fase 9 (D-36, tappa 9.6): connettori remoti, sempre in ambito utente. ----
+    /// `claude mcp add --transport http --scope user <nome> <indirizzo>` (solo https, nessuna intestazione).
+    McpAddHttp { name: String, url: String },
+    /// `claude mcp remove --scope user <nome>`
+    McpRemove { name: String },
+    /// `claude mcp get <nome>` (stato del collegamento, in testo)
+    McpGet { name: String },
+}
+
+/// Indirizzo di un connettore remoto: solo https, senza credenziali, spazi o caratteri di controllo.
+pub fn is_safe_mcp_url(url: &str) -> bool {
+    url.starts_with("https://") && url.len() <= 300 && !url.contains('@') && url.bytes().all(|b| b.is_ascii_graphic())
 }
 
 /// Ambiti ammessi in Fase 5: `project` e `managed` sono esclusi (blueprint §3).
@@ -362,8 +374,31 @@ fn scoped(a: &mut Vec<OsString>, verb: &str, plugin: &str, marketplace: &str, sc
 
 impl PluginCommand {
     pub fn args(&self) -> Result<Vec<OsString>, ModelError> {
+        let bad_mcp = |n: &str| ModelError::new(Outcome::ProcessError, "Nome o indirizzo del connettore non ammesso.", n.to_string());
+        match self {
+            PluginCommand::McpAddHttp { name, url } => {
+                if !is_kebab(name) || !is_safe_mcp_url(url) {
+                    return Err(bad_mcp(name));
+                }
+                return Ok(["mcp", "add", "--transport", "http", "--scope", "user", name, url].iter().map(OsString::from).collect());
+            }
+            PluginCommand::McpRemove { name } => {
+                if !is_kebab(name) {
+                    return Err(bad_mcp(name));
+                }
+                return Ok(["mcp", "remove", "--scope", "user", name].iter().map(OsString::from).collect());
+            }
+            PluginCommand::McpGet { name } => {
+                if !is_kebab(name) {
+                    return Err(bad_mcp(name));
+                }
+                return Ok(["mcp", "get", name].iter().map(OsString::from).collect());
+            }
+            _ => {}
+        }
         let mut a: Vec<OsString> = vec!["plugin".into()];
         match self {
+            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } => unreachable!(),
             PluginCommand::Validate(dir) => {
                 a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
             }

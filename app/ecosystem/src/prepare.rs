@@ -21,6 +21,7 @@ pub struct Prepare {
     imports: Vec<Import>,
     audit_run: Option<String>,
     queue: Vec<(String, String, String)>, // (scheda prevista, versione, nome)
+    connectors: Vec<(String, String)>,     // (scheda prevista, nome)
     pub log: Vec<Value>,
 }
 
@@ -75,7 +76,7 @@ impl Prepare {
             "phase": self.phase(),
             "done": self.done(),
             "pending_imports": self.imports.iter().filter(|i| !i.done).count(),
-            "queue": self.queue.len(),
+            "queue": self.queue.len() + self.connectors.len(),
             "ok": count("ok"), "skipped": count("skipped"), "waiting": count("waiting"), "failed": count("failed"), "blocked": count("blocked"),
             "log": self.log,
         })
@@ -131,7 +132,8 @@ impl Prepare {
                         Err(e) => item(&mut self.log, &id, &name, "import", "failed", e.message),
                     }
                 }
-                "add_connector" => item(&mut self.log, &id, &name, "connector", "waiting", "I connettori si aggiungono con la tappa 9.6."),
+                "add_connector" | "configure_connector" => self.connectors.push((id.clone(), name.clone())),
+                "connector_url" => item(&mut self.log, &id, &name, "connector", "waiting", it["reason"].as_str().unwrap_or("Serve l'indirizzo del servizio.")),
                 "install_program" => item(&mut self.log, &id, &name, "program", "waiting", "I programmi esterni si installano con la tappa 9.7."),
                 "manual" => item(&mut self.log, &id, &name, "manual", "waiting", it["reason"].as_str().unwrap_or("Da controllare a mano.")),
                 _ => {}
@@ -229,7 +231,28 @@ impl Prepare {
 
     fn installing(&mut self, ops: &mut dyn Ops) -> Result<()> {
         let Some((exp, vid, name)) = self.queue.first().cloned() else {
-            self.phase = Phase::Done;
+            // Dopo i plugin e le skill, i connettori: uno per passo (D-40, tappa 9.6).
+            if let Some((exp, name)) = self.connectors.first().cloned() {
+                self.connectors.remove(0);
+                match ops.call("install_connector_add", json!({"expected_id": exp})) {
+                    Ok(v) => {
+                        let (outcome, why) = match v["state"].as_str().unwrap_or("") {
+                            "added" if v["already"] == true => ("skipped", "Già presente in Claude Code: non si aggiunge di nuovo.".to_string()),
+                            "added" => ("ok", connector_note(&v)),
+                            "present" => ("skipped", "In Claude Code c'era già lo stesso connettore: lasciato com'è.".to_string()),
+                            "conflict" => ("blocked", "In Claude Code c'è già un connettore con questo nome e un altro indirizzo: Plutonio non lo sovrascrive.".to_string()),
+                            "needs_url" => ("waiting", "Serve l'indirizzo del tuo servizio.".to_string()),
+                            "skipped" => ("skipped", "Tolto dai componenti previsti.".to_string()),
+                            _ => ("failed", v["detail"].as_str().unwrap_or("Claude Code non ha aggiunto il connettore.").to_string()),
+                        };
+                        item(&mut self.log, &exp, &name, "connector", outcome, why);
+                    }
+                    Err(e) => item(&mut self.log, &exp, &name, "connector", "failed", e.message),
+                }
+            }
+            if self.connectors.is_empty() {
+                self.phase = Phase::Done;
+            }
             return Ok(());
         };
         self.queue.remove(0);
@@ -241,10 +264,18 @@ impl Prepare {
             Ok(v) => item(&mut self.log, &exp, &name, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
             Err(e) => item(&mut self.log, &exp, &name, "install", "failed", e.message),
         }
-        if self.queue.is_empty() {
+        if self.queue.is_empty() && self.connectors.is_empty() {
             self.phase = Phase::Done;
         }
         Ok(())
+    }
+}
+
+fn connector_note(v: &Value) -> String {
+    match v["status"].as_str() {
+        Some("connected") => "Connettore aggiunto a Claude Code e collegato.".into(),
+        Some("needs_auth") => "Connettore aggiunto a Claude Code: fai l'accesso in Claude con /mcp.".into(),
+        _ => "Connettore aggiunto a Claude Code: per collegarlo, in Claude scrivi /mcp e fai l'accesso.".into(),
     }
 }
 

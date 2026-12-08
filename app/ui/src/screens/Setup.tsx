@@ -171,6 +171,8 @@ export function Setup({ shell }: { shell: Shell }) {
         </div>
       )}
 
+      <ConnectorsPanel shell={shell} plan={plan} reload={load} />
+
       <EcosystemPanel shell={shell} />
 
       <h2>Componenti previsti</h2>
@@ -194,5 +196,99 @@ export function Setup({ shell }: { shell: Shell }) {
         </table>
       )}
     </section>
+  );
+}
+
+type Connector = { name: string; expected_id: string | null; url: string; owned: boolean; state: string; status: string; checked_at: string | null };
+const CONN_STATUS: Record<string, string> = { connected: "Collegato", needs_auth: "Manca il tuo accesso", failed: "Non si collega", unknown: "Non controllato" };
+const CONN_STATE: Record<string, string> = { added: "Aggiunto da Plutonio", present: "C'era già", conflict: "C'era già, con un altro indirizzo", failed: "Non aggiunto", removed: "Tolto" };
+
+/** Connettori remoti (tappa 9.6): stato, indirizzo da dare (n8n), controllo e rimozione con conferma (D-40 B). */
+function ConnectorsPanel({ shell, plan, reload }: { shell: Shell; plan: Plan | null; reload: () => void }) {
+  const { fail, say } = shell;
+  const [list, setList] = useState<Connector[]>([]);
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [asking, setAsking] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => {
+    call<{ connectors: Connector[] }>("install_connector_list").then((r) => setList(r.connectors)).catch(fail);
+  }, [fail]);
+  useEffect(load, [load, plan]);
+  const needUrl = (plan?.items ?? []).filter((it) => it.action === "connector_url");
+
+  async function saveUrl(it: PlanItem) {
+    try {
+      await call("install_connector_url", { expected_id: it.id, url: (urls[it.id] ?? "").trim() });
+      say(`Indirizzo salvato. «${it.name}» si aggiunge con «Prepara tutto».`);
+      reload();
+    } catch (e) {
+      fail(e);
+    }
+  }
+  async function act(c: Connector, what: "check" | "remove") {
+    setBusy(true);
+    try {
+      if (what === "check") {
+        const r = await call<{ status: string; exists: boolean }>("install_connector_check", { name: c.name });
+        say(r.exists ? `«${c.name}»: ${CONN_STATUS[r.status] ?? r.status}.` : `«${c.name}» non c'è più in Claude Code.`);
+      } else {
+        await call("install_connector_remove", { name: c.name, confirmed: true });
+        say(`«${c.name}» tolto da Claude Code.`);
+        setAsking(null);
+      }
+      load();
+      reload();
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (list.length === 0 && needUrl.length === 0) return null;
+  return (
+    <div data-testid="setup-connectors">
+      <h2>Connettori</h2>
+      <p className="small muted">I connettori collegano Claude Code ai tuoi servizi. Plutonio li aggiunge; l'accesso al tuo account lo fai tu: in Claude Code scrivi /mcp e scegli il connettore.</p>
+      {needUrl.map((it) => (
+        <div key={it.id} className="actions">
+          <label>
+            Indirizzo di {it.name}
+            <input type="url" placeholder="https://…" value={urls[it.id] ?? ""} onChange={(e) => setUrls({ ...urls, [it.id]: e.target.value })} />
+          </label>
+          <button type="button" className="quiet" onClick={() => saveUrl(it)} disabled={!(urls[it.id] ?? "").startsWith("https://")}>Salva l'indirizzo</button>
+        </div>
+      ))}
+      {list.length > 0 && (
+        <table className="grid">
+          <thead><tr><th>Connettore</th><th>Situazione</th><th>Collegamento</th><th></th></tr></thead>
+          <tbody>
+            {list.map((c) => (
+              <tr key={c.name} data-testid={`connector-${c.name}`}>
+                <td>{c.name}<span className="row-sub">{c.url}</span></td>
+                <td>{CONN_STATE[c.state] ?? c.state}</td>
+                <td>{c.state === "removed" ? "—" : CONN_STATUS[c.status] ?? c.status}</td>
+                <td>
+                  {c.state !== "removed" && c.state !== "failed" && (
+                    asking === c.name ? (
+                      <span>
+                        <span className="row-sub">Togli «{c.name}» da Claude Code? Claude non potrà più usare questo servizio finché non lo aggiungi di nuovo. {c.owned ? "" : "Non l'ha aggiunto Plutonio."}</span>
+                        <button type="button" className="danger" onClick={() => act(c, "remove")} disabled={busy}>Sì, toglilo</button>{" "}
+                        <button type="button" className="quiet" onClick={() => setAsking(null)}>Annulla</button>
+                      </span>
+                    ) : (
+                      <>
+                        <button type="button" className="quiet" onClick={() => act(c, "check")} disabled={busy}>Controlla</button>{" "}
+                        <button type="button" className="quiet" onClick={() => setAsking(c.name)}>Togli da Claude Code</button>
+                      </>
+                    )
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   );
 }

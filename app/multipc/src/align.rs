@@ -221,6 +221,11 @@ pub fn plan(store: &Store) -> Result<Value> {
             ("solo_riferimento", entry["readiness_reason"].as_str().unwrap_or("Solo riferimento: Plutonio non lo installa.").into(), "none")
         } else if !mismatches.is_empty() {
             ("da_verificare", format!("L'impronta su questo PC è diversa da quella approvata nell'ecosistema per {} parte/i: non si installa finché non si verifica di nuovo.", mismatches.len()), "verify")
+        } else if mode == "claude_mcp" && connector_state(store, &id)?.is_some() {
+            let (r, why) = connector_state(store, &id)?.unwrap_or_default();
+            (r, why, if r == "pronto" { "none" } else { "configure_connector" })
+        } else if mode == "claude_mcp" && entry["connector"]["url"] == "user_supplied" && !has_url(store, &id)? {
+            ("da_configurare", format!("Serve l'indirizzo del tuo servizio ({}): poi il connettore si aggiunge in automatico.", entry["connector"]["url_hint"].as_str().unwrap_or("https://…")), "connector_url")
         } else if mode == "claude_mcp" || mode == "external_program" {
             // Connettori e programmi (tappe 9.6 e 9.7): finché non c'è il controllo vero, mai «pronto».
             ("da_installare", if mode == "claude_mcp" { "Connettore: si aggiunge a Claude Code in automatico con la configurazione standard; l'accesso all'account lo fai tu in Claude." } else { "Programma esterno: si installa in automatico dal canale ufficiale, con la configurazione standard." }.into(), if mode == "claude_mcp" { "add_connector" } else { "install_program" })
@@ -269,6 +274,30 @@ pub fn plan(store: &Store) -> Result<Value> {
     Ok(json!({"items": items, "summary": counts, "actions": actions, "total": items.len()}))
 }
 
+/// Stato di un connettore previsto, dalle registrazioni di Plutonio (tappa 9.6).
+/// pronto = collegato; da_configurare = aggiunto ma serve l'accesso o non si collega.
+fn connector_state(store: &Store, expected_id: &str) -> Result<Option<(&'static str, String)>> {
+    let row: Option<(String, String)> = store
+        .conn()
+        .query_row(
+            "SELECT state, status FROM connector_installation WHERE expected_id = ?1 AND state IN ('added','present','conflict') ORDER BY checked_at DESC LIMIT 1",
+            [expected_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(st)?;
+    Ok(row.map(|(state, status)| match (state.as_str(), status.as_str()) {
+        ("conflict", _) => ("da_verificare", "In Claude Code c'è già un connettore con lo stesso nome ma un altro indirizzo: Plutonio non lo sovrascrive.".to_string()),
+        (_, "connected") => ("pronto", "Connettore aggiunto a Claude Code e collegato.".to_string()),
+        (_, "needs_auth") => ("da_configurare", "Connettore aggiunto: manca il tuo accesso. In Claude Code scrivi /mcp e scegli il connettore.".to_string()),
+        _ => ("da_configurare", "Connettore aggiunto, ma non si collega: in Claude Code scrivi /mcp per fare l'accesso o vedere l'errore.".to_string()),
+    }))
+}
+
+fn has_url(store: &Store, expected_id: &str) -> Result<bool> {
+    store.conn().query_row("SELECT EXISTS(SELECT 1 FROM connector_url WHERE expected_id = ?1)", [expected_id], |r| r.get(0)).map_err(st)
+}
+
 /// Frase semplice per il riepilogo (§3.5 punto 3).
 pub fn summary_text(plan: &Value) -> String {
     let a = &plan["actions"];
@@ -283,6 +312,6 @@ pub fn summary_text(plan: &Value) -> String {
         n("add_connector"),
         n("install_program"),
         r["pronto"].as_i64().unwrap_or(0),
-        n("manual") + n("health_check")
+        n("manual") + n("health_check") + n("configure_connector") + n("connector_url")
     )
 }

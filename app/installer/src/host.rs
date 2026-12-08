@@ -69,7 +69,7 @@ impl InstallHost {
         let (target, config, managed) = self.config();
         let cli_ref: Option<&dyn PluginCli> = cli.as_deref().map(|c| c as &dyn PluginCli);
         let env = Env { cli: cli_ref, target, config, managed, timeout: self.timeout, fail_at: None };
-        if matches!(command, "install_prepare" | "install_run" | "install_check") && self.inner.busy() {
+        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_remove") && self.inner.busy() {
             return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         match command {
@@ -139,6 +139,23 @@ impl InstallHost {
             }
             "install_check" => check(self.inner.app().store(), &env, arg(args, "installation_id")),
             "install_backups" => Ok(json!({"backups": list_backups(self.inner.app().store())?})),
+            // Connettori remoti (Fase 9, tappa 9.6): si aggiungono in automatico solo quelli previsti (D-40).
+            "install_connector_list" => Ok(json!({"connectors": crate::connector::list(self.inner.app().store())?})),
+            "install_connector_url" => {
+                crate::connector::set_url(self.inner.app().store(), arg(args, "expected_id"), arg(args, "url"))?;
+                Ok(json!({"saved": true}))
+            }
+            "install_connector_add" | "install_connector_check" | "install_connector_remove" => {
+                let Some(cli) = env.cli else {
+                    return Err(AppError::new(ErrorCode::ModelUnavailable, "Claude Code non è installato su questo computer."));
+                };
+                let store = self.inner.app().store();
+                match command {
+                    "install_connector_add" => crate::connector::add(store, cli, &env.target, arg(args, "expected_id")),
+                    "install_connector_check" => crate::connector::check(store, cli, &env.target, arg(args, "name")),
+                    _ => crate::connector::remove(store, cli, &env.target, arg(args, "name"), args["confirmed"] == true),
+                }
+            }
             _ => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")),
         }
     }
