@@ -297,3 +297,6 @@ nel catalogo come componenti normali.
   1 fallita: la prova del comando `McpAddStdio` usava un percorso «/opt/…» che su Windows non è assoluto (difetto della prova, non del
   programma). Corretta con un percorso assoluto su entrambi i sistemi; `build_windows.ps1` ora usa `--no-fail-fast`, così una prova
   fallita non nasconde le altre.
+- Terzo lancio al commit 2207eba (11:24 UTC): `build_windows.ps1` tutto riuscito, `cargo test --no-fail-fast` su Windows **293/293**
+  (le restanti prove di Linux sono solo per Linux), comprese T-37, T-38 (anche npm e uv veri, se presenti), T-40 col programma vero
+  dentro Claude Code vero, T-41 e T-42. Tappa 9.8, primo passo: **superato**. Prossimo: «Prepara tutto» nell'app, sul Claude Code di Valerio.
