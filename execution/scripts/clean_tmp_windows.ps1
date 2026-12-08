@@ -5,7 +5,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\clean_tmp_windows.ps1 -Delete p5-15,p5-16
 #     cancella solo le cartelle nominate (nomi esatti, niente caratteri jolly), solo dentro .tmp.
 # `ort-cache` serve a build_windows.ps1 (si riscarica, ma sono circa 60 MB): conviene tenerla.
-param([string]$Delete)
+param([string[]]$Delete)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $tmp = Join-Path $root '.tmp'
@@ -23,7 +23,7 @@ if (-not $Delete) {
 }
 $failed = 0
 # Con -File i nomi separati da virgole arrivano come un solo testo: si dividono qui.
-$names = @($Delete -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$names = @($Delete | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($name in $names) {
     if ($name -match '[\\/*?]' -or $name -in @('.', '..', '')) { Write-Host "RIFIUTATO  $name (nome non valido)"; $failed++; continue }
     $p = Join-Path $tmp $name
