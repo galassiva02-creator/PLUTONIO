@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/owned-file/0.1.0",
+  "title": "Plutonio Owned File",
+  "description": "Voce del manifest dei file posseduti (master §22.1): file scritto da Plutonio nel proprio marketplace locale. La rimozione tocca solo questi file e solo con impronta invariata (I-4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "installation_id",
+    "path",
+    "operation",
+    "sha256_after",
+    "size"
+  ],
+  "properties": {
+    "installation_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))(?!.*\\\\)[^\\u0000]+$"
+    },
+    "operation": {
+      "enum": [
+        "created",
+        "removed"
+      ]
+    },
+    "sha256_after": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "sha256_before": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Plutonio crea solo cartelle nuove: nessun file preesistente sovrascritto.",
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sha256_before": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

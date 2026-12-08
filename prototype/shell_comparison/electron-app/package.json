@@ -1,0 +1,27 @@
+{
+  "name": "plutonio-shellcmp-electron",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Prova usa-e-getta PLUTONIO (Fase 0)",
+  "author": "PLUTONIO",
+  "main": "main.js",
+  "scripts": {
+    "build:web": "tsc --noEmit && vite build",
+    "start": "electron .",
+    "dist": "npm run build:web && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "build": {
+    "appId": "dev.plutonio.shellcmp.electron",
+    "productName": "PlutonioShellElectron",
+    "files": ["main.js", "preload.js", "dist/**"],
+    "directories": { "output": "release" },
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false }
+  }
+}

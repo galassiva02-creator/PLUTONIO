@@ -1,0 +1,21 @@
+[package]
+name = "plutonio-multipc"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Fase 9 (blueprint §3): identità del PC, ecosistema condiviso tra più computer in un repository GitHub privato (o in una cartella), file firmati con la chiave del PC, membri accettati da Valerio."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-dist = { path = "../dist" }
+plutonio-keyprotect = { path = "../keyprotect" }
+plutonio-fetch = { path = "../fetch" }
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["fast", "zeroize"] }
+base64 = "=0.23.1"
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde_json = "1.0.157"
+ulid = "3.0.0"
+
+[dev-dependencies]
+jsonschema = { version = "0.64.1", default-features = false }
+tempfile = "3.27.0"

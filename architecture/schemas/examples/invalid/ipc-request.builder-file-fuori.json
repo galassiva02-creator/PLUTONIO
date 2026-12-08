@@ -1,0 +1,9 @@
+{
+  "doc": {
+    "command": "builder_package_file",
+    "args": {
+      "package_id": "01JF3HHHHHHHHHHHHHHHHHHHHH",
+      "path": "../../plutonio.db"
+    }
+  }
+}

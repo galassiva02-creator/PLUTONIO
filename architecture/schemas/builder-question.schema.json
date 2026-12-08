@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/builder-question/0.1.0",
+  "title": "Plutonio Builder Question",
+  "description": "Risposta del modello al passo 2 del Builder (blueprint Fase 4 §4): una domanda funzionale oppure «pronto». Plutonio scarta le domande tecniche.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "understanding"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "question",
+        "ready"
+      ]
+    },
+    "understanding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal",
+        "expected_result"
+      ],
+      "properties": {
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expected_result": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "context": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 10,
+          "minItems": 0
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "topic",
+        "why",
+        "options"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "topic": {
+          "enum": [
+            "goal",
+            "audience",
+            "trigger",
+            "inputs",
+            "outputs",
+            "limits",
+            "style",
+            "other"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "meaning"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "maxItems": 4,
+          "minItems": 0
+        },
+        "default_if_unsure": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "question"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "question"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "question"
+          ]
+        }
+      }
+    }
+  ]
+}

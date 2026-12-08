@@ -6,8 +6,9 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
-**Fase 0 — Discovery e blueprint. In attesa di approvazione del product owner.**
-Fasi approvate per la scrittura di codice: **nessuna**.
+**Rifinitura verso Plutonio 1.0: in corso** (il master finisce con la Fase 8; scelta D-31a, piano `specs/release-1.0-blueprint.md` approvato il 7 dicembre 2026, D-31). Eccezione D-32: entrano nella 1.0 tre funzioni chieste da Valerio (più computer, primo avvio guidato, base dell'ecosistema) come **Fase 9**, blueprint `specs/phase-9-blueprint.md` **approvato l'8 dicembre 2026 (D-33)**: codice solo entro il suo perimetro. Eccezioni ammesse solo dalla Fase 9: scrittura con l'API dei contenuti di GitHub sul **solo** repository dell'ecosistema, con il token a grana fine di Valerio limitato a quel repository e protetto con DPAPI (D-34); avvio di `winget install Anthropic.ClaudeCode` solo se Claude Code manca e solo col sì; dal D-36, connettori con `claude mcp add/remove` (ambito user, accesso fatto dalla persona in Claude) e programmi esterni della base dal loro canale ufficiale (`winget`, `npm`, `pip` in ambiente separato, installatore ufficiale), versione fissata, comando mostrato prima, **un sì per ogni voce**. Dal D-38, il ponte: plugin `plutonio` (orchestratore e agenti, senza codice eseguibile) e connettore locale stdio `plutonio-brain` verso il Second Brain, in ambito user, col sì. Dal D-39, controllo dei componenti già presenti in Claude Code e rimozione con `claude plugin uninstall` / `claude mcp remove` (skill spostate in copia), un sì per voce, reversibile. **Dal D-40 (regola generale):** tutta la configurazione standard già decisa (base dell'ecosistema anche con programmi, Second Brain, orchestratore, ponte, dipendenze, controlli, aggiornamenti non distruttivi) si fa in automatico dopo un solo avvio e dopo la verifica della Fase 3, senza un sì per voce; il permesso si chiede solo per (A) un plugin, una skill o un connettore nuovo, fuori dalla base, spiegando che cos'è e che cosa aggiunge, e (B) una rimozione da Claude Code, dicendo quale, perché e con quali conseguenze (blueprint §5-quinquies). Questo vale come consenso permanente di Valerio per le voci della base nell'elenco «Serve sempre il consenso» qui sotto.
+**Fase 5 — Installazione sicura in Claude Code: conclusa** (D-24, 7 dicembre 2026; prove in `docs/phase-5-results.md`, Plutonio 0.5.0 sul PC). Fasi 1, 2, 3 e 4 concluse (D-16, D-18, D-20, D-22). **Fase 6 — Orchestratore: conclusa** (D-26, 7 dicembre 2026; Plutonio 0.6.0 sul PC, prove in `docs/phase-6-results.md`). **Fase 7 — Second Brain: conclusa** (D-28, 7 dicembre 2026; Plutonio 0.7.0 sul PC, prove in `docs/phase-7-results.md`). **Fase 8 — multi-runtime e marketplace: conclusa** (D-30, 7 dicembre 2026; Plutonio 0.8.0 sul PC, prove in `docs/phase-8-results.md`). Blueprint `specs/phase-8-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-29): codice solo entro il suo perimetro (solo skill senza codice eseguibile verso Gemini CLI e Codex, plugin altrui solo esportati, raccolte firmate senza pubblicazione, automazioni ad app aperta con tetto); secondo programma per la prova vera: Gemini CLI, installato solo col sì scritto. Blueprint `specs/phase-7-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-27): codice solo entro il suo perimetro (tutto sul PC, modello locale scaricato solo col sì nell'app, domande a Claude solo con consenso del progetto, lezioni solo con approvazione). Blueprint `specs/phase-6-blueprint.md` approvato da Valerio il 7 dicembre 2026 (D-25): codice solo entro il suo perimetro (agenti senza comandi né rete, copia di lavoro, «Applica» con conferma). Restano in vigore i limiti della Fase 5: Plutonio cambia Claude Code solo con i comandi ufficiali `claude plugin`, solo per componenti approvati senza codice eseguibile, ambiti `user` e `local`.
+D-08 decisa: il modello è il Claude Code già installato, con l'abbonamento di Valerio. Blueprint approvato (`specs/phase-4-blueprint.md`, D-21): Plutonio può avviare solo il comando `claude`, con le regole del §2 del blueprint (ADR-011). Restano in vigore i limiti delle fasi precedenti: rete solo verso GitHub (e, dalla Fase 7, verso Hugging Face per il solo modello locale, con conferma e impronte fissate), in sola lettura, solo nel modulo `plutonio-fetch`; nessun processo esterno oltre a `claude`; nessuna credenziale; nessuna esecuzione o installazione di ciò che si importa; nessun modello di intelligenza artificiale oltre al Claude Code di Valerio, solo nel Builder.
 
 ## Ruoli
 - **Valerio** è il product owner. Non è uno sviluppatore: domande semplici, una per volta, solo per scelte funzionali, costi, accessi e rischi.
@@ -42,7 +43,19 @@ Installare software o modificare il sistema · eseguire codice di terzi fuori da
 - Un requisito nuovo entra prima in `docs/requirements-matrix.md`, con test.
 
 ## Comandi verificati
-Nessuno. Non esiste ancora codice, né una procedura di build. Questa sezione si riempie solo con comandi realmente eseguiti e riusciti.
+Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in Git Bash (dettagli in `docs/prototype-results.md`):
+- `python3 execution/validation/validate_schemas.py` — esempi validi e non validi degli schemi JSON.
+- `python3 prototype/import_trial/run_trial.py <corpus> --all` — prova di importazione in sola lettura.
+- `python3 prototype/db_benchmark/bench.py <corpus>` — misure su SQLite.
+- `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
+
+- `cd app && cargo test` — prove del core, dell'importazione, della verifica e del Builder (eseguito il 7 dicembre 2026 su Linux, Rust 1.97, 285/285 alla tappa 8.7; 262/262 su Windows alla P8-17).
+- `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core, con un GitHub finto locale e un `claude` finto per il Builder e per l'installatore (eseguito il 7 dicembre 2026 in cloud, 50/50 alla tappa 8.6; 55/55 l'8 dicembre 2026 con l'interfaccia semplificata R.UI).
+- `cd app && cargo run --release -p plutonio-core --example audit_corpus -- <corpus> <rapporto.json>` — importa e verifica il corpus, senza rete (eseguito il 7 dicembre 2026 in cloud: 4.360 componenti in 3,8 s).
+- `cd app && cargo run --release -p plutonio-core --example p3_15 -- <rapporto.json>` — verifica di una cartella di prova su dati temporanei (eseguito il 7 dicembre 2026 in cloud, 12/12).
+- `python3 execution/scripts/list_dependencies.py` — rigenera `docs/dependencies.md`.
+
+Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps1` (procedura in `execution/procedures/build-windows.md`). Prova e aggiornamento della Fase 3 sul PC: `execution/scripts/p3_15_windows.ps1`; della Fase 4: `execution/scripts/p4_18_windows.ps1` (prova vera, usa l'abbonamento) e `execution/scripts/p4_19_windows.ps1` (aggiornamento). Della Fase 5: `execution/scripts/p5_15_windows.ps1` (ciclo in un profilo separato) e `execution/scripts/p5_16_windows.ps1 -Step install|remove` (prima installazione vera nel Claude Code di Valerio); non usano l'abbonamento. Aggiornamento alla 0.5.0: `execution/scripts/p5_17_windows.ps1`. Della Fase 6: `execution/scripts/p6_00_windows.ps1` (prova breve dell'esecutore, usa l'abbonamento), `execution/scripts/p6_17_windows.ps1` (3 compiti veri su un progetto di prova, usa l'abbonamento) e `execution/scripts/p6_18_windows.ps1` (aggiornamento alla 0.6.0, dopo `build_windows.ps1`). Della Fase 7: `execution/scripts/p7_00_windows.ps1` (prova del modello locale), `execution/scripts/p7_17_windows.ps1` (prova vera del Second Brain: scarica il modello, usa l'abbonamento), `execution/scripts/p7_18_windows.ps1` (stessa prova a rete staccata) e `execution/scripts/p7_19_windows.ps1` (aggiornamento alla 0.7.0, dopo `build_windows.ps1`, che ora prende anche `onnxruntime.dll` con impronta controllata). Della Fase 8: `execution/scripts/p8_14_windows.ps1 -Step setup|test` (installa Gemini CLI 0.72.1, poi prova vera della skill in Gemini), `p8_15_windows.ps1` (raccolta firmata con chiave DPAPI), `p8_16_windows.ps1` e `-Offline` (automazioni, usa l'abbonamento; poi a rete staccata), `p8_17_windows.ps1` (aggiornamento alla 0.8.0, dopo `build_windows.ps1`), `clean_tmp_windows.ps1` (elenca; cancella solo i nomi dati con `-Delete`). Della Fase 9: `execution/scripts/p9_00_windows.ps1` (verifiche alla fonte, sola lettura) e `p9_08_windows.ps1` (aggiornamento alla 0.9.0 dopo `build_windows.ps1`, che ora mette nell'installatore anche `plutonio-mcp.exe`; controlla il connettore del Second Brain in sola lettura, non cambia Claude Code). Della 1.0: `execution/scripts/r1_e2e_windows.ps1` (R.2, collaudo unico: P5-15, P4-18, P6-17, P7-17, P8-15, P8-16 su dati e profilo separati, usa l'abbonamento, meno di 1 $) e `p9_08_windows.ps1` per l'aggiornamento alla versione del repository (R.5, 1.0.0). Solo con il sì scritto di Valerio; la modalità automatica di Claude Code sul PC li rifiuta, li lancia Valerio in PowerShell. Sul PC non si fanno commit né push: il codice si carica dal cloud.
 
 ## Mappa dei documenti
 | Documento | Contenuto |
@@ -55,7 +68,34 @@ Nessuno. Non esiste ancora codice, né una procedura di build. Questa sezione si
 | `architecture/security-model.md` | Threat model, confini di fiducia, permessi |
 | `architecture/adapter-contract.md` | Contratto degli adapter e strategia per Claude Code |
 | `specs/mvp-scope.md` | Dentro e fuori dall'MVP |
-| `specs/acceptance-criteria.md` | 27 casi di test |
+| `specs/acceptance-criteria.md` | 42 casi di test (T-28…T-42 per la Fase 9) |
+| `specs/phase-1-blueprint.md` | Blueprint della Fase 1 (approvato) |
+| `specs/phase-2-blueprint.md` | Blueprint della Fase 2 (approvato, D-17) |
+| `specs/phase-3-blueprint.md` | Blueprint della Fase 3, verifica dei componenti (approvato, D-19) |
+| `specs/phase-4-blueprint.md` | Blueprint della Fase 4, Builder e Plugin Factory (approvato, D-21) |
+| `docs/phase-1-results.md` | Prove eseguite della Fase 1, tappa per tappa |
+| `docs/phase-2-results.md` | Prove eseguite della Fase 2, tappa per tappa |
+| `docs/phase-3-results.md` | Prove eseguite della Fase 3, tappa per tappa |
+| `architecture/audit-rules.md` | Regole della verifica, con fonti e taratura |
+| `architecture/generation-rules.md` | Regole di generazione dei plugin (Fase 4), con fonti |
+| `docs/phase-4-results.md` | Prove eseguite della Fase 4, tappa per tappa |
+| `specs/phase-5-blueprint.md` | Blueprint della Fase 5, installazione sicura (approvato, D-23) |
+| `docs/phase-5-results.md` | Prove eseguite della Fase 5, tappa per tappa, e riepilogo |
+| `specs/phase-6-blueprint.md` | Blueprint della Fase 6, orchestratore (approvato, D-25) |
+| `docs/phase-6-results.md` | Prove eseguite della Fase 6, tappa per tappa |
+| `specs/phase-7-blueprint.md` | Blueprint della Fase 7, Second Brain (approvato, D-27) |
+| `docs/phase-7-results.md` | Prove eseguite della Fase 7, tappa per tappa, e riepilogo |
+| `docs/phase-8-results.md` | Prove eseguite della Fase 8, tappa per tappa |
+| `specs/phase-8-blueprint.md` | Blueprint della Fase 8, altri programmi, raccolte firmate, automazioni (approvato, D-29) |
+| `specs/release-1.0-blueprint.md` | Bozza della rifinitura verso la 1.0, dopo la Fase 8 (approvato, D-31) |
+| `specs/ui-restyle-blueprint.md` | Interfaccia semplificata: menu a sei sezioni, panoramica con stato reale (approvato, D-42; prova pratica D-43) |
+| `specs/phase-9-blueprint.md` | Blueprint della Fase 9: più computer, primo avvio guidato, base dell'ecosistema (approvato, D-33) |
+| `docs/release-1.0-results.md` | Prove della rifinitura e della Fase 9, tappa per tappa (R.0 inventario) |
+| `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |
+| `app/` | Codice dell'applicazione (`core/` = crate Rust senza interfaccia) |
+| `docs/prototype-results.md` | Risultati misurati del prototipo di Fase 0 |
+| `architecture/schemas/` | Schemi JSON ed esempi validi e non validi |
+| `prototype/` | Codice usa-e-getta di verifica (non fa parte dell'app) |
 | `memory/decisions.md` | Registro delle decisioni e ADR |
 | `memory/findings.md` | Risultati della ricerca con fonti |
 | `memory/progress.md` | Fatto, in corso, bloccato, prossima azione |

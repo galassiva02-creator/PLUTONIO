@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/installation/0.1.0",
+  "title": "Plutonio Installation",
+  "description": "Esecuzione di un install-plan: stato (canonical-data-model §5), passi con esito e contrario, controllo di salute (blueprint Fase 5 §4, §8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "plan_id",
+    "plan_hash",
+    "action",
+    "state",
+    "steps",
+    "started_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "plan_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "update",
+        "enable",
+        "disable",
+        "remove",
+        "rollback_version"
+      ]
+    },
+    "state": {
+      "enum": [
+        "planned",
+        "awaiting_approval",
+        "staging",
+        "validating",
+        "applying",
+        "health_check",
+        "installed",
+        "disabled",
+        "removing",
+        "removed",
+        "failed",
+        "rollback_pending",
+        "rolled_back",
+        "recovery_required"
+      ]
+    },
+    "approval_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "backup_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "kind",
+          "status"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "write_marketplace_files",
+              "update_marketplace_index",
+              "marketplace_add",
+              "plugin_install",
+              "plugin_update",
+              "plugin_enable",
+              "plugin_disable",
+              "plugin_uninstall",
+              "remove_marketplace_files",
+              "marketplace_remove"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "ok",
+              "failed",
+              "compensated",
+              "compensation_failed",
+              "skipped"
+            ]
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "description": "Riga --json di Claude Code, già mascherata."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checked_at",
+        "checks"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "failed",
+            "not_verified"
+          ]
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "ok"
+            ],
+            "properties": {
+              "name": {
+                "enum": [
+                  "listed",
+                  "version",
+                  "enabled_state",
+                  "components",
+                  "marketplace_hashes",
+                  "settings_equivalent"
+                ]
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "remaining": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Che cosa resta da sistemare (recovery_required)."
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "I-3: installato solo con copia di sicurezza, approvazione e controllo ok.",
+      "if": {
+        "properties": {
+          "state": {
+            "const": "installed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "backup_id",
+          "approval_id",
+          "health"
+        ],
+        "properties": {
+          "health": {
+            "properties": {
+              "status": {
+                "const": "ok"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Da applying in poi serve l'approvazione.",
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "applying",
+              "health_check",
+              "installed",
+              "disabled",
+              "removing",
+              "removed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "approval_id",
+          "backup_id"
+        ]
+      }
+    },
+    {
+      "$comment": "Errori: serve il motivo.",
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "failed",
+              "rolled_back",
+              "recovery_required"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "$comment": "Da sistemare: serve l'elenco.",
+      "if": {
+        "properties": {
+          "state": {
+            "const": "recovery_required"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "remaining"
+        ],
+        "properties": {
+          "remaining": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

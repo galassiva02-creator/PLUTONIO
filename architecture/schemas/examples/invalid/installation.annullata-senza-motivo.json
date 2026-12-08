@@ -1,0 +1,49 @@
+{
+  "_expect_error": "rolled_back senza motivo",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG0000000000000000000013",
+    "plan_id": "01JG0000000000000000000001",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "action": "install",
+    "state": "rolled_back",
+    "approval_id": "01JG0000000000000000000011",
+    "backup_id": "01JG0000000000000000000012",
+    "steps": [
+      {
+        "seq": 1,
+        "kind": "write_marketplace_files",
+        "status": "compensated",
+        "exit_code": null,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      },
+      {
+        "seq": 2,
+        "kind": "update_marketplace_index",
+        "status": "compensated",
+        "exit_code": null,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      },
+      {
+        "seq": 3,
+        "kind": "marketplace_add",
+        "status": "compensated",
+        "exit_code": 0,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      },
+      {
+        "seq": 4,
+        "kind": "plugin_install",
+        "status": "failed",
+        "exit_code": 1,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      }
+    ],
+    "started_at": "2026-12-07T17:01:00Z",
+    "finished_at": "2026-12-07T17:01:05Z"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "why": "Una voce saltata deve dire perche'.",
+  "doc": {
+    "path": "big.bin",
+    "entry_kind": "skipped"
+  }
+}

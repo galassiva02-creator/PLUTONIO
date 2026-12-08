@@ -1,0 +1,604 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/audit-result/0.1.0",
+  "title": "Plutonio Audit Result",
+  "description": "Esito della verifica di una versione di componente (Fase 3, blueprint §5-§8). Immutabile. Regole in architecture/audit-rules.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "audit_run_id",
+    "version_id",
+    "component_id",
+    "content_hash",
+    "analyzer_version",
+    "rules_version",
+    "outcome",
+    "reasons",
+    "conditions",
+    "checks_performed",
+    "checks_not_performed",
+    "redistribution",
+    "trust_level",
+    "report_hash",
+    "stale",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "audit_run_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "version_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "component_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "analyzer_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "rules_version": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]+$"
+    },
+    "outcome": {
+      "enum": [
+        "compatible",
+        "compatible_with_conditions",
+        "redundant",
+        "conflicting",
+        "not_verifiable",
+        "blocked"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "rule_version",
+          "effect",
+          "message",
+          "evidence",
+          "origin"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string",
+            "pattern": "^[FDWLSRC]-[0-9]{2}$"
+          },
+          "rule_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "effect": {
+            "enum": [
+              "info",
+              "condition",
+              "redundant",
+              "conflict",
+              "not_verifiable",
+              "block"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 400
+                }
+              }
+            }
+          },
+          "origin": {
+            "enum": [
+              "extracted",
+              "declared",
+              "inferred"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "finding_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "related_version_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "origin": {
+                  "const": "inferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "confidence",
+                "method"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "value",
+          "rule"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "program",
+              "env_var",
+              "credential",
+              "package_unpinned",
+              "network",
+              "windows_shell",
+              "unix_path",
+              "permission",
+              "configuration",
+              "host_config_change",
+              "destructive_command"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "type": "string",
+            "pattern": "^[FDWLSRC]-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    "checks_performed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[FDWLSRC]-[0-9]{2}$"
+      },
+      "uniqueItems": true
+    },
+    "checks_not_performed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check",
+          "reason"
+        ],
+        "properties": {
+          "check": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "const": "execution_test"
+          }
+        },
+        "required": [
+          "check"
+        ]
+      }
+    },
+    "redistribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reasons"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "allowed",
+            "allowed_with_conditions",
+            "blocked"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "allowed_with_conditions",
+                  "blocked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "trust_level": {
+      "const": "untrusted",
+      "description": "La verifica non cambia mai la fiducia (T-26)."
+    },
+    "report_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "compatible"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "properties": {
+                "effect": {
+                  "const": "info"
+                }
+              }
+            }
+          },
+          "conditions": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "blocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "properties": {
+                "effect": {
+                  "const": "block"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "conflicting"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "properties": {
+                "effect": {
+                  "const": "conflict"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "redundant"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "properties": {
+                "effect": {
+                  "const": "redundant"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "not_verifiable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "properties": {
+                "effect": {
+                  "const": "not_verifiable"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "compatible_with_conditions"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "properties": {
+                "effect": {
+                  "const": "condition"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "compatible"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "properties": {
+                "effect": {
+                  "not": {
+                    "const": "condition"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "compatible",
+              "compatible_with_conditions"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "properties": {
+                "effect": {
+                  "not": {
+                    "const": "not_verifiable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "compatible",
+              "compatible_with_conditions",
+              "not_verifiable"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "properties": {
+                "effect": {
+                  "not": {
+                    "const": "redundant"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "compatible",
+              "compatible_with_conditions",
+              "not_verifiable",
+              "redundant"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "properties": {
+                "effect": {
+                  "not": {
+                    "const": "conflict"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "compatible",
+              "compatible_with_conditions",
+              "not_verifiable",
+              "redundant",
+              "conflicting"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "properties": {
+                "effect": {
+                  "not": {
+                    "const": "block"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

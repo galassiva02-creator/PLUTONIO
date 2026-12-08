@@ -1,0 +1,350 @@
+{
+ "components_total": 4356,
+ "environment": "cloud Linux, build release",
+ "imports": [
+  {
+   "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+   "commit_read_from_git": "unknown",
+   "components": {
+    "agent": 3,
+    "command": 1,
+    "documentation": 1,
+    "plugin": 1,
+    "skill": 7
+   },
+   "declared_license": "Apache-2.0",
+   "executable_surfaces": 10,
+   "file_count": 60,
+   "findings": {
+    "plaintext_credential": 1
+   },
+   "repository": "anthropics/claude-plugins-official",
+   "scripts_executed": 0,
+   "seconds": 0.12,
+   "skipped": 0,
+   "subpath": "plugins/plugin-dev",
+   "total_bytes": 550716
+  },
+  {
+   "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+   "commit_read_from_git": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+   "components": {
+    "documentation": 1,
+    "skill": 1
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 4,
+   "file_count": 22,
+   "findings": {
+    "data_exfiltration": 1
+   },
+   "repository": "cloudflare/security-audit-skill",
+   "scripts_executed": 0,
+   "seconds": 0.04,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 322698
+  },
+  {
+   "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+   "commit_read_from_git": "22f0b463e7a5e579904dd6211a520321035526f7",
+   "components": {
+    "documentation": 36,
+    "executable": 8,
+    "hook": 1,
+    "plugin": 1,
+    "rule_context": 1,
+    "skill": 15
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 16,
+   "file_count": 236,
+   "findings": {
+    "install_script": 1
+   },
+   "repository": "obra/superpowers",
+   "scripts_executed": 0,
+   "seconds": 0.28,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 1600920
+  },
+  {
+   "commit": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+   "commit_read_from_git": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+   "components": {
+    "agent": 1,
+    "command": 2,
+    "documentation": 26,
+    "executable": 12,
+    "mcp_server": 3,
+    "plugin": 1,
+    "rule_context": 3,
+    "skill": 13
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 120,
+   "file_count": 789,
+   "findings": {
+    "ignored_by_host": 1,
+    "install_script": 1,
+    "license_conflict": 2,
+    "unpinned_version": 3,
+    "unreadable_format": 1
+   },
+   "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "scripts_executed": 0,
+   "seconds": 1.2,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 23658461
+  },
+  {
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "commit_read_from_git": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "components": {
+    "documentation": 2,
+    "plugin": 1,
+    "skill": 20
+   },
+   "declared_license": "unknown",
+   "executable_surfaces": 80,
+   "file_count": 469,
+   "findings": {
+    "data_exfiltration": 13,
+    "prompt_injection": 2
+   },
+   "repository": "anthropics/skills",
+   "scripts_executed": 0,
+   "seconds": 0.58,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 12726107
+  },
+  {
+   "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+   "commit_read_from_git": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+   "components": {
+    "documentation": 40,
+    "executable": 4,
+    "plugin": 1,
+    "rule_context": 1,
+    "skill": 40
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 8,
+   "file_count": 221,
+   "findings": {
+    "ignored_by_host": 1
+   },
+   "repository": "mattpocock/skills",
+   "scripts_executed": 0,
+   "seconds": 0.22,
+   "skipped": 2,
+   "subpath": "",
+   "total_bytes": 815629
+  },
+  {
+   "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+   "commit_read_from_git": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+   "components": {
+    "agent": 5,
+    "command": 10,
+    "documentation": 25,
+    "executable": 28,
+    "plugin": 1,
+    "rule_context": 2,
+    "skill": 26
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 31,
+   "file_count": 289,
+   "findings": {
+    "external_source_not_fetched": 1,
+    "ignored_by_host": 1
+   },
+   "repository": "addyosmani/agent-skills",
+   "scripts_executed": 0,
+   "seconds": 0.27,
+   "skipped": 2,
+   "subpath": "",
+   "total_bytes": 1495512
+  },
+  {
+   "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+   "commit_read_from_git": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+   "components": {
+    "documentation": 12,
+    "executable": 21,
+    "hook": 4,
+    "plugin": 1,
+    "rule_context": 1,
+    "skill": 12
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 25,
+   "file_count": 219,
+   "findings": {
+    "data_exfiltration": 2,
+    "prompt_injection": 1
+   },
+   "repository": "DietrichGebert/ponytail",
+   "scripts_executed": 0,
+   "seconds": 0.24,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 12318886
+  },
+  {
+   "commit": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+   "commit_read_from_git": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+   "components": {
+    "agent": 10,
+    "documentation": 38,
+    "executable": 52,
+    "hook": 6,
+    "plugin": 2,
+    "rule_context": 2,
+    "skill": 27
+   },
+   "declared_license": "Apache-2.0",
+   "executable_surfaces": 196,
+   "file_count": 5250,
+   "findings": {
+    "data_exfiltration": 18,
+    "ignored_by_host": 1,
+    "plaintext_credential": 1,
+    "prompt_injection": 1
+   },
+   "repository": "pbakaus/impeccable",
+   "scripts_executed": 0,
+   "seconds": 5.78,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 100209905
+  },
+  {
+   "commit": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+   "commit_read_from_git": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+   "components": {
+    "command": 1,
+    "documentation": 184,
+    "executable": 210,
+    "hook": 14,
+    "plugin": 1,
+    "rule_context": 3,
+    "skill": 75
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 428,
+   "file_count": 5674,
+   "findings": {
+    "data_exfiltration": 100,
+    "install_script": 2,
+    "plaintext_credential": 28,
+    "prompt_injection": 27
+   },
+   "repository": "garrytan/gstack",
+   "scripts_executed": 0,
+   "seconds": 6.22,
+   "skipped": 2,
+   "subpath": "",
+   "total_bytes": 100715034
+  },
+  {
+   "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+   "commit_read_from_git": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+   "components": {
+    "agent": 72,
+    "command": 102,
+    "documentation": 1034,
+    "executable": 424,
+    "hook": 28,
+    "mcp_server": 1,
+    "plugin": 1,
+    "rule_context": 18,
+    "skill": 1089,
+    "workflow": 1
+   },
+   "declared_license": "MIT",
+   "executable_surfaces": 606,
+   "file_count": 4951,
+   "findings": {
+    "data_exfiltration": 57,
+    "ignored_by_host": 1,
+    "install_script": 5,
+    "license_conflict": 21,
+    "plaintext_credential": 14,
+    "prompt_injection": 8
+   },
+   "repository": "affaan-m/ECC",
+   "scripts_executed": 0,
+   "seconds": 5.68,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 65682506
+  },
+  {
+   "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+   "commit_read_from_git": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+   "components": {
+    "agent": 45,
+    "command": 33,
+    "documentation": 59,
+    "executable": 241,
+    "hook": 34,
+    "lsp_server": 12,
+    "mcp_server": 15,
+    "plugin": 57,
+    "skill": 62,
+    "workflow": 8
+   },
+   "declared_license": "Apache-2.0",
+   "executable_surfaces": 331,
+   "file_count": 953,
+   "findings": {
+    "data_exfiltration": 13,
+    "external_source_not_fetched": 261,
+    "ignored_by_host": 1,
+    "plaintext_credential": 1,
+    "prompt_injection": 14,
+    "unpinned_version": 3,
+    "unreadable_format": 3
+   },
+   "repository": "anthropics/claude-plugins-official",
+   "scripts_executed": 0,
+   "seconds": 1.49,
+   "skipped": 1,
+   "subpath": "",
+   "total_bytes": 20061410
+  }
+ ],
+ "measured_at": "2026-12-07",
+ "reimport_gstack": {
+  "seconds": 6.53,
+  "versions_created": 0,
+  "versions_unchanged": 488
+ },
+ "searches": [
+  {
+   "median_ms": 2.86,
+   "query": "testo «review»",
+   "results": 471
+  },
+  {
+   "median_ms": 5.57,
+   "query": "tipo skill",
+   "results": 1387
+  },
+  {
+   "median_ms": 2.29,
+   "query": "testo e filtri combinati",
+   "results": 99
+  },
+  {
+   "median_ms": 12.04,
+   "query": "elenco completo, prima pagina",
+   "results": 4356
+  }
+ ]
+}

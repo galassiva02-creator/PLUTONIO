@@ -16,11 +16,13 @@
 | 0.8 | Modello di sicurezza e threat model | Bozza | `architecture/security-model.md` |
 | 0.9 | Perimetro MVP e criteri di accettazione | Bozza | `specs/mvp-scope.md`, `specs/acceptance-criteria.md` |
 | 0.10 | Registro decisioni e ADR | Bozza | `memory/decisions.md` |
-| 0.11 | **Gate: approvazione di Valerio** | **In attesa** | D-02, D-07, D-13, D-14 |
-| 0.12 | Prototipo comparativo Tauri/Electron e benchmark dati | Non iniziato (dopo il gate) | aggiornamento ADR-003 e ADR-004 |
-| 0.13 | Prova di importazione di 3–5 componenti diversi | Non iniziato (dopo il gate; richiede il parser del prototipo) | rapporto di import |
+| 0.11 | Gate: approvazione di Valerio | **Fatto** il 7 dicembre 2026 | D-02, D-07, D-13, D-14 |
+| 0.12 | Prototipo comparativo Tauri/Electron e benchmark dati | Benchmark dati **fatto**; confronto Tauri/Electron in attesa di una macchina Windows | `docs/prototype-results.md` |
+| 0.13 | Prova di importazione di 3–5 componenti diversi | **Fatto** (5 componenti, più l'intero corpus) | `prototype/import_trial/report.json` |
 | 0.14 | Lettura delle pagine di documentazione rimanenti | Non iniziato | aggiornamento del contratto adapter |
-| 0.15 | Schemi JSON versionati con casi validi e non validi | Non iniziato (dopo l'approvazione del modello dati) | `architecture/schemas/` |
+| 0.15 | Schemi JSON versionati con casi validi e non validi | **Fatto** per componente e risultato dell'adapter; manifest di pacchetto in Fase 4 | `architecture/schemas/` |
+| 0.16 | Verifica pratica dei comandi `claude plugin` | **Fatto** su Linux; da ripetere su Windows | `prototype/adapter_probe/` |
+| 0.17 | Blueprint della Fase 1 | Non iniziato | da approvare |
 
 **Uscita della Fase 0 (dal master):** matrice repository, ADR, modello canonico e requisiti MVP approvati.
 
@@ -40,4 +42,4 @@
 L'MVP coincide con la fine della Fase 5 (vedi `specs/mvp-scope.md`).
 
 ## Prossima azione
-Attendere le risposte di Valerio al gate 0.11. Dopo l'approvazione: 0.12, 0.13, 0.14, 0.15, poi blueprint della Fase 1.
+Completare 0.12 su Windows, poi 0.14 e 0.17.

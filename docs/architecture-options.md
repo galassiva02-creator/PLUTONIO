@@ -96,15 +96,46 @@ Dettaglio in `architecture/adapter-contract.md`. Punti che orientano l'architett
 
 ## 7. Modello AI per il Guided Builder (D-08)
 
-Il Builder conversazionale e la classificazione semantica richiedono un modello linguistico. Opzioni:
+Il Builder conversazionale e la classificazione semantica richiedono un modello linguistico. Le parti deterministiche (parser, validazione, licenze, hash, verifica) non usano alcun modello.
+
+### 7.1 Opzioni
 
 | Opzione | Costo | Privacy | Nota |
 |---|---|---|---|
-| Usare Claude Code già installato come motore (Plutonio gli passa la richiesta in modalità non interattiva) | Rientra nell'abbonamento o nel consumo già attivo di Claude Code | I contenuti passano dal servizio che l'utente usa già | Nessuna nuova chiave da gestire; dipende dalla presenza di Claude Code |
-| API Anthropic con chiave propria | A consumo | I contenuti inviati lasciano il computer | Maggiore controllo; richiede gestione sicura della chiave |
-| Modello locale | Nessun costo a consumo | Tutto resta sul computer | Qualità inferiore e richiede hardware adeguato |
+| (a) Claude Code già installato come motore (`claude -p`, modalità non interattiva) | Rientra nei limiti dell'abbonamento Claude di Valerio, condivisi con Claude e Claude Code | I contenuti passano dal servizio che l'utente usa già | Nessuna chiave da custodire; dipende da Claude Code installato e connesso |
+| (b) API Anthropic con chiave propria | A consumo, prezzi in §7.2 | I contenuti inviati lasciano il computer | Controllo pieno dei costi per chiamata; serve custodire la chiave in modo sicuro |
+| (c) Modello locale | Nessun costo a consumo | Tutto resta sul computer | Qualità inferiore; serve hardware e un'installazione in più |
 
-Nessuna di queste viene attivata senza consenso (§17.2, §31). La proposta è progettare un'interfaccia `ModelProvider` e decidere con Valerio prima della Fase 4, con costi alla mano. Le parti deterministiche (parser, validazione, licenze, hash) non usano alcun modello.
+### 7.2 Fatti verificati alla fonte (2026-12-07)
+
+Prezzi API in dollari per milione di token (https://platform.claude.com/docs/en/about-claude/pricing):
+
+| Modello | Ingresso | Uscita | Lettura da cache | Batch (ingresso / uscita) |
+|---|---|---|---|---|
+| Claude Opus 5.5 | 4 | 20 | 0,20 | 2 / 10 |
+| Claude Sonnet 5.5 | 2 | 10 | 0,10 | 1 / 5 |
+| Claude Haiku 5.5 | 0,10 (oltre 100.000 token di richiesta: 0,50) | 0,50 (oltre: 2,50) | 0,01 (oltre: 0,05) | 0,05 / 0,25 |
+
+Claude Code in modalità non interattiva (https://code.claude.com/docs/en/headless):
+- `claude -p` accetta `--output-format json` e `--json-schema`; la risposta strutturata arriva nel campo `structured_output`, che può mancare (va controllato). Il JSON riporta anche `total_cost_usd`, una stima lato client.
+- Senza `--bare`, `claude -p` carica hook e server MCP della cartella in cui gira, anche se mai approvata. Con `--bare` non li carica, ma non usa l'accesso dell'abbonamento: serve `ANTHROPIC_API_KEY`.
+- Senza modalità di permesso impostata, dalla v2.1.302 `claude -p` parte in modalità manuale e nega ciò che richiederebbe approvazione; `--permission-mode dontAsk` nega tutto ciò che chiederebbe conferma.
+
+Abbonamento (https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan e https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan):
+- Con l'accesso dell'abbonamento, `claude -p` e l'Agent SDK consumano i limiti dell'abbonamento; i limiti sono condivisi fra Claude e Claude Code (finestra di 5 ore e limite settimanale per Pro e Max).
+- Se è impostata `ANTHROPIC_API_KEY`, Claude Code usa la chiave al posto dell'abbonamento e si paga a consumo.
+- Prezzo dei piani: non letto alla fonte (rimanda a claude.ai/upgrade) → `unknown`. Piano di Valerio: `unknown`.
+
+### 7.3 Stima di costo per l'opzione (b) (inferenza, non misurata)
+
+Ipotesi: una sessione di costruzione di un plugin = 10 scambi, circa 20.000 token in ingresso e 2.000 in uscita per scambio, senza cache.
+- Sonnet 5.5: 200.000 × 2 $ + 20.000 × 10 $ per milione ≈ 0,60 $ a sessione.
+- Haiku 5.5: ≈ 0,03 $ a sessione. Opus 5.5: ≈ 1,20 $ a sessione.
+Con la cache della parte ripetuta (catalogo, istruzioni) il costo dell'ingresso scende. Le cifre vanno misurate nella Fase 4 prima di essere promesse.
+
+### 7.4 Proposta di Claude
+
+Opzione (a) come motore predefinito, dietro un'interfaccia `ModelProvider` che permette di aggiungere (b) più tardi senza rifare il Builder. Motivi: nessuna spesa nuova, nessuna chiave da custodire (invariante 5), Valerio usa già Claude Code. Condizioni da scrivere nel blueprint: `claude -p` si avvia in una cartella di lavoro vuota creata da Plutonio (così nessun hook o MCP di un progetto parte), con modalità di permesso `dontAsk` e strumenti ristretti, risposta in JSON validata contro uno schema; Plutonio non legge né salva credenziali. Questo richiede di togliere il limite «nessun processo esterno» per il solo comando `claude`, e va approvato con il blueprint. Nessuna di queste opzioni viene attivata senza consenso (§17.2, §31).
 
 ## 8. Prototipo proposto (primo passo dopo l'approvazione)
 

@@ -1,0 +1,22 @@
+{
+  "_expect_error": "regola fuori formato",
+  "doc": {
+    "schema_version": "0.1",
+    "version_id": "V1",
+    "skill_name": "conta-parole",
+    "verdict": "cross_agent",
+    "rules_version": "2026-12-07.1",
+    "findings": [
+      {
+        "rule": "X-1",
+        "severity": "info",
+        "message": "m"
+      }
+    ],
+    "runtimes": {
+      "claude_code": "works",
+      "gemini_cli": "works",
+      "codex": "works"
+    }
+  }
+}

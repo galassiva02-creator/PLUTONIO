@@ -1,0 +1,14 @@
+{
+  "command": "catalog_search",
+  "args": {
+    "filters": {
+      "audit_outcome": [
+        "blocked",
+        "conflicting"
+      ],
+      "decision": [
+        "none"
+      ]
+    }
+  }
+}

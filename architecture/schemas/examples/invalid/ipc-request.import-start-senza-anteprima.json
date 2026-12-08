@@ -1,0 +1,12 @@
+{
+  "why": "L'importazione parte solo da un'anteprima gia' vista (job_id), mai direttamente da una sorgente.",
+  "doc": {
+    "command": "import_start",
+    "args": {
+      "source": {
+        "kind": "github",
+        "repo": "obra/superpowers"
+      }
+    }
+  }
+}

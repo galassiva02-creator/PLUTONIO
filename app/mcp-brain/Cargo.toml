@@ -1,0 +1,21 @@
+[package]
+name = "plutonio-mcp"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Connettore locale `plutonio-brain` (blueprint Fase 9 §5-ter, D-38): server MCP stdio che dà a Claude Code il Second Brain in sola lettura (più la coda delle note proposte). Nessuna rete, nessuna porta."
+
+[[bin]]
+name = "plutonio-mcp"
+path = "src/main.rs"
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-brain = { path = "../brain" }
+plutonio-embed = { path = "../embed" }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde_json = "1.0.157"
+ulid = "3.0.0"
+
+[dev-dependencies]
+tempfile = "3.27.0"

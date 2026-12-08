@@ -1,0 +1,15 @@
+{
+  "command": "catalog_search",
+  "args": {
+    "text": "revisione codice",
+    "filters": {
+      "component_type": [
+        "skill",
+        "agent"
+      ],
+      "has_executable_surface": false
+    },
+    "limit": 50,
+    "offset": 0
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/automation/0.1.0",
+  "title": "Plutonio Automation",
+  "description": "Automazione (Fase 8, FR-026): gira solo ad app aperta. Un compito ricorrente richiede modello approvato, tetto per esecuzione e per mese, e l'approvazione di Valerio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "label",
+    "every_minutes",
+    "state",
+    "next_due_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "source_updates",
+        "reaudit",
+        "brain_reindex",
+        "recurring_task"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "every_minutes": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 43200
+    },
+    "project_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_plan_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plan_hash": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "max_usd_per_run": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0,
+      "maximum": 5
+    },
+    "max_usd_per_month": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0,
+      "maximum": 50
+    },
+    "approved_by": {
+      "enum": [
+        "user",
+        null
+      ]
+    },
+    "state": {
+      "enum": [
+        "active",
+        "paused",
+        "needs_approval"
+      ]
+    },
+    "next_due_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "recurring_task"
+      },
+      "state": {
+        "const": "active"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "project_id",
+      "task_plan_id",
+      "plan_hash",
+      "max_usd_per_run",
+      "max_usd_per_month",
+      "approved_by"
+    ],
+    "properties": {
+      "project_id": {
+        "type": "string"
+      },
+      "task_plan_id": {
+        "type": "string"
+      },
+      "plan_hash": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "max_usd_per_run": {
+        "type": "number"
+      },
+      "max_usd_per_month": {
+        "type": "number"
+      },
+      "approved_by": {
+        "const": "user"
+      }
+    }
+  }
+}

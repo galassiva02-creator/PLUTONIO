@@ -1,0 +1,8 @@
+{
+  "command": "audit_start",
+  "args": {
+    "scope": {
+      "kind": "all"
+    }
+  }
+}

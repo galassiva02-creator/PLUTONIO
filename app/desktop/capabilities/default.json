@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permessi di base di Tauri più la sola finestra di sistema «Apri» (scelta di cartella o .zip). Niente shell, niente rete, niente lettura di file dall'interfaccia: il percorso scelto passa al core.",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:allow-open"]
+}

@@ -1,0 +1,23 @@
+[package]
+name = "plutonio-fetch"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "L'unico modulo di PLUTONIO con accesso di rete: sola lettura, solo HTTPS, solo verso gli host di GitHub elencati."
+
+[dependencies]
+serde_json = "1.0.157"
+base64 = "=0.23.1"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+plutonio-core = { path = "../core" }
+ureq = { version = "=3.6.0", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+
+# Su Windows aws-lc (usato da rustls) richiede NASM; si usano gli oggetti già assemblati
+# che il pacchetto include e verifica nella sua CI (README di aws-lc-sys 0.47.0).
+[target.'cfg(windows)'.dependencies]
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["prebuilt-nasm"] }

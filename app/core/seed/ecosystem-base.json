@@ -1,0 +1,1762 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-08T02:10:00Z",
+  "sources": [
+    "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
+    "docs/repository-research.csv (2026-12-07)",
+    "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything",
+    "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)",
+    "Decisioni D-05, D-35, D-36 del 2026-12-08"
+  ],
+  "entries": [
+    {
+      "id": "mattpocock/skills",
+      "name": "Matt Pocock Skills",
+      "description": "Skill di engineering: specifiche, ticket, domande sul dominio, wayfinder, retrospettive.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/mattpocock/skills",
+        "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [
+        "Nessun runtime; alcuni script .sh di preparazione facoltativi"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni + script di setup opzionali)."
+    },
+    {
+      "id": "obra/superpowers",
+      "name": "Superpowers",
+      "description": "Metodo di lavoro per agenti: brainstorming, piani, TDD, debugging, verifica prima di dichiarare finito.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "harness",
+      "category": "Engineering",
+      "requirements": [
+        "Hook SessionStart che esegue uno script: va tenuto spento"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene un hook che esegue script a ogni sessione: serve una verifica prima dell'uso",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: medio (hook SessionStart esegue script)."
+    },
+    {
+      "id": "affaan-m/ecc",
+      "name": "ECC",
+      "description": "Harness multi-programma: memoria, hook, agenti, sicurezza, gestione del contesto.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/affaan-m/ECC",
+        "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "harness",
+      "category": "Engineering",
+      "requirements": [
+        "Molti hook e script; più programmi"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Plugin molto grande con hook che eseguono script: serve la verifica",
+      "manual_ref": "§5.1",
+      "warning": "Molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere solo le parti utili",
+      "notes": "Rischi annotati il 2026-12-07: ALTO (hook su ogni tool call, installer, superficie enorme)."
+    },
+    {
+      "id": "dietrichgebert/ponytail",
+      "name": "Ponytail",
+      "description": "Principi di engineering: YAGNI, meno implementazioni superflue.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/DietrichGebert/ponytail",
+        "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: basso."
+    },
+    {
+      "id": "graphify-labs/graphify",
+      "name": "Graphify",
+      "description": "Analisi deterministica di codice e documenti in un grafo di conoscenza.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/Graphify-Labs/graphify",
+        "commit": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "cross_cutting",
+      "category": "Conoscenza",
+      "requirements": [
+        "Python",
+        "Hook ed esecuzione di codice: solo in sandbox"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con uv (ambiente Python separato), versione 0.9.128 fissata",
+      "manual_ref": "§5.1",
+      "program": {
+        "channel": "uv_tool",
+        "package": "graphifyy",
+        "version": "0.9.128",
+        "command": "graphify",
+        "requires": [
+          "astral-sh/uv"
+        ],
+        "source_doc": "https://github.com/Graphify-Labs/graphify (README, «uv tool install graphifyy»)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: medio-alto (hook con download pacchetto a versione fissata; nome pacchetto `graphifyy` coerente con pyproject.toml)."
+    },
+    {
+      "id": "garrytan/gstack",
+      "name": "gstack",
+      "description": "Review, QA, guardie contro comandi distruttivi, pianificazione.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/garrytan/gstack",
+        "commit": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Qualità",
+      "requirements": [
+        "Hook SessionStart"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene un hook di avvio: serve una verifica prima dell'uso",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: medio (hook + molti script)."
+    },
+    {
+      "id": "addyosmani/agent-skills",
+      "name": "Agent Skills (Addy Osmani)",
+      "description": "Ciclo definizione, piano, build, test, review, rilascio; qualità, accessibilità, prestazioni.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/addyosmani/agent-skills",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: basso."
+    },
+    {
+      "id": "anthropics/claude-plugins-official",
+      "name": "Claude Plugins Official",
+      "description": "Marketplace ufficiale di Anthropic per Claude Code.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/anthropics/claude-plugins-official",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "marketplace",
+      "functional_role": "environment",
+      "category": "Claude Code",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema; i singoli plugin si scelgono uno per uno",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/plugin-dev",
+      "name": "plugin-dev",
+      "description": "Toolkit ufficiale per progettare plugin, skill, agenti, hook, comandi e MCP.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "environment",
+      "category": "Claude Code",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/frontend-design",
+      "name": "frontend-design",
+      "description": "Interfacce web curate, lontane dall'aspetto generico.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/feature-dev",
+      "name": "feature-dev",
+      "description": "Percorso guidato per una funzione nuova: esplorazione del codice, progetto, controllo di qualità.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/code-review",
+      "name": "code-review",
+      "description": "Revisione automatica del codice con più agenti specializzati.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/code-simplifier",
+      "name": "code-simplifier",
+      "description": "Agente che semplifica il codice appena cambiato senza cambiarne il comportamento.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/pr-review-toolkit",
+      "name": "pr-review-toolkit",
+      "description": "Agenti di revisione: commenti, test, gestione degli errori, tipi, qualità.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/security-guidance",
+      "name": "security-guidance",
+      "description": "Avvisi di sicurezza sul codice scritto da Claude (iniezioni, XSS, segreti scritti nel codice…).",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [
+        "Hook su modifiche e fine sessione"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/typescript-lsp",
+      "name": "typescript-lsp",
+      "description": "Analisi del codice TypeScript e JavaScript per Claude Code.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [
+        "Programma typescript-language-server (installato da Plutonio)"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "typescript-language-server",
+      "name": "TypeScript Language Server",
+      "description": "Programma che serve al plugin typescript-lsp per capire il codice TypeScript e JavaScript.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/typescript-language-server/typescript-language-server",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Engineering",
+      "requirements": [
+        "Node.js",
+        "TypeScript nel progetto"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con npm, versione 6.1.0 fissata",
+      "manual_ref": "§5.1",
+      "program": {
+        "channel": "npm_global",
+        "package": "typescript-language-server",
+        "version": "6.1.0",
+        "command": "typescript-language-server",
+        "source_doc": "https://github.com/typescript-language-server/typescript-language-server (README, «npm install -g typescript-language-server typescript»; registro npm 2026-12-08)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Dipendenza di typescript-lsp aggiunta il 2026-12-08; usa il TypeScript del progetto (verificato su npm il 2026-12-08: 6.1.0, Apache-2.0)."
+    },
+    {
+      "id": "vercel-labs/skills",
+      "name": "Vercel Skills CLI",
+      "description": "Programma per trovare e installare skill in più programmi, con lockfile e impronte.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/vercel-labs/skills",
+        "commit": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Distribuzione",
+      "requirements": [
+        "Node.js"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con npm, versione 1.10.1 fissata",
+      "manual_ref": "§5.1",
+      "program": {
+        "channel": "npm_global",
+        "package": "skills",
+        "version": "1.10.1",
+        "command": "skills",
+        "source_doc": "https://github.com/vercel-labs/skills (README, «npx skills»)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: basso-medio (CLI che scrive in directory degli agenti)."
+    },
+    {
+      "id": "msitarzewski/agency-agents",
+      "name": "Agency Agents",
+      "description": "Raccolta di agenti per ruoli e discipline.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/msitarzewski/agency-agents",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "agent_pack",
+      "functional_role": "domain",
+      "category": "Agenti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati)",
+      "manual_ref": "§25.1",
+      "notes": "Rischi annotati il 2026-12-07: da verificare."
+    },
+    {
+      "id": "nutlope/hallmark",
+      "name": "Hallmark",
+      "description": "Skill di design contro i risultati generici.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/nutlope/hallmark",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati; possibile doppione di altre skill di design)",
+      "manual_ref": "§25.1",
+      "notes": "Rischi annotati il 2026-12-07: da verificare."
+    },
+    {
+      "id": "rtk-ai/rtk",
+      "name": "RTK",
+      "description": "Programma Rust che riduce i token usati dagli agenti.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/rtk-ai/rtk",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Efficienza",
+      "requirements": [
+        "Programma da installare a parte"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 1.3.0 fissata",
+      "manual_ref": "§25.1",
+      "program": {
+        "channel": "winget",
+        "package": "rtk-ai.rtk",
+        "version": "1.3.0",
+        "command": "rtk",
+        "source_doc": "https://github.com/rtk-ai/rtk (README, «winget install rtk-ai.rtk»)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: medio (proxy che intercetta comandi)."
+    },
+    {
+      "id": "666ghj/mirofish",
+      "name": "MiroFish",
+      "description": "Motore di simulazione multi-agente e grafo di conoscenza.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/666ghj/MiroFish",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "framework",
+      "functional_role": "domain",
+      "category": "Simulazione",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "AGPL-3.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
+      "manual_ref": "§5.5",
+      "warning": "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito",
+      "program": {
+        "channel": "none",
+        "why_none": "Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
+        "source_doc": "https://github.com/666ghj/MiroFish",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: LICENZA AGPL-3.0: nessuna incorporazione di codice senza revisione legale; ultimo push 2026-10-16."
+    },
+    {
+      "id": "hkuds/cli-anything",
+      "name": "CLI-Anything",
+      "description": "Genera interfacce a riga di comando per far usare agli agenti programmi esistenti; include plugin per Claude Code, skill e il catalogo CLI-Hub.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/HKUDS/CLI-Anything",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "integration",
+      "category": "Integrazioni",
+      "requirements": [
+        "Python 3.10+",
+        "pip install cli-anything-hub per il catalogo",
+        "I programmi da collegare vanno installati a parte"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Plugin con codice Python che genera ed esegue programmi: Plutonio installa solo componenti senza codice eseguibile, serve la verifica",
+      "manual_ref": "richiesta di Valerio 2026-12-08",
+      "notes": "Pagina del repository letta il 2026-12-08 (copia del 2026-11-23): cartelle .claude-plugin e cli-anything-plugin, skill in skills/cli-anything-<programma>/SKILL.md; installazione dichiarata: /plugin marketplace add HKUDS/CLI-Anything poi /plugin install cli-anything. Commit non ancora fissato."
+    },
+    {
+      "id": "anthropics/skills",
+      "name": "Anthropic Skills",
+      "description": "Skill ufficiali di esempio, comprese quelle per PDF, Word, PowerPoint, Excel.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/anthropics/skills",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "domain",
+      "category": "Documenti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Licenza da verificare skill per skill",
+      "manual_ref": "§25.2",
+      "notes": "Rischi annotati il 2026-12-07: basso; licenza NON a livello repo: LICENSE.txt per singola skill."
+    },
+    {
+      "id": "anthropics/skills/canvas-design",
+      "name": "Canvas Design",
+      "description": "Skill ufficiale per materiali visivi e diagrammi.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/skills/tree/main/skills/canvas-design",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Licenza da verificare per questa skill",
+      "manual_ref": "§5.2",
+      "notes": "Rischi annotati il 2026-12-07: basso; licenza NON a livello repo: LICENSE.txt per singola skill."
+    },
+    {
+      "id": "anthropics/claude-code",
+      "name": "Claude Code (repository)",
+      "description": "Repository pubblico del programma Claude Code.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/anthropics/claude-code",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "runtime",
+      "functional_role": "environment",
+      "category": "Claude Code",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "È Claude Code stesso: lo installa il passo 2 del primo avvio",
+      "manual_ref": "§25.2",
+      "notes": "Rischi annotati il 2026-12-07: n/d; licenza non rilevata dall'API."
+    },
+    {
+      "id": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "name": "UI UX Pro Max",
+      "description": "Pattern e design system per interfacce.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+        "commit": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [
+        "Server MCP da fissare a una versione prima dell'uso"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene un MCP: va fissato e verificato",
+      "manual_ref": "§5.2",
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP non pinnati)."
+    },
+    {
+      "id": "leonxlnx/taste-skill",
+      "name": "Taste Skill",
+      "description": "Direzione artistica e coerenza visiva.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/leonxlnx/taste-skill",
+        "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [
+        "Contiene install.sh: non va eseguito"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.2",
+      "notes": "Rischi annotati il 2026-12-07: basso-medio (install.sh da non eseguire)."
+    },
+    {
+      "id": "pbakaus/impeccable",
+      "name": "Impeccable",
+      "description": "Linguaggio di design, critica e controllo della qualità visiva.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/pbakaus/impeccable",
+        "commit": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [
+        "Hook SessionStart"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene un hook: da valutare a parte",
+      "manual_ref": "§5.2",
+      "notes": "Rischi annotati il 2026-12-07: medio (hook su ogni tool call)."
+    },
+    {
+      "id": "emilkowalski/skills",
+      "name": "Emil Kowalski Skills",
+      "description": "Animazioni, micro-interazioni e revisione del frontend.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/emilkowalski/skills",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati)",
+      "manual_ref": "§5.2",
+      "notes": "Rischi annotati il 2026-12-07: basso presunto."
+    },
+    {
+      "id": "wheresryan22/anatomy",
+      "name": "Anatomy",
+      "description": "Illustrazioni isometriche di macchine e sistemi.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/wheresryan22/anatomy",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Design",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati)",
+      "manual_ref": "§5.6",
+      "notes": "Rischi annotati il 2026-12-07: da verificare."
+    },
+    {
+      "id": "cloudflare/security-audit-skill",
+      "name": "Security Audit Skill",
+      "description": "Audit di sicurezza in più fasi con validatore indipendente.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/cloudflare/security-audit-skill",
+        "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Sicurezza",
+      "requirements": [
+        "Il manuale chiede sandbox vera e rete spenta sul bersaglio"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.3",
+      "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni); ultimo push 2026-09-14."
+    },
+    {
+      "id": "howardhsieh/agent-security-skills",
+      "name": "Agent Security Skills",
+      "description": "Audit della catena di fornitura, permessi, MCP, threat model, guardie.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/howardhsieh/agent-security-skills",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "domain",
+      "category": "Sicurezza",
+      "requirements": [
+        "Hook di sicurezza"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Repository recente con hook: va valutato per utilità tecnica",
+      "manual_ref": "§5.3",
+      "notes": "Rischi annotati il 2026-12-07: da verificare; repo recente con 3 stelle: valutare solo sul merito tecnico."
+    },
+    {
+      "id": "microsoft/playwright",
+      "name": "Playwright",
+      "description": "Framework di test e automazione del browser.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/microsoft/playwright",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "framework",
+      "functional_role": "environment",
+      "category": "Test",
+      "requirements": [
+        "Node.js",
+        "Browser da scaricare"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con npm, versione 0.1.25 fissata",
+      "manual_ref": "§25.4",
+      "program": {
+        "channel": "npm_global",
+        "package": "@playwright/cli",
+        "version": "0.1.25",
+        "command": "playwright-cli",
+        "source_doc": "https://github.com/microsoft/playwright-cli (README, «npm install -g @playwright/cli»)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: basso."
+    },
+    {
+      "id": "supabase/agent-skills",
+      "name": "Supabase Agent Skills",
+      "description": "Schema, query, migrazioni e sicurezza per PostgreSQL e Supabase.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/supabase/agent-skills",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "domain",
+      "category": "Database",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.6",
+      "notes": "Rischi annotati il 2026-12-07: basso presunto."
+    },
+    {
+      "id": "n8n-io/skills",
+      "name": "n8n Skills",
+      "description": "Progettare e correggere workflow n8n tramite il suo MCP.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/n8n-io/skills",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "integration",
+      "category": "Automazione",
+      "requirements": [
+        "Server MCP di n8n e un'istanza n8n"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Usa un MCP esterno: Plutonio non installa MCP",
+      "manual_ref": "§5.6",
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (dipende da servizio esterno)."
+    },
+    {
+      "id": "coreyhaines31/marketingskills",
+      "name": "Marketing Skills",
+      "description": "SEO, copywriting, analytics, funnel, CRO, pubblicità, contenuti.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/coreyhaines31/marketingskills",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill_pack",
+      "functional_role": "domain",
+      "category": "Marketing",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.6",
+      "notes": "Rischi annotati il 2026-12-07: da verificare."
+    },
+    {
+      "id": "coreyhaines31/marketingskills/content-strategy",
+      "name": "Content Strategy",
+      "description": "Skill di strategia dei contenuti (parte di Marketing Skills).",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/content-strategy",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Marketing",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§25.5",
+      "notes": "Rischi annotati il 2026-12-07: da verificare."
+    },
+    {
+      "id": "mohitagw15856/pm-claude-skills/pricing-strategy",
+      "name": "Pricing Strategy",
+      "description": "Skill di strategia dei prezzi.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/mohitagw15856/pm-claude-skills/tree/main/skills/pricing-strategy",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Strategia",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.6",
+      "notes": "Rischi annotati il 2026-12-07: da verificare; volume alto = rischio ridondanza."
+    },
+    {
+      "id": "openai/whisper",
+      "name": "Whisper",
+      "description": "Modello di trascrizione audio.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/openai/whisper",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "model",
+      "functional_role": "domain",
+      "category": "Audio",
+      "requirements": [
+        "Python",
+        "FFmpeg",
+        "Modello da scaricare"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con uv (ambiente Python separato), versione 20250625 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "uv_tool",
+        "package": "openai-whisper",
+        "version": "20250625",
+        "command": "whisper",
+        "requires": [
+          "astral-sh/uv",
+          "gyan/ffmpeg"
+        ],
+        "source_doc": "https://github.com/openai/whisper (README, «pip install -U openai-whisper»; uv tool = stesso pacchetto in un ambiente separato, dedotto)",
+        "note": "Scarica anche PyTorch: diversi GB",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: basso; ultimo push 2026-08-31."
+    },
+    {
+      "id": "remotion-dev/remotion",
+      "name": "Remotion",
+      "description": "Framework per generare video con React.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/remotion-dev/remotion",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "framework",
+      "functional_role": "domain",
+      "category": "Video",
+      "requirements": [
+        "Node.js"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "none",
+        "why_none": "Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
+        "source_doc": "https://github.com/remotion-dev/remotion",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: LICENZA non standard (NOASSERTION): licenza Remotion propria, verificare condizioni d'uso commerciale."
+    },
+    {
+      "id": "peterl1n/robustvideomatting",
+      "name": "RobustVideoMatting",
+      "description": "Modello per togliere lo sfondo dai video.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/PeterL1n/RobustVideoMatting",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "model",
+      "functional_role": "domain",
+      "category": "Video",
+      "requirements": [
+        "Python",
+        "GPU consigliata"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "GPL-3.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
+      "manual_ref": "§5.6",
+      "warning": "Licenza GPL-3.0 e progetto non più mantenuto",
+      "program": {
+        "channel": "none",
+        "why_none": "Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
+        "source_doc": "https://github.com/PeterL1n/RobustVideoMatting",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: LICENZA GPL-3.0 (copyleft); ultimo push 2024-04-02: non mantenuto."
+    },
+    {
+      "id": "kajisho5/ffmpeg-skill",
+      "name": "FFmpeg Skill",
+      "description": "Skill e server MCP che guidano FFmpeg.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/kajisho5/ffmpeg-skill",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Video",
+      "requirements": [
+        "FFmpeg installato a parte",
+        "Server MCP"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene un MCP: Plutonio non installa MCP; la skill va verificata",
+      "manual_ref": "§5.6",
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP che esegue processi)."
+    },
+    {
+      "id": "kar2phi/video-lens",
+      "name": "Video Lens",
+      "description": "Sintesi e analisi di video con timestamp.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/kar2phi/video-lens",
+        "commit": "unknown",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Video",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.6",
+      "notes": "Rischi annotati il 2026-12-07: da verificare."
+    },
+    {
+      "id": "browser-use/video-use",
+      "name": "Video Use",
+      "description": "Montaggio video con agenti.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/browser-use/video-use",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "Video",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
+      "manual_ref": "§25.6",
+      "program": {
+        "channel": "none",
+        "why_none": "Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
+        "source_doc": "https://github.com/browser-use/video-use",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08."
+    },
+    {
+      "id": "browser-use/browser-use",
+      "name": "Browser Use",
+      "description": "Framework di agenti per il browser.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/browser-use/browser-use",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "framework",
+      "functional_role": "domain",
+      "category": "Browser",
+      "requirements": [
+        "Python"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con uv (ambiente Python separato), versione 1.0.9 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "uv_tool",
+        "package": "browser-use",
+        "version": "1.0.9",
+        "command": "browser-use",
+        "requires": [
+          "astral-sh/uv"
+        ],
+        "source_doc": "https://github.com/browser-use/browser-use (README; comando browser-use nel pacchetto 1.0.9)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Rischi annotati il 2026-12-07: alto se usato (browser reale, rete)."
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "description": "Servizio esterno di voce e sintesi vocale.",
+      "source": {
+        "kind": "website",
+        "url": "https://elevenlabs.io/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "service",
+      "functional_role": "integration",
+      "category": "Audio",
+      "requirements": [
+        "Account e chiave del servizio",
+        "Possibili costi"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Connettore ufficiale remoto (comando per Claude Code dedotto dalla forma generica): Plutonio lo aggiunge in automatico; l'accesso lo fai tu in Claude con /mcp; servizio con costi propri",
+      "manual_ref": "§5.6",
+      "connector": {
+        "name": "elevenlabs",
+        "transport": "http",
+        "url": "https://api.elevenlabs.io/v1/mcp",
+        "source_doc": "https://elevenlabs.io/docs/eleven-api/resources/mcp-server",
+        "checked_at": "2026-12-08",
+        "command_source": "inferred"
+      },
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+    },
+    {
+      "id": "wisprflow",
+      "name": "Wispr Flow",
+      "description": "App di dettatura vocale.",
+      "source": {
+        "kind": "website",
+        "url": "https://wisprflow.ai/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "service",
+      "functional_role": "integration",
+      "category": "Audio",
+      "requirements": [
+        "App da installare a parte"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 1.6.1710 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "winget",
+        "package": "WisprFlow.WisprFlow",
+        "version": "1.6.1710",
+        "command": "Wispr Flow",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WisprFlow/WisprFlow/1.6.1710",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "id": "n8n",
+      "name": "n8n (connettore)",
+      "description": "Connettore MCP del tuo n8n: Claude può vedere e avviare i tuoi workflow.",
+      "source": {
+        "kind": "website",
+        "url": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "mcp",
+      "functional_role": "integration",
+      "category": "Automazione",
+      "requirements": [
+        "Un'istanza n8n tua con il server MCP attivo",
+        "Account n8n"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Serve l'indirizzo del tuo n8n: poi Plutonio aggiunge il connettore in automatico; l'accesso lo fai tu in Claude con /mcp",
+      "manual_ref": "§5.6",
+      "connector": {
+        "name": "n8n",
+        "transport": "http",
+        "url": "user_supplied",
+        "url_hint": "https://<indirizzo del tuo n8n>/mcp-server/http",
+        "source_doc": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server/mcp-client-examples",
+        "checked_at": "2026-12-08",
+        "command_source": "official"
+      },
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+    },
+    {
+      "id": "gyan/ffmpeg",
+      "name": "FFmpeg",
+      "description": "Programma per leggere, convertire e montare audio e video; serve a Whisper e alle skill video.",
+      "source": {
+        "kind": "website",
+        "url": "https://www.gyan.dev/ffmpeg/builds/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Video",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "GPL-3.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 9.1 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "winget",
+        "package": "Gyan.FFmpeg",
+        "version": "9.1",
+        "command": "ffmpeg",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Gyan/FFmpeg/9.1",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): build Windows di Gyan, pacchetto WinGet Gyan.FFmpeg."
+    },
+    {
+      "id": "astral-sh/uv",
+      "name": "uv",
+      "description": "Gestore di programmi Python: installa ogni programma in un ambiente separato.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/astral-sh/uv",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Ambienti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0 OR MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 0.13.13 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "winget",
+        "package": "astral-sh.uv",
+        "version": "0.13.13",
+        "command": "uv",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/astral-sh/uv/0.13.13",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): serve per installare Graphify, Whisper e Browser Use in ambienti Python separati."
+    },
+    {
+      "id": "figma-mcp",
+      "name": "Figma MCP (\"SIGMA MCP\")",
+      "description": "Server MCP remoto ufficiale di Figma; Valerio ha confermato che SIGMA MCP è questo (D-05, 2026-12-08).",
+      "source": {
+        "kind": "website",
+        "url": "https://mcp.figma.com/mcp",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "mcp",
+      "functional_role": "integration",
+      "category": "Design",
+      "requirements": [
+        "Account Figma"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Connettore ufficiale: Plutonio lo aggiunge in automatico (ambito user); l'accesso a Figma lo fai tu in Claude con /mcp",
+      "manual_ref": "§25.7",
+      "connector": {
+        "name": "figma",
+        "transport": "http",
+        "url": "https://mcp.figma.com/mcp",
+        "source_doc": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation",
+        "checked_at": "2026-12-08",
+        "command_source": "official"
+      },
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+    },
+    {
+      "id": "hostinger",
+      "name": "Hostinger",
+      "description": "Servizio di hosting: API, CLI o MCP ufficiali da verificare.",
+      "source": {
+        "kind": "website",
+        "url": "https://www.hostinger.com/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "service",
+      "functional_role": "integration",
+      "category": "Hosting",
+      "requirements": [
+        "Account Hostinger"
+      ],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Connettore ufficiale: Plutonio lo aggiunge in automatico (ambito user); l'accesso a Hostinger lo fai tu in Claude con /mcp",
+      "manual_ref": "§25.7",
+      "connector": {
+        "name": "hostinger",
+        "transport": "http",
+        "url": "https://mcp.hostinger.com",
+        "source_doc": "https://www.hostinger.com/support/11079316-hostinger-api-mcp-server/",
+        "checked_at": "2026-12-08",
+        "command_source": "official"
+      },
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+    },
+    {
+      "id": "google-antigravity",
+      "name": "Google Antigravity",
+      "description": "Ambiente di sviluppo AI di Google; non è una skill.",
+      "source": {
+        "kind": "website",
+        "url": "https://antigravity.google/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "runtime",
+      "functional_role": "environment",
+      "category": "Ambienti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "unknown",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 2.38.0 fissata",
+      "manual_ref": "§25.7",
+      "program": {
+        "channel": "winget",
+        "package": "Google.Antigravity",
+        "version": "2.38.0",
+        "command": "Antigravity",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Google/Antigravity/2.38.0",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "id": "jakeschincariol/instagram-agent-skill",
+      "name": "Instagram Agent",
+      "description": "Tredici skill per gestire un account Instagram: Reel con formule di apertura, didascalie, caroselli, storie, piano settimanale, commenti, risposte, messaggi, riuso dei contenuti, revisione del profilo e un controllo che rende i testi meno artificiali.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
+        "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Social",
+      "requirements": [
+        "Python 3 per sei piccoli script facoltativi"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "notes": "Plugin Claude Code (.claude-plugin/plugin.json, versione 1.0.0) con marketplace proprio; skills/ig-reel/hooks.json è un elenco di formule, non un'azione automatica di Claude Code."
+    },
+    {
+      "id": "heygen-com/hyperframes",
+      "name": "HyperFrames",
+      "description": "Video scritti in HTML e trasformati in filmati: composizioni, animazioni, sottotitoli, voce fuori campo, effetti che seguono l'audio, riprese di siti web.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/heygen-com/hyperframes",
+        "commit": "76014856b9ffd466f5daf7b3c40a652eddf29df2",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Node.js 22+",
+        "FFmpeg",
+        "Il programma hyperframes (npm) viene avviato dalle skill"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "§5.6; richiesta di Valerio 2026-12-08 (social)",
+      "notes": "Prima era solo un programma di riferimento; dal 2026-12-08 ha un plugin Claude Code (.claude-plugin/plugin.json, versione 0.10.21) con 9 skill. Repository grande (oltre 11.000 file): si importa solo il plugin."
+    },
+    {
+      "id": "megatroll222/vox-collage-broll",
+      "name": "Collage B-roll",
+      "description": "Trasforma una frase di circa 5 secondi in una breve animazione in stile collage di carta, con voce facoltativa; chiede conferma prima di creare immagini e video.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/MegaTroll222/VOX-COLLAGE-BROLL",
+        "commit": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Connettore MaxFusion (servizio esterno con account, possibili costi)",
+        "FFmpeg"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "warning": "Funziona solo con il servizio esterno MaxFusion (https://mcp.maxfusion.ai/mcp): account e costi sono da verificare; l'accesso lo fa Valerio in Claude",
+      "notes": "Una sola skill senza programmi; usa il modello video gemini-omni-flash tramite MaxFusion."
+    },
+    {
+      "id": "artemnovitckii/claude-animation-skills",
+      "name": "Animation Skills",
+      "description": "Undici skill per creare animazioni per i Reel senza girare video: low-poly, stile Minecraft, stile Kurzgesagt, omini stilizzati, grafiche minimali, mappe con percorso, grafici e altro.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/artemnovitckii/claude-animation-skills",
+        "commit": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Node.js 18+",
+        "Python 3.9+",
+        "FFmpeg",
+        "HyperFrames, three.js e Playwright (li prepara il suo kit)"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "notes": "Plugin Claude Code versione 1.1.0. Il kit di preparazione (kit/setup.ps1) installa FFmpeg con winget e scarica librerie: Plutonio non lo lancia, prepara i requisiti dai canali ufficiali."
+    },
+    {
+      "id": "feitangyuan/onetake",
+      "name": "onetake",
+      "description": "Brevi video animati su un prodotto (10-60 secondi), costruiti come una pagina HTML resa fotogramma per fotogramma, con suono, voce e sottotitoli.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/feitangyuan/onetake",
+        "commit": "10ca725efa17697e31fd48394df0921b18509d97",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Node.js",
+        "Python 3",
+        "FFmpeg"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "warning": "Licenza solo per uso non commerciale: Valerio lo tiene per uso personale (scelta del 2026-12-08); per video di lavoro o per clienti serve onetake Pro",
+      "notes": "Una skill (SKILL.md alla radice) con script in lib/ e scripts/."
+    },
+    {
+      "id": "lemomo-ai/lemo-opuscar",
+      "name": "Lemo Opuscar",
+      "description": "Crea brevi film in uno degli stili grafici della raccolta: Claude fa da regista, disegna, aggiunge musica e mixa il suono.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/lemomo-ai/lemo-opuscar",
+        "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "Contenuti per social",
+      "requirements": [
+        "Python 3 (numpy, scipy, soundfile, soxr, pillow, fonttools)",
+        "Node.js",
+        "FFmpeg"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "MIT AND CC-BY-NC-4.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
+      "warning": "Testi e istruzioni con licenza non commerciale (CC BY-NC 4.0); i film che crei sono tuoi, anche per uso commerciale",
+      "notes": "Plugin in plugin/.claude-plugin; repository grande (circa 4.000 file)."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "why": "Un percorso non puo' uscire dalla radice.",
+  "doc": {
+    "path": "../../etc/passwd",
+    "entry_kind": "file",
+    "blob_hash": "sha256:abababababababababababababababababababababababababababababababab",
+    "size_bytes": 1,
+    "is_text": true
+  }
+}

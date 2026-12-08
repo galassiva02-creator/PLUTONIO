@@ -1,0 +1,12 @@
+{
+  "why": "L'interfaccia non indica percorsi: dove scrivere lo decide Claude Code con i suoi comandi.",
+  "doc": {
+    "command": "install_prepare",
+    "args": {
+      "action": "install",
+      "package_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+      "scope": "user",
+      "path": "C:/Users/x/.claude"
+    }
+  }
+}

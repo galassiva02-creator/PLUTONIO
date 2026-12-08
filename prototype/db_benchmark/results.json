@@ -1,0 +1,146 @@
+{
+  "sqlite_version": "3.53.1",
+  "load": {
+    "components": 2196,
+    "indexed_text_mb": 15.26,
+    "insert_and_index_seconds": 1.18,
+    "contains_edges": 2090,
+    "db_size_mb": 14.36
+  },
+  "by_type": {
+    "agent": 354,
+    "command": 468,
+    "hook": 35,
+    "mcp_server": 4,
+    "plugin": 10,
+    "skill": 1325
+  },
+  "fts": {
+    "frase: \"test driven development\"": {
+      "median_ms": 0.321,
+      "p95_ms": 0.462,
+      "runs": 200,
+      "hits_returned": 20,
+      "top": [
+        "tdd",
+        "tdd-guide",
+        "tdd-guide"
+      ]
+    },
+    "due termini: security audit": {
+      "median_ms": 0.294,
+      "p95_ms": 0.655,
+      "runs": 200,
+      "hits_returned": 20,
+      "top": [
+        "harness-audit",
+        "security-scan",
+        "ponytail-audit"
+      ]
+    },
+    "prefisso: debug*": {
+      "median_ms": 0.521,
+      "p95_ms": 0.807,
+      "runs": 200,
+      "hits_returned": 20,
+      "top": [
+        "ios-clean",
+        "evolve",
+        "agent-introspection-debugging"
+      ]
+    },
+    "termine comune: code": {
+      "median_ms": 2.167,
+      "p95_ms": 2.614,
+      "runs": 200,
+      "hits_returned": 20,
+      "top": [
+        "code-reviewer",
+        "plankton-code-quality",
+        "orch-refine-code"
+      ]
+    },
+    "con filtri (skill, non ECC): review": {
+      "median_ms": 1.082,
+      "p95_ms": 1.424,
+      "runs": 200,
+      "hits_returned": 20,
+      "top": [
+        "ponytail-review",
+        "review",
+        "plan-ceo-review"
+      ]
+    },
+    "con filtro rischio (ha superfici eseguibili): hook": {
+      "median_ms": 0.14,
+      "p95_ms": 0.391,
+      "runs": 200,
+      "hits_returned": 20,
+      "top": [
+        "hook-development",
+        "continuous-learning",
+        "PreToolUse:.*"
+      ]
+    }
+  },
+  "filter_only": {
+    "median_ms": 0.101,
+    "p95_ms": 0.156,
+    "runs": 200
+  },
+  "duplicates": {
+    "skills_compared": 1280,
+    "seconds": 0.23,
+    "same_slug_across_repos": 4,
+    "same_slug_examples": [
+      [
+        "benchmark",
+        "affaan-m/ECC,garrytan/gstack"
+      ],
+      [
+        "design-system",
+        "affaan-m/ECC,nextlevelbuilder/ui-ux-pro-max-skill"
+      ],
+      [
+        "retro",
+        "garrytan/gstack,mattpocock/skills"
+      ],
+      [
+        "test-driven-development",
+        "addyosmani/agent-skills,obra/superpowers"
+      ]
+    ],
+    "similar_description_pairs": 0,
+    "similar_examples": [],
+    "method": "Jaccard su parole di almeno 4 lettere, soglia 0.45, solo tra repository diversi"
+  },
+  "graph": {
+    "synthetic_nodes": 50000,
+    "synthetic_edges": 200000,
+    "reachability_depth_2": {
+      "median_ms": 0.05,
+      "p95_ms": 0.136,
+      "runs": 120,
+      "median_nodes_reached": 18.0
+    },
+    "reachability_depth_3": {
+      "median_ms": 0.207,
+      "p95_ms": 0.546,
+      "runs": 120,
+      "median_nodes_reached": 77.0
+    },
+    "reachability_depth_4": {
+      "median_ms": 1.012,
+      "p95_ms": 1.587,
+      "runs": 120,
+      "median_nodes_reached": 378.5
+    },
+    "real_children_of_largest_plugin": {
+      "median_ms": 0.044,
+      "p95_ms": 0.061,
+      "runs": 200,
+      "children": 1881
+    }
+  },
+  "db_size_with_synthetic_graph_mb": 35.71
+}

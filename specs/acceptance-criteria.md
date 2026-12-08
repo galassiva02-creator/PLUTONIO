@@ -57,6 +57,38 @@ Ogni caso è scritto come: **dato** (precondizione) / **quando** (azione) / **al
 | T-24 | Lezioni controllate | Un errore registrato | Il sistema propone una lezione | Resta "proposta" finché non è approvata; nessuna regola permanente creata | Stato della lezione |
 | T-25 | Offline | Rete disattivata | Apro l'app, cerco, consulto schede | Tutto funziona; le funzioni che richiedono rete lo dichiarano | Verifica manuale |
 
+
+## G. Più computer, primo avvio, base dell'ecosistema (Fase 9, da `specs/phase-9-blueprint.md`)
+
+Stato di tutti: **non eseguito** (progettati il 2026-12-07).
+
+| ID | Scenario | Dato | Quando | Allora | Prova |
+|---|---|---|---|---|---|
+| T-28 | PC nuovo | Cartella dati di Plutonio vuota | Apro Plutonio | Parte il primo avvio con "Collegati a un ecosistema" e "Crea un ecosistema nuovo" | Schermata + evento nel registro |
+| T-29 | Due PC, un ecosistema | Ecosistema creato con la cartella dati A; cartella dati B con chiave diversa | B si collega al repository dell'ecosistema | Firme controllate; B diventa membro solo dopo conferma; A vede "nuovo computer" da accettare | Rapporto della prova |
+| T-30 | File estraneo | Un file non firmato o manomesso nel repository dell'ecosistema | Plutonio legge l'ecosistema | File ignorato e segnalato; nessun cambio applicato | Registro + stato invariato |
+| T-31 | Allineamento | Ecosistema con componenti già presenti, mancanti, da copiare e uno con impronta diversa | Calcolo il piano | Ogni voce con l'azione giusta; quella con impronta diversa è "da verificare" e non si installa | Piano salvato (`alignment-plan`) |
+| T-32 | Primo avvio ripetuto | PC già configurato | Rilancio il primo avvio | Tutti i passi "a posto"; nessuna installazione, nessun download, nessun file cambiato | Impronte prima/dopo + `setup-report` |
+| T-33 | Claude Code non pronto | Claude Code assente o accesso non fatto | Primo avvio, passo 2 | "Da fare" con spiegazione semplice; dopo l'accesso il rilancio dà "a posto" | `setup-report` |
+| T-34 | Base valida | `ecosystem-base.json` | Lo valido | Tutte le voci conformi allo schema; nessuna "pronto" o "installato"; ignoti = `unknown`; ogni fonte con data | Validatore |
+| T-35 | Scheda ≠ installato | Voce della base senza installazione confermata | La guardo nell'app | Mai mostrata come installata o funzionante | Prova nel browser |
+| T-36 | Secondo PC vero | Secondo PC di Valerio | Installo Plutonio e mi collego | Allineamento e verifica finale riusciti | Rapporto dal secondo PC (se non c'è un secondo PC: "non provato") |
+| T-37 | Connettore | Voce MCP remota della base | La installo in un profilo Claude separato | `claude mcp list` la mostra; rimossa senza tracce; nessuna credenziale salvata da Plutonio | Rapporto + impronte |
+| T-38 | Programma esterno | Voce con canale ufficiale verificato e una senza | Chiedo di installarle | Anteprima con comando, licenza, requisiti; senza sì nessun comando; con sì installata e registrata, poi disinstallata; quella senza canale non installabile | Rapporto + registro |
+| T-39 | Plugin `plutonio` | Catalogo con componenti pronti e solo catalogati | Genero e installo il plugin in un profilo separato | `validate --strict` passa; l'elenco contiene solo i pronti; installato in ambito utente e poi tolto senza tracce | Rapporto + registro |
+| T-40 | Connettore `plutonio-brain` | Second Brain con un progetto col consenso e uno senza, un testo con segreto | Claude chiama gli strumenti | Risposte corrette al protocollo; il progetto senza consenso non compare; segreto mascherato; `proponi_nota` crea solo una proposta, salvata dopo il sì | Rapporto + registro |
+| T-41 | Già presenti in Claude Code | Profilo separato con un plugin, una skill e un connettore messi a mano, più uno in ambito managed | Apro il controllo | Trovati e verificati; senza sì nulla cambia; col sì tolti con copia; «Rimetti com'era» li riporta; managed non toccato | Rapporto + registro |
+| T-42 | Regola delle autorizzazioni (D-40) | Profilo Claude separato, base ridotta di prova con una voce già installata, una bloccata dalla verifica e una con programmi | Avvio «Prepara tutto» una volta; poi propongo un componente nuovo e una rimozione | Installate tutte le voci previste senza altre conferme, quella già presente saltata, quella bloccata non installata e spiegata; componente nuovo e rimozione in attesa del sì con spiegazione; ogni passo nel registro | Rapporto + registro |
+
+## H. Interfaccia semplificata (rifinitura 1.0, da `specs/ui-restyle-blueprint.md`, D-42)
+
+| ID | Scenario | Dato | Quando | Allora | Prova |
+|---|---|---|---|---|---|
+| T-43 | Menu a sei sezioni | App aperta | Guardo il menu | Esattamente 6 voci nell'ordine Quick Setup, Crea e importa, Fonti catalogo e installati, Verifiche, Second Brain, Impostazioni e dati; menu comprimibile; all'avvio si vede la dashboard | Prova nel browser |
+| T-44 | Nessuna funzione persa | Le 16 voci della 0.9.0 | Raggiungo ognuna partendo dal nuovo menu | Ogni funzione si apre; nessun pulsante porta a una schermata vuota o inesistente | Prova nel browser |
+| T-45 | Dashboard con dati veri | Dati vuoti, poi importazione e installazione | Apro la dashboard | I numeri coincidono con quelli del core; al primo avvio il riquadro Quick Setup è in cima, a configurazione completa no | Prova nel browser |
+| T-46 | Stato reale | Claude Code finto: plugin visto / non visto, connettore collegato / da accedere, Second Brain con e senza voci | Avvio «Verifica completa» | Quattro stati corretti per riga; file presenti ma non visti da Claude Code ≠ «Funzionante»; riepilogo generale e data del controllo | Prova Rust + prova nel browser |
+
 ## F. Criteri di rilascio dell'MVP
 
 L'MVP è accettabile quando:

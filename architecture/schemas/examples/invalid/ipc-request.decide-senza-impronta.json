@@ -1,0 +1,9 @@
+{
+  "doc": {
+    "command": "component_decide",
+    "args": {
+      "version_id": "01JF3CCCCCCCCCCCCCCCCCCCCC",
+      "decision": "approved"
+    }
+  }
+}

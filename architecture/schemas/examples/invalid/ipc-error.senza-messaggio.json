@@ -1,0 +1,9 @@
+{
+  "why": "Un errore senza messaggio comprensibile non è ammesso.",
+  "doc": {
+    "code": "internal",
+    "message": "",
+    "details": {},
+    "retryable": false
+  }
+}

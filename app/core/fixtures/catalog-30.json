@@ -1,0 +1,1729 @@
+[
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00DVX7VKC9VXRTSTJK",
+  "slug": "revisione-codice-skill-1",
+  "name": "Revisione del codice — skill 1",
+  "component_type": "skill",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "security",
+   "quality"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "skills/revisione-codice",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:913bea5c2f5b94d7eede7a4ddec9110d312682917cbc114eb4f729a26428d02c",
+   "description": {
+    "value": "Controlla un progetto e segnala che cosa migliorare",
+    "origin": "inferred",
+    "confidence": 0.6,
+    "method": "prima riga del file"
+   },
+   "triggers": [
+    {
+     "value": "quando serve revisione del codice",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [
+    {
+     "scope": "project",
+     "action": "read",
+     "required": true,
+     "reason": "Legge i file del progetto",
+     "origin": "declared"
+    }
+   ],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00VYZAKVRESDW2S4NS",
+  "slug": "gestione-rilasci-skill-1",
+  "name": "Gestione dei rilasci — skill 1",
+  "component_type": "skill",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "release"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "skills/gestione-rilasci",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:1ef0ae7bbe4ce6c99ab744fe8c27582178d69c660538ef6a4b201cf5a944e17a",
+   "description": {
+    "value": "Prepara note di versione e controlli prima della pubblicazione (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve gestione dei rilasci",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00BEVC1CPNHARAZFZZ",
+  "slug": "migrazione-database-skill-1",
+  "name": "Migrazione del database — skill 1",
+  "component_type": "skill",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "database"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "skills/migrazione-database",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:3460ebae1c45bfd069074b365281354cfdf41b82ffb05c7eedd6775446fcd3a4",
+   "description": {
+    "value": "Pianifica modifiche allo schema senza perdere dati (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve migrazione del database",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00582EFZWK15DEXNZA",
+  "slug": "test-automatici-agent-1",
+  "name": "Test automatici — agent 1",
+  "component_type": "agent",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "testing"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "agents/test-automatici",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:971212bd7810de3b6630bf22a40a0e85d0360ee99f74e58e6b1ed8668b157501",
+   "description": {
+    "value": "Scrive ed esegue test prima del codice (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve test automatici",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR006DR51ZTZ3Q4XTGMP",
+  "slug": "memoria-progetto-command-1",
+  "name": "Memoria di progetto — command 1",
+  "component_type": "command",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "knowledge"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "commands/memoria-progetto",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:e0dcca0b30e52954e73320830b86f921d458d03e8f5d137fb4b5a1bfc4d3b2ab",
+   "description": {
+    "value": "Conserva decisioni e lezioni con la loro provenienza (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve memoria di progetto",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00FCZXHAPTXP9QKD74",
+  "slug": "scrittura-chiara-hook-1",
+  "name": "Scrittura chiara — hook 1",
+  "component_type": "hook",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "writing"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "hooks/scrittura-chiara",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:ecf91e071f95ef4b0cbc15bc7ad6691ac83acb20e91d0d0015c5c7af1f185a42",
+   "description": {
+    "value": "Riscrive testi tecnici in linguaggio semplice",
+    "origin": "inferred",
+    "confidence": 0.6,
+    "method": "prima riga del file"
+   },
+   "triggers": [
+    {
+     "value": "quando serve scrittura chiara",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [
+    {
+     "scope": "workspace",
+     "action": "execute",
+     "required": true,
+     "reason": "L'hook avvia uno script a ogni sessione",
+     "evidence": "hooks/hooks.json:4",
+     "origin": "extracted"
+    }
+   ],
+   "executable_surfaces": [
+    {
+     "kind": "hook",
+     "event": "SessionStart",
+     "command": "bash ./hooks/start.sh",
+     "file_path": "hooks/hooks.json",
+     "pinned": "not_applicable",
+     "fetches_from_network": "unknown"
+    }
+   ]
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00AHC2YEEZS1P4A85S",
+  "slug": "design-interfaccia-mcp-server-1",
+  "name": "Design dell'interfaccia — mcp server 1",
+  "component_type": "mcp_server",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "ui_ux"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "mcp_servers/design-interfaccia",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:77c290f993b5ef2bc434eac1639c4b54dc4d62147837e3542985e4efb3c965d7",
+   "description": {
+    "value": "Critica e migliora schermate e componenti grafici (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve design dell'interfaccia",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [
+    {
+     "scope": "workspace",
+     "action": "execute",
+     "required": true,
+     "reason": "Il server MCP è un processo locale",
+     "evidence": ".mcp.json:3",
+     "origin": "extracted"
+    },
+    {
+     "scope": "domain:registry.npmjs.org",
+     "action": "network",
+     "required": true,
+     "reason": "Scarica il pacchetto all'avvio",
+     "evidence": ".mcp.json:3",
+     "origin": "inferred"
+    }
+   ],
+   "executable_surfaces": [
+    {
+     "kind": "mcp_command",
+     "command": "npx example-mcp",
+     "file_path": ".mcp.json",
+     "pinned": false,
+     "fetches_from_network": true
+    }
+   ]
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00BT2ZNQV765J105YX",
+  "slug": "marketing-lancio-plugin-1",
+  "name": "Piano di lancio — plugin 1",
+  "component_type": "plugin",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "marketing"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "plugins/marketing-lancio",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:4f31491389021162043481e98d0a4e11f72dbf26cbc1962db271200b65ba3e7d",
+   "description": {
+    "value": "Prepara messaggi e pagina di presentazione di un prodotto (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve piano di lancio",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR0010WJKNNA498HMPGQ",
+  "slug": "analisi-sicurezza-documentation-1",
+  "name": "Analisi di sicurezza — documentation 1",
+  "component_type": "documentation",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "security"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "documentations/analisi-sicurezza",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:0cc6db7eacbd8f792829725858a2cb8690d51a827ed31517f06fd56590259b49",
+   "description": {
+    "value": "Cerca segreti, permessi eccessivi e dipendenze rischiose (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve analisi di sicurezza",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00VV4GV3ZF7WCVGR86",
+  "slug": "ricerca-fonti-rule-context-1",
+  "name": "Ricerca su fonti primarie — rule context 1",
+  "component_type": "rule_context",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "research"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "rule_contexts/ricerca-fonti",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:9f27eac121459f223a8849290bd2becf0d5e2cc6b4bf5bff8b8995d37dc85852",
+   "description": {
+    "value": "Raccoglie fatti da documentazione ufficiale con citazioni (base)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve ricerca su fonti primarie",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00EKMHP22H6DV0BMYV",
+  "slug": "revisione-codice-skill-2",
+  "name": "Revisione del codice — skill 2",
+  "component_type": "skill",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "security",
+   "quality"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "skills/revisione-codice",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:c3e6769645ae91c5aee088f62920cb610b0a3d8c110a5ca60bfc1a0ed5ec1153",
+   "description": {
+    "value": "Controlla un progetto e segnala che cosa migliorare",
+    "origin": "inferred",
+    "confidence": 0.6,
+    "method": "prima riga del file"
+   },
+   "triggers": [
+    {
+     "value": "quando serve revisione del codice",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00AMEFEH37E37JAKHF",
+  "slug": "gestione-rilasci-skill-2",
+  "name": "Gestione dei rilasci — skill 2",
+  "component_type": "skill",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "release"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "skills/gestione-rilasci",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:0d72145b106e74431d0a2e034c198c02a52a723abfb69077c1ce691403234012",
+   "description": {
+    "value": "Prepara note di versione e controlli prima della pubblicazione (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve gestione dei rilasci",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00BFS6R46PM0BB9P18",
+  "slug": "migrazione-database-skill-2",
+  "name": "Migrazione del database — skill 2",
+  "component_type": "skill",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "database"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "skills/migrazione-database",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:87f303dbd034a9236f05da0bc1fa98532fe873442637445eddce529b31380757",
+   "description": {
+    "value": "Pianifica modifiche allo schema senza perdere dati (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve migrazione del database",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [
+    {
+     "scope": "project",
+     "action": "read",
+     "required": true,
+     "reason": "Legge i file del progetto",
+     "origin": "declared"
+    }
+   ],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00QERYEQM7JY159THX",
+  "slug": "test-automatici-agent-2",
+  "name": "Test automatici — agent 2",
+  "component_type": "agent",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "testing"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "agents/test-automatici",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:c153c0c1e66471c6747b5c40d96a9d10188b29d2dafe80c5127031900d098129",
+   "description": {
+    "value": "Scrive ed esegue test prima del codice (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve test automatici",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00T578BVFCBV0TR8HV",
+  "slug": "memoria-progetto-command-2",
+  "name": "Memoria di progetto — command 2",
+  "component_type": "command",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "knowledge"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "commands/memoria-progetto",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:c97d3bb35296f173157ebc6196234ec280b339d2c7c08290615509cdd95924ef",
+   "description": {
+    "value": "Conserva decisioni e lezioni con la loro provenienza (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve memoria di progetto",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR003G9MZS0HEXM8AD85",
+  "slug": "scrittura-chiara-hook-2",
+  "name": "Scrittura chiara — hook 2",
+  "component_type": "hook",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "writing"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "hooks/scrittura-chiara",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:ef829b45aa9acad1aefb62a8972fd4c785e395b523ea60b7e025937a730f01aa",
+   "description": {
+    "value": "Riscrive testi tecnici in linguaggio semplice",
+    "origin": "inferred",
+    "confidence": 0.6,
+    "method": "prima riga del file"
+   },
+   "triggers": [
+    {
+     "value": "quando serve scrittura chiara",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [
+    {
+     "scope": "workspace",
+     "action": "execute",
+     "required": true,
+     "reason": "L'hook avvia uno script a ogni sessione",
+     "evidence": "hooks/hooks.json:4",
+     "origin": "extracted"
+    }
+   ],
+   "executable_surfaces": [
+    {
+     "kind": "hook",
+     "event": "SessionStart",
+     "command": "bash ./hooks/start.sh",
+     "file_path": "hooks/hooks.json",
+     "pinned": "not_applicable",
+     "fetches_from_network": "unknown"
+    }
+   ]
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00W3Q2AV5SCF2G72QY",
+  "slug": "design-interfaccia-mcp-server-2",
+  "name": "Design dell'interfaccia — mcp server 2",
+  "component_type": "mcp_server",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "ui_ux"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "mcp_servers/design-interfaccia",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:0997d616987c231f1d873da969756c8a8c36a6522698b77f740c4c6d4577dbea",
+   "description": {
+    "value": "Critica e migliora schermate e componenti grafici (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve design dell'interfaccia",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [
+    {
+     "scope": "workspace",
+     "action": "execute",
+     "required": true,
+     "reason": "Il server MCP è un processo locale",
+     "evidence": ".mcp.json:3",
+     "origin": "extracted"
+    },
+    {
+     "scope": "domain:registry.npmjs.org",
+     "action": "network",
+     "required": true,
+     "reason": "Scarica il pacchetto all'avvio",
+     "evidence": ".mcp.json:3",
+     "origin": "inferred"
+    }
+   ],
+   "executable_surfaces": [
+    {
+     "kind": "mcp_command",
+     "command": "npx example-mcp",
+     "file_path": ".mcp.json",
+     "pinned": false,
+     "fetches_from_network": true
+    }
+   ]
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00QVGT4P3CHVD57A99",
+  "slug": "marketing-lancio-plugin-2",
+  "name": "Piano di lancio — plugin 2",
+  "component_type": "plugin",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "marketing"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "plugins/marketing-lancio",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:f76bb31efdc13527eb88306f368a4517f301420d2155485462cb95409405d9a1",
+   "description": {
+    "value": "Prepara messaggi e pagina di presentazione di un prodotto (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve piano di lancio",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR007DHDFSD9RDDCVG0S",
+  "slug": "analisi-sicurezza-documentation-2",
+  "name": "Analisi di sicurezza — documentation 2",
+  "component_type": "documentation",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "security"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "documentations/analisi-sicurezza",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:916c4c736b45d3fb03397230d274e14874c292b1975e66d6c0acc048c3422cff",
+   "description": {
+    "value": "Cerca segreti, permessi eccessivi e dipendenze rischiose (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve analisi di sicurezza",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00YHYMT8MBF4Q9MBMY",
+  "slug": "ricerca-fonti-rule-context-2",
+  "name": "Ricerca su fonti primarie — rule context 2",
+  "component_type": "rule_context",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "research"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "rule_contexts/ricerca-fonti",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:1b9b8d5cf288141a373fc2a14018d1f5629163409a5d5de0facb6c0ca12c0909",
+   "description": {
+    "value": "Raccoglie fatti da documentazione ufficiale con citazioni (avanzata)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve ricerca su fonti primarie",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR007F4AQMD170V18Q7K",
+  "slug": "revisione-codice-skill-3",
+  "name": "Revisione del codice — skill 3",
+  "component_type": "skill",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "security",
+   "quality"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "skills/revisione-codice",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:8cede3829f687734a782fe369145f25b397acc960060aeb966e568604a6212a9",
+   "description": {
+    "value": "Controlla un progetto e segnala che cosa migliorare",
+    "origin": "inferred",
+    "confidence": 0.6,
+    "method": "prima riga del file"
+   },
+   "triggers": [
+    {
+     "value": "quando serve revisione del codice",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [
+    {
+     "scope": "project",
+     "action": "read",
+     "required": true,
+     "reason": "Legge i file del progetto",
+     "origin": "declared"
+    }
+   ],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00H2J3EZC6ZEP4EAJB",
+  "slug": "gestione-rilasci-skill-3",
+  "name": "Gestione dei rilasci — skill 3",
+  "component_type": "skill",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "release"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "skills/gestione-rilasci",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:1833fb184c7f99ad68974d82962020a8825e4a6c94513368af7cdc3a19d7ea3f",
+   "description": {
+    "value": "Prepara note di versione e controlli prima della pubblicazione (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve gestione dei rilasci",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00K2YF3XQAAC7XCPPV",
+  "slug": "migrazione-database-skill-3",
+  "name": "Migrazione del database — skill 3",
+  "component_type": "skill",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "database"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "skills/migrazione-database",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:0ccf1d72d6da42d7e0a04d8ac42b1f40a8f4339b9ecc977676abc745692e5d4c",
+   "description": {
+    "value": "Pianifica modifiche allo schema senza perdere dati (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve migrazione del database",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00E42GG69PAJ1RFHDN",
+  "slug": "test-automatici-agent-3",
+  "name": "Test automatici — agent 3",
+  "component_type": "agent",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "testing"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "agents/test-automatici",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:b45a19b97c3b47384ed99358a1ebba8ac0dae36368b6ba15f28ae92248a7939a",
+   "description": {
+    "value": "Scrive ed esegue test prima del codice (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve test automatici",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00FFXKSD8BR3D53QK7",
+  "slug": "memoria-progetto-command-3",
+  "name": "Memoria di progetto — command 3",
+  "component_type": "command",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "knowledge"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "commands/memoria-progetto",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:1a05f1640a38213a1d8930c27da5c56854926181fc3e55b6301f5ad2b8d52440",
+   "description": {
+    "value": "Conserva decisioni e lezioni con la loro provenienza (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve memoria di progetto",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00P4DTAFBWYQGW7T0M",
+  "slug": "scrittura-chiara-hook-3",
+  "name": "Scrittura chiara — hook 3",
+  "component_type": "hook",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "writing"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "hooks/scrittura-chiara",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:17649419b96feb6359f2f7768a3ecb3beefb16c2c02391d5d8e61b11d44b0da6",
+   "description": {
+    "value": "Riscrive testi tecnici in linguaggio semplice",
+    "origin": "inferred",
+    "confidence": 0.6,
+    "method": "prima riga del file"
+   },
+   "triggers": [
+    {
+     "value": "quando serve scrittura chiara",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [
+    {
+     "scope": "workspace",
+     "action": "execute",
+     "required": true,
+     "reason": "L'hook avvia uno script a ogni sessione",
+     "evidence": "hooks/hooks.json:4",
+     "origin": "extracted"
+    }
+   ],
+   "executable_surfaces": [
+    {
+     "kind": "hook",
+     "event": "SessionStart",
+     "command": "bash ./hooks/start.sh",
+     "file_path": "hooks/hooks.json",
+     "pinned": "not_applicable",
+     "fetches_from_network": "unknown"
+    }
+   ]
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR004RZHZAQ63CD9NYSR",
+  "slug": "design-interfaccia-mcp-server-3",
+  "name": "Design dell'interfaccia — mcp server 3",
+  "component_type": "mcp_server",
+  "functional_roles": [
+   "agent_harness",
+   "host_specific"
+  ],
+  "domain_tags": [
+   "ui_ux"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-3",
+   "commit_sha": "6b1f53303a732ccc8c6aae6640399827c15250e3",
+   "path": "mcp_servers/design-interfaccia",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:59c4598ed5f56eeb1f50e89a17d40ea7f0f07d46b021c9750762e6b89efa0d40",
+   "description": {
+    "value": "Critica e migliora schermate e componenti grafici (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve design dell'interfaccia",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [
+    {
+     "scope": "workspace",
+     "action": "execute",
+     "required": true,
+     "reason": "Il server MCP è un processo locale",
+     "evidence": ".mcp.json:3",
+     "origin": "extracted"
+    },
+    {
+     "scope": "domain:registry.npmjs.org",
+     "action": "network",
+     "required": true,
+     "reason": "Scarica il pacchetto all'avvio",
+     "evidence": ".mcp.json:3",
+     "origin": "inferred"
+    }
+   ],
+   "executable_surfaces": [
+    {
+     "kind": "mcp_command",
+     "command": "npx example-mcp",
+     "file_path": ".mcp.json",
+     "pinned": false,
+     "fetches_from_network": true
+    }
+   ]
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00A4VDRP8NR1MXNG9W",
+  "slug": "marketing-lancio-plugin-3",
+  "name": "Piano di lancio — plugin 3",
+  "component_type": "plugin",
+  "functional_roles": [
+   "integration"
+  ],
+  "domain_tags": [
+   "marketing"
+  ],
+  "portability": "host_specific",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-4",
+   "commit_sha": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+   "path": "plugins/marketing-lancio",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:1e4f2a2396ab1d34f8368e60bda07a8b2d1453cc8acee995250ec9cc92af0696",
+   "description": {
+    "value": "Prepara messaggi e pagina di presentazione di un prodotto (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve piano di lancio",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "MIT",
+    "evidence": "LICENSE",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00Z29GQYYHX49Z6155",
+  "slug": "analisi-sicurezza-documentation-3",
+  "name": "Analisi di sicurezza — documentation 3",
+  "component_type": "documentation",
+  "functional_roles": [
+   "cross_cutting"
+  ],
+  "domain_tags": [
+   "security"
+  ],
+  "portability": "multi_host_declared",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-1",
+   "commit_sha": "1197955e4244c18bdb9b375076bcb6ca05414672",
+   "path": "documentations/analisi-sicurezza",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:75afd966f2578d640846d1c76ada6d2fbc82e31761cf97434f70eceadac3073f",
+   "description": {
+    "value": "Cerca segreti, permessi eccessivi e dipendenze rischiose (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve analisi di sicurezza",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": [
+    {
+     "value": "claude-code",
+     "origin": "declared"
+    },
+    {
+     "value": "codex",
+     "origin": "declared"
+    }
+   ],
+   "supported_os": "unknown",
+   "license": {
+    "value": "Apache-2.0",
+    "evidence": "LICENSE:1",
+    "scope": "repository"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "imported",
+  "trust_level": "untrusted"
+ },
+ {
+  "schema_version": "0.1",
+  "id": "01JEFXTR00STCYTNHZYVY1VPG8",
+  "slug": "ricerca-fonti-rule-context-3",
+  "name": "Ricerca su fonti primarie — rule context 3",
+  "component_type": "rule_context",
+  "functional_roles": [
+   "domain"
+  ],
+  "domain_tags": [
+   "research"
+  ],
+  "portability": "unknown",
+  "origin_kind": "imported",
+  "parent_component_id": null,
+  "source": {
+   "kind": "github",
+   "repository_url": "https://github.com/example-org/fixture-repo-2",
+   "commit_sha": "2f22765d04931a078909145ca628d2264c852d7d",
+   "path": "rule_contexts/ricerca-fonti",
+   "imported_at": "2026-12-07T09:45:00Z"
+  },
+  "version": {
+   "content_hash": "sha256:92eb52ea4126e480028b1e38a66f42ae475b08126f6ba4015e5c9fd28a9b523d",
+   "description": {
+    "value": "Raccoglie fatti da documentazione ufficiale con citazioni (sperimentale)",
+    "origin": "declared"
+   },
+   "triggers": [
+    {
+     "value": "quando serve ricerca su fonti primarie",
+     "origin": "declared"
+    }
+   ],
+   "supported_hosts": "unknown",
+   "supported_os": "unknown",
+   "license": {
+    "value": "unknown",
+    "evidence": null,
+    "scope": "unknown"
+   },
+   "permissions": [],
+   "executable_surfaces": []
+  },
+  "state": "parsed",
+  "trust_level": "untrusted"
+ }
+]

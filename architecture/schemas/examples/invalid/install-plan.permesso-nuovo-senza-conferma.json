@@ -1,0 +1,76 @@
+{
+  "_expect_error": "permesso nuovo senza conferma",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG0000000000000000000007",
+    "action": "update",
+    "target": {
+      "kind": "generated_package",
+      "version_id": "01JG0000000000000000000002",
+      "package_id": "01JG0000000000000000000003"
+    },
+    "plugin": {
+      "name": "plutonio-riassunto-riunioni",
+      "version": "0.2.0",
+      "previous_version": "0.1.0",
+      "marketplace": "plutonio-local"
+    },
+    "scope": "user",
+    "runtime": {
+      "host": "claude-code",
+      "version": "2.1.332",
+      "config_dir_source": "default"
+    },
+    "operations": [
+      {
+        "seq": 1,
+        "kind": "write_marketplace_files",
+        "compensate": "remove_marketplace_files"
+      },
+      {
+        "seq": 2,
+        "kind": "update_marketplace_index",
+        "compensate": "update_marketplace_index"
+      },
+      {
+        "seq": 3,
+        "kind": "plugin_update",
+        "args": [
+          "plugin",
+          "update",
+          "plutonio-riassunto-riunioni@plutonio-local",
+          "--scope",
+          "user",
+          "--json"
+        ],
+        "compensate": "plugin_update"
+      }
+    ],
+    "settings_changes": [],
+    "files": [
+      {
+        "path": "plugins/plutonio-riassunto-riunioni/.claude-plugin/plugin.json",
+        "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "path": "plugins/plutonio-riassunto-riunioni/skills/riassunto/SKILL.md",
+        "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "permissions": [
+      {
+        "action": "network",
+        "scope": "api.example.com",
+        "reason": "dichiarato in plugin.json network",
+        "new": true
+      }
+    ],
+    "required_approvals": [],
+    "warnings": [
+      "Licenza delle parti generate: sconosciuta"
+    ],
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "created_at": "2026-12-07T17:00:00Z",
+    "expires_at": "2026-12-07T17:15:00Z"
+  }
+}

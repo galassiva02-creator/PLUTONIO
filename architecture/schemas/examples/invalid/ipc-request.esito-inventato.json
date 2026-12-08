@@ -1,0 +1,12 @@
+{
+  "doc": {
+    "command": "catalog_search",
+    "args": {
+      "filters": {
+        "audit_outcome": [
+          "safe"
+        ]
+      }
+    }
+  }
+}

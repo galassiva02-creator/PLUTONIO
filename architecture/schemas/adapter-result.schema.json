@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/adapter-result/0.1.0",
+  "title": "Plutonio Adapter Result",
+  "description": "Risultato strutturato di ogni operazione di un adapter. Vedi architecture/adapter-contract.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation", "status", "adapter", "evidence", "errors", "started_at", "finished_at"],
+  "properties": {
+    "operation": {"enum": ["describe", "detect_runtime", "inspect_environment", "list_installed_components", "validate_component", "plan_install", "stage_install", "apply_install", "health_check", "plan_update", "apply_update", "plan_disable", "apply_disable", "apply_enable", "plan_remove", "apply_remove", "rollback"]},
+    "status": {"enum": ["ok", "unsupported", "not_verified", "failed"]},
+    "adapter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["host", "adapter_version", "runtime_version"],
+      "properties": {
+        "host": {"type": "string"},
+        "adapter_version": {"type": "string"},
+        "runtime_version": {"type": "string"}
+      }
+    },
+    "data": {"type": "object"},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
+        "properties": {"kind": {"enum": ["command_output", "file_hash", "file_listing"]}, "ref": {"type": "string"}}
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["code", "message", "recoverable"],
+        "properties": {
+          "code": {"enum": ["RUNTIME_NOT_FOUND", "RUNTIME_VERSION_UNSUPPORTED", "CONSENT_MISSING", "PATH_NOT_AUTHORIZED", "VALIDATION_FAILED", "COMPONENT_NOT_APPROVED", "PLAN_HASH_MISMATCH", "BACKUP_FAILED", "APPLY_FAILED", "HEALTH_CHECK_FAILED", "OWNED_FILE_MODIFIED", "ROLLBACK_INCOMPLETE", "BLOCKED_BY_MANAGED_POLICY", "UNSUPPORTED_COMPONENT_TYPE"]},
+          "message": {"type": "string"},
+          "recoverable": {"type": "boolean"}
+        }
+      }
+    },
+    "log_ref": {"type": "string"},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {"$comment": "Un esito ok deve portare almeno una prova.", "if": {"properties": {"status": {"const": "ok"}}}, "then": {"properties": {"evidence": {"minItems": 1}, "errors": {"maxItems": 0}}}},
+    {"$comment": "Un esito failed deve portare almeno un errore.", "if": {"properties": {"status": {"const": "failed"}}}, "then": {"properties": {"errors": {"minItems": 1}}}}
+  ]
+}

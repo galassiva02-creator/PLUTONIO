@@ -1,0 +1,23 @@
+[package]
+name = "plutonio-builder"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Builder conversazionale di PLUTONIO: domande minime, specifica, piano e generazione (blueprint della Fase 4). Parla con il modello solo attraverso plutonio-model."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-model = { path = "../model" }
+plutonio-adapter-claude = { path = "../adapter-claude" }
+plutonio-audit = { path = "../audit" }
+plutonio-import = { path = "../import" }
+jsonschema = { version = "0.64.1", default-features = false }
+regex = "1.13.2"
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+ulid = "3.0.0"
+
+[dev-dependencies]
+tempfile = "3.27.0"

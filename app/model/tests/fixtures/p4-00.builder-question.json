@@ -1,0 +1,33 @@
+{
+  "kind": "question",
+  "understanding": {
+    "goal": "Uno strumento che analizzi un progetto e indichi cosa si può migliorare.",
+    "expected_result": "Un rapporto con i punti da migliorare, in ordine di importanza e con suggerimenti chiari.",
+    "context": "Il tipo di progetto non è ancora specificato.",
+    "constraints": []
+  },
+  "question": {
+    "text": "Che tipo di progetto vuoi far controllare?",
+    "topic": "inputs",
+    "why": "Il tipo di progetto decide cosa guardare e che miglioramenti proporre.",
+    "options": [
+      {
+        "label": "Codice software",
+        "meaning": "Un programma, un sito o un'app: qualità del codice, errori, struttura, sicurezza."
+      },
+      {
+        "label": "Documenti o testi",
+        "meaning": "Relazioni, tesi, articoli o presentazioni: chiarezza, struttura, errori."
+      },
+      {
+        "label": "Progetto di lavoro",
+        "meaning": "Piano, attività o processo: tempi, organizzazione, rischi, obiettivi."
+      },
+      {
+        "label": "Altro",
+        "meaning": "Un tipo diverso, che descrivi tu."
+      }
+    ],
+    "default_if_unsure": "Codice software"
+  }
+}

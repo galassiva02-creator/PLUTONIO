@@ -1,0 +1,20 @@
+[package]
+name = "plutonio-installer"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Installatore sicuro di PLUTONIO (blueprint della Fase 5): piano, approvazione, copia di sicurezza, applicazione con i comandi ufficiali di Claude Code, controllo e ritorno indietro. Avvia i processi solo attraverso plutonio-model."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-model = { path = "../model" }
+plutonio-adapter-claude = { path = "../adapter-claude" }
+plutonio-builder = { path = "../builder" }
+plutonio-import = { path = "../import" }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+serde_json = "1.0.157"
+ulid = "3.0.0"
+
+[dev-dependencies]
+jsonschema = { version = "0.64.1", default-features = false }
+tempfile = "3.27.0"

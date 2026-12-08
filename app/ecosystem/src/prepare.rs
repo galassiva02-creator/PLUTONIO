@@ -1,0 +1,450 @@
+//! «Prepara tutto» (D-40, blueprint della Fase 9 §5-quinquies, tappa 9.5).
+//!
+//! Un solo gesto della persona registra il consenso permanente; poi l'app aperta chiama
+//! `setup_prepare_tick` (circa ogni secondo) e ogni chiamata fa avanzare il lavoro di un passo:
+//! prendere da GitHub le voci previste (sola lettura, commit fissato), verificarle (Fase 3),
+//! approvarle col consenso (solo se la verifica non le blocca), installarle in Claude Code.
+//! Niente servizi in sottofondo: se l'app si chiude, si riprende dal piano alla prossima volta.
+//! Connettori e programmi esterni arrivano con le tappe 9.6 e 9.7: per ora sono elencati come «in attesa».
+use crate::bridge;
+use plutonio_core::consent;
+use plutonio_core::store::Store;
+use plutonio_core::{AppError, ErrorCode};
+use plutonio_multipc::align;
+use serde_json::{json, Value};
+
+type Result<T> = std::result::Result<T, AppError>;
+
+/// Il lavoro in corso, tenuto in memoria dall'host.
+#[derive(Debug, Clone, Default)]
+pub struct Prepare {
+    phase: Phase,
+    imports: Vec<Import>,
+    audit_run: Option<String>,
+    queue: Vec<(String, String, String)>, // (scheda prevista, versione, nome)
+    connectors: Vec<(String, String)>,     // (scheda prevista, nome)
+    programs: Vec<(String, String)>,       // (scheda prevista, nome), dipendenze prima
+    bridge: Bridge,
+    pub log: Vec<Value>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+enum Phase {
+    #[default]
+    Start,
+    Importing,
+    Auditing,
+    Approving,
+    Installing,
+    Done,
+}
+
+/// Il plugin `plutonio` (tappa 9.9): si genera per ultimo, così elenca tutto ciò che è pronto.
+#[derive(Debug, Clone, Default, PartialEq)]
+enum Bridge {
+    #[default]
+    Pending,
+    Importing(String),
+    Auditing(String),
+    Done,
+}
+
+#[derive(Debug, Clone)]
+struct Import {
+    expected: String,
+    job: String,
+    done: bool,
+}
+
+/// Le operazioni che servono all'host: chiamare i comandi che esistono già e leggere il database.
+pub trait Ops {
+    fn call(&mut self, command: &str, args: Value) -> Result<Value>;
+    fn store(&self) -> &Store;
+    fn store_mut(&mut self) -> &mut Store;
+}
+
+fn item(log: &mut Vec<Value>, expected: &str, name: &str, what: &str, outcome: &str, detail: impl Into<String>) {
+    log.push(json!({"expected_id": expected, "name": name, "what": what, "outcome": outcome, "detail": detail.into()}));
+}
+
+impl Prepare {
+    pub fn phase(&self) -> &'static str {
+        match self.phase {
+            Phase::Start => "start",
+            Phase::Importing => "importing",
+            Phase::Auditing => "auditing",
+            Phase::Approving => "approving",
+            Phase::Installing => "installing",
+            Phase::Done => "done",
+        }
+    }
+
+    pub fn done(&self) -> bool {
+        self.phase == Phase::Done
+    }
+
+    pub fn status(&self) -> Value {
+        let count = |o: &str| self.log.iter().filter(|l| l["outcome"] == o).count();
+        json!({
+            "phase": self.phase(),
+            "done": self.done(),
+            "pending_imports": self.imports.iter().filter(|i| !i.done).count(),
+            "queue": self.queue.len() + self.connectors.len() + self.programs.len(),
+            "ok": count("ok"), "skipped": count("skipped"), "waiting": count("waiting"), "failed": count("failed"), "blocked": count("blocked"),
+            "log": self.log,
+        })
+    }
+
+    /// Un passo. Non lancia mai errori per una singola voce: li annota e prosegue.
+    pub fn tick(&mut self, ops: &mut dyn Ops) -> Result<Value> {
+        if consent::active(ops.store().conn())?.is_none() {
+            return Err(AppError::new(ErrorCode::ApprovalRequired, "La configurazione automatica è stata fermata: premi di nuovo «Prepara tutto» per riprenderla."));
+        }
+        match self.phase {
+            Phase::Start => self.start(ops)?,
+            Phase::Importing => self.importing(ops)?,
+            Phase::Auditing => self.auditing(ops)?,
+            Phase::Approving => self.approving(ops)?,
+            Phase::Installing => self.installing(ops)?,
+            Phase::Done => {}
+        }
+        Ok(self.status())
+    }
+
+    fn start(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        align::seed_base(ops.store())?;
+        bridge::ensure_expected(ops.store())?;
+        let plan = align::plan(ops.store())?;
+        for it in plan["items"].as_array().cloned().unwrap_or_default() {
+            let id = it["id"].as_str().unwrap_or_default().to_string();
+            let name = it["name"].as_str().unwrap_or(&id).to_string();
+            match it["action"].as_str().unwrap_or("none") {
+                "import" => {
+                    let entry: Value = ops
+                        .store()
+                        .conn()
+                        .query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [&id], |r| r.get::<_, String>(0))
+                        .ok()
+                        .and_then(|t| serde_json::from_str(&t).ok())
+                        .unwrap_or(Value::Null);
+                    let Some(repo) = entry["source"]["url"].as_str().and_then(align::repo_key) else {
+                        item(&mut self.log, &id, &name, "import", "waiting", "Fonte non su GitHub: da controllare a mano.");
+                        continue;
+                    };
+                    let mut source = json!({"kind": "github", "repo": repo});
+                    if let Some(c) = entry["source"]["commit"].as_str().filter(|c| *c != "unknown") {
+                        source["ref"] = json!(c);
+                    }
+                    let started = ops
+                        .call("import_preview", json!({"source": source}))
+                        .and_then(|p| {
+                            let job = p["job_id"].as_str().unwrap_or_default().to_string();
+                            ops.call("import_start", json!({"job_id": job})).map(|_| job)
+                        });
+                    match started {
+                        Ok(job) => self.imports.push(Import { expected: id, job, done: false }),
+                        Err(e) => item(&mut self.log, &id, &name, "import", "failed", e.message),
+                    }
+                }
+                "add_connector" | "configure_connector" | "brain_connector" => self.connectors.push((id.clone(), name.clone())),
+                "connector_url" => item(&mut self.log, &id, &name, "connector", "waiting", it["reason"].as_str().unwrap_or("Serve l'indirizzo del servizio.")),
+                "install_program" => self.programs.push((id.clone(), name.clone())),
+                "manual" => item(&mut self.log, &id, &name, "manual", "waiting", it["reason"].as_str().unwrap_or("Da controllare a mano.")),
+                _ => {}
+            }
+        }
+        // Prima le dipendenze (uv, FFmpeg), poi chi le usa.
+        let required: std::collections::BTreeSet<String> = plan["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|it| it["id"].as_str())
+            .filter_map(|id| ops.store().conn().query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [id], |r| r.get::<_, String>(0)).ok())
+            .filter_map(|t| serde_json::from_str::<Value>(&t).ok())
+            .flat_map(|e| e["program"]["requires"].as_array().cloned().unwrap_or_default())
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .collect();
+        self.programs.sort_by_key(|(id, _)| !required.contains(id));
+        self.phase = if self.imports.is_empty() { Phase::Auditing } else { Phase::Importing };
+        Ok(())
+    }
+
+    fn importing(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        for imp in self.imports.iter_mut().filter(|i| !i.done) {
+            let s = ops.call("import_status", json!({"job_id": imp.job}))?;
+            match s["status"].as_str() {
+                Some("running") | Some("pending") | Some("queued") => {}
+                Some("completed") => {
+                    imp.done = true;
+                    item(&mut self.log, &imp.expected, &imp.expected, "import", "ok", "Preso da GitHub in sola lettura.");
+                }
+                other => {
+                    imp.done = true;
+                    let why = s["error"]["message"].as_str().map(str::to_string).unwrap_or_else(|| format!("stato {}", other.unwrap_or("?")));
+                    item(&mut self.log, &imp.expected, &imp.expected, "import", "failed", why);
+                }
+            }
+        }
+        if self.imports.iter().all(|i| i.done) {
+            self.phase = Phase::Auditing;
+        }
+        Ok(())
+    }
+
+    fn auditing(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        match &self.audit_run {
+            None => {
+                let r = ops.call("audit_start", json!({"scope": {"kind": "all"}}))?;
+                self.audit_run = r["id"].as_str().map(str::to_string);
+            }
+            Some(run) => {
+                let s = ops.call("audit_status", json!({"run_id": run}))?;
+                match s["status"].as_str() {
+                    Some("running") => {}
+                    Some("completed") => self.phase = Phase::Approving,
+                    _ => {
+                        item(&mut self.log, "", "verifica", "audit", "failed", s["error"]["message"].as_str().unwrap_or("La verifica non è finita."));
+                        self.phase = Phase::Approving;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn approving(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        // Versioni più recenti dei componenti importati, raggruppate per scheda prevista.
+        let rows: Vec<(String, String, String)> = {
+            let mut stmt = ops.store().conn().prepare(
+                "SELECT v.id, c.name, c.component_type FROM component c JOIN component_version v ON v.component_id = c.id
+                 WHERE c.archived_at IS NULL AND v.created_at = (SELECT MAX(created_at) FROM component_version w WHERE w.component_id = c.id)
+                 ORDER BY c.name",
+            )?;
+            let r = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<std::result::Result<Vec<_>, _>>()?;
+            r
+        };
+        let mut by_expected: std::collections::BTreeMap<String, Vec<(String, String, String)>> = Default::default();
+        for (vid, name, kind) in rows {
+            if let Some(exp) = consent::expected_for(ops.store().conn(), &vid)?.filter(|e| e != consent::BRIDGE_ID) {
+                // Il plugin del ponte ha il suo giro, alla fine (bridge_step).
+                by_expected.entry(exp).or_default().push((vid, name, kind));
+            }
+        }
+        for (exp, parts) in by_expected {
+            // Se la fonte ha uno o più plugin, si installano quelli (le loro skill viaggiano dentro).
+            let mut plugins: Vec<&(String, String, String)> = vec![];
+            // Due plugin con lo stesso nome nella stessa fonte (un plugin.json nella radice e uno in una
+            // sottocartella, come `impeccable` e `hallmark`): Claude Code ne tiene uno solo. Si installa
+            // quello già in salute, altrimenti il primo; l'altro si segna come doppione.
+            for p in parts.iter().filter(|p| p.2 == "plugin") {
+                match plugins.iter().position(|q| q.1 == p.1) {
+                    None => plugins.push(p),
+                    Some(i) => {
+                        let (keep, drop) = if installed_ok(ops.store(), &p.0)? && !installed_ok(ops.store(), &plugins[i].0)? { (p, plugins[i]) } else { (plugins[i], p) };
+                        plugins[i] = keep;
+                        item(&mut self.log, &exp, &drop.1, "install", "skipped", "Doppione: la stessa fonte ha un altro plugin con questo nome, si installa uno solo.");
+                    }
+                }
+            }
+            let chosen: Vec<&(String, String, String)> = if plugins.is_empty() {
+                parts.iter().filter(|p| matches!(p.2.as_str(), "skill" | "agent" | "command")).collect()
+            } else {
+                plugins
+            };
+            for (vid, name, _) in chosen {
+                let r = consent::auto_approve(ops.store_mut(), vid)?;
+                if r["approved"] == true {
+                    if installed_ok(ops.store(), vid)? {
+                        item(&mut self.log, &exp, name, "install", "skipped", "Già installato e in salute: non si reinstalla.");
+                    } else {
+                        self.queue.push((exp.clone(), vid.clone(), name.clone()));
+                    }
+                } else {
+                    let why = r["message"].as_str().or(r["reason"].as_str()).unwrap_or("non approvato").to_string();
+                    item(&mut self.log, &exp, name, "approve", "blocked", why);
+                }
+            }
+        }
+        self.phase = Phase::Installing;
+        Ok(())
+    }
+
+    fn installing(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        let Some((exp, vid, name)) = self.queue.first().cloned() else {
+            // Dopo i plugin e le skill, i connettori: uno per passo (D-40, tappa 9.6).
+            if let Some((exp, name)) = self.connectors.first().cloned() {
+                self.connectors.remove(0);
+                let call = if exp == consent::BRAIN_ID {
+                    ops.call("install_connector_brain", json!({}))
+                } else {
+                    ops.call("install_connector_add", json!({"expected_id": exp}))
+                };
+                match call {
+                    Ok(v) => {
+                        let (outcome, why) = match v["state"].as_str().unwrap_or("") {
+                            "added" if v["already"] == true => ("skipped", "Già presente in Claude Code: non si aggiunge di nuovo.".to_string()),
+                            "added" if exp == consent::BRAIN_ID => ("ok", "Registrato in Claude Code: Claude può leggere il Second Brain dei progetti a cui hai dato il consenso.".to_string()),
+                            "added" => ("ok", connector_note(&v)),
+                            "present" => ("skipped", "In Claude Code c'era già lo stesso connettore: lasciato com'è.".to_string()),
+                            "conflict" => ("blocked", "In Claude Code c'è già un connettore con questo nome e un altro indirizzo: Plutonio non lo sovrascrive.".to_string()),
+                            "needs_url" => ("waiting", "Serve l'indirizzo del tuo servizio.".to_string()),
+                            "skipped" => ("skipped", "Tolto dai componenti previsti.".to_string()),
+                            _ => ("failed", v["detail"].as_str().unwrap_or("Claude Code non ha aggiunto il connettore.").to_string()),
+                        };
+                        item(&mut self.log, &exp, &name, "connector", outcome, why);
+                    }
+                    Err(e) if exp == consent::BRAIN_ID => item(&mut self.log, &exp, &name, "connector", "waiting", e.message),
+                    Err(e) => item(&mut self.log, &exp, &name, "connector", "failed", e.message),
+                }
+            }
+            else if let Some((exp, name)) = self.programs.first().cloned() {
+                // Programmi esterni (tappa 9.7): uno alla volta, in sottofondo; si richiama finché lavora.
+                match ops.call("install_program_install", json!({"expected_id": exp})) {
+                    Ok(v) if matches!(v["state"].as_str(), Some("running" | "busy")) => {}
+                    Ok(v) => {
+                        self.programs.remove(0);
+                        let (outcome, why) = match v["state"].as_str().unwrap_or("") {
+                            "installed" if v["already"] == true => ("skipped", "Già installato: non si reinstalla.".to_string()),
+                            "installed" => ("ok", format!("Installato ({}).", v["command"].as_str().unwrap_or(""))),
+                            "present" => ("skipped", format!("C'era già su questo computer (versione {}).", v["version"].as_str().unwrap_or("?"))),
+                            "not_installable" => ("waiting", v["reason"].as_str().unwrap_or("Nessun canale ufficiale.").to_string()),
+                            "waiting" if v["reason"] == "requires" => ("waiting", format!("Aspetta prima «{}».", v["requires"].as_str().unwrap_or("?"))),
+                            "waiting" => ("waiting", v["message"].as_str().unwrap_or("Manca un programma che serve.").to_string()),
+                            "skipped" => ("skipped", "Tolto dai componenti previsti.".to_string()),
+                            _ => ("failed", v["detail"].as_str().unwrap_or("Installazione non riuscita.").to_string()),
+                        };
+                        item(&mut self.log, &exp, &name, "program", outcome, why);
+                    }
+                    Err(e) => {
+                        self.programs.remove(0);
+                        item(&mut self.log, &exp, &name, "program", "waiting", e.message);
+                    }
+                }
+            }
+            else if self.bridge != Bridge::Done {
+                self.bridge_step(ops)?;
+            }
+            if self.connectors.is_empty() && self.programs.is_empty() && self.bridge == Bridge::Done {
+                self.phase = Phase::Done;
+            }
+            return Ok(());
+        };
+        self.queue.remove(0);
+        let r = ops
+            .call("install_prepare", json!({"action": "install", "version_id": vid, "scope": "user"}))
+            .and_then(|p| ops.call("install_run", json!({"installation_id": p["installation_id"]})));
+        match r {
+            Ok(v) if v["installation"]["state"] == "installed" => item(&mut self.log, &exp, &name, "install", "ok", "Installato in Claude Code (per tutti i progetti)."),
+            Ok(v) => item(&mut self.log, &exp, &name, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
+            Err(e) if e.details["duplicate"] == true => item(&mut self.log, &exp, &name, "install", "skipped", e.message),
+            // Stesso testo di `plutonio_adapter_claude::plan::ALREADY_INSTALLED` (crate non visibile da qui).
+            Err(e) if e.message == "Il plugin è già installato in questo posto." => {
+                item(&mut self.log, &exp, &name, "install", "skipped", "In Claude Code c'è già un plugin con questo nome, installato da Plutonio da un'altra voce della stessa fonte.")
+            }
+            Err(e) => item(&mut self.log, &exp, &name, "install", "failed", e.message),
+        }
+        // Finiti plugin e skill, il turno successivo passa a connettori, programmi e ponte.
+        Ok(())
+    }
+}
+
+impl Prepare {
+    /// Ponte (D-38): genera il plugin `plutonio`, lo importa dalla cartella dei dati, lo verifica, lo approva
+    /// con il consenso permanente e lo installa o lo aggiorna. Se nulla è cambiato, non fa nulla.
+    fn bridge_step(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        const NAME: &str = "Plutonio in Claude Code";
+        let id = plutonio_core::consent::BRIDGE_ID;
+        match self.bridge.clone() {
+            Bridge::Pending => {
+                let excluded: bool = ops.store().conn().query_row("SELECT excluded FROM expected_component WHERE id = ?1", [id], |r| r.get::<_, i64>(0)).map(|e| e == 1).unwrap_or(false);
+                if excluded {
+                    item(&mut self.log, id, NAME, "install", "skipped", "Tolto da te dai componenti previsti.");
+                    self.bridge = Bridge::Done;
+                    return Ok(());
+                }
+                let (version, _) = bridge::generate(ops.store())?;
+                if bridge::installed(ops.store())?.is_some_and(|(_, v)| v == version) {
+                    item(&mut self.log, id, NAME, "install", "skipped", "Già installato e aggiornato.");
+                    self.bridge = Bridge::Done;
+                    return Ok(());
+                }
+                let path = plutonio_core::consent::bridge_dir(ops.store().data_dir()).to_string_lossy().to_string();
+                let started = ops.call("import_preview", json!({"source": {"kind": "local_dir", "path": path}})).and_then(|p| {
+                    let job = p["job_id"].as_str().unwrap_or_default().to_string();
+                    ops.call("import_start", json!({"job_id": job})).map(|_| job)
+                });
+                match started {
+                    Ok(job) => self.bridge = Bridge::Importing(job),
+                    Err(e) => {
+                        item(&mut self.log, id, NAME, "import", "failed", e.message);
+                        self.bridge = Bridge::Done;
+                    }
+                }
+            }
+            Bridge::Importing(job) => {
+                let s = ops.call("import_status", json!({"job_id": job}))?;
+                match s["status"].as_str() {
+                    Some("running" | "pending" | "queued") => {}
+                    Some("completed") => {
+                        let r = ops.call("audit_start", json!({"scope": {"kind": "unverified"}}))?;
+                        self.bridge = Bridge::Auditing(r["id"].as_str().unwrap_or_default().to_string());
+                    }
+                    _ => {
+                        item(&mut self.log, id, NAME, "import", "failed", s["error"]["message"].as_str().unwrap_or("Il plugin non si è importato."));
+                        self.bridge = Bridge::Done;
+                    }
+                }
+            }
+            Bridge::Auditing(run) => {
+                let s = ops.call("audit_status", json!({"run_id": run}))?;
+                if s["status"] == "running" {
+                    return Ok(());
+                }
+                self.bridge = Bridge::Done;
+                let Some(vid) = bridge::latest_version_id(ops.store())? else {
+                    item(&mut self.log, id, NAME, "import", "failed", "Il plugin generato non è nel catalogo.");
+                    return Ok(());
+                };
+                let a = consent::auto_approve(ops.store_mut(), &vid)?;
+                if a["approved"] != true {
+                    let why = a["message"].as_str().or(a["reason"].as_str()).unwrap_or("non approvato").to_string();
+                    item(&mut self.log, id, NAME, "approve", "blocked", why);
+                    return Ok(());
+                }
+                let prep = match bridge::installed(ops.store())? {
+                    Some((current, _)) => ops.call("install_prepare", json!({"action": "update", "installation_id": current, "version_id": vid})),
+                    None => ops.call("install_prepare", json!({"action": "install", "version_id": vid, "scope": "user"})),
+                };
+                match prep.and_then(|p| ops.call("install_run", json!({"installation_id": p["installation_id"]}))) {
+                    Ok(v) if v["installation"]["state"] == "installed" => item(&mut self.log, id, NAME, "install", "ok", "Installato in Claude Code: orchestratore e agenti con l'elenco dei componenti pronti."),
+                    Ok(v) => item(&mut self.log, id, NAME, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
+                    Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
+                }
+            }
+            Bridge::Done => {}
+        }
+        Ok(())
+    }
+}
+
+fn connector_note(v: &Value) -> String {
+    match v["status"].as_str() {
+        Some("connected") => "Connettore aggiunto a Claude Code e collegato.".into(),
+        Some("needs_auth") => "Connettore aggiunto a Claude Code: fai l'accesso in Claude con /mcp.".into(),
+        _ => "Connettore aggiunto a Claude Code: per collegarlo, in Claude scrivi /mcp e fai l'accesso.".into(),
+    }
+}
+
+/// Già installato da Plutonio, attivo, con controllo di salute «ok» (anche di un'altra versione dello stesso componente).
+fn installed_ok(store: &Store, version_id: &str) -> Result<bool> {
+    let n: i64 = store.conn().query_row(
+        "SELECT count(*) FROM installation i JOIN install_plan p ON p.id = i.plan_id
+         JOIN component_version v ON v.id = p.version_id
+         WHERE v.component_id = (SELECT component_id FROM component_version WHERE id = ?1)
+           AND i.state = 'installed' AND i.health_status = 'ok'
+           AND NOT EXISTS (SELECT 1 FROM installation j WHERE j.previous_installation_id = i.id AND j.state IN ('installed','disabled','removed'))",
+        [version_id],
+        |r| r.get(0),
+    )?;
+    Ok(n > 0)
+}

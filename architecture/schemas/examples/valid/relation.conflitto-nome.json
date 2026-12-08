@@ -1,0 +1,11 @@
+{
+  "id": "01JF3KKKKKKKKKKKKKKKKKKKKK",
+  "type": "conflicts_with",
+  "from_version_id": "01JF3CCCCCCCCCCCCCCCCCCCCC",
+  "to_version_id": "01JF3PPPPPPPPPPPPPPPPPPPPP",
+  "origin": "extracted",
+  "rule": "R-03",
+  "explanation": "Due agent fuori da plugin con lo stesso nome «reviewer» e testo diverso.",
+  "consequence": "Claude Code usa solo quello nella posizione con priorità più alta: .claude/agents prima di ~/.claude/agents (docs sub-agents, letto il 2026-12-07).",
+  "created_at": "2026-12-07T18:00:31Z"
+}

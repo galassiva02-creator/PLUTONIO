@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/model-call/0.1.0",
+  "title": "Plutonio Model Call",
+  "description": "Registro di una chiamata al modello tramite Claude Code (ADR-011). Il testo inviato è già mascherato; si salva solo il suo hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "session_id",
+    "step",
+    "provider",
+    "model",
+    "cli_version",
+    "outcome",
+    "input_sha256",
+    "masked_secrets",
+    "cost_usd_estimate",
+    "duration_ms",
+    "started_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "step": {
+      "enum": [
+        "understand",
+        "ask",
+        "spec",
+        "plan",
+        "generate",
+        "profile",
+        "verify",
+        "answer"
+      ]
+    },
+    "provider": {
+      "enum": [
+        "claude_code",
+        "scripted"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "cli_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "schema_error",
+        "timeout",
+        "not_installed",
+        "too_old",
+        "not_logged_in",
+        "api_key_auth",
+        "process_error",
+        "refused",
+        "limit_reached",
+        "offline"
+      ]
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "masked_secrets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cost_usd_estimate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

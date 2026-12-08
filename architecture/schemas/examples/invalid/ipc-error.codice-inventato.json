@@ -1,0 +1,9 @@
+{
+  "why": "Il codice di errore non è nel vocabolario.",
+  "doc": {
+    "code": "qualcosa_è_andato_storto",
+    "message": "x",
+    "details": {},
+    "retryable": false
+  }
+}

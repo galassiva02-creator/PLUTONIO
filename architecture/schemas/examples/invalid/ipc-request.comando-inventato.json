@@ -1,0 +1,9 @@
+{
+  "why": "Comando non previsto dal contratto (per esempio l'esecuzione di un programma).",
+  "doc": {
+    "command": "run_program",
+    "args": {
+      "program": "cmd"
+    }
+  }
+}

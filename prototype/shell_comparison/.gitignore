@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+.runtime/
+bench-out/
+tauri-app/src-tauri/target/
+tauri-app/src-tauri/gen/

@@ -1,0 +1,12 @@
+{
+  "why": "Il tipo di sorgente 'command' non esiste: Plutonio non esegue comandi per importare.",
+  "doc": {
+    "command": "import_preview",
+    "args": {
+      "source": {
+        "kind": "command",
+        "command": "my-tool path"
+      }
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/brain-export/0.1.0",
+  "title": "Plutonio Second Brain Export",
+  "description": "Indice di un'esportazione del Second Brain di un progetto (master §24; blueprint Fase 7 §3): cartella leggibile con originali, una scheda Markdown per voce e i collegamenti. Il ripristino controlla ogni impronta.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "exported_at",
+    "items",
+    "links"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "epistemic_status",
+          "state",
+          "card",
+          "originals"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "kind": {
+            "enum": [
+              "document",
+              "decision",
+              "sop",
+              "incident",
+              "lesson",
+              "note",
+              "task_result"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "epistemic_status": {
+            "enum": [
+              "verified_fact",
+              "source_claim",
+              "inference",
+              "hypothesis",
+              "preference",
+              "approved_decision"
+            ]
+          },
+          "state": {
+            "enum": [
+              "proposed",
+              "under_review",
+              "approved",
+              "published",
+              "archived"
+            ]
+          },
+          "card": {
+            "type": "string",
+            "pattern": "^items/[0-9A-HJKMNP-TV-Z]{26}\\.md$"
+          },
+          "originals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "path": {
+                  "type": "string",
+                  "pattern": "^originals/[0-9a-f]{64}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "from",
+          "to",
+          "origin"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "mentions",
+              "about",
+              "records",
+              "resolves",
+              "learned_from",
+              "derived_from",
+              "supersedes",
+              "relates_to"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "extracted",
+              "declared",
+              "inferred",
+              "user"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

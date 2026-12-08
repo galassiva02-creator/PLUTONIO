@@ -1,0 +1,37 @@
+{
+  "_expect_error": "percorsi solo dentro l'esportazione",
+  "doc": {
+    "schema_version": "0.1",
+    "project": {
+      "id": "01JG7000000000000000000002",
+      "name": "Sito"
+    },
+    "exported_at": "2026-12-07T21:00:00Z",
+    "items": [
+      {
+        "id": "01JG7000000000000000000001",
+        "kind": "document",
+        "title": "Procedura di rilascio",
+        "epistemic_status": "source_claim",
+        "state": "approved",
+        "card": "items/01JG7000000000000000000001.md",
+        "originals": [
+          {
+            "version": 1,
+            "path": "../../Windows/system32",
+            "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "type": "resolves",
+        "from": "item:01JG7000000000000000000030",
+        "to": "item:01JG7000000000000000000031",
+        "origin": "inferred",
+        "confidence": 0.7
+      }
+    ]
+  }
+}

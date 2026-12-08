@@ -1,0 +1,18 @@
+[package]
+name = "plutonio-devbridge"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Solo sviluppo: espone il core su 127.0.0.1 per provare l'interfaccia senza Tauri. Non fa parte dell'app distribuita."
+
+[dependencies]
+plutonio-core = { path = "../core" }
+plutonio-builder = { path = "../builder" }
+plutonio-installer = { path = "../installer" }
+plutonio-orchestrator = { path = "../orchestrator" }
+plutonio-model = { path = "../model" }
+plutonio-fetch = { path = "../fetch" }
+plutonio-brain = { path = "../brain" }
+plutonio-ecosystem = { path = "../ecosystem" }
+plutonio-adapter-skills = { path = "../adapter-skills" }
+serde_json = "1"

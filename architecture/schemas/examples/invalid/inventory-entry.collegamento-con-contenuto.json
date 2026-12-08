@@ -1,0 +1,8 @@
+{
+  "why": "Un collegamento simbolico non viene mai letto: non puo' avere un'impronta.",
+  "doc": {
+    "path": "link",
+    "entry_kind": "symlink",
+    "blob_hash": "sha256:abababababababababababababababababababababababababababababababab"
+  }
+}

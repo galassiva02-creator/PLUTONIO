@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1",
+  "run_id": "01JG6000000000000000000021",
+  "step_id": "s1",
+  "seq": 0,
+  "at": "2026-12-07T19:01:05Z",
+  "kind": "limit_reached",
+  "limit": "budget",
+  "detail": "Consumo stimato 1,02 $ oltre 1,00 $"
+}

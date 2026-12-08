@@ -1,0 +1,1 @@
+{"command": "automation_create", "args": {"kind": "recurring_task", "label": "Controllo settimanale del sito", "every_minutes": 10080, "template_run_id": "01JZ8Q6W5E7R8T9Y0V1H2M3P4A", "max_usd_per_run": 0.5, "max_usd_per_month": 2, "confirmed": true}}

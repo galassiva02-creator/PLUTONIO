@@ -1,0 +1,11 @@
+{
+  "doc": {
+    "command": "audit_start",
+    "args": {
+      "scope": {
+        "kind": "all",
+        "ref": "01JF3HHHHHHHHHHHHHHHHHHHHH"
+      }
+    }
+  }
+}

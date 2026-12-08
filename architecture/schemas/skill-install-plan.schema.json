@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/skill-install-plan/0.1.0",
+  "title": "Plutonio Skill Install Plan",
+  "description": "Piano di installazione di una skill approvata in un altro programma (Fase 8, adapter «cartella di skill»). Calcolato senza modificare nulla.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action",
+    "runtime",
+    "version_id",
+    "skill_name",
+    "target",
+    "scope",
+    "dest_dir",
+    "readers",
+    "files",
+    "existing",
+    "needs_confirmation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "disable",
+        "enable",
+        "remove"
+      ]
+    },
+    "runtime": {
+      "enum": [
+        "gemini_cli",
+        "codex"
+      ]
+    },
+    "version_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skill_name": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9]|-(?!-))*$",
+      "maxLength": 64
+    },
+    "target": {
+      "enum": [
+        "shared_agents",
+        "gemini_own",
+        "codex_own"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "user",
+        "project"
+      ]
+    },
+    "project_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dest_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "readers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "gemini_cli",
+          "codex"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "existing": {
+      "enum": [
+        "none",
+        "owned_same",
+        "owned_other_version",
+        "foreign"
+      ]
+    },
+    "needs_confirmation": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "target": {
+            "const": "shared_agents"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "readers": {
+            "minItems": 2
+          },
+          "needs_confirmation": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "existing": {
+            "const": "foreign"
+          },
+          "action": {
+            "enum": [
+              "install",
+              "remove"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "needs_confirmation": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "project"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "project_id"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

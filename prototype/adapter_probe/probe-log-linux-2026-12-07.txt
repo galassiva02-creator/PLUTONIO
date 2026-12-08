@@ -1,0 +1,24 @@
+claude: 2.1.337 (Claude Code)
+PASS  validate: plugin valido passa (exit 0)
+PASS  validate: marketplace valido passa
+PASS  marketplace add da cartella locale
+PASS  install --scope user
+PASS  list --json riporta il plugin abilitato, versione 0.1.0
+PASS  settings.json contiene enabledPlugins
+PASS  details elenca la skill
+PASS  disable
+PASS  list --json riporta enabled false
+PASS  enable
+PASS  update a 0.2.0
+PASS  details dopo update elenca 2 skill
+PASS  validate: JSON rotto fallisce (exit 1)
+PASS  validate: manifest senza name fallisce (exit 1)
+PASS  validate: evento hook sconosciuto e' solo un avviso (exit 0)
+PASS  uninstall
+PASS  list --json vuoto dopo uninstall
+PASS  marketplace remove
+PASS  settings.json ripulito
+PASS  la cache conserva le versioni dopo uninstall (pulizia differita)
+PASS  profilo reale (~/.claude) invariato
+
+21 superati, 0 falliti

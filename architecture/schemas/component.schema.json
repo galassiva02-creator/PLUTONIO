@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/component/0.1.0",
+  "title": "Plutonio Component",
+  "description": "Record canonico di un componente e della sua versione. Vedi architecture/canonical-data-model.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "slug", "name", "component_type", "functional_roles", "portability", "origin_kind", "source", "version", "state", "trust_level"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "id": {"type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"},
+    "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"},
+    "name": {"type": "string", "minLength": 1},
+    "component_type": {"enum": ["skill", "rule_context", "agent", "plugin", "mcp_server", "hook", "command", "workflow", "cli_tool", "framework_sdk", "connector_service", "runtime_host", "model", "documentation", "output_style", "lsp_server", "monitor", "executable", "unknown"]},
+    "functional_roles": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["agent_harness", "cross_cutting", "domain", "host_specific", "integration"]}
+    },
+    "domain_tags": {"type": "array", "items": {"type": "string"}},
+    "portability": {"enum": ["host_specific", "cross_agent", "multi_host_declared", "unknown"]},
+    "origin_kind": {"enum": ["imported", "derived", "generated"]},
+    "parent_component_id": {"type": ["string", "null"]},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "repository_url", "commit_sha", "path"],
+      "properties": {
+        "kind": {"enum": ["github", "git", "local_dir", "archive", "generated"]},
+        "repository_url": {"type": ["string", "null"]},
+        "commit_sha": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{40}$"}]},
+        "path": {"type": ["string", "null"]},
+        "imported_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "version": {
+      "type": "object", "additionalProperties": false,
+      "required": ["content_hash", "description", "license", "permissions", "executable_surfaces"],
+      "properties": {
+        "content_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "declared_version": {"$ref": "#/$defs/attributed_string"},
+        "description": {"$ref": "#/$defs/attributed_string"},
+        "triggers": {"type": "array", "items": {"$ref": "#/$defs/attributed_string"}},
+        "supported_hosts": {"oneOf": [{"const": "unknown"}, {"type": "array", "items": {"$ref": "#/$defs/attributed_string"}}]},
+        "supported_os": {"oneOf": [{"const": "unknown"}, {"type": "array", "items": {"enum": ["windows", "macos", "linux"]}}]},
+        "license": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "evidence", "scope"],
+          "properties": {
+            "value": {"type": "string", "minLength": 1},
+            "evidence": {"type": ["string", "null"]},
+            "scope": {"enum": ["repository", "component", "file", "unknown"]}
+          },
+          "if": {"properties": {"value": {"not": {"const": "unknown"}}}},
+          "then": {"properties": {"evidence": {"type": "string", "minLength": 1}}}
+        },
+        "capabilities": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "provides": {"type": "array", "items": {"$ref": "#/$defs/capability_key"}},
+            "requires": {"type": "array", "items": {"$ref": "#/$defs/capability_key"}}
+          }
+        },
+        "permissions": {"type": "array", "items": {"$ref": "#/$defs/permission"}},
+        "executable_surfaces": {"type": "array", "items": {"$ref": "#/$defs/executable_surface"}},
+        "network_domains": {"type": "array", "items": {"type": "string"}},
+        "host_extras": {"type": "object"}
+      }
+    },
+    "state": {"enum": ["discovered", "imported", "parsed", "analyzing", "reviewed", "approved", "restricted", "rejected"]},
+    "trust_level": {"enum": ["untrusted", "reviewed", "trusted_source", "generated_by_plutonio"]}
+  },
+  "allOf": [
+    {
+      "$comment": "Un componente generato non ha commit; uno importato da git deve averlo.",
+      "if": {"properties": {"source": {"properties": {"kind": {"enum": ["github", "git"]}}}}},
+      "then": {"properties": {"source": {"properties": {"commit_sha": {"type": "string"}, "repository_url": {"type": "string"}}}}}
+    },
+    {
+      "$comment": "Con superfici eseguibili non si puo' dichiarare zero permessi di esecuzione.",
+      "if": {"properties": {"version": {"properties": {"executable_surfaces": {"minItems": 1}}}}},
+      "then": {"properties": {"version": {"properties": {"permissions": {"contains": {"properties": {"action": {"const": "execute"}}, "required": ["action"]}}}}}}
+    }
+  ],
+  "$defs": {
+    "origin": {"enum": ["extracted", "declared", "inferred", "user"]},
+    "attributed_string": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "origin"],
+      "properties": {
+        "value": {"type": "string"},
+        "origin": {"$ref": "#/$defs/origin"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "method": {"type": "string"},
+        "rationale": {"type": "string"}
+      },
+      "if": {"properties": {"origin": {"const": "inferred"}}},
+      "then": {"required": ["confidence", "method"]}
+    },
+    "capability_key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "permission": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "action", "required", "reason"],
+      "properties": {
+        "scope": {"type": "string", "pattern": "^(workspace|project|user_config|system|domain:.+)$"},
+        "action": {"enum": ["read", "write", "execute", "network", "secrets", "account", "admin"]},
+        "required": {"type": "boolean"},
+        "reason": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string"},
+        "origin": {"$ref": "#/$defs/origin"}
+      }
+    },
+    "executable_surface": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "pinned", "fetches_from_network"],
+      "properties": {
+        "kind": {"enum": ["hook", "script", "mcp_command", "monitor", "bin", "install_script", "package_lifecycle"]},
+        "event": {"type": "string"},
+        "command": {"type": "string"},
+        "file_path": {"type": "string"},
+        "pinned": {"enum": [true, false, "unknown", "not_applicable"]},
+        "fetches_from_network": {"enum": [true, false, "unknown"]}
+      },
+      "if": {"properties": {"kind": {"const": "hook"}}},
+      "then": {"required": ["event", "command"]}
+    }
+  }
+}

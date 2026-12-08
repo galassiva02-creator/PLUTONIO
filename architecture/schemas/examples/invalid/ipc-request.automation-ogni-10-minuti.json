@@ -1,0 +1,10 @@
+{
+  "doc": {
+    "command": "automation_create",
+    "args": {
+      "kind": "source_updates",
+      "label": "Troppo spesso",
+      "every_minutes": 10
+    }
+  }
+}

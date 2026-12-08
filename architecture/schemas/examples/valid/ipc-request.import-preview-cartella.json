@@ -1,0 +1,9 @@
+{
+  "command": "import_preview",
+  "args": {
+    "source": {
+      "kind": "local_dir",
+      "path": "C:\\Users\\valerio\\Downloads\\skills"
+    }
+  }
+}

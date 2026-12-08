@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/lesson/0.1.0",
+  "title": "Plutonio Lesson",
+  "description": "Lezione o procedura in revisione (master §3.6, §26.7; T-24, NFR-12). Diventa approvata solo con l'approvazione di Valerio e dopo il controllo di ripetibilità: almeno due incidenti collegati o la sua conferma esplicita.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "item_id",
+    "stage",
+    "incident_refs",
+    "single_case_confirmed",
+    "approved_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "stage": {
+      "enum": [
+        "proposed",
+        "repeatability_check",
+        "under_review",
+        "approved",
+        "published",
+        "rejected"
+      ]
+    },
+    "incident_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^item:[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "uniqueItems": true
+    },
+    "single_case_confirmed": {
+      "type": "boolean"
+    },
+    "approved_by": {
+      "enum": [
+        "user",
+        null
+      ]
+    },
+    "approved_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "approved",
+              "published"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approved_by": {
+            "const": "user"
+          },
+          "approved_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "approved_at"
+        ]
+      },
+      "else": {
+        "properties": {
+          "approved_by": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "enum": [
+              "under_review",
+              "approved",
+              "published"
+            ]
+          },
+          "single_case_confirmed": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "incident_refs": {
+            "minItems": 2
+          }
+        }
+      }
+    }
+  ]
+}

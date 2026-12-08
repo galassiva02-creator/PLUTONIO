@@ -11,6 +11,7 @@ secrets/
 node_modules/
 target/
 dist/
+!/app/dist/
 build/
 out/
 *.log
@@ -27,3 +28,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Libreria ONNX Runtime copiata da build_windows.ps1 (impronta controllata), non nel repository
+/app/desktop/resources/onnxruntime.dll
+/app/desktop/resources/plutonio-mcp.exe

@@ -1,0 +1,12 @@
+{
+  "why": "L'ambito project scrive in un file condiviso nel repository: fuori dalla Fase 5.",
+  "doc": {
+    "command": "install_prepare",
+    "args": {
+      "action": "install",
+      "package_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+      "scope": "project",
+      "project_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V3"
+    }
+  }
+}

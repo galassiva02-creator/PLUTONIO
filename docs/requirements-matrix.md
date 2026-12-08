@@ -11,7 +11,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 
 | ID | Requisito | Modulo | Fase | Stato | Test |
 |---|---|---|---|---|---|
-| U-01 | App desktop autonoma | AI Workspace / Desktop Shell | 1 | Confermato | T-19 |
+| U-01 | App desktop autonoma | AI Workspace / Desktop Shell | 1 | Confermato; realizzato e installato il 2026-12-07 (`docs/phase-1-results.md`) | T-19 |
 | U-02 | Second Brain ibrido (documenti + semantica + grafo) | Second Brain | 1 (schema) → 7 | Confermato | T-15, T-16 |
 | U-03 | Claude Code primo ambiente supportato | Adapter Claude Code | 4 | Confermato | T-09 |
 | U-04 | Architettura estendibile ad altri runtime, non implementati nell'MVP | Canonical Registry / Adapters | 1 → 8 | Confermato | revisione contratto adapter |
@@ -25,37 +25,52 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | U-12 | Verifica, spiegazione, update, disattivazione, rimozione, rollback | Installer, Control Center | 5 | Confermato | T-09…T-12 |
 | U-13 | BLAST metodo di delivery, A.N.T. modello organizzativo | Governance di progetto | 0 | Confermato | struttura workspace |
 | U-14 | Discovery, schema dati, architettura e approvazione prima del codice | Governance di progetto | 0 | Confermato | questo gate |
+| U-15 | Installare Plutonio su più computer collegati allo stesso ecosistema, con proposta "collegati / crea nuovo" sul PC nuovo e guida per ciò che manca | Ecosistema (nuovo) | 9 | Richiesto da Valerio il 2026-12-08; progettato in `specs/phase-9-blueprint.md`, non implementato | T-28, T-29, T-30, T-31, T-36 |
+| U-16 | Primo avvio guidato e ripetibile su ogni PC nuovo (computer, Claude Code, Second Brain, orchestratore, plugin e skill, verifica finale) | Primo avvio (nuovo) | 9 | Richiesto da Valerio il 2026-12-08; progettato, non implementato | T-28, T-32, T-33 |
+| U-17 | Catalogo non vuoto: base con una scheda per ogni componente del manuale iniziale e stato di preparazione esplicito | Library | 9 | Richiesto da Valerio il 2026-12-08; progettato, non implementato | T-34, T-35 |
 
 ## 2. Requisiti funzionali (FR)
 
 | ID | Pri. | Requisito | Modulo | Fase | Stato | Test |
 |---|---|---|---|---|---|---|
-| FR-001 | P0 | Import GitHub e cartelle locali in sola lettura | Import Center | 2 | Proposto | T-01 |
-| FR-002 | P0 | Inventario file e rilevamento componenti senza eseguire script | Import Center / Parser | 2 | Proposto | T-01, T-02 |
-| FR-003 | P0 | Distinguere tipo tecnico e ruolo funzionale | Library / Classificatore | 2 | Proposto | T-02, T-03 |
-| FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | Proposto | T-06, T-16 |
-| FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Proposto | T-21 |
-| FR-006 | P0 | Duplicati e sovrapposizioni di base con evidenze | Compatibility Auditor | 3 | Proposto | T-04, T-05 |
-| FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Proposto | T-09 |
+| FR-001 | P0 | Import GitHub e cartelle locali in sola lettura | Import Center | 2 | In realizzazione (D-17): cartella, .zip e GitHub fatti e provati in cloud; prova dal vero P2-17 da fare | T-01, P2-09, P2-10, P2-17 |
+| FR-002 | P0 | Inventario file e rilevamento componenti senza eseguire script | Import Center / Parser | 2 | In realizzazione (D-17): provato in cloud | T-01, T-02, P2-01..P2-06, P2-11 |
+| FR-003 | P0 | Distinguere tipo tecnico e ruolo funzionale | Library / Classificatore | 2 | In realizzazione (D-17): ruoli dedotti e correggibili | T-02, T-03, P2-07 |
+| FR-004 | P0 | Conservare URL, commit SHA, checksum, licenza, timestamp, provenienza | Canonical Registry | 1–2 | In realizzazione (D-17) | T-06, T-16, T-20 |
+| FR-005 | P0 | Ricerca per testo, categoria, host, dominio, compatibilità, rischio, stato | Library (FTS5) | 1 | Realizzato e provato il 2026-12-07 (rischio = presenza di superfici eseguibili; compatibilità in Fase 3) | T-21 |
+| FR-006 | P0 | Duplicati e sovrapposizioni di base con evidenze | Compatibility Auditor | 3 | In realizzazione (D-19): regole R-01..R-04, C-01, C-02 in `architecture/audit-rules.md`; schema `relation` | T-04, T-05, P3-09, P3-12 |
+| FR-007 | P0 | Rilevare Claude Code, versione e percorsi, dopo consenso | Adapter Claude Code | 4 | Nel blueprint della Fase 4 (proposto) | T-09 |
 | FR-008 | P0 | Piano di installazione con anteprima modifiche | Installer | 5 | Proposto | T-09, T-17 |
 | FR-009 | P0 | Installare in staging componenti approvate | Installer | 5 | Proposto | T-09 |
 | FR-010 | P0 | Backup, applicazione, verifica, ripristino su errore | Installer | 5 | Proposto | T-10 |
-| FR-011 | P0 | Guida in linguaggio naturale | Guided Builder | 4 | Proposto | T-07, T-08 |
-| FR-012 | P0 | Generare almeno una skill e un plugin Claude Code da specifica approvata | Plugin Factory | 4 | Proposto | T-07, T-22 |
-| FR-013 | P0 | Validare manifest, struttura, dipendenze, contenuti generati | Auditor / Adapter | 3–4 | Proposto | T-22 |
-| FR-014 | P0 | Audit log delle operazioni | Control Center | 1 | Proposto | T-14, T-17 |
+| FR-011 | P0 | Guida in linguaggio naturale | Guided Builder | 4 | Nel blueprint della Fase 4 (proposto) | T-07, T-08 |
+| FR-012 | P0 | Generare almeno una skill e un plugin Claude Code da specifica approvata | Plugin Factory | 4 | Nel blueprint della Fase 4 (proposto) | T-07, T-22 |
+| FR-013 | P0 | Validare manifest, struttura, dipendenze, contenuti generati | Auditor / Adapter | 3–4 | In realizzazione (D-19) per i componenti importati: regole F, D, W, L; i contenuti generati in Fase 4 | T-22, P3-01 |
+| FR-014 | P0 | Audit log delle operazioni | Control Center | 1 | Realizzato e provato il 2026-12-07 per le operazioni della Fase 1 | T-14, T-17 |
 | FR-015 | P0 | Approvazioni e permessi per azione | Control Center | 1 → 5 | Proposto | T-17 |
 | FR-016 | P0 | Separare non approvate da installabili | Library / Installer | 2 → 5 | Proposto | T-23 |
 | FR-017 | P1 | MCP server, hook e dipendenze esterne nei casi supportati | Installer | post-MVP | Rinviato | T-12 |
 | FR-018 | P1 | Update, downgrade, disattivazione, rimozione con protezione modifiche manuali | Installer | 5 (base) | Proposto (rimozione e disattivazione in MVP; downgrade P1) | T-11, T-12 |
 | FR-019 | P1 | Analisi semantica avanzata di conflitti e duplicati | Auditor | post-MVP | Rinviato | T-04, T-05 |
-| FR-020 | P1 | Memoria documentale e full-text con permessi per progetto | Second Brain | 1 (base) → 7 | Proposto (base in MVP) | T-15, T-16 |
-| FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | Rinviato (schema già in Fase 1) | T-16 |
-| FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | Rinviato | T-17 |
-| FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | Rinviato | T-24 |
-| FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | Rinviato | — |
-| FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | Rinviato | — |
-| FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | Rinviato | — |
+| FR-020 | P1 | Memoria documentale e full-text con permessi per progetto | Second Brain | 1 (base) → 7 | In realizzazione (D-27) | T-15, T-16, P7-01…P7-06 |
+| FR-021 | P1 | Ricerca semantica e knowledge graph | Second Brain | 7 | In realizzazione (D-27): ricerca per significato con modello locale | T-16, P7-04, P7-05, P7-12 |
+| FR-022 | P1 | Task graph e orchestrazione controllata | Orchestrator | 6 | In realizzazione (D-25, `specs/phase-6-blueprint.md`) | T-13, T-17, T-18, P6-01…P6-18 |
+| FR-023 | P1 | Incidenti, correzioni, proposte di lesson learned | Second Brain | 7 | In realizzazione (D-27) | T-24, P7-10, P7-11 |
+| FR-024 | P2 | Adapter per altri runtime | Adapters | 8 | In realizzazione (D-29): skill portabili, adapter «cartella di skill» per Gemini CLI e Codex | P8-01…P8-08, P8-14 |
+| FR-025 | P2 | Marketplace privato e distribuzione firmata | Distribuzione | 8 | In realizzazione (D-29): raccolte firmate dal PC; firma del programma fuori | P8-09, P8-15 |
+| FR-026 | P2 | Scheduler e trigger remoti con policy dedicate | Trigger | 8 | In realizzazione (D-29): automazioni ad app aperta con tetto di consumo; trigger remoti fuori | P8-10…P8-12, P8-16 |
+| FR-027 | P0 | Identità del PC e dell'ecosistema; repository GitHub privato (D-34) con un file per PC, cambi numerati e firmati; membri nuovi accettati da Valerio | Ecosistema | 9 | Progettato | T-29, T-30 |
+| FR-028 | P0 | Piano di allineamento tra ecosistema e PC: riprendere dalla fonte o copiare, verifica rifatta sul PC, approvazione ereditata solo con impronte uguali, installazione con l'installatore della Fase 5 | Ecosistema / Installer | 9 | Progettato | T-31, T-35 |
+| FR-029 | P0 | Primo avvio in sei passi con esito "a posto / da fare / non possibile", ripetibile senza reinstallare, riapribile dal menu | Primo avvio | 9 | Progettato | T-28, T-32, T-33 |
+| FR-030 | P0 | Base dell'ecosistema (`ecosystem-base.json`) con scheda, fonte, tipo, dipendenze, compatibilità, installazione prevista, licenza e stato di preparazione; "installato" solo calcolato dai dati veri | Library | 9 | Progettato | T-34, T-35 |
+| FR-031 | P0 | Connettori MCP aggiunti e tolti con `claude mcp add/remove` in ambito user; accesso fatto dalla persona in Claude, nessuna credenziale in Plutonio | Installer / Adapter | 9 | Fatto in cloud (tappa 9.6, D-40: aggiunta automatica, rimozione col sì); prova sul PC alla 9.8 | T-37 |
+| FR-032 | P0 | Programmi esterni installati dal canale ufficiale con versione fissata (dal D-40 senza un sì per voce), anteprima, registrazione e disinstallazione col sì | Installer | 9 | Fatto in cloud (tappa 9.7); WinGet si prova sul PC alla 9.8 | T-38 |
+| FR-033 | P0 | Plugin `plutonio` (orchestratore e agenti) generato dai componenti pronti e installato in ambito utente in Claude Code | Installer/Builder | 9 | Fatto in cloud (tappa 9.9); uso in Claude Code si prova sul PC alla 9.8 | T-39 |
+| FR-034 | P0 | Connettore locale `plutonio-brain` (stdio) per usare il Second Brain da Claude Code, con consenso e proposte solo col sì | Second Brain | 9 | Fatto in cloud (tappa 9.9); stato «collegato» si prova sul PC alla 9.8 | T-40 |
+| FR-035 | P0 | Componenti già presenti in Claude Code: lettura, verifica, proposta e rimozione reversibile con un sì per voce | Installer | 9 | Fatto in cloud (tappa 9.10); sul PC alla 9.8 | T-41 |
+| FR-036 | P1 | Testi dell'interfaccia in italiano semplice e corretto per chi non è tecnico (guida `docs/ui-text-guide.md`) | Interfaccia | 1.0 | Fatto (2026-12-08, e2e 50/50) | controllo `check_ui_text.py` + prova nel browser |
+| FR-037 | P0 | Regola generale delle autorizzazioni: configurazione standard in automatico; permesso solo per componenti nuovi (con spiegazione) e per le rimozioni (con motivo e conseguenze) | Installer / Orchestratore / Primo avvio | 9 | Progettato (D-40) | T-42 |
+| FR-038 | P0 | Interfaccia semplificata: sei sezioni nel menu, dashboard iniziale con stato reale dell'ecosistema (quattro stati, controlli veri, riparazione), nessuna funzione persa | Interfaccia / Ecosistema | 1.0 | Fatto in cloud (2026-12-08; cargo 319/319, browser 55/55) | T-43, T-44, T-45, T-46 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 
@@ -80,6 +95,8 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-15 | Build installabile, aggiornabile e disinstallabile su Windows; backup ripristinabile | §29 | Desktop Shell | 1 → release | T-19 |
 
 ## 4. Copertura
+
+- Aggiunti il 2026-12-07 (richiesta di Valerio, D-32): U-15…U-17 e FR-027…FR-030, con i casi T-28…T-36. Sono progettati, non implementati.
 
 - Tutti i 14 requisiti U, i 26 FR e i 15 NFR hanno modulo, fase e almeno un test (esclusi i tre FR P2 rinviati alla Fase 8, per cui i test saranno definiti all'apertura della fase).
 - I 18 scenari del §28 sono tutti assegnati ad almeno un requisito; sono stati aggiunti T-19…T-27 per coprire requisiti che il §28 non testava esplicitamente (build reale, metriche, ricerca, validazione dell'host, blocco dei non approvati, lezioni, funzionamento offline, sandbox, auto-approvazione).

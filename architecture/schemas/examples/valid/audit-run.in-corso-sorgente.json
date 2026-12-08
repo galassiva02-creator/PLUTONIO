@@ -1,0 +1,15 @@
+{
+  "id": "01JF3GGGGGGGGGGGGGGGGGGGGG",
+  "scope": {
+    "kind": "source",
+    "ref": "01JF3HHHHHHHHHHHHHHHHHHHHH"
+  },
+  "analyzer_version": "0.3.0",
+  "rules_version": "2026-12-07.1",
+  "status": "running",
+  "phase": "rules",
+  "done_units": 12,
+  "total_units": 40,
+  "started_at": "2026-12-07T18:05:00Z",
+  "finished_at": null
+}

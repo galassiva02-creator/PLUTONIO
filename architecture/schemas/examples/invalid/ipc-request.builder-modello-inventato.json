@@ -1,0 +1,8 @@
+{
+  "doc": {
+    "command": "builder_settings_set",
+    "args": {
+      "model": "gpt-5"
+    }
+  }
+}

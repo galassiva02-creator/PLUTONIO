@@ -1,0 +1,38 @@
+{
+  "_expect_error": "più di 4 opzioni",
+  "doc": {
+    "kind": "question",
+    "understanding": {
+      "goal": "Controllare un progetto e dire cosa migliorare",
+      "expected_result": "Un elenco di miglioramenti in ordine di importanza"
+    },
+    "question": {
+      "text": "Che tipo di progetti vuoi far controllare?",
+      "topic": "inputs",
+      "why": "Cambia che cosa guardare",
+      "options": [
+        {
+          "label": "0",
+          "meaning": "x"
+        },
+        {
+          "label": "1",
+          "meaning": "x"
+        },
+        {
+          "label": "2",
+          "meaning": "x"
+        },
+        {
+          "label": "3",
+          "meaning": "x"
+        },
+        {
+          "label": "4",
+          "meaning": "x"
+        }
+      ],
+      "default_if_unsure": "Qualunque progetto, con controlli generali"
+    }
+  }
+}

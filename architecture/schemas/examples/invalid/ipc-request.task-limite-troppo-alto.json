@@ -1,0 +1,11 @@
+{
+  "why": "La spesa massima per compito non può superare 50 dollari stimati.",
+  "doc": {
+    "command": "task_settings_set",
+    "args": {
+      "limits": {
+        "max_budget_usd_total": 500
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "0.1",
+  "item_id": "01JG7000000000000000000030",
+  "stage": "proposed",
+  "incident_refs": [
+    "item:01JG7000000000000000000031"
+  ],
+  "single_case_confirmed": false,
+  "approved_by": null,
+  "approved_at": null
+}

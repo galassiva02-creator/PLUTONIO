@@ -1,0 +1,10 @@
+{
+  "command": "import_preview",
+  "args": {
+    "source": {
+      "kind": "github",
+      "repo": "obra/superpowers",
+      "ref": "main"
+    }
+  }
+}

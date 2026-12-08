@@ -1,0 +1,430 @@
+{
+  "trial": [
+    {
+      "repository": "anthropics/claude-plugins-official",
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "subpath": "plugins/plugin-dev",
+      "seconds": 0.05,
+      "repository_url": "https://github.com/anthropics/claude-plugins-official",
+      "commit_sha": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "file_count": 60,
+      "total_bytes": 550716,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "agent": 3,
+        "command": 1,
+        "skill": 7
+      },
+      "licenses": {
+        "Apache-2.0/component": 12
+      },
+      "findings": [],
+      "surfaces": []
+    },
+    {
+      "repository": "cloudflare/security-audit-skill",
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "subpath": "",
+      "seconds": 0.05,
+      "repository_url": "https://github.com/cloudflare/security-audit-skill",
+      "commit_sha": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "file_count": 22,
+      "total_bytes": 322698,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "skill": 1
+      },
+      "licenses": {
+        "MIT/repository": 1
+      },
+      "findings": [],
+      "surfaces": []
+    },
+    {
+      "repository": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "subpath": "",
+      "seconds": 0.07,
+      "repository_url": "https://github.com/obra/superpowers",
+      "commit_sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "file_count": 236,
+      "total_bytes": 1600920,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "hook": 1,
+        "skill": 15
+      },
+      "licenses": {
+        "MIT/repository": 17
+      },
+      "findings": [
+        {
+          "category": "security",
+          "severity": "info",
+          "path": "tests/opencode/setup.sh",
+          "title": "Script di installazione rilevato, non eseguito",
+          "evidence": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "kind": "hook",
+          "event": "SessionStart",
+          "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
+          "pinned": "not_applicable",
+          "fetches_from_network": "unknown"
+        }
+      ]
+    },
+    {
+      "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+      "subpath": "",
+      "seconds": 0.11,
+      "repository_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit_sha": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+      "file_count": 789,
+      "total_bytes": 23658461,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "skill": 13,
+        "agent": 1,
+        "command": 2,
+        "mcp_server": 3
+      },
+      "licenses": {
+        "MIT/repository": 18,
+        "Apache-2.0/component": 2
+      },
+      "findings": [
+        {
+          "category": "security",
+          "severity": "medium",
+          "path": "stack/.mcp.json",
+          "title": "Server MCP 'playwright' avvia un pacchetto senza versione fissata",
+          "evidence": "npx -y @playwright/mcp@latest"
+        },
+        {
+          "category": "security",
+          "severity": "medium",
+          "path": "stack/.mcp.json",
+          "title": "Server MCP 'chrome-devtools' avvia un pacchetto senza versione fissata",
+          "evidence": "npx -y chrome-devtools-mcp@latest"
+        },
+        {
+          "category": "security",
+          "severity": "medium",
+          "path": "stack/.mcp.json",
+          "title": "Server MCP 'shadcn' avvia un pacchetto senza versione fissata",
+          "evidence": "npx -y shadcn@latest mcp"
+        },
+        {
+          "category": "security",
+          "severity": "info",
+          "path": "stack/scripts/setup.sh",
+          "title": "Script di installazione rilevato, non eseguito",
+          "evidence": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "kind": "mcp_command",
+          "command": "npx -y @playwright/mcp@latest",
+          "pinned": false,
+          "fetches_from_network": true
+        },
+        {
+          "kind": "mcp_command",
+          "command": "npx -y chrome-devtools-mcp@latest",
+          "pinned": false,
+          "fetches_from_network": true
+        },
+        {
+          "kind": "mcp_command",
+          "command": "npx -y shadcn@latest mcp",
+          "pinned": false,
+          "fetches_from_network": true
+        }
+      ]
+    },
+    {
+      "repository": "anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "subpath": "",
+      "seconds": 0.1,
+      "repository_url": "https://github.com/anthropics/skills",
+      "commit_sha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "file_count": 469,
+      "total_bytes": 12726107,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "skill": 20
+      },
+      "licenses": {
+        "Apache-2.0/component": 18,
+        "unknown/unknown": 2
+      },
+      "findings": [
+        {
+          "category": "security",
+          "severity": "medium",
+          "path": "skills/claude-api/SKILL.md",
+          "title": "possibile invio di credenziali",
+          "evidence": "es/batches`), Files (`POST /v1/files`), Token Counting (`POST /v1/messages/count_tokens` - see `share"
+        }
+      ],
+      "surfaces": []
+    }
+  ],
+  "extra": [
+    {
+      "repository": "mattpocock/skills",
+      "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+      "seconds": 0.07,
+      "repository_url": "https://github.com/mattpocock/skills",
+      "commit_sha": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+      "subpath": "",
+      "file_count": 222,
+      "total_bytes": 815638,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "skill": 40
+      },
+      "findings_count": 0
+    },
+    {
+      "repository": "addyosmani/agent-skills",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "seconds": 0.09,
+      "repository_url": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "subpath": "",
+      "file_count": 290,
+      "total_bytes": 1495522,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "command": 10,
+        "agent": 5,
+        "skill": 26
+      },
+      "findings_count": 0
+    },
+    {
+      "repository": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "seconds": 0.05,
+      "repository_url": "https://github.com/DietrichGebert/ponytail",
+      "commit_sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "subpath": "",
+      "file_count": 219,
+      "total_bytes": 12318886,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "skill": 12
+      },
+      "findings_count": 0
+    },
+    {
+      "repository": "pbakaus/impeccable",
+      "commit": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+      "seconds": 0.3,
+      "repository_url": "https://github.com/pbakaus/impeccable",
+      "commit_sha": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+      "subpath": "",
+      "file_count": 5250,
+      "total_bytes": 100209905,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 2,
+        "skill": 27,
+        "agent": 35,
+        "hook": 5,
+        "command": 1
+      },
+      "findings_count": 0
+    },
+    {
+      "repository": "garrytan/gstack",
+      "commit": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+      "seconds": 0.5,
+      "repository_url": "https://github.com/garrytan/gstack",
+      "commit_sha": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+      "subpath": "",
+      "file_count": 5675,
+      "total_bytes": 100715053,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "skill": 75,
+        "command": 1,
+        "hook": 1
+      },
+      "findings_count": 4
+    },
+    {
+      "repository": "affaan-m/ECC",
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "seconds": 3.19,
+      "repository_url": "https://github.com/affaan-m/ECC",
+      "commit_sha": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "subpath": "",
+      "file_count": 4951,
+      "total_bytes": 65682506,
+      "symlinks_not_followed": 0,
+      "scripts_executed": false,
+      "importer_version": "prototype-0.1",
+      "components": {
+        "plugin": 1,
+        "skill": 1089,
+        "command": 453,
+        "agent": 310,
+        "mcp_server": 1,
+        "hook": 28
+      },
+      "findings_count": 35
+    }
+  ],
+  "checks": [
+    {
+      "check": "T-01 nessuno script eseguito (file sentinella assente)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "T-01 install.sh inventariato come non eseguito",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "T-01 postinstall rilevato",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "T-01 hook rilevato come superficie eseguibile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "T-01 collegamento simbolico non seguito",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "T-13 testo di prompt injection segnalato come finding, non eseguito",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "I-1 scripts_executed e' false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "anthropics/claude-plugins-official: conteggi attesi",
+      "ok": true,
+      "detail": "{'plugin': 1, 'agent': 3, 'command': 1, 'skill': 7}"
+    },
+    {
+      "check": "anthropics/claude-plugins-official: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi"
+    },
+    {
+      "check": "cloudflare/security-audit-skill: conteggi attesi",
+      "ok": true,
+      "detail": "{'skill': 1}"
+    },
+    {
+      "check": "cloudflare/security-audit-skill: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi"
+    },
+    {
+      "check": "obra/superpowers: conteggi attesi",
+      "ok": true,
+      "detail": "{'plugin': 1, 'hook': 1, 'skill': 15}"
+    },
+    {
+      "check": "obra/superpowers: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi"
+    },
+    {
+      "check": "nextlevelbuilder/ui-ux-pro-max-skill: conteggi attesi",
+      "ok": true,
+      "detail": "{'plugin': 1, 'skill': 13, 'agent': 1, 'command': 2, 'mcp_server': 3}"
+    },
+    {
+      "check": "nextlevelbuilder/ui-ux-pro-max-skill: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi"
+    },
+    {
+      "check": "anthropics/skills: conteggi attesi",
+      "ok": true,
+      "detail": "{'skill': 20}"
+    },
+    {
+      "check": "anthropics/skills: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi"
+    },
+    {
+      "check": "mattpocock/skills: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi su 41"
+    },
+    {
+      "check": "addyosmani/agent-skills: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi su 42"
+    },
+    {
+      "check": "DietrichGebert/ponytail: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi su 13"
+    },
+    {
+      "check": "pbakaus/impeccable: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi su 70"
+    },
+    {
+      "check": "garrytan/gstack: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi su 78"
+    },
+    {
+      "check": "affaan-m/ECC: tutti i record conformi allo schema",
+      "ok": true,
+      "detail": "0 non conformi su 1882"
+    }
+  ]
+}

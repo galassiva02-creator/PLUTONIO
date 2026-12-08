@@ -1,0 +1,85 @@
+{
+  "_expect_error": "percorso assoluto",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG6000000000000000000010",
+    "project_id": "01JG6000000000000000000011",
+    "request": "Analizza questo progetto e preparami una lista di miglioramenti",
+    "assumptions": [
+      "Valerio ha scelto «Non lo so, scegli tu» sul formato: file Markdown"
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Analisi del progetto",
+        "goal": "Leggere il progetto e individuare problemi",
+        "done_when": "Elenco di almeno 5 problemi con file e motivo",
+        "mode": "read",
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob",
+          "Skill"
+        ],
+        "components": [
+          {
+            "version_id": "01JG6000000000000000000001",
+            "kind": "skill",
+            "plugin_name": "plutonio-analisi",
+            "invoke_as": "plutonio-analisi:analisi-progetto",
+            "reason": "profilo review.project"
+          }
+        ],
+        "depends_on": [],
+        "outputs": [
+          "problemi.md (nel risultato)"
+        ],
+        "verify": [
+          "model",
+          "fixed"
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Lista di miglioramenti",
+        "goal": "Scrivere MIGLIORAMENTI.md con le proposte",
+        "done_when": "Il file esiste e copre ogni problema di s1",
+        "mode": "write",
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob",
+          "Write"
+        ],
+        "components": [],
+        "depends_on": [
+          "s1"
+        ],
+        "write_paths": [
+          "C:/Users/x.md"
+        ],
+        "verify": [
+          "model",
+          "fixed"
+        ]
+      }
+    ],
+    "limits": {
+      "max_parallel_read": 2,
+      "max_turns_per_step": 30,
+      "max_budget_usd_per_step": 1.0,
+      "max_budget_usd_total": 3.0,
+      "timeout_s_per_step": 600,
+      "max_output_bytes": 262144
+    },
+    "writes": true,
+    "estimated_cost_usd": 0.6,
+    "required_approvals": [
+      "first_project_use"
+    ],
+    "warnings": [],
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "created_at": "2026-12-07T19:00:00Z",
+    "expires_at": "2026-12-07T19:15:00Z"
+  }
+}

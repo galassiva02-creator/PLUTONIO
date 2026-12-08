@@ -1,0 +1,251 @@
+// Pezzi comuni dell'interfaccia (piano R.UI): icone disegnate nel codice, stato con colore e parola,
+// e il controllo dello stato reale dell'ecosistema (§4-bis) usato dalla panoramica e da «Verifiche».
+import { useCallback, useEffect, useRef, useState } from "react";
+import { call } from "../api";
+import { when } from "../it";
+import type { Shell, Screen } from "../App";
+
+export type IconName = "rocket" | "plus" | "layers" | "shield" | "brain" | "gear" | "collapse" | "expand" | "check" | "alert" | "x" | "dot" | "refresh" | "wrench" | "arrow";
+
+const PATHS: Record<IconName, string> = {
+  rocket: "M5 15c-1.5 1.5-2 4-2 4s2.5-.5 4-2m3-9 4-4c2-2 5-2 5-2s0 3-2 5l-4 4m-7-3 3-3h3m4 4v3l-3 3m-4-4 4 4",
+  plus: "M12 5v14M5 12h14",
+  layers: "M12 3 3 8l9 5 9-5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
+  shield: "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4",
+  brain: "M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1Zm6 0a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1",
+  gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm7.4 3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7 7 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7 7 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z",
+  collapse: "M15 6l-6 6 6 6",
+  expand: "M9 6l6 6-6 6",
+  check: "M5 12l5 5 9-10",
+  alert: "M12 8v5m0 3v.5M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0Z",
+  x: "M6 6l12 12M18 6 6 18",
+  dot: "M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
+  refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
+  wrench: "M14.5 5.5a4 4 0 0 0 5 5L12 18a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2ZM6 18l-2 2",
+  arrow: "M5 12h14m-6-6 6 6-6 6",
+};
+
+export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+  return (
+    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------------ Stato reale (§4-bis)
+
+export type HealthStatus = "working" | "warning" | "broken" | "unchecked";
+export interface HealthProblem { what: string; why: string; auto_fix: boolean; needs_you: string | null; section: string }
+export interface HealthArea {
+  id: string;
+  name: string;
+  status: HealthStatus;
+  summary: string;
+  levels: { installed: boolean | null; configured: boolean | null; connected: boolean | null; working: boolean | null };
+  problems: HealthProblem[];
+  facts: string[];
+}
+export interface HealthReport {
+  status: HealthStatus;
+  summary: string;
+  checked_at: string;
+  full: boolean;
+  problems: number;
+  auto_fixable: number;
+  needs_you: number;
+  areas: HealthArea[];
+}
+interface HealthRun { running: boolean; full: boolean; phase: string; step: number; steps: number; report: HealthReport | null }
+
+export const STATUS_TEXT: Record<HealthStatus, string> = { working: "Funzionante", warning: "Attenzione", broken: "Non funzionante", unchecked: "Non verificato" };
+const STATUS_ICON: Record<HealthStatus, IconName> = { working: "check", warning: "alert", broken: "x", unchecked: "dot" };
+
+export function StatusBadge({ status, testId }: { status: HealthStatus; testId?: string }) {
+  return (
+    <span className={`badge badge-${status}`} data-testid={testId}>
+      <Icon name={STATUS_ICON[status]} size={14} />
+      {STATUS_TEXT[status]}
+    </span>
+  );
+}
+
+const LEVELS: [keyof HealthArea["levels"], string][] = [["installed", "Installato"], ["configured", "Configurato"], ["connected", "Collegato"], ["working", "Funzionante"]];
+
+/** Dove approfondire un problema. */
+export const SECTION_OF: Record<string, { screen: Screen; label: string }> = {
+  setup: { screen: "setup", label: "Apri Quick Setup" },
+  installed: { screen: "installed", label: "Apri Installati" },
+  checks: { screen: "checks", label: "Apri Verifiche" },
+  brain: { screen: "brain", label: "Apri il Second Brain" },
+  settings: { screen: "audit", label: "Apri il Registro attività" },
+};
+
+/** Il controllo dello stato reale: ultimo rapporto, avvio, avanzamento a passi, riparazione. */
+export function useHealth(shell: Shell, autoStart: boolean) {
+  const { fail, say } = shell;
+  const [report, setReport] = useState<HealthReport | null>(null);
+  const [run, setRun] = useState<HealthRun | null>(null);
+  const [repairing, setRepairing] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const busy = useRef(false);
+
+  const follow = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      for (;;) {
+        const s = await call<HealthRun>("setup_health_tick");
+        setRun(s);
+        if (!s.running) {
+          if (s.report) setReport(s.report);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    } catch (e) {
+      fail(e);
+    } finally {
+      busy.current = false;
+      setRun(null);
+    }
+  }, [fail]);
+
+  const start = useCallback(async (full: boolean) => {
+    try {
+      const s = await call<HealthRun>("setup_health_check", { full });
+      setRun(s);
+      if (!s.running && s.report) {
+        setReport(s.report);
+        setRun(null);
+      } else {
+        await follow();
+      }
+    } catch (e) {
+      fail(e);
+    }
+  }, [fail, follow]);
+
+  useEffect(() => {
+    let gone = false;
+    call<{ report: HealthReport | null; running: boolean }>("setup_health_last")
+      .then((r) => {
+        if (gone) return;
+        setReport(r.report);
+        setLoaded(true);
+        if (r.running) follow();
+        else if (autoStart) {
+          const age = r.report ? Date.now() - new Date(r.report.checked_at).getTime() : Infinity;
+          if (!(age < 60 * 60 * 1000)) start(false);
+        }
+      })
+      .catch((e) => { if (!gone) { setLoaded(true); fail(e); } });
+    return () => { gone = true; };
+  }, [autoStart, fail, follow, start]);
+
+  /** «Ripara»: rifà i passi non distruttivi della configurazione standard (D-40), poi ricontrolla. */
+  const repair = useCallback(async () => {
+    setRepairing("Avvio la riparazione…");
+    try {
+      let s = await call<{ done: boolean; phase: string }>("setup_prepare_all");
+      for (let i = 0; i < 5000 && !s.done; i++) {
+        setRepairing(REPAIR_PHASE[s.phase] ?? "Sto riparando…");
+        await new Promise((r) => setTimeout(r, 200));
+        s = await call<{ done: boolean; phase: string }>("setup_prepare_tick");
+      }
+      say("Riparazione finita: ora ricontrollo.");
+      setRepairing(null);
+      await start(false);
+    } catch (e) {
+      setRepairing(null);
+      fail(e);
+    }
+  }, [fail, say, start]);
+
+  return { report, run, start, repair, repairing, loaded };
+}
+
+const REPAIR_PHASE: Record<string, string> = {
+  start: "Preparo l'elenco di che cosa serve…", importing: "Prendo i componenti da GitHub, in sola lettura…",
+  auditing: "Controllo i componenti…", approving: "Approvo i componenti previsti che hanno passato i controlli…", installing: "Installo in Claude Code…",
+};
+
+export function HealthSummary({ h, compact = false }: { h: ReturnType<typeof useHealth>; compact?: boolean }) {
+  const { report, run, start, repair, repairing } = h;
+  const status: HealthStatus = report?.status ?? "unchecked";
+  return (
+    <div className={`hero hero-${status}`} data-testid="health-summary">
+      <div className="hero-text">
+        <StatusBadge status={status} testId="health-overall" />
+        <p className="hero-title" data-testid="health-sentence">
+          {report ? report.summary : run ? "Sto controllando che tutto funzioni…" : "PLUTONIO non è ancora stato controllato."}
+        </p>
+        <p className="muted small" data-testid="health-when">
+          {report ? `Ultimo controllo: ${when(report.checked_at)}${report.full ? " (verifica completa)" : " (controllo rapido, senza costi)"}` : "Nessun controllo fatto finora."}
+        </p>
+        {run && (
+          <p className="small" aria-live="polite" data-testid="health-progress">
+            <progress max={run.steps} value={run.step} /> {run.phase}
+          </p>
+        )}
+        {repairing && <p className="small" aria-live="polite" data-testid="health-repairing">{repairing}</p>}
+      </div>
+      <div className="hero-actions">
+        <button type="button" onClick={() => start(true)} disabled={!!run || !!repairing} data-testid="health-full">
+          <Icon name="refresh" size={16} /> Verifica completa
+        </button>
+        {report && report.auto_fixable > 0 && (
+          <button type="button" className="quiet" onClick={repair} disabled={!!run || !!repairing} data-testid="health-repair">
+            <Icon name="wrench" size={16} /> Ripara ({report.auto_fixable})
+          </button>
+        )}
+        {!compact && <span className="muted small">La verifica completa fa anche una piccola prova pratica con Claude Code e usa un po' del tuo abbonamento.</span>}
+      </div>
+    </div>
+  );
+}
+
+export function HealthRows({ h, shell }: { h: ReturnType<typeof useHealth>; shell: Shell }) {
+  const areas = h.report?.areas ?? [];
+  if (!areas.length) return null;
+  return (
+    <div className="health-grid" data-testid="health-rows">
+      {areas.map((a) => (
+        <article key={a.id} className={`tile health-card health-${a.status}`} data-testid={`health-${a.id}`}>
+          <header className="card-head">
+            <h3>{a.name}</h3>
+            <StatusBadge status={a.status} />
+          </header>
+          <p className="card-summary">{a.summary}</p>
+          <ul className="levels" aria-label="Gradini del controllo">
+            {LEVELS.map(([k, label]) => {
+              const v = a.levels[k];
+              return (
+                <li key={k} className={v === true ? "lv-yes" : v === false ? "lv-no" : "lv-unknown"} title={v === true ? "Sì" : v === false ? "No" : "Non verificato"}>
+                  <Icon name={v === true ? "check" : v === false ? "x" : "dot"} size={12} />{label}
+                </li>
+              );
+            })}
+          </ul>
+          {a.facts.length > 0 && <p className="muted small">{a.facts.map((f) => f.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, (m) => when(m))).join(" · ")}</p>}
+          {a.problems.length > 0 && (
+            <ul className="problems">
+              {a.problems.map((p, i) => (
+                <li key={i} data-testid="health-problem">
+                  <strong>{p.what}</strong>
+                  {p.why && <span className="row-sub">{p.why}</span>}
+                  <span className={`fix ${p.auto_fix ? "fix-auto" : "fix-you"}`}>
+                    {p.auto_fix ? "Plutonio può sistemarlo da solo con «Ripara»." : `Serve te: ${p.needs_you ?? "guarda i dettagli."}`}
+                  </span>
+                  {SECTION_OF[p.section] && (
+                    <button type="button" className="link" onClick={() => shell.go(SECTION_OF[p.section].screen)}>{SECTION_OF[p.section].label}</button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+{
+  "why": "Il ripristino richiede sempre il riferimento a un'approvazione.",
+  "doc": {
+    "command": "backup_restore",
+    "args": {
+      "id": "x.db"
+    }
+  }
+}

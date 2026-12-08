@@ -1,0 +1,10 @@
+{
+  "why": "Il percorso di un file cambiato è relativo e resta dentro la copia di lavoro.",
+  "doc": {
+    "command": "task_change_diff",
+    "args": {
+      "run_id": "01JG6R00000000000000000002",
+      "path": "../x"
+    }
+  }
+}

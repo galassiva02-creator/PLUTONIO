@@ -1,0 +1,23 @@
+{
+  "_expect_error": "con un errore non può essere cross_agent",
+  "doc": {
+    "schema_version": "0.1",
+    "version_id": "V2",
+    "skill_name": "usa-strumenti",
+    "verdict": "cross_agent",
+    "rules_version": "2026-12-07.1",
+    "findings": [
+      {
+        "rule": "P-07",
+        "severity": "error",
+        "message": "usa nomi di strumenti propri di Claude Code",
+        "path": "SKILL.md"
+      }
+    ],
+    "runtimes": {
+      "claude_code": "works",
+      "gemini_cli": "unknown",
+      "codex": "unknown"
+    }
+  }
+}

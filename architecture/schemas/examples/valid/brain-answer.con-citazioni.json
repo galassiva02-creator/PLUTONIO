@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1",
+  "question_id": "01JG7000000000000000000020",
+  "project_id": "01JG7000000000000000000002",
+  "parts": [
+    {
+      "text": "Si usa Rimuovi, con copia di sicurezza prima.",
+      "citations": [
+        "01JG7000000000000000000010"
+      ],
+      "supported": true
+    },
+    {
+      "text": "Non ho trovato quanto tempo serve.",
+      "citations": [],
+      "supported": false
+    }
+  ],
+  "rejected_citations": [
+    "01JG7999999999999999999999"
+  ],
+  "cost_usd": 0.02,
+  "cost_is_estimate": true
+}

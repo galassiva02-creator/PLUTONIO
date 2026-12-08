@@ -1,0 +1,48 @@
+{
+  "_expect_error": "applicazione senza approvazione",
+  "doc": {
+    "schema_version": "0.1",
+    "id": "01JG0000000000000000000010",
+    "plan_id": "01JG0000000000000000000001",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "action": "install",
+    "state": "applying",
+    "backup_id": "01JG0000000000000000000012",
+    "steps": [
+      {
+        "seq": 1,
+        "kind": "write_marketplace_files",
+        "status": "ok",
+        "exit_code": null,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      },
+      {
+        "seq": 2,
+        "kind": "update_marketplace_index",
+        "status": "ok",
+        "exit_code": null,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      },
+      {
+        "seq": 3,
+        "kind": "marketplace_add",
+        "status": "ok",
+        "exit_code": 0,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      },
+      {
+        "seq": 4,
+        "kind": "plugin_install",
+        "status": "ok",
+        "exit_code": 0,
+        "started_at": "2026-12-07T17:01:00Z",
+        "finished_at": "2026-12-07T17:01:02Z"
+      }
+    ],
+    "started_at": "2026-12-07T17:01:00Z",
+    "finished_at": "2026-12-07T17:01:05Z"
+  }
+}

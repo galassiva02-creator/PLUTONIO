@@ -1,0 +1,9 @@
+{
+  "why": "Rimuovere richiede l'installazione attiva.",
+  "doc": {
+    "command": "install_prepare",
+    "args": {
+      "action": "remove"
+    }
+  }
+}

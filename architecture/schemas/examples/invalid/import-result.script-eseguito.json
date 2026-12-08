@@ -1,0 +1,30 @@
+{
+  "why": "Durante un'importazione non si esegue nulla: il contatore puo' valere solo 0.",
+  "doc": {
+    "job_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V2",
+    "import_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V3",
+    "repository_id": "01JEG8Z3K4M5N6P7Q8R9S0T1V4",
+    "content_hash": "sha256:abababababababababababababababababababababababababababababababab",
+    "file_count": 40,
+    "total_bytes": 120000,
+    "skipped": [
+      {
+        "path": "assets/video.mp4",
+        "reason": "oltre il limite di dimensione"
+      }
+    ],
+    "components": {
+      "skill": 15,
+      "plugin": 1,
+      "hook": 1
+    },
+    "versions_created": 17,
+    "versions_unchanged": 0,
+    "findings": {
+      "install_script": 1
+    },
+    "executable_surfaces": 2,
+    "scripts_executed": 1,
+    "duration_ms": 850
+  }
+}

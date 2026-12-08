@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/install-plan/0.1.0",
+  "title": "Plutonio Install Plan",
+  "description": "Piano di un'operazione sul Claude Code vero, calcolato senza modificare nulla (blueprint Fase 5 §4, §8; canonical-data-model InstallPlan). L'approvazione vale solo per plan_hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "action",
+    "target",
+    "plugin",
+    "scope",
+    "runtime",
+    "operations",
+    "settings_changes",
+    "files",
+    "permissions",
+    "required_approvals",
+    "warnings",
+    "plan_hash",
+    "created_at",
+    "expires_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "update",
+        "enable",
+        "disable",
+        "remove",
+        "rollback_version"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "version_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "generated_package",
+            "component_version"
+          ]
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "package_id": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        }
+      }
+    },
+    "plugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "marketplace"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "previous_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marketplace": {
+          "const": "plutonio-local"
+        }
+      }
+    },
+    "scope": {
+      "enum": [
+        "user",
+        "local"
+      ],
+      "description": "Gli ambiti project e managed sono fuori dalla Fase 5."
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "version",
+        "config_dir_source"
+      ],
+      "properties": {
+        "host": {
+          "const": "claude-code"
+        },
+        "version": {
+          "type": "string"
+        },
+        "config_dir_source": {
+          "enum": [
+            "default",
+            "env"
+          ]
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "kind",
+          "compensate"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "write_marketplace_files",
+              "update_marketplace_index",
+              "marketplace_add",
+              "plugin_install",
+              "plugin_update",
+              "plugin_enable",
+              "plugin_disable",
+              "plugin_uninstall",
+              "remove_marketplace_files",
+              "marketplace_remove"
+            ]
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Argomenti di claude plugin, senza shell."
+          },
+          "compensate": {
+            "oneOf": [
+              {
+                "enum": [
+                  "write_marketplace_files",
+                  "update_marketplace_index",
+                  "marketplace_add",
+                  "plugin_install",
+                  "plugin_update",
+                  "plugin_enable",
+                  "plugin_disable",
+                  "plugin_uninstall",
+                  "remove_marketplace_files",
+                  "marketplace_remove"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Operazione contraria per il ritorno indietro."
+          }
+        }
+      }
+    },
+    "settings_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "key",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "file": {
+            "enum": [
+              "user_settings",
+              "project_local_settings"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before": {
+            "description": "Valore prima (null = chiave assente). Solo chiavi che Plutonio cambia: enabledPlugins, extraKnownMarketplaces."
+          },
+          "after": {
+            "description": "Valore atteso dopo (null = chiave assente)."
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))(?!.*\\\\)[^\\u0000]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "scope",
+          "reason"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "read",
+              "write",
+              "execute",
+              "network"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "required_approvals": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "install",
+          "first_install",
+          "new_permission",
+          "remove",
+          "rollback_version",
+          "restore_settings",
+          "manual_change"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "plan_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Ambito local: serve il progetto.",
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "local"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "project_id"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "project_id"
+          ]
+        }
+      }
+    },
+    {
+      "$comment": "Installare e aggiornare scrivono file nel marketplace di Plutonio.",
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "install",
+              "update",
+              "rollback_version"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "files": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Rimozione e ritorno alla versione precedente chiedono sempre conferma.",
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "remove",
+              "rollback_version"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "required_approvals": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Un permesso nuovo chiede sempre conferma.",
+      "if": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "properties": {
+                "new": {
+                  "const": true
+                }
+              },
+              "required": [
+                "new"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "required_approvals": {
+            "contains": {
+              "const": "new_permission"
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Aggiungere il marketplace a Claude Code e' la prima installazione: conferma.",
+      "if": {
+        "properties": {
+          "operations": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "marketplace_add"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "required_approvals": {
+            "contains": {
+              "const": "first_install"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
