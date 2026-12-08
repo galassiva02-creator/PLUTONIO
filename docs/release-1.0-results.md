@@ -41,3 +41,12 @@ Riepilogo: **27 casi su 27 hanno una prova con esito "superata"** nei risultati 
 Correzione al piano: il blueprint della rifinitura (§4, R.1) indicava T-10 e T-22 come "citati solo indirettamente". L'inventario mostra che hanno prove dirette (P5-05 e P4-13, anche con Claude Code vero). R.1 si riduce quindi a: rilanciarle nel collaudo unico e aggiornare lo stato in `specs/acceptance-criteria.md` (che dice ancora "non eseguito" per tutti), cosa che si fa alla R.4.
 
 Limiti aperti che restano tali (dalle fasi): T-08 provato solo con Claude finto; uso vero di una skill in Gemini CLI non provato (D-29a); Codex non provato; 4 sorgenti finte `example-org/fixture-repo-*` nei dati di Valerio (pulizia alla R.3).
+
+## Tappa 9.1 — base dell'ecosistema (2026-12-08, in cloud)
+
+- Schema nuovo `architecture/schemas/ecosystem-base.schema.json` (stati ammessi nella base: `da_importare`, `da_verificare`, `da_installare`, `solo_riferimento`, `escluso`; `pronto` e `da_configurare` esclusi per costruzione), con 1 esempio valido e 5 non validi (stato «pronto», «installato», licenza vuota, stelle, commit inventato).
+- Generatore `execution/scripts/build_ecosystem_base.py` (nessuna rete): elenco curato dal master §5 e §25, più commit, licenza e data del controllo da `docs/repository-research.csv` (2026-12-07). `--check` dice se il file salvato è aggiornato.
+- File `app/core/seed/ecosystem-base.json`: **44 schede**. Per modo d'installazione: 17 plugin per Claude Code, 9 skill singole, 12 non installabili da Plutonio (strumenti, framework, servizi, MCP), 6 solo riferimento. Per stato: 16 da importare, 14 da verificare, 14 solo riferimento. Nessuna è "pronta" o "installata".
+- Aggiunta su richiesta di Valerio (2026-12-08 00:15 UTC): `HKUDS/CLI-Anything`, letta dalla pagina pubblica (copia del 2026-11-23): Apache-2.0, plugin per Claude Code con codice Python → «da verificare»; commit non ancora fissato (l'API di GitHub per questo repository non è raggiungibile dal cloud: si fissa all'importazione).
+- Prove: `python3 execution/validation/validate_schemas.py` **247/247**; `cargo test -p plutonio-core --test ecosystem_base` **3/3** (T-34: nessuno stato vietato, ignoti espliciti, fonti con data, niente stelle, CLI-Anything presente).
+- Non fatto in questa tappa: collegare la base al catalogo e al primo avvio (tappe 9.3-9.4).

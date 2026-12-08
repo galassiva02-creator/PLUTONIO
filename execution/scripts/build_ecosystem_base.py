@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Genera la base dell'ecosistema (Fase 9, blueprint §5) in app/core/seed/ecosystem-base.json.
+
+Fonti: master v0.3 §5 e §25 (elenco curato qui sotto, a mano) e docs/repository-research.csv
+(commit esaminato, licenza e data del controllo del 2026-12-07). Nessun accesso alla rete.
+
+Uso: python3 execution/scripts/build_ecosystem_base.py [--check]
+Con --check non scrive: esce con 1 se il file salvato è diverso da quello che genererebbe.
+
+Regole (blueprint §5.2): nessuna voce nasce 'pronto' o 'da_configurare' (si calcolano sul PC);
+licenza o commit non noti restano 'unknown'; le stelle non entrano in nessun campo.
+"""
+import csv
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CSV = ROOT / "docs" / "repository-research.csv"
+OUT = ROOT / "app" / "core" / "seed" / "ecosystem-base.json"
+GENERATED_AT = "2026-12-08T00:30:00Z"
+
+# Campi: id, nome, descrizione, url, tipo tecnico, ruolo, categoria, requisiti,
+# compatibilità con Claude Code, modo d'installazione, stato, motivo, rimando al manuale, note.
+# 'repo' collega la voce alla riga del CSV (commit, licenza, data); None se non c'è.
+E = []
+
+
+def add(id, name, desc, url, ttype, role, cat, req, cc, mode, ready, reason, ref, repo=None, notes="", license=None, kind=None):
+    E.append(dict(id=id, name=name, description=desc, url=url, technical_type=ttype, functional_role=role,
+                  category=cat, requirements=req, claude_code=cc, install_mode=mode, readiness=ready,
+                  readiness_reason=reason, manual_ref=ref, repo=repo, notes=notes, license=license, kind=kind))
+
+
+IMPORT = "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema"
+REF = "Non è una skill né un plugin: Plutonio la cataloga ma non la installa"
+
+# §5.1 / §25.1 — harness e sviluppo
+add("mattpocock/skills", "Matt Pocock Skills", "Skill di engineering: specifiche, ticket, domande sul dominio, wayfinder, retrospettive.",
+    "https://github.com/mattpocock/skills", "skill_pack", "cross_cutting", "Engineering", ["Nessun runtime; alcuni script .sh di preparazione facoltativi"],
+    "declared", "claude_plugin", "da_importare", IMPORT, "§5.1", "mattpocock/skills")
+add("obra/superpowers", "Superpowers", "Metodo di lavoro per agenti: brainstorming, piani, TDD, debugging, verifica prima di dichiarare finito.",
+    "https://github.com/obra/superpowers", "plugin", "harness", "Engineering", ["Hook SessionStart che esegue uno script: va tenuto spento"],
+    "declared", "claude_plugin", "da_verificare", "Contiene un hook che esegue script a ogni sessione: serve una verifica prima dell'uso", "§5.1", "obra/superpowers")
+add("affaan-m/ECC", "ECC", "Harness multi-programma: memoria, hook, agenti, sicurezza, gestione del contesto.",
+    "https://github.com/affaan-m/ECC", "plugin", "harness", "Engineering", ["Molti hook e script; più programmi"],
+    "declared", "reference_only", "solo_riferimento", "Il manuale dice: studiare selettivamente, non installare in blocco", "§5.1", "affaan-m/ECC")
+add("DietrichGebert/ponytail", "Ponytail", "Principi di engineering: YAGNI, meno implementazioni superflue.",
+    "https://github.com/DietrichGebert/ponytail", "plugin", "cross_cutting", "Engineering", [], "declared", "claude_plugin", "da_importare", IMPORT, "§5.1", "DietrichGebert/ponytail")
+add("Graphify-Labs/graphify", "Graphify", "Analisi deterministica di codice e documenti in un grafo di conoscenza.",
+    "https://github.com/Graphify-Labs/graphify", "tool", "cross_cutting", "Conoscenza", ["Python", "Hook ed esecuzione di codice: solo in sandbox"],
+    "declared", "not_installable_by_plutonio", "da_verificare", "Strumento Python con hook: Plutonio può importarne la skill, non eseguire il codice", "§5.1", "Graphify-Labs/graphify")
+add("garrytan/gstack", "gstack", "Review, QA, guardie contro comandi distruttivi, pianificazione.",
+    "https://github.com/garrytan/gstack", "plugin", "cross_cutting", "Qualità", ["Hook SessionStart"], "declared", "claude_plugin", "da_verificare",
+    "Contiene un hook di avvio: serve una verifica prima dell'uso", "§5.1", "garrytan/gstack")
+add("addyosmani/agent-skills", "Agent Skills (Addy Osmani)", "Ciclo definizione, piano, build, test, review, rilascio; qualità, accessibilità, prestazioni.",
+    "https://github.com/addyosmani/agent-skills", "plugin", "cross_cutting", "Engineering", [], "declared", "claude_plugin", "da_importare", IMPORT, "§5.1", "addyosmani/agent-skills")
+add("anthropics/claude-plugins-official", "Claude Plugins Official", "Marketplace ufficiale di Anthropic per Claude Code.",
+    "https://github.com/anthropics/claude-plugins-official", "marketplace", "environment", "Claude Code", [], "declared", "claude_plugin", "da_importare",
+    IMPORT + "; i singoli plugin si scelgono uno per uno", "§5.1", "anthropics/claude-plugins-official")
+add("anthropics/claude-plugins-official/plugins/plugin-dev", "plugin-dev", "Toolkit ufficiale per progettare plugin, skill, agenti, hook, comandi e MCP.",
+    "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev", "plugin", "environment", "Claude Code", [], "declared", "claude_plugin", "da_importare",
+    IMPORT, "§5.1", "anthropics/claude-plugins-official", kind="github_subpath")
+add("vercel-labs/skills", "Vercel Skills CLI", "Programma per trovare e installare skill in più programmi, con lockfile e impronte.",
+    "https://github.com/vercel-labs/skills", "tool", "environment", "Distribuzione", ["Node.js"], "not_applicable", "reference_only", "solo_riferimento",
+    "Riferimento per importazione ed esportazione; la sicurezza resta a Plutonio", "§5.1", "vercel-labs/skills")
+add("msitarzewski/agency-agents", "Agency Agents", "Raccolta di agenti per ruoli e discipline.", "https://github.com/msitarzewski/agency-agents",
+    "agent_pack", "domain", "Agenti", [], "unknown", "claude_plugin", "da_importare", IMPORT + " (finora solo metadati)", "§25.1", "msitarzewski/agency-agents")
+add("nutlope/hallmark", "Hallmark", "Skill di design contro i risultati generici.", "https://github.com/nutlope/hallmark", "skill", "domain", "Design", [],
+    "unknown", "skill_folder", "da_importare", IMPORT + " (finora solo metadati; possibile doppione di altre skill di design)", "§25.1", "Nutlope/hallmark")
+add("rtk-ai/rtk", "RTK", "Programma Rust che riduce i token usati dagli agenti.", "https://github.com/rtk-ai/rtk", "tool", "environment", "Efficienza",
+    ["Programma da installare a parte"], "unknown", "not_installable_by_plutonio", "solo_riferimento", REF, "§25.1", "rtk-ai/rtk")
+add("666ghj/MiroFish", "MiroFish", "Motore di simulazione multi-agente e grafo di conoscenza.", "https://github.com/666ghj/MiroFish", "framework", "domain",
+    "Simulazione", [], "not_applicable", "reference_only", "solo_riferimento", "Licenza AGPL-3.0: solo ispirazione, nessun codice incorporato", "§5.5", "666ghj/MiroFish")
+add("HKUDS/CLI-Anything", "CLI-Anything", "Genera interfacce a riga di comando per far usare agli agenti programmi esistenti; include plugin per Claude Code, skill e il catalogo CLI-Hub.",
+    "https://github.com/HKUDS/CLI-Anything", "plugin", "integration", "Integrazioni", ["Python 3.10+", "pip install cli-anything-hub per il catalogo", "I programmi da collegare vanno installati a parte"],
+    "declared", "claude_plugin", "da_verificare",
+    "Plugin con codice Python che genera ed esegue programmi: Plutonio installa solo componenti senza codice eseguibile, serve la verifica",
+    "richiesta di Valerio 2026-12-08", license="Apache-2.0",
+    notes="Pagina del repository letta il 2026-12-08 (copia del 2026-11-23): cartelle .claude-plugin e cli-anything-plugin, skill in skills/cli-anything-<programma>/SKILL.md; installazione dichiarata: /plugin marketplace add HKUDS/CLI-Anything poi /plugin install cli-anything. Commit non ancora fissato.")
+# §25.2 — Claude Code
+add("anthropics/skills", "Anthropic Skills", "Skill ufficiali di esempio, comprese quelle per PDF, Word, PowerPoint, Excel.", "https://github.com/anthropics/skills",
+    "skill_pack", "domain", "Documenti", [], "declared", "claude_plugin", "da_verificare", "Licenza da verificare skill per skill", "§25.2", "anthropics/skills")
+add("anthropics/skills/canvas-design", "Canvas Design", "Skill ufficiale per materiali visivi e diagrammi.", "https://github.com/anthropics/skills/tree/main/skills/canvas-design",
+    "skill", "domain", "Design", [], "declared", "skill_folder", "da_verificare", "Licenza da verificare per questa skill", "§5.2", "anthropics/skills", kind="github_subpath")
+add("anthropics/claude-code", "Claude Code (repository)", "Repository pubblico del programma Claude Code.", "https://github.com/anthropics/claude-code", "runtime", "environment",
+    "Claude Code", [], "not_applicable", "reference_only", "solo_riferimento", "È il programma stesso: si installa dal primo avvio (passo 2), non dal catalogo", "§25.2", "anthropics/claude-code")
+# §5.2 / §25.3 — design
+add("nextlevelbuilder/ui-ux-pro-max-skill", "UI UX Pro Max", "Pattern e design system per interfacce.", "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "plugin", "domain", "Design", ["Server MCP da fissare a una versione prima dell'uso"], "declared", "claude_plugin", "da_verificare", "Contiene un MCP: va fissato e verificato", "§5.2", "nextlevelbuilder/ui-ux-pro-max-skill")
+add("leonxlnx/taste-skill", "Taste Skill", "Direzione artistica e coerenza visiva.", "https://github.com/leonxlnx/taste-skill", "skill", "domain", "Design",
+    ["Contiene install.sh: non va eseguito"], "declared", "skill_folder", "da_importare", IMPORT, "§5.2", "Leonxlnx/taste-skill")
+add("pbakaus/impeccable", "Impeccable", "Linguaggio di design, critica e controllo della qualità visiva.", "https://github.com/pbakaus/impeccable", "plugin", "domain", "Design",
+    ["Hook SessionStart"], "declared", "claude_plugin", "da_verificare", "Contiene un hook: da valutare a parte", "§5.2", "pbakaus/impeccable")
+add("emilkowalski/skills", "Emil Kowalski Skills", "Animazioni, micro-interazioni e revisione del frontend.", "https://github.com/emilkowalski/skills", "skill_pack", "domain", "Design",
+    [], "unknown", "claude_plugin", "da_importare", IMPORT + " (finora solo metadati)", "§5.2", "emilkowalski/skills")
+add("wheresryan22/anatomy", "Anatomy", "Illustrazioni isometriche di macchine e sistemi.", "https://github.com/wheresryan22/anatomy", "skill", "domain", "Design", [],
+    "unknown", "skill_folder", "da_importare", IMPORT + " (finora solo metadati)", "§5.6", "wheresryan22/anatomy")
+# §5.3 / §25.4 — sicurezza e test
+add("cloudflare/security-audit-skill", "Security Audit Skill", "Audit di sicurezza in più fasi con validatore indipendente.", "https://github.com/cloudflare/security-audit-skill",
+    "skill", "domain", "Sicurezza", ["Il manuale chiede sandbox vera e rete spenta sul bersaglio"], "declared", "skill_folder", "da_importare", IMPORT, "§5.3", "cloudflare/security-audit-skill")
+add("howardhsieh/agent-security-skills", "Agent Security Skills", "Audit della catena di fornitura, permessi, MCP, threat model, guardie.", "https://github.com/howardhsieh/agent-security-skills",
+    "skill_pack", "domain", "Sicurezza", ["Hook di sicurezza"], "unknown", "claude_plugin", "da_verificare", "Repository recente con hook: va valutato per utilità tecnica", "§5.3", "howardhsieh/agent-security-skills")
+add("microsoft/playwright", "Playwright", "Framework di test e automazione del browser.", "https://github.com/microsoft/playwright", "framework", "environment", "Test",
+    ["Node.js", "Browser da scaricare"], "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§25.4", "microsoft/playwright")
+# §5.4 / §5.6 / §25.5 — documenti, database, automazione, marketing
+add("supabase/agent-skills", "Supabase Agent Skills", "Schema, query, migrazioni e sicurezza per PostgreSQL e Supabase.", "https://github.com/supabase/agent-skills",
+    "skill_pack", "domain", "Database", [], "declared", "claude_plugin", "da_importare", IMPORT, "§5.6", "supabase/agent-skills")
+add("n8n-io/skills", "n8n Skills", "Progettare e correggere workflow n8n tramite il suo MCP.", "https://github.com/n8n-io/skills", "skill_pack", "integration", "Automazione",
+    ["Server MCP di n8n e un'istanza n8n"], "unknown", "claude_plugin", "da_verificare", "Usa un MCP esterno: Plutonio non installa MCP", "§5.6", "n8n-io/skills")
+add("coreyhaines31/marketingskills", "Marketing Skills", "SEO, copywriting, analytics, funnel, CRO, pubblicità, contenuti.", "https://github.com/coreyhaines31/marketingskills",
+    "skill_pack", "domain", "Marketing", [], "unknown", "claude_plugin", "da_importare", IMPORT, "§5.6", "coreyhaines31/marketingskills")
+add("coreyhaines31/marketingskills/content-strategy", "Content Strategy", "Skill di strategia dei contenuti (parte di Marketing Skills).",
+    "https://github.com/coreyhaines31/marketingskills/tree/main/skills/content-strategy", "skill", "domain", "Marketing", [], "unknown", "skill_folder", "da_importare",
+    IMPORT, "§25.5", "coreyhaines31/marketingskills", kind="github_subpath")
+add("mohitagw15856/pm-claude-skills/pricing-strategy", "Pricing Strategy", "Skill di strategia dei prezzi.",
+    "https://github.com/mohitagw15856/pm-claude-skills/tree/main/skills/pricing-strategy", "skill", "domain", "Strategia", [], "unknown", "skill_folder", "da_importare",
+    IMPORT, "§5.6", "mohitagw15856/pm-claude-skills", kind="github_subpath")
+# §5.6 / §25.6 — video, audio, contenuti
+add("openai/whisper", "Whisper", "Modello di trascrizione audio.", "https://github.com/openai/whisper", "model", "domain", "Audio", ["Python", "FFmpeg", "Modello da scaricare"],
+    "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§5.6", "openai/whisper")
+add("remotion-dev/remotion", "Remotion", "Framework per generare video con React.", "https://github.com/remotion-dev/remotion", "framework", "domain", "Video", ["Node.js"],
+    "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF + "; licenza da leggere (NOASSERTION)", "§5.6", "remotion-dev/remotion")
+add("PeterL1n/RobustVideoMatting", "RobustVideoMatting", "Modello per togliere lo sfondo dai video.", "https://github.com/PeterL1n/RobustVideoMatting", "model", "domain", "Video",
+    ["Python", "GPU consigliata"], "not_applicable", "reference_only", "solo_riferimento", "Licenza GPL-3.0 e progetto non mantenuto: solo riferimento", "§5.6", "PeterL1n/RobustVideoMatting")
+add("kajisho5/ffmpeg-skill", "FFmpeg Skill", "Skill e server MCP che guidano FFmpeg.", "https://github.com/kajisho5/ffmpeg-skill", "skill", "domain", "Video", ["FFmpeg installato a parte", "Server MCP"],
+    "unknown", "skill_folder", "da_verificare", "Contiene un MCP: Plutonio non installa MCP; la skill va verificata", "§5.6", "kajisho5/ffmpeg-skill")
+add("kar2phi/video-lens", "Video Lens", "Sintesi e analisi di video con timestamp.", "https://github.com/kar2phi/video-lens", "skill", "domain", "Video", [], "unknown", "skill_folder",
+    "da_importare", IMPORT, "§5.6", "kar2phi/video-lens")
+add("browser-use/video-use", "Video Use", "Montaggio video con agenti.", "https://github.com/browser-use/video-use", "tool", "domain", "Video", [], "unknown", "not_installable_by_plutonio",
+    "da_verificare", "Il manuale chiede di verificare identità e funzione del repository", "§25.6", "browser-use/video-use")
+add("browser-use/browser-use", "Browser Use", "Framework di agenti per il browser.", "https://github.com/browser-use/browser-use", "framework", "domain", "Browser", ["Python"],
+    "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§5.6", "browser-use/browser-use")
+add("heygen-com/hyperframes", "HyperFrames", "Video da HTML, CSS e JavaScript.", "https://github.com/heygen-com/hyperframes", "framework", "domain", "Video", [],
+    "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§5.6", "heygen-com/hyperframes")
+add("elevenlabs", "ElevenLabs", "Servizio esterno di voce e sintesi vocale.", "https://elevenlabs.io/", "service", "integration", "Audio",
+    ["Account e chiave del servizio", "Possibili costi"], "not_applicable", "not_installable_by_plutonio", "solo_riferimento",
+    "Servizio esterno: termini, costi e privacy da verificare; nessuna credenziale in Plutonio", "§5.6", license="unknown", kind="website")
+add("wisprflow", "Wispr Flow", "App di dettatura vocale.", "https://wisprflow.ai/", "service", "integration", "Audio", ["App da installare a parte"],
+    "not_applicable", "not_installable_by_plutonio", "solo_riferimento", "App esterna: integrazione da verificare", "§5.6", license="unknown", kind="website")
+# §25.7 — integrazioni da chiarire
+add("figma-mcp", "Figma MCP (forse \"SIGMA MCP\")", "Server MCP di Figma; il manuale non conferma che SIGMA MCP sia Figma (D-05 aperta).",
+    "https://developers.figma.com/docs/figma-mcp-server/", "mcp", "integration", "Design", ["Account Figma"], "unknown", "not_installable_by_plutonio", "da_verificare",
+    "D-05 aperta: serve la conferma di Valerio; Plutonio non installa MCP", "§25.7", license="unknown", kind="website")
+add("hostinger", "Hostinger", "Servizio di hosting: API, CLI o MCP ufficiali da verificare.", "https://www.hostinger.com/", "service", "integration", "Hosting", ["Account Hostinger"],
+    "unknown", "not_installable_by_plutonio", "da_verificare", "Da distinguere un MCP di terzi da un servizio ufficiale", "§25.7", license="unknown", kind="website")
+add("google-antigravity", "Google Antigravity", "Ambiente di sviluppo AI di Google; non è una skill.", "https://antigravity.google/", "runtime", "environment", "Ambienti",
+    [], "not_applicable", "reference_only", "solo_riferimento", "Ambiente da valutare, non un componente del catalogo", "§25.7", license="unknown", kind="website")
+
+
+def main() -> int:
+    rows = {r["repository"].lower(): r for r in csv.DictReader(CSV.open(encoding="utf-8"))}
+    entries = []
+    for e in E:
+        row = rows.get((e["repo"] or "").lower())
+        commit = (row or {}).get("commit_ispezionato") or "unknown"
+        if not __import__("re").fullmatch(r"[0-9a-f]{7,40}", commit):
+            commit = "unknown"
+        checked = ((row or {}).get("snapshot_utc") or "")[:10] or ("2026-12-08" if e["notes"] else "unknown")
+        lic = e["license"] or ((row or {}).get("licenza_spdx") or "unknown")
+        if lic in ("", "non rilevata", "NOASSERTION"):
+            lic = "unknown"
+        kind = e["kind"] or "github"
+        entry = {
+            "id": e["id"].lower(), "name": e["name"], "description": e["description"],
+            "source": {"kind": kind, "url": e["url"], "commit": commit if kind.startswith("github") else "unknown", "checked_at": checked},
+            "technical_type": e["technical_type"], "functional_role": e["functional_role"], "category": e["category"],
+            "requirements": e["requirements"],
+            "compatibility": {"claude_code": e["claude_code"],
+                              "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"},
+            "install_mode": e["install_mode"], "license": lic, "readiness": e["readiness"],
+            "readiness_reason": e["readiness_reason"], "manual_ref": e["manual_ref"],
+        }
+        if row:
+            entry["notes"] = (e["notes"] + " " if e["notes"] else "") + f"Rischi annotati il {checked}: {row['rischi']}."
+        elif e["notes"]:
+            entry["notes"] = e["notes"]
+        entries.append(entry)
+    ids = [x["id"] for x in entries]
+    assert len(ids) == len(set(ids)), "id doppi"
+    doc = {"schema_version": "0.1", "generated_at": GENERATED_AT,
+           "sources": ["docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25", "docs/repository-research.csv (2026-12-07)",
+                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything"],
+           "entries": entries}
+    text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    if "--check" in sys.argv:
+        same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        print("uguale" if same else "diverso")
+        return 0 if same else 1
+    OUT.write_text(text, encoding="utf-8")
+    print(f"{len(entries)} voci scritte in {OUT.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

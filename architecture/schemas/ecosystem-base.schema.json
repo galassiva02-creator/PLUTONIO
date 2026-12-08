@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plutonio.local/schemas/ecosystem-base/0.1.0",
+  "title": "Plutonio Ecosystem Base",
+  "description": "Base dell'ecosistema (Fase 9, blueprint §5): una scheda per ogni componente del manuale iniziale. Una scheda non dice mai che il componente è installato o funzionante: 'pronto' e 'da_configurare' si calcolano su ogni PC e non possono comparire qui.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "sources", "entries"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "sources": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "unknownOr": {"type": "string", "minLength": 1},
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "source", "technical_type", "functional_role", "requirements", "compatibility", "install_mode", "license", "readiness", "readiness_reason", "manual_ref"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9._-]+)*$"},
+        "name": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "url", "commit", "checked_at"],
+          "properties": {
+            "kind": {"enum": ["github", "github_subpath", "website", "unknown"]},
+            "url": {"type": "string", "pattern": "^https://"},
+            "commit": {"type": "string", "pattern": "^([0-9a-f]{7,40}|unknown)$"},
+            "checked_at": {"type": "string", "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|unknown)$"}
+          }
+        },
+        "technical_type": {"enum": ["skill", "skill_pack", "plugin", "marketplace", "agent_pack", "hook_pack", "mcp", "tool", "framework", "model", "service", "runtime", "unknown"]},
+        "functional_role": {"enum": ["harness", "cross_cutting", "domain", "environment", "integration", "unknown"]},
+        "category": {"type": "string", "minLength": 1},
+        "requirements": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["claude_code", "with_components"],
+          "properties": {
+            "claude_code": {"enum": ["declared", "verified_by_plutonio", "not_compatible", "not_applicable", "unknown"]},
+            "with_components": {"type": "string", "minLength": 1}
+          }
+        },
+        "install_mode": {"enum": ["claude_plugin", "skill_folder", "export_only", "not_installable_by_plutonio", "reference_only"]},
+        "license": {"type": "string", "minLength": 1},
+        "readiness": {"enum": ["da_importare", "da_verificare", "da_installare", "solo_riferimento", "escluso"]},
+        "readiness_reason": {"type": "string", "minLength": 1},
+        "manual_ref": {"type": "string", "pattern": "^(§[0-9]+(\\.[0-9]+)*|richiesta di Valerio [0-9]{4}-[0-9]{2}-[0-9]{2})"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}
