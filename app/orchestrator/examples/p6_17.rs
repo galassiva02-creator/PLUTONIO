@@ -210,7 +210,7 @@ fn main() {
 
     let app = App::open(&data).expect("apertura della copia dei dati");
     let schema: i64 = app.store().conn().query_row("SELECT MAX(version) FROM schema_migrations", [], |r| r.get(0)).unwrap_or(0);
-    ck.add("copia dei dati aperta e portata allo schema 6", schema == 6, format!("schema {schema}"));
+    ck.add("copia dei dati aperta e portata allo schema attuale (6 o successivo)", schema >= 6, format!("schema {schema}"));
     let inner = Arc::new(ClaudeCodeProvider::new(exe.clone(), data.join("tasks").join("calls")));
     std::fs::create_dir_all(data.join("tasks").join("calls")).unwrap();
     let counting = Arc::new(Counting { inner: inner.clone(), spent: Mutex::new(0.0), calls: Mutex::new(0) });

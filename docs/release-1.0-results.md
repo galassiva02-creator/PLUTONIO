@@ -371,3 +371,18 @@ Fatto in cloud il 2026-12-08 sul ramo `claude/project-thread-w321ub` (partito da
 - `execution/scripts/r1_e2e_windows.ps1` (R.2): rilancia in fila P5-15, P4-18, P6-17, P7-17, P8-15 e P8-16, ognuna su dati e profilo
   separati, e confronta le impronte delle impostazioni e dei plugin del Claude Code vero prima e dopo. Rapporto in `.tmp\r1-e2e-<ora>\report.json`.
 - `p9_08_windows.ps1` prende la versione da `tauri.conf.json`: serve anche per la R.5 (aggiornamento a 1.0.0).
+
+## R.2 e R.5 — esito sul PC (2026-12-08, sì di Valerio alle 14:13 UTC)
+
+- `build_windows.ps1` al commit e8722e0: tutto riuscito, `cargo test` su Windows **297/297**, installatore `Plutonio_1.0.0_x64-setup.exe` (14,19 MB).
+- `r1_e2e_windows.ps1` (`.tmp\r1-e2e-20261208-141641`, ~17 min): P5-15 4/4, P4-18 6/6, P8-15 2/2, P8-16 5/5; **profilo vero di Claude Code
+  invariato**. P6-17 16/17 e P7-17 25/27, per due motivi:
+  1. le prove delle fasi 6, 7 e 8 controllavano che la copia dei dati arrivasse *esattamente* allo schema di allora (6, 7, 8): con la 1.0 arriva
+     allo schema 9, quindi il controllo era sbagliato, non il programma. Corretto in «schema attuale o successivo».
+  2. P7-17, compito con la skill del catalogo: il passo ha usato davvero la skill (`plutonio-conta-parole:conta-parole`, vista in `system/init`),
+     ha risposto «14 parole», ma ha aggiunto che senza il titolo sarebbero 11; il controllore ha dato «non verificato». È il comportamento voluto
+     (Plutonio non dichiara riuscito ciò che non può confermare); il risultato del controllore varia tra un lancio e l'altro (alla Fase 7 era
+     «verificato»). Resta come limite scritto, non come difetto.
+  Spesa stimata: P6-17 0,196 $, P7-17 0,088 $ (più P4-18 e P8-16, entrambi sotto i valori delle fasi), dentro l'abbonamento.
+- `p9_08_windows.ps1` (R.5): **16/16**. Plutonio **1.0.0** installato sopra la 0.9.0, schema 9, 9.902 componenti e 1 progetto conservati,
+  registro integro (925 eventi), backup conservati (13), `plutonio-mcp.exe` risponde sui dati veri.

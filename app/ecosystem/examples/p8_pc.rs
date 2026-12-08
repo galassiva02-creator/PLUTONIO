@@ -264,7 +264,7 @@ fn skill_step(step: &str, dir: &Path, report: &Path) -> ! {
     match step {
         "install" => {
             let schema: i64 = conn(&h).query_row("SELECT MAX(version) FROM schema_migrations", [], |r| r.get(0)).unwrap_or(0);
-            ck.add("copia dei dati aperta e portata allo schema 8", schema == 8, format!("schema {schema}"));
+            ck.add("copia dei dati aperta e portata allo schema attuale (8 o successivo)", schema >= 8, format!("schema {schema}"));
             let rt = call(&mut h, "runtime_list", json!({})).unwrap_or_default();
             let g = rt["runtimes"].as_array().into_iter().flatten().find(|r| r["runtime"] == "gemini_cli").cloned().unwrap_or_default();
             ck.add("Gemini CLI riconosciuto dall'app, versione 0.72.1", g["found"] == true && g["version"] == "0.72.1", format!("trovato {}, versione {}", g["found"], g["version"]));
