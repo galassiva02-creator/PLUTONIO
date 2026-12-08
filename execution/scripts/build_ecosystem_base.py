@@ -18,7 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs" / "repository-research.csv"
 OUT = ROOT / "app" / "core" / "seed" / "ecosystem-base.json"
-GENERATED_AT = "2026-12-08T00:30:00Z"
+GENERATED_AT = "2026-12-08T00:40:00Z"
 
 # Campi: id, nome, descrizione, url, tipo tecnico, ruolo, categoria, requisiti,
 # compatibilità con Claude Code, modo d'installazione, stato, motivo, rimando al manuale, note.
@@ -139,13 +139,39 @@ add("elevenlabs", "ElevenLabs", "Servizio esterno di voce e sintesi vocale.", "h
 add("wisprflow", "Wispr Flow", "App di dettatura vocale.", "https://wisprflow.ai/", "service", "integration", "Audio", ["App da installare a parte"],
     "not_applicable", "not_installable_by_plutonio", "solo_riferimento", "App esterna: integrazione da verificare", "§5.6", license="unknown", kind="website")
 # §25.7 — integrazioni da chiarire
-add("figma-mcp", "Figma MCP (forse \"SIGMA MCP\")", "Server MCP di Figma; il manuale non conferma che SIGMA MCP sia Figma (D-05 aperta).",
-    "https://developers.figma.com/docs/figma-mcp-server/", "mcp", "integration", "Design", ["Account Figma"], "unknown", "not_installable_by_plutonio", "da_verificare",
+add("figma-mcp", "Figma MCP (\"SIGMA MCP\")", "Server MCP remoto ufficiale di Figma; Valerio ha confermato che SIGMA MCP è questo (D-05, 2026-12-08).",
+    "https://mcp.figma.com/mcp", "mcp", "integration", "Design", ["Account Figma"], "unknown", "not_installable_by_plutonio", "da_verificare",
     "D-05 aperta: serve la conferma di Valerio; Plutonio non installa MCP", "§25.7", license="unknown", kind="website")
 add("hostinger", "Hostinger", "Servizio di hosting: API, CLI o MCP ufficiali da verificare.", "https://www.hostinger.com/", "service", "integration", "Hosting", ["Account Hostinger"],
     "unknown", "not_installable_by_plutonio", "da_verificare", "Da distinguere un MCP di terzi da un servizio ufficiale", "§25.7", license="unknown", kind="website")
 add("google-antigravity", "Google Antigravity", "Ambiente di sviluppo AI di Google; non è una skill.", "https://antigravity.google/", "runtime", "environment", "Ambienti",
     [], "not_applicable", "reference_only", "solo_riferimento", "Ambiente da valutare, non un componente del catalogo", "§25.7", license="unknown", kind="website")
+
+
+# D-35 / D-36 (2026-12-08): Valerio vuole nel pacchetto iniziale anche connettori e programmi esterni.
+# (modo, stato, motivo, avviso) che sostituiscono i valori sopra.
+PROG = "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì"
+MCP = "Connettore: comando ufficiale da verificare alla fonte; l'accesso all'account lo fa la persona in Claude con /mcp"
+OVERRIDE = {
+    "graphify-labs/graphify": ("external_program", "da_verificare", PROG, None),
+    "rtk-ai/rtk": ("external_program", "da_verificare", PROG, None),
+    "microsoft/playwright": ("external_program", "da_verificare", PROG, None),
+    "openai/whisper": ("external_program", "da_verificare", PROG, None),
+    "remotion-dev/remotion": ("external_program", "da_verificare", PROG + "; licenza da leggere", None),
+    "browser-use/video-use": ("external_program", "da_verificare", PROG + "; identità del repository da verificare", None),
+    "browser-use/browser-use": ("external_program", "da_verificare", PROG, None),
+    "heygen-com/hyperframes": ("external_program", "da_verificare", PROG, None),
+    "wisprflow": ("external_program", "da_verificare", PROG + "; app con account proprio", None),
+    "google-antigravity": ("external_program", "da_verificare", PROG + "; app con account Google", None),
+    "vercel-labs/skills": ("external_program", "da_verificare", PROG, None),
+    "666ghj/mirofish": ("external_program", "da_verificare", PROG, "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito"),
+    "peterl1n/robustvideomatting": ("external_program", "da_verificare", PROG, "Licenza GPL-3.0 e progetto non più mantenuto"),
+    "affaan-m/ecc": ("claude_plugin", "da_verificare", "Plugin molto grande con hook che eseguono script: serve la verifica", "Molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere solo le parti utili"),
+    "figma-mcp": ("claude_mcp", "da_verificare", "Comando ufficiale verificato il 2026-12-08: claude mcp add --transport http figma https://mcp.figma.com/mcp (ambito user); accesso con /mcp in Claude; manca il sì di Valerio", None),
+    "elevenlabs": ("claude_mcp", "da_verificare", MCP + "; servizio a pagamento con account proprio", None),
+    "hostinger": ("claude_mcp", "da_verificare", MCP + "; distinguere un MCP ufficiale da uno di terzi", None),
+    "anthropics/claude-code": ("reference_only", "solo_riferimento", "È Claude Code stesso: lo installa il passo 2 del primo avvio", None),
+}
 
 
 def main() -> int:
@@ -171,6 +197,13 @@ def main() -> int:
             "install_mode": e["install_mode"], "license": lic, "readiness": e["readiness"],
             "readiness_reason": e["readiness_reason"], "manual_ref": e["manual_ref"],
         }
+        ov = OVERRIDE.get(entry["id"])
+        if ov:
+            entry["install_mode"], entry["readiness"], entry["readiness_reason"] = ov[0], ov[1], ov[2]
+            if ov[3]:
+                entry["warning"] = ov[3]
+        if entry["id"] in ("figma-mcp", "n8n-io/skills", "kajisho5/ffmpeg-skill", "nextlevelbuilder/ui-ux-pro-max-skill", "elevenlabs", "hostinger"):
+            e["notes"] = (e["notes"] + " " if e["notes"] else "") + "Connettore confermato da Valerio il 2026-12-08 (D-35)."
         if row:
             entry["notes"] = (e["notes"] + " " if e["notes"] else "") + f"Rischi annotati il {checked}: {row['rischi']}."
         elif e["notes"]:
@@ -180,7 +213,7 @@ def main() -> int:
     assert len(ids) == len(set(ids)), "id doppi"
     doc = {"schema_version": "0.1", "generated_at": GENERATED_AT,
            "sources": ["docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25", "docs/repository-research.csv (2026-12-07)",
-                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything"],
+                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything", "Decisioni D-05, D-35, D-36 del 2026-12-08"],
            "entries": entries}
     text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:

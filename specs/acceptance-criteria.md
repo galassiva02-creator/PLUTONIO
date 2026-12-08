@@ -73,6 +73,8 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-34 | Base valida | `ecosystem-base.json` | Lo valido | Tutte le voci conformi allo schema; nessuna "pronto" o "installato"; ignoti = `unknown`; ogni fonte con data | Validatore |
 | T-35 | Scheda ≠ installato | Voce della base senza installazione confermata | La guardo nell'app | Mai mostrata come installata o funzionante | Prova nel browser |
 | T-36 | Secondo PC vero | Secondo PC di Valerio | Installo Plutonio e mi collego | Allineamento e verifica finale riusciti | Rapporto dal secondo PC (se non c'è un secondo PC: "non provato") |
+| T-37 | Connettore | Voce MCP remota della base | La installo in un profilo Claude separato | `claude mcp list` la mostra; rimossa senza tracce; nessuna credenziale salvata da Plutonio | Rapporto + impronte |
+| T-38 | Programma esterno | Voce con canale ufficiale verificato e una senza | Chiedo di installarle | Anteprima con comando, licenza, requisiti; senza sì nessun comando; con sì installata e registrata, poi disinstallata; quella senza canale non installabile | Rapporto + registro |
 
 ## F. Criteri di rilascio dell'MVP
 

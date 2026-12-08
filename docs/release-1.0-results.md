@@ -62,3 +62,10 @@ Lanciata da Valerio con il suo sì (scheda «Sì, la lancio ora»): `execution/s
 - `claude doctor`: uscita 0, si chiude da solo, «No installation issues found», API e accesso raggiungibili.
 
 Conseguenze per il primo avvio (passo 2): il controllo si fa con `claude --version` + `claude auth status` (uscita e `authMethod`) + `claude doctor` (uscita). WinGet si usa **solo se Claude Code manca**: su un PC con l'installatore nativo non va mai avviato (avrebbe due installazioni). Il catalogo WinGet può essere indietro rispetto all'installatore nativo; dopo un'installazione con WinGet gli aggiornamenti automatici di Claude Code non sono attivi (fonte: https://code.claude.com/docs/en/setup, letta il 2026-12-07) e il primo avvio lo dirà.
+
+## Aggiornamento della base dopo D-05, D-35, D-36 (2026-12-08)
+
+- D-05 risolta: «SIGMA MCP» è Figma MCP. Voce `figma-mcp` con il server remoto ufficiale `https://mcp.figma.com/mcp` e il comando `claude mcp add --transport http figma https://mcp.figma.com/mcp` (fonte Figma letta il 2026-12-08).
+- D-36: nuovi modi d'installazione `claude_mcp` ed `external_program` nello schema; avviso obbligatorio (`warning`) per ECC, MiroFish e RobustVideoMatting.
+- Base rigenerata: 44 schede. Modo: 18 plugin, 9 skill, 3 connettori, 13 programmi esterni, 1 solo riferimento (il repository di Claude Code, che è Claude Code stesso, installato dal passo 2). Stato: 16 da importare, 27 da verificare, 1 solo riferimento. Nessuna "pronta" o "installata".
+- Prove: schemi 247/247, base valida per lo schema, `cargo test -p plutonio-core --test ecosystem_base` **4/4**.

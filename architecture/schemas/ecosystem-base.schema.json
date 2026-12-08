@@ -50,12 +50,13 @@
             "with_components": {"type": "string", "minLength": 1}
           }
         },
-        "install_mode": {"enum": ["claude_plugin", "skill_folder", "export_only", "not_installable_by_plutonio", "reference_only"]},
+        "install_mode": {"enum": ["claude_plugin", "skill_folder", "claude_mcp", "external_program", "export_only", "not_installable_by_plutonio", "reference_only"]},
         "license": {"type": "string", "minLength": 1},
         "readiness": {"enum": ["da_importare", "da_verificare", "da_installare", "solo_riferimento", "escluso"]},
         "readiness_reason": {"type": "string", "minLength": 1},
         "manual_ref": {"type": "string", "pattern": "^(§[0-9]+(\\.[0-9]+)*|richiesta di Valerio [0-9]{4}-[0-9]{2}-[0-9]{2})"},
-        "notes": {"type": "string"}
+        "notes": {"type": "string"},
+        "warning": {"type": "string", "minLength": 1}
       }
     }
   }

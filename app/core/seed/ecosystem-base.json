@@ -1,10 +1,11 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-12-08T00:30:00Z",
+  "generated_at": "2026-12-08T00:40:00Z",
   "sources": [
     "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
     "docs/repository-research.csv (2026-12-07)",
-    "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything"
+    "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything",
+    "Decisioni D-05, D-35, D-36 del 2026-12-08"
   ],
   "entries": [
     {
@@ -81,11 +82,12 @@
         "claude_code": "declared",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "reference_only",
+      "install_mode": "claude_plugin",
       "license": "MIT",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Il manuale dice: studiare selettivamente, non installare in blocco",
+      "readiness": "da_verificare",
+      "readiness_reason": "Plugin molto grande con hook che eseguono script: serve la verifica",
       "manual_ref": "§5.1",
+      "warning": "Molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere solo le parti utili",
       "notes": "Rischi annotati il 2026-12-07: ALTO (hook su ogni tool call, installer, superficie enorme)."
     },
     {
@@ -134,10 +136,10 @@
         "claude_code": "declared",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Strumento Python con hook: Plutonio può importarne la skill, non eseguire il codice",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.1",
       "notes": "Rischi annotati il 2026-12-07: medio-alto (hook con download pacchetto a versione fissata; nome pacchetto `graphifyy` coerente con pyproject.toml)."
     },
@@ -263,10 +265,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "reference_only",
+      "install_mode": "external_program",
       "license": "MIT",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Riferimento per importazione ed esportazione; la sicurezza resta a Plutonio",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.1",
       "notes": "Rischi annotati il 2026-12-07: basso-medio (CLI che scrive in directory degli agenti)."
     },
@@ -340,10 +342,10 @@
         "claude_code": "unknown",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "Apache-2.0",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Non è una skill né un plugin: Plutonio la cataloga ma non la installa",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§25.1",
       "notes": "Rischi annotati il 2026-12-07: medio (proxy che intercetta comandi)."
     },
@@ -365,11 +367,12 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "reference_only",
+      "install_mode": "external_program",
       "license": "AGPL-3.0",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Licenza AGPL-3.0: solo ispirazione, nessun codice incorporato",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.5",
+      "warning": "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito",
       "notes": "Rischi annotati il 2026-12-07: LICENZA AGPL-3.0: nessuna incorporazione di codice senza revisione legale; ultimo push 2026-10-16."
     },
     {
@@ -472,7 +475,7 @@
       "install_mode": "reference_only",
       "license": "unknown",
       "readiness": "solo_riferimento",
-      "readiness_reason": "È il programma stesso: si installa dal primo avvio (passo 2), non dal catalogo",
+      "readiness_reason": "È Claude Code stesso: lo installa il passo 2 del primo avvio",
       "manual_ref": "§25.2",
       "notes": "Rischi annotati il 2026-12-07: n/d; licenza non rilevata dall'API."
     },
@@ -501,7 +504,7 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un MCP: va fissato e verificato",
       "manual_ref": "§5.2",
-      "notes": "Rischi annotati il 2026-12-07: medio (MCP non pinnati)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP non pinnati)."
     },
     {
       "id": "leonxlnx/taste-skill",
@@ -682,10 +685,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "Apache-2.0",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Non è una skill né un plugin: Plutonio la cataloga ma non la installa",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§25.4",
       "notes": "Rischi annotati il 2026-12-07: basso."
     },
@@ -739,7 +742,7 @@
       "readiness": "da_verificare",
       "readiness_reason": "Usa un MCP esterno: Plutonio non installa MCP",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: medio (dipende da servizio esterno)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (dipende da servizio esterno)."
     },
     {
       "id": "coreyhaines31/marketingskills",
@@ -838,10 +841,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "MIT",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Non è una skill né un plugin: Plutonio la cataloga ma non la installa",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.6",
       "notes": "Rischi annotati il 2026-12-07: basso; ultimo push 2026-08-31."
     },
@@ -865,10 +868,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "unknown",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Non è una skill né un plugin: Plutonio la cataloga ma non la installa; licenza da leggere (NOASSERTION)",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; licenza da leggere",
       "manual_ref": "§5.6",
       "notes": "Rischi annotati il 2026-12-07: LICENZA non standard (NOASSERTION): licenza Remotion propria, verificare condizioni d'uso commerciale."
     },
@@ -893,11 +896,12 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "reference_only",
+      "install_mode": "external_program",
       "license": "GPL-3.0",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Licenza GPL-3.0 e progetto non mantenuto: solo riferimento",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.6",
+      "warning": "Licenza GPL-3.0 e progetto non più mantenuto",
       "notes": "Rischi annotati il 2026-12-07: LICENZA GPL-3.0 (copyleft); ultimo push 2024-04-02: non mantenuto."
     },
     {
@@ -926,7 +930,7 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un MCP: Plutonio non installa MCP; la skill va verificata",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: medio (MCP che esegue processi)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP che esegue processi)."
     },
     {
       "id": "kar2phi/video-lens",
@@ -971,10 +975,10 @@
         "claude_code": "unknown",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Il manuale chiede di verificare identità e funzione del repository",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; identità del repository da verificare",
       "manual_ref": "§25.6",
       "notes": "Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08."
     },
@@ -998,10 +1002,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "MIT",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Non è una skill né un plugin: Plutonio la cataloga ma non la installa",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.6",
       "notes": "Rischi annotati il 2026-12-07: alto se usato (browser reale, rete)."
     },
@@ -1023,10 +1027,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "Apache-2.0",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Non è una skill né un plugin: Plutonio la cataloga ma non la installa",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
       "manual_ref": "§5.6",
       "notes": "Rischi annotati il 2026-12-07: da verificare."
     },
@@ -1051,11 +1055,12 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "claude_mcp",
       "license": "unknown",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Servizio esterno: termini, costi e privacy da verificare; nessuna credenziale in Plutonio",
-      "manual_ref": "§5.6"
+      "readiness": "da_verificare",
+      "readiness_reason": "Connettore: comando ufficiale da verificare alla fonte; l'accesso all'account lo fa la persona in Claude con /mcp; servizio a pagamento con account proprio",
+      "manual_ref": "§5.6",
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
     },
     {
       "id": "wisprflow",
@@ -1077,19 +1082,19 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "external_program",
       "license": "unknown",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "App esterna: integrazione da verificare",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; app con account proprio",
       "manual_ref": "§5.6"
     },
     {
       "id": "figma-mcp",
-      "name": "Figma MCP (forse \"SIGMA MCP\")",
-      "description": "Server MCP di Figma; il manuale non conferma che SIGMA MCP sia Figma (D-05 aperta).",
+      "name": "Figma MCP (\"SIGMA MCP\")",
+      "description": "Server MCP remoto ufficiale di Figma; Valerio ha confermato che SIGMA MCP è questo (D-05, 2026-12-08).",
       "source": {
         "kind": "website",
-        "url": "https://developers.figma.com/docs/figma-mcp-server/",
+        "url": "https://mcp.figma.com/mcp",
         "commit": "unknown",
         "checked_at": "unknown"
       },
@@ -1103,11 +1108,12 @@
         "claude_code": "unknown",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "claude_mcp",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "D-05 aperta: serve la conferma di Valerio; Plutonio non installa MCP",
-      "manual_ref": "§25.7"
+      "readiness_reason": "Comando ufficiale verificato il 2026-12-08: claude mcp add --transport http figma https://mcp.figma.com/mcp (ambito user); accesso con /mcp in Claude; manca il sì di Valerio",
+      "manual_ref": "§25.7",
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
     },
     {
       "id": "hostinger",
@@ -1129,11 +1135,12 @@
         "claude_code": "unknown",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "not_installable_by_plutonio",
+      "install_mode": "claude_mcp",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Da distinguere un MCP di terzi da un servizio ufficiale",
-      "manual_ref": "§25.7"
+      "readiness_reason": "Connettore: comando ufficiale da verificare alla fonte; l'accesso all'account lo fa la persona in Claude con /mcp; distinguere un MCP ufficiale da uno di terzi",
+      "manual_ref": "§25.7",
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
     },
     {
       "id": "google-antigravity",
@@ -1153,10 +1160,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "reference_only",
+      "install_mode": "external_program",
       "license": "unknown",
-      "readiness": "solo_riferimento",
-      "readiness_reason": "Ambiente da valutare, non un componente del catalogo",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; app con account Google",
       "manual_ref": "§25.7"
     }
   ]

@@ -63,6 +63,8 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-028 | P0 | Piano di allineamento tra ecosistema e PC: riprendere dalla fonte o copiare, verifica rifatta sul PC, approvazione ereditata solo con impronte uguali, installazione con l'installatore della Fase 5 | Ecosistema / Installer | 9 | Progettato | T-31, T-35 |
 | FR-029 | P0 | Primo avvio in sei passi con esito "a posto / da fare / non possibile", ripetibile senza reinstallare, riapribile dal menu | Primo avvio | 9 | Progettato | T-28, T-32, T-33 |
 | FR-030 | P0 | Base dell'ecosistema (`ecosystem-base.json`) con scheda, fonte, tipo, dipendenze, compatibilità, installazione prevista, licenza e stato di preparazione; "installato" solo calcolato dai dati veri | Library | 9 | Progettato | T-34, T-35 |
+| FR-031 | P0 | Connettori MCP aggiunti e tolti con `claude mcp add/remove` in ambito user; accesso fatto dalla persona in Claude, nessuna credenziale in Plutonio | Installer / Adapter | 9 | Progettato (D-36) | T-37 |
+| FR-032 | P0 | Programmi esterni installati dal canale ufficiale con versione fissata, un sì per ognuno, anteprima, registrazione e disinstallazione | Installer | 9 | Progettato (D-36) | T-38 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 

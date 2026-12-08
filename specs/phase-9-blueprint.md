@@ -12,7 +12,7 @@
 2. **Primo avvio guidato, ripetibile.** Sei passi (computer, Claude Code, Second Brain, orchestratore, plugin e skill, verifica finale) con domande semplici. Rilanciato, controlla e interviene solo dove serve.
 3. **Una base dell'ecosistema già pronta.** Plutonio non parte vuoto: contiene una scheda per ogni skill, plugin e strumento del manuale iniziale (master §5 e §25), con stato di preparazione esplicito. Una scheda non vuol dire mai "installato" né "funzionante".
 
-Fuori dalla Fase 9: sincronizzare i contenuti del Second Brain (documenti, note, lezioni) tra PC; Mac e Linux (D-02); installare sul PC strumenti che non sono skill o plugin (Whisper, FFmpeg, Remotion, servizi come ElevenLabs); firma del programma; aggiornamento automatico di Plutonio. Restano possibili richieste future, non si fanno qui.
+Fuori dalla Fase 9: sincronizzare i contenuti del Second Brain (documenti, note, lezioni) tra PC; Mac e Linux (D-02); firma del programma; aggiornamento automatico di Plutonio. Restano possibili richieste future, non si fanno qui.
 
 ## 2. Come si innesta nell'architettura attuale (analisi del 2026-12-07)
 
@@ -126,6 +126,21 @@ Regole:
 
 Alla creazione dell'ecosistema la base diventa l'elenco dei "componenti previsti"; Valerio può togliere voci (`escluso`). Sul PC di oggi, le voci che corrispondono ai 91 componenti già nel catalogo vengono collegate a quelli (stessa fonte), senza toccarli.
 
+
+## 5-bis. Connettori e programmi esterni (D-35, D-36)
+
+Valerio ha deciso (2026-12-08) che il pacchetto iniziale comprende **tutte** le voci della base, non solo skill e plugin. Due modi d'installazione nuovi, sempre con un sì per ogni voce, anteprima, registrazione e disinstallazione:
+
+**Connettori (MCP).** Plutonio li aggiunge a Claude Code con il comando ufficiale `claude mcp add` in ambito `user`, e li toglie con `claude mcp remove` (fonte: https://code.claude.com/docs/en/mcp, letta il 2026-12-08). Server remoti (per esempio Figma: `claude mcp add --transport http figma https://mcp.figma.com/mcp`, fonte https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/, letta il 2026-12-08): nessun codice gira sul PC. L'accesso all'account (Figma, ElevenLabs, Hostinger, n8n) lo fa **la persona dentro Claude Code** con `/mcp`: Plutonio non chiede, non vede e non salva password o chiavi. Server locali (che fanno girare un programma sul PC, per esempio quelli di FFmpeg Skill, n8n o UI UX Pro Max): trattati come programmi esterni (sotto), con versione fissata. Il comando e l'indirizzo esatti di ogni connettore si verificano alla fonte prima di scriverli nella base.
+
+**Programmi esterni** (Whisper, Remotion, Playwright, Browser Use, HyperFrames, Graphify, RTK, Video Use, Wispr Flow, Google Antigravity, Vercel Skills CLI, MiroFish, RobustVideoMatting, FFmpeg come requisito). Plutonio li installa solo con il **canale ufficiale indicato dal progetto** (WinGet, npm, pip in un ambiente Python separato gestito da Plutonio, oppure l'installatore ufficiale), con **versione fissata** e impronta dove il canale la fornisce. Prima di ognuno: scheda con licenza, requisiti (Python, Node.js, FFmpeg, GPU, spazio), rischi e comando esatto; poi il sì. Dopo: controllo che il programma risponda (per esempio la versione), registrazione nel registro, voce in «Installati» con «Disinstalla». Un programma senza canale ufficiale verificabile resta «da verificare» con la spiegazione, e non si installa.
+
+**Avvisi obbligatori nella scheda e nella conferma:** ECC (molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere le parti), MiroFish (licenza AGPL-3.0), RobustVideoMatting (licenza GPL-3.0, progetto non mantenuto). Il «repository di Claude Code» è Claude Code stesso: lo installa il passo 2 del primo avvio, non una voce a parte.
+
+**Regole che cambiano (solo dalla Fase 9):** Plutonio può avviare, oltre a `claude`, i programmi d'installazione dei canali ufficiali (`winget`, `npm`, `pip` nell'ambiente separato, l'installatore ufficiale), solo per una voce della base, solo con il sì per quella voce, con il comando mostrato prima. Resta vietato eseguire il codice importato fuori da questo percorso, e resta vietato installare qualcosa che la verifica ha bloccato.
+
+Prove aggiunte: T-37 (connettore remoto aggiunto in un profilo Claude separato, visibile con `claude mcp list`, rimosso senza lasciare tracce; nessuna credenziale in Plutonio) e T-38 (programma esterno: anteprima con comando, licenza e requisiti; senza sì nessun comando parte; installazione e disinstallazione registrate; voce senza canale verificato non installabile).
+
 ## 6. Dati (migrazione 0009, da progettare in dettaglio alla tappa 9.0)
 
 Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC accettati, impronte), `ecosystem_change` (cambi letti e applicati, con firma), `expected_component` (voce della base o dell'ecosistema, stato di preparazione, legame al componente del catalogo), `setup_run` e `setup_step` (ogni giro del primo avvio con esito per passo). Schemi JSON nuovi con esempi validi e non validi: `ecosystem`, `ecosystem-member`, `ecosystem-change`, `ecosystem-base-entry`, `alignment-plan`, `setup-report`.
@@ -154,7 +169,9 @@ Tabelle nuove: `device` (identità del PC), `ecosystem` e `ecosystem_member` (PC
 | 9.3 | Piano di allineamento (T-31, T-35) | No |
 | 9.4 | Primo avvio guidato, sei passi, ripetibile (T-28, T-32, T-33) | No |
 | 9.5 | Schermate "Primo avvio" ed "Ecosistema", prove nel browser | No |
-| 9.6 | Prove sul PC: primo avvio su dati separati, poi (se c'è) secondo PC | Sì, uno alla volta |
+| 9.6 | Connettori (MCP) con `claude mcp add`, verificati in un profilo Claude separato (T-37) | No |
+| 9.7 | Programmi esterni: canale ufficiale e versione di ogni voce verificati alla fonte, anteprima, installazione e disinstallazione (T-38) | No in cloud; sì per ogni programma sul PC |
+| 9.8 | Prove sul PC: primo avvio su dati separati, connettori e programmi scelti da Valerio, poi (se c'è) secondo PC | Sì, uno alla volta |
 
 Poi si riprende la rifinitura (R.1-R.6 di `specs/release-1.0-blueprint.md`) con tutto dentro.
 
@@ -164,7 +181,7 @@ Poi si riprende la rifinitura (R.1-R.6 di `specs/release-1.0-blueprint.md`) con 
 - Avviare WinGet allarga ADR-011 (§4): da approvare esplicitamente.
 - `claude auth login` apre il browser: da verificare alla 9.0 che Plutonio possa avviarlo senza terminale visibile; altrimenti si mostra il comando.
 - Se Valerio ha un solo PC, la T-36 resta "non provata" e lo si scrive.
-- Gli strumenti che non sono skill o plugin (Whisper, FFmpeg, Remotion, servizi) restano schede con "non installabile da Plutonio": il passo 5 lo dice invece di provarci.
+- Programmi esterni (D-36): alcuni richiedono Python, Node.js, FFmpeg o una GPU; altri potrebbero non avere un canale ufficiale per Windows. La verifica alla fonte della 9.7 lo dirà voce per voce.
 
 ## 10. Fonti verificate il 2026-12-07
 

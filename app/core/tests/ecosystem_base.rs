@@ -46,3 +46,21 @@ fn t34_user_requested_cli_anything_is_present_and_not_ready() {
     assert_eq!(e["readiness"], "da_verificare");
     assert_eq!(e["license"], "Apache-2.0");
 }
+
+#[test]
+fn d36_connectors_and_programs_are_in_the_package_with_warnings() {
+    let list = entries();
+    let mode = |id: &str| list.iter().find(|e| e["id"] == id).map(|e| e["install_mode"].as_str().unwrap().to_string());
+    assert_eq!(mode("figma-mcp").as_deref(), Some("claude_mcp"));
+    assert_eq!(mode("openai/whisper").as_deref(), Some("external_program"));
+    for id in ["affaan-m/ecc", "666ghj/mirofish", "peterl1n/robustvideomatting"] {
+        let e = list.iter().find(|e| e["id"] == id).unwrap();
+        assert!(e["warning"].as_str().is_some_and(|w| !w.is_empty()), "{id}: manca l'avviso");
+    }
+    for e in &list {
+        let m = e["install_mode"].as_str().unwrap();
+        if m == "claude_mcp" || m == "external_program" {
+            assert_eq!(e["readiness"], "da_verificare", "{}: un programma o connettore parte sempre da verificare", e["id"]);
+        }
+    }
+}
