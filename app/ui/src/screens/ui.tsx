@@ -82,111 +82,130 @@ export const SECTION_OF: Record<string, { screen: Screen; label: string }> = {
 };
 
 /** Il controllo dello stato reale: ultimo rapporto, avvio, avanzamento a passi, riparazione. */
-export function useHealth(shell: Shell, autoStart: boolean) {
-  const { fail, say } = shell;
-  const [report, setReport] = useState<HealthReport | null>(null);
-  const [run, setRun] = useState<HealthRun | null>(null);
-  const [repairing, setRepairing] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const busy = useRef(false);
+// Stato del controllo e di «Ripara» condiviso da tutte le schermate: cambiare sezione non ferma né
+// nasconde un lavoro in corso, e non si può premere «Ripara» due volte (segnalazione di Valerio, 8 dic 2026).
+type HealthState = { report: HealthReport | null; run: HealthRun | null; repairing: string | null; loaded: boolean };
+let hs: HealthState = { report: null, run: null, repairing: null, loaded: false };
+const listeners = new Set<() => void>();
+function setHs(patch: Partial<HealthState>) {
+  hs = { ...hs, ...patch };
+  listeners.forEach((l) => l());
+}
+let following = false;
+let firstLoad: Promise<void> | null = null;
 
-  const follow = useCallback(async () => {
-    if (busy.current) return;
-    busy.current = true;
-    try {
-      for (;;) {
-        const s = await call<HealthRun>("setup_health_tick");
-        setRun(s);
-        if (!s.running) {
-          if (s.report) setReport(s.report);
-          break;
+async function follow(shell: Shell) {
+  if (following) return;
+  following = true;
+  try {
+    for (;;) {
+      const s = await call<HealthRun>("setup_health_tick");
+      setHs({ run: s });
+      if (!s.running) {
+        if (s.report) setHs({ report: s.report });
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  } catch (e) {
+    shell.fail(e);
+  } finally {
+    following = false;
+    setHs({ run: null });
+  }
+}
+
+async function startCheck(shell: Shell, full: boolean) {
+  if (following || hs.repairing) return;
+  try {
+    const s = await call<HealthRun>("setup_health_check", { full });
+    setHs({ run: s });
+    if (!s.running && s.report) setHs({ report: s.report, run: null });
+    else await follow(shell);
+  } catch (e) {
+    shell.fail(e);
+  }
+}
+
+/** «Ripara»: rifà i passi non distruttivi della configurazione standard (D-40), poi ricontrolla. */
+async function runRepair(shell: Shell) {
+  if (hs.repairing || following) return;
+  const { say, fail } = shell;
+  setHs({ repairing: "Avvio la riparazione…" });
+  try {
+    type Step = { done: boolean; phase: string; log?: { name: string; outcome: string; detail: string }[] };
+    let s = await call<Step>("setup_prepare_all");
+    for (let i = 0; i < 5000 && !s.done; i++) {
+      setHs({ repairing: REPAIR_PHASE[s.phase] ?? "Sto riparando…" });
+      await new Promise((r) => setTimeout(r, 200));
+      s = await call<Step>("setup_prepare_tick");
+    }
+    // Ciò che non è riuscito si dice subito, con il motivo: non resta nascosto dietro il numero di «Ripara».
+    const failed = (s.log ?? []).filter((l) => l.outcome === "failed" || l.outcome === "blocked");
+    const notDone = failed.length > 0 ? ` Non riuscito: ${failed.map((l) => `«${l.name}»: ${l.detail}`).join("; ")}.` : "";
+    // Il modello locale del Second Brain (D-40: configurazione standard del Second Brain): si scarica qui,
+    // perché «Prepara tutto» non lo fa. Premere «Ripara» è la conferma nell'app (D-27).
+    const needsModel = hs.report?.areas.some((a) => a.problems.some((p) => p.fix === "brain_model" && p.auto_fix));
+    if (needsModel) {
+      setHs({ repairing: "Scarico il modello locale per la ricerca per significato (circa 490 MB)…" });
+      try {
+        await call("brain_model_download", { confirmed: true });
+        for (let i = 0; i < 20000; i++) {
+          await new Promise((r) => setTimeout(r, 500));
+          const j = await call<{ running: boolean; error: { message?: string } | null; progress_bytes: number }>("brain_job");
+          if (!j.running) {
+            if (j.error) say(`Il modello non si è scaricato: ${j.error.message ?? "errore"}.`);
+            break;
+          }
+          setHs({ repairing: `Scarico il modello locale: ${Math.round(j.progress_bytes / 1_000_000)} MB…` });
         }
-        await new Promise((r) => setTimeout(r, 250));
+      } catch (e) {
+        say(`Il modello non si è scaricato: ${e instanceof Error ? e.message : String(e)}.`);
       }
-    } catch (e) {
-      fail(e);
-    } finally {
-      busy.current = false;
-      setRun(null);
     }
-  }, [fail]);
+    say(`Riparazione finita: ora ricontrollo.${notDone}`);
+    setHs({ repairing: null });
+    await startCheck(shell, false);
+  } catch (e) {
+    setHs({ repairing: null });
+    fail(e);
+  }
+}
 
-  const start = useCallback(async (full: boolean) => {
-    try {
-      const s = await call<HealthRun>("setup_health_check", { full });
-      setRun(s);
-      if (!s.running && s.report) {
-        setReport(s.report);
-        setRun(null);
-      } else {
-        await follow();
-      }
-    } catch (e) {
-      fail(e);
-    }
-  }, [fail, follow]);
+export function useHealth(shell: Shell, autoStart: boolean) {
+  const [state, setState] = useState(hs);
+  const shellRef = useRef(shell);
+  shellRef.current = shell;
 
   useEffect(() => {
-    let gone = false;
-    call<{ report: HealthReport | null; running: boolean }>("setup_health_last")
-      .then((r) => {
-        if (gone) return;
-        setReport(r.report);
-        setLoaded(true);
-        if (r.running) follow();
-        else if (autoStart) {
-          const age = r.report ? Date.now() - new Date(r.report.checked_at).getTime() : Infinity;
-          if (!(age < 60 * 60 * 1000)) start(false);
-        }
-      })
-      .catch((e) => { if (!gone) { setLoaded(true); fail(e); } });
-    return () => { gone = true; };
-  }, [autoStart, fail, follow, start]);
+    const l = () => setState(hs);
+    listeners.add(l);
+    setState(hs);
+    return () => { listeners.delete(l); };
+  }, []);
 
-  /** «Ripara»: rifà i passi non distruttivi della configurazione standard (D-40), poi ricontrolla. */
-  const repair = useCallback(async () => {
-    setRepairing("Avvio la riparazione…");
-    try {
-      type Step = { done: boolean; phase: string; log?: { name: string; outcome: string; detail: string }[] };
-      let s = await call<Step>("setup_prepare_all");
-      for (let i = 0; i < 5000 && !s.done; i++) {
-        setRepairing(REPAIR_PHASE[s.phase] ?? "Sto riparando…");
-        await new Promise((r) => setTimeout(r, 200));
-        s = await call<Step>("setup_prepare_tick");
-      }
-      // Ciò che non è riuscito si dice subito, con il motivo: non resta nascosto dietro il numero di «Ripara».
-      const failed = (s.log ?? []).filter((l) => l.outcome === "failed" || l.outcome === "blocked");
-      const notDone = failed.length > 0 ? ` Non riuscito: ${failed.map((l) => `«${l.name}»: ${l.detail}`).join("; ")}.` : "";
-      // Il modello locale del Second Brain (D-40: configurazione standard del Second Brain): si scarica qui,
-      // perché «Prepara tutto» non lo fa. Premere «Ripara» è la conferma nell'app (D-27).
-      const needsModel = report?.areas.some((a) => a.problems.some((p) => p.fix === "brain_model" && p.auto_fix));
-      if (needsModel) {
-        setRepairing("Scarico il modello locale per la ricerca per significato (circa 490 MB)…");
-        try {
-          await call("brain_model_download", { confirmed: true });
-          for (let i = 0; i < 20000; i++) {
-            await new Promise((r) => setTimeout(r, 500));
-            const j = await call<{ running: boolean; error: { message?: string } | null; progress_bytes: number }>("brain_job");
-            if (!j.running) {
-              if (j.error) say(`Il modello non si è scaricato: ${j.error.message ?? "errore"}.`);
-              break;
-            }
-            setRepairing(`Scarico il modello locale: ${Math.round(j.progress_bytes / 1_000_000)} MB…`);
-          }
-        } catch (e) {
-          say(`Il modello non si è scaricato: ${e instanceof Error ? e.message : String(e)}.`);
-        }
-      }
-      say(`Riparazione finita: ora ricontrollo.${notDone}`);
-      setRepairing(null);
-      await start(false);
-    } catch (e) {
-      setRepairing(null);
-      fail(e);
+  useEffect(() => {
+    // Il primo caricamento si fa una volta sola; dopo, le schermate leggono lo stato condiviso.
+    if (!firstLoad) {
+      firstLoad = call<{ report: HealthReport | null; running: boolean }>("setup_health_last")
+        .then((r) => {
+          setHs({ report: r.report, loaded: true });
+          if (r.running) follow(shellRef.current);
+        })
+        .catch((e) => { setHs({ loaded: true }); shellRef.current.fail(e); });
     }
-  }, [fail, report, say, start]);
+    if (autoStart) {
+      firstLoad.then(() => {
+        if (following || hs.repairing) return;
+        const age = hs.report ? Date.now() - new Date(hs.report.checked_at).getTime() : Infinity;
+        if (!(age < 60 * 60 * 1000)) startCheck(shellRef.current, false);
+      });
+    }
+  }, [autoStart]);
 
-  return { report, run, start, repair, repairing, loaded };
+  const start = useCallback((full: boolean) => startCheck(shellRef.current, full), []);
+  const repair = useCallback(() => runRepair(shellRef.current), []);
+  return { report: state.report, run: state.run, start, repair, repairing: state.repairing, loaded: state.loaded };
 }
 
 const REPAIR_PHASE: Record<string, string> = {

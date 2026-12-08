@@ -442,3 +442,5 @@ Con il controllo dello schermo concesso da Valerio: le schermate rispondono dura
 - **«C'è già un'altra operazione in corso».** Un'installazione rimasta a metà dopo la chiusura dell'app bloccava le altre: all'apertura Plutonio la segna come interrotta (`recover_interrupted`, evento `install.recovered`).
 - Agency Agents resta «da verificare»: i suoi agenti stanno in cartelle per argomento e l'importatore li legge come documenti.
 - Prove in cloud: cargo 321/321. Da provare sul PC dopo la build.
+- **Esito sul PC (22:06 UTC, bc147f7):** p9_08 16/16, «Ripara» senza voci non riuscite; Panoramica «55 su 56 a posto», resta solo Agency Agents. Connettori 4/4, skill e plugin 59/59.
+- **Stato condiviso fra le schermate.** Cambiando sezione durante «Ripara» la nuova schermata non sapeva del lavoro in corso: mostrava «Non c'è un controllo in corso» e «Ripara» di nuovo premibile, e il nuovo esito arrivava solo alla schermata lasciata. Ora controllo e riparazione hanno un solo stato per tutta l'app (`ui.tsx`). e2e 55/55 (tolto il passo dell'indirizzo n8n, uscito con D-48).
