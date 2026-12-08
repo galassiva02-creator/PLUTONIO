@@ -50,3 +50,15 @@ Limiti aperti che restano tali (dalle fasi): T-08 provato solo con Claude finto;
 - Aggiunta su richiesta di Valerio (2026-12-08 00:15 UTC): `HKUDS/CLI-Anything`, letta dalla pagina pubblica (copia del 2026-11-23): Apache-2.0, plugin per Claude Code con codice Python → «da verificare»; commit non ancora fissato (l'API di GitHub per questo repository non è raggiungibile dal cloud: si fissa all'importazione).
 - Prove: `python3 execution/validation/validate_schemas.py` **247/247**; `cargo test -p plutonio-core --test ecosystem_base` **3/3** (T-34: nessuno stato vietato, ignoti espliciti, fonti con data, niente stelle, CLI-Anything presente).
 - Non fatto in questa tappa: collegare la base al catalogo e al primo avvio (tappe 9.3-9.4).
+
+## Tappa 9.0 — prova di sola lettura sul PC (2026-12-08 00:21 UTC)
+
+Lanciata da Valerio con il suo sì (scheda «Sì, la lancio ora»): `execution/scripts/p9_00_windows.ps1`, rapporto `.tmp\p9-00-20261208-002145\report.json`. **10/10 controlli superati.** Nulla installato o cambiato.
+
+- Computer: Windows 11 Pro 10.0.26300 a 64 bit, 294,9 GB liberi, WebView2 158.0.4370.61, Git for Windows 2.56.1.
+- WinGet v1.29.380 presente; `winget show --id Anthropic.ClaudeCode --exact` trova il pacchetto, editore «Anthropic PBC», versione **2.1.334** nel catalogo WinGet.
+- Claude Code 2.1.332 installato con l'**installatore nativo** (`%USERPROFILE%\.local\bin\claude.exe`, aggiornamenti automatici attivi, canale `latest`).
+- `claude auth status`: JSON leggibile, uscita 0, `authMethod = claude.ai`. Chiavi presenti: `loggedIn`, `authMethod`, `apiProvider`, `loginExpiresAt`, `subscriptionType`, `planTier`, `configDirectory` e altre; tra queste c'è anche l'email, che Plutonio **non legge né salva** (la prova ha salvato solo i nomi delle chiavi).
+- `claude doctor`: uscita 0, si chiude da solo, «No installation issues found», API e accesso raggiungibili.
+
+Conseguenze per il primo avvio (passo 2): il controllo si fa con `claude --version` + `claude auth status` (uscita e `authMethod`) + `claude doctor` (uscita). WinGet si usa **solo se Claude Code manca**: su un PC con l'installatore nativo non va mai avviato (avrebbe due installazioni). Il catalogo WinGet può essere indietro rispetto all'installatore nativo; dopo un'installazione con WinGet gli aggiornamenti automatici di Claude Code non sono attivi (fonte: https://code.claude.com/docs/en/setup, letta il 2026-12-07) e il primo avvio lo dirà.
