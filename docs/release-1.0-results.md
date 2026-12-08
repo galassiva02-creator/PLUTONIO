@@ -386,3 +386,12 @@ Fatto in cloud il 2026-12-08 sul ramo `claude/project-thread-w321ub` (partito da
   Spesa stimata: P6-17 0,196 $, P7-17 0,088 $ (più P4-18 e P8-16, entrambi sotto i valori delle fasi), dentro l'abbonamento.
 - `p9_08_windows.ps1` (R.5): **16/16**. Plutonio **1.0.0** installato sopra la 0.9.0, schema 9, 9.902 componenti e 1 progetto conservati,
   registro integro (925 eventi), backup conservati (13), `plutonio-mcp.exe` risponde sui dati veri.
+
+## R.3 — pulizia (2026-12-08, sì di Valerio alle 17:32 UTC)
+
+- Cancellate dal PC, con `clean_tmp_windows.ps1 -Delete`, le cartelle delle prove in `.tmp` (p4-18, p5-15, p6-17, p7-17, p8-15, p8-16, p9-00,
+  r1-e2e); restano `ort-cache`, `build-windows` e `p9-08`. Il primo lancio non aveva cancellato nulla: lanciato direttamente in PowerShell,
+  l'elenco con le virgole arrivava come nomi uniti da spazi; lo script ora accetta entrambe le forme.
+- Restano, come limite scritto: le 4 fonti finte `example-org/fixture-repo-*` nei dati di Plutonio di Valerio (Plutonio 1.0 non ha un comando
+  per togliere una fonte; nel controllo delle fonti risultano «non trovate») e le cartelle delle app di prova della Fase 0 (`shellcmp`), che si
+  possono cancellare a mano.
