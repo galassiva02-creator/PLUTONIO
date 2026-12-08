@@ -3165,6 +3165,7 @@ dependencies = [
 name = "plutonio-desktop"
 version = "1.0.2"
 dependencies = [
+ "parking_lot",
  "plutonio-adapter-skills",
  "plutonio-brain",
  "plutonio-builder",

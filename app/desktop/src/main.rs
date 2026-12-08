@@ -15,13 +15,16 @@ use plutonio_orchestrator::host::{TaskEngine, TaskHost};
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::atomic::Ordering;
+use parking_lot::FairMutex;
 use std::sync::Arc;
 use tauri::path::BaseDirectory;
 use tauri::{Manager, State};
 
-struct Core(Mutex<Result<EcoHost<BrainHost<TaskHost>>, AppError>>);
+/// `FairMutex`: le richieste aspettano in fila. Con il `Mutex` normale, mentre «Ripara» o una verifica
+/// chiedevano un passo dopo l'altro, le altre schermate potevano restare senza turno a lungo
+/// (sul PC di Valerio, 2026-12-08: app ferma cambiando sezione).
+struct Core(FairMutex<Result<EcoHost<BrainHost<TaskHost>>, AppError>>);
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -47,10 +50,7 @@ fn claude_exe() -> Option<PathBuf> {
 /// mentre il core lavora (le azioni lunghe del Builder sono comunque in sottofondo).
 #[tauri::command(async)]
 fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
-    let mut guard = state
-        .0
-        .lock()
-        .map_err(|_| AppError::new(ErrorCode::Internal, "Errore interno: riavvia Plutonio."))?;
+    let mut guard = state.0.lock();
     match guard.as_mut() {
         Ok(app) => app.handle(&request),
         // Se l'archivio non si è aperto, ogni richiesta restituisce il motivo.
@@ -110,7 +110,7 @@ fn main() {
                 .or_else(|| app.path().resolve(plutonio_embed::runtime_library_name(), BaseDirectory::Resource).ok())
                 .filter(|p| p.is_file());
             let mcp_exe = app.path().resolve("plutonio-mcp.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
-            app.manage(Core(Mutex::new(open_core(runtime, mcp_exe))));
+            app.manage(Core(FairMutex::new(open_core(runtime, mcp_exe))));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![ipc])
