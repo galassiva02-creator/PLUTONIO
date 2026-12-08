@@ -362,3 +362,12 @@ Fatto in cloud il 2026-12-08 sul ramo `claude/project-thread-w321ub` (partito da
   «Funzionante», connettore da accedere = «Attenzione», Second Brain vuoto = «Non verificato», prova pratica che non applica mai);
   browser **55/55** (nuove T-43 menu e comprimibile, T-44 le 16 voci della 0.9.0 raggiungibili e azioni rapide, T-45/T-46 panoramica uguale al
   rapporto del core e verifica completa); `check_ui_text.py` 0 problemi. **Non provato sul PC:** serve la prossima build (`build_windows.ps1`).
+
+## R.2 e R.5 — preparazione (2026-12-08)
+
+- Unita l'interfaccia semplificata (PR 1, ramo `claude/project-thread-w321ub`, piano D-42): avanzamento lineare, `cargo test` 320/320,
+  IPC 160.
+- Versione **1.0.0** in tutti i crate, `tauri.conf.json`, `ui/package.json` e `package-lock.json`.
+- `execution/scripts/r1_e2e_windows.ps1` (R.2): rilancia in fila P5-15, P4-18, P6-17, P7-17, P8-15 e P8-16, ognuna su dati e profilo
+  separati, e confronta le impronte delle impostazioni e dei plugin del Claude Code vero prima e dopo. Rapporto in `.tmp\r1-e2e-<ora>\report.json`.
+- `p9_08_windows.ps1` prende la versione da `tauri.conf.json`: serve anche per la R.5 (aggiornamento a 1.0.0).

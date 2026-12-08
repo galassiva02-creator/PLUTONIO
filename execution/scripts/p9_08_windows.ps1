@@ -1,4 +1,4 @@
-﻿# P9-08 — Aggiornamento di Plutonio sul PC alla versione 0.9.0 (Fase 9: primo avvio, «Prepara tutto», connettori,
+﻿# P9-08 / R.5 — Aggiornamento di Plutonio sul PC alla versione del repository (0.9.0 alla tappa 9.8, 1.0.0 alla R.5) (Fase 9: primo avvio, «Prepara tutto», connettori,
 # programmi, ponte con Claude Code, controllo di ciò che c'è già). Tappa 9.8, primo passo.
 # Richiede il consenso scritto di Valerio all'aggiornamento.
 # Uso, dalla radice del repository, dopo build_windows.ps1:
@@ -19,6 +19,8 @@ $out = Join-Path $root '.tmp\p9-08'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
 $dataDir = Join-Path $env:LOCALAPPDATA 'dev.plutonio.app\data'
+# Versione da installare: quella dell'app nel repository (0.9.0 alla tappa 9.8, 1.0.0 alla R.5).
+$ver = (Get-Content (Join-Path $app 'desktop\tauri.conf.json') -Raw | ConvertFrom-Json).version
 $report = [ordered]@{ started_at = (Get-Date).ToUniversalTime().ToString('o'); commit = (git -C $root rev-parse HEAD); data_dir = $dataDir; checks = @() }
 $script:failed = 0
 
@@ -83,10 +85,10 @@ function Mcp($exe, $data) {
 }
 
 # 0. Prerequisiti.
-$installer = Get-ChildItem (Join-Path $app 'target\release\bundle\nsis') -Filter '*_0.9.0_*-setup.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $installer) { Check 'installer 0.9.0 presente' $false 'eseguire prima build_windows.ps1'; Finish }
+$installer = Get-ChildItem (Join-Path $app 'target\release\bundle\nsis') -Filter "*_${ver}_*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $installer) { Check "installer $ver presente" $false 'eseguire prima build_windows.ps1'; Finish }
 $report.installer = [ordered]@{ file = $installer.Name; megabytes = [math]::Round($installer.Length / 1MB, 2); sha256 = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower() }
-Check 'installer 0.9.0 presente' $true "$($installer.Name), $($report.installer.megabytes) MB"
+Check "installer $ver presente" $true "$($installer.Name), $($report.installer.megabytes) MB"
 if (@(Get-Process -Name 'plutonio-desktop' -ErrorAction SilentlyContinue).Count -gt 0) { Check 'Plutonio chiuso prima dell''aggiornamento' $false 'chiudere Plutonio e rilanciare'; Finish }
 Check 'Plutonio chiuso prima dell''aggiornamento' $true
 $built = Join-Path $app 'desktop\resources\plutonio-mcp.exe'
@@ -102,7 +104,7 @@ $report.before = $before
 $p = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -PassThru -Wait
 Check 'installazione silenziosa sopra la versione esistente' ($p.ExitCode -eq 0) "codice $($p.ExitCode)"
 $entry = UninstallEntry
-Check 'tra le app installate compare Plutonio 0.9.0' ($entry -and $entry.DisplayVersion -eq '0.9.0') "$($entry.DisplayName) $($entry.DisplayVersion)"
+Check "tra le app installate compare Plutonio $ver" ($entry -and $entry.DisplayVersion -eq $ver) "$($entry.DisplayName) $($entry.DisplayVersion)"
 $inst = InstalledExe $entry
 Check 'avvio della nuova versione: finestra aperta' (RunApp $inst.exe.FullName 5) "$($inst.exe.FullName)"
 
@@ -115,7 +117,7 @@ Check 'registro attività integro' ($after -and $after.audit_intact) "$($after.a
 if ($before.schema_version -lt 9) {
     Check 'backup automatico fatto prima del passaggio di schema' ($after -and $after.backups -gt $before.backups) "$($before.backups) -> $($after.backups)"
 } else {
-    # Rilancio sopra una 0.9.0: lo schema non cambia, quindi nessun backup nuovo; quelli di prima restano.
+    # Rilancio sopra una versione con lo stesso schema: lo schema non cambia, quindi nessun backup nuovo; quelli di prima restano.
     Check 'backup conservati (schema già 9, reinstallazione)' ($after -and $after.backups -ge $before.backups) "$($before.backups) -> $($after.backups)"
 }
 $dll = Join-Path $inst.dir 'onnxruntime.dll'
