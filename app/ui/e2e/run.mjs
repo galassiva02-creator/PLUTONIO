@@ -119,7 +119,8 @@ case "$1" in
   -v) echo "2.1.337 (Claude Code)"; exit 0;;
   auth) echo '{"loggedIn":true,"authMethod":"claude.ai"}'; exit 0;;
   plugin) exec "${process.execPath}" "$D/plugin.mjs" "$@";;
-  mcp) if [ "$2" = "list" ]; then echo "No MCP servers configured."; exit 0; fi;;
+  mcp) if [ "$2" = "list" ]; then echo "No MCP servers configured."; exit 0; fi
+       if [ "$2" = "get" ]; then echo "No MCP server found with name: $3" >&2; exit 1; fi;;
 esac
 # Dalla Fase 8 anche le chiamate al modello usano stream-json: i passi dei compiti sono quelle senza --json-schema.
 case " $* " in *" --json-schema "*) ;; *" stream-json "*) exec "${process.execPath}" "$D/step.mjs" "$@";; esac
@@ -324,16 +325,45 @@ try {
     const u = new URL(r.url());
     if (u.hostname !== "127.0.0.1") external.push(r.url());
   });
-  const nav = (name) => page.getByRole("navigation").getByRole("button", { name, exact: true }).click();
+  // Menu a sei sezioni (piano R.UI): le destinazioni di prima si raggiungono con sezione + scheda.
+  const NAV = {
+    "Inizio": [], "Prepara tutto": ["Quick Setup"], "Quick Setup": ["Quick Setup"],
+    "Crea": ["Crea e importa", "Descrivi che cosa ti serve"], "Importa": ["Crea e importa", "Importa"], "Raccolte": ["Crea e importa", "Raccolte"],
+    "Catalogo": ["Fonti, catalogo e installati", "Catalogo"], "Installati": ["Fonti, catalogo e installati", "Installati"], "Fonti": ["Fonti, catalogo e installati", "Fonti"],
+    "Verifiche": ["Verifiche"], "Second Brain": ["Second Brain"],
+    "Impostazioni e dati": ["Impostazioni e dati", "Generali e copie di sicurezza"], "Computer collegati": ["Impostazioni e dati", "Computer collegati"],
+    "Progetti": ["Impostazioni e dati", "Progetti"], "Registro attività": ["Impostazioni e dati", "Registro attività"],
+    "Compiti": ["Impostazioni e dati", "Processi interni", "Compiti"], "Automazioni": ["Impostazioni e dati", "Processi interni", "Controlli automatici"],
+    "Altri programmi": ["Impostazioni e dati", "Processi interni", "Altri programmi"],
+  };
+  const nav = async (name) => {
+    const path = NAV[name];
+    if (!path) throw new Error("destinazione sconosciuta: " + name);
+    if (!path.length) return page.getByRole("button", { name: "Torna alla panoramica" }).click();
+    await page.getByTestId("menu").getByRole("button", { name: path[0], exact: true }).click();
+    for (const tab of path.slice(1)) await page.getByRole("tab", { name: tab, exact: true }).click();
+  };
+  const ipc = async (command, args = {}) => {
+    const r = await fetch("http://127.0.0.1:4599/ipc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command, args }) });
+    const b = await r.json();
+    if (!b.ok) throw new Error(command + ": " + b.error?.message);
+    return b.data;
+  };
   const shot = (name) => page.screenshot({ path: join(shots, `${name}.png`) });
   globalThis.__shot = shot;
 
   await page.goto("http://127.0.0.1:5173/");
 
-  await check("Inizio: archivio vuoto, avviso sul backup", async () => {
-    await page.getByRole("heading", { name: "Inizio" }).waitFor();
-    expect((await page.getByTestId("count-components").innerText()) === "0", "componenti diversi da 0");
+  await check("T-43 Panoramica all'avvio, menu con sei sezioni nell'ordine chiesto, avviso sul backup", async () => {
+    await page.getByRole("heading", { name: "Panoramica" }).waitFor();
+    const items = await page.getByTestId("menu").getByRole("button").allTextContents();
+    const want = ["Quick Setup", "Crea e importa", "Fonti, catalogo e installati", "Verifiche", "Second Brain", "Impostazioni e dati"];
+    expect(JSON.stringify(items) === JSON.stringify(want), "voci del menu: " + items.join(" | "));
+    await page.getByText("0 componenti nel catalogo", { exact: false }).waitFor();
     await page.getByText("Non hai ancora fatto una copia di sicurezza.").waitFor();
+    // Primo avvio: Quick Setup ben visibile; il controllo rapido dello stato parte da solo.
+    await page.getByTestId("setup-callout").getByRole("button", { name: "Apri Quick Setup" }).waitFor();
+    await page.getByTestId("health-rows").waitFor({ timeout: 30000 });
     await shot("01-inizio-vuoto");
   });
 
@@ -496,24 +526,25 @@ try {
 
   await check("Inizio dopo l'uso: conteggi aggiornati, nessun avviso", async () => {
     await nav("Inizio");
-    await page.getByTestId("count-components").getByText("30").waitFor();
-    expect((await page.getByTestId("count-projects").innerText()) === "1", "progetti");
+    await page.getByText("30 componenti nel catalogo", { exact: false }).waitFor();
+    const installs = await ipc("install_list");
+    await page.getByTestId("count-plugins").getByText(String(installs.installed.length), { exact: true }).waitFor();
     expect((await page.locator(".warnings").count()) === 0, "avvisi presenti");
     await shot("09-inizio");
   });
 
   await check("Navigazione da tastiera e finestra stretta", async () => {
-    await page.keyboard.press("Tab"); // dal pulsante «Inizio» appena usato si passa al successivo
+    await page.keyboard.press("Tab"); // dal logo (panoramica) appena usato si passa alla prima sezione
     let focused = await page.evaluate(() => document.activeElement?.textContent);
-    expect(focused === "Prepara tutto", `elemento a fuoco: ${focused}`);
+    expect(focused === "Quick Setup", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Tab");
     focused = await page.evaluate(() => document.activeElement?.textContent);
-    expect(focused === "Crea", `elemento a fuoco: ${focused}`);
+    expect(focused === "Crea e importa", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Tab");
     focused = await page.evaluate(() => document.activeElement?.textContent);
-    expect(focused === "Importa", `elemento a fuoco: ${focused}`);
+    expect(focused === "Fonti, catalogo e installati", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Enter");
-    await page.getByRole("heading", { name: "Importa" }).waitFor();
+    await page.getByRole("heading", { name: "Catalogo" }).waitFor();
     await page.setViewportSize({ width: 760, height: 800 });
     await nav("Catalogo");
     await page.getByTestId("result-count").getByText("30 componenti").waitFor();
@@ -1308,10 +1339,9 @@ try {
 
   await check("P8-13 Automazioni: controllo ad app aperta, pausa e ripresa; compito ricorrente solo con conferma e tetti", async () => {
     await nav("Automazioni");
-    await page.getByTestId("automations-empty").waitFor();
-    await page.getByLabel("Che cosa").selectOption("brain_reindex");
-    await page.getByRole("button", { name: "Attiva" }).click();
-    await page.getByText("Automazione attivata: funziona solo mentre Plutonio è aperto.").waitFor();
+    // I controlli senza costi li attiva Plutonio da solo (piano R.UI, regola D-40): uno per tipo, ogni giorno.
+    for (const k of ["source_updates", "reaudit", "brain_reindex"]) await page.getByTestId(`automation-${k}`).waitFor();
+    expect((await page.getByTestId("automation-brain_reindex").count()) === 1, "controllo doppio");
     const row = page.getByTestId("automation-brain_reindex");
     await row.getByText("Ogni giorno").waitFor();
     await row.getByRole("button", { name: "Metti in pausa" }).click();
@@ -1334,13 +1364,9 @@ try {
   });
 
   await check("T-42 Prepara tutto: regola chiara, piano dei previsti, esclusione, un solo gesto", async () => {
-    await nav("Prepara tutto");
-    await page.getByRole("heading", { name: "Prepara tutto" }).waitFor();
-    await page.getByTestId("setup-rule").getByText("nuovo").waitFor();
-    // Nella prova del browser i fatti del computer non ci sono: lo dice senza errori.
-    await page.getByTestId("setup-check").click();
-    await page.getByTestId("setup-check-missing").getByText("non è disponibile").waitFor();
-    // Più computer: prima l'identità del PC, poi la chiave (mai mostrata di nuovo).
+    // Più computer (ora in «Impostazioni e dati › Computer collegati»): prima l'identità del PC, poi la chiave (mai mostrata di nuovo).
+    await nav("Computer collegati");
+    await page.getByRole("heading", { name: "Computer collegati" }).waitFor();
     const eco = page.getByTestId("ecosystem-panel");
     await eco.getByLabel("Nome di questo computer").fill("PC di prova");
     await eco.getByRole("button", { name: "Crea l'identità di questo computer" }).click();
@@ -1348,6 +1374,13 @@ try {
     await eco.getByLabel("Chiave di accesso (token a grana fine, solo per quel repository)").fill("github_pat_" + "A1b2C3d4".repeat(8));
     await eco.getByRole("button", { name: "Salva la chiave" }).click();
     await eco.getByText("Chiave di accesso salvata e protetta su questo computer.").waitFor();
+    await nav("Prepara tutto");
+    await page.getByRole("heading", { name: "Quick Setup" }).waitFor();
+    await page.getByTestId("setup-guide").getByText("Guida alla prima configurazione").waitFor();
+    await page.getByTestId("setup-rule").getByText("nuovo").waitFor();
+    // Il controllo del computer usa il «claude» di prova: i passi compaiono con il loro stato.
+    await page.getByTestId("setup-check").click();
+    await page.getByTestId("setup-steps").getByText("2. Claude Code").waitFor();
     const row = page.getByTestId("setup-item-heygen-com/hyperframes");
     await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();
@@ -1372,6 +1405,72 @@ try {
     await shot("46-prepara-tutto");
     await page.getByTestId("setup-stop").click();
     await page.getByText("Configurazione automatica fermata.").waitFor();
+  });
+
+  await check("T-44 Nessuna funzione persa: le 16 voci della 0.9.0 si raggiungono dal nuovo menu", async () => {
+    const where = [
+      ["Inizio", "Panoramica"], ["Prepara tutto", "Quick Setup"], ["Crea", "Crea un plugin"], ["Importa", "Importa"], ["Fonti", "Fonti"],
+      ["Catalogo", "Catalogo"], ["Installati", "Installati"], ["Altri programmi", "Altri programmi"], ["Raccolte", "Raccolte"],
+      ["Verifiche", "Verifiche"], ["Progetti", "Progetti"], ["Compiti", "Compiti"], ["Automazioni", "Automazioni"],
+      ["Second Brain", "Second Brain"], ["Impostazioni e dati", "Impostazioni e dati"], ["Registro attività", "Registro attività"],
+    ];
+    for (const [name, heading] of where) {
+      await nav(name);
+      await page.getByRole("heading", { name: heading, exact: true }).first().waitFor({ timeout: 10000 }).catch(() => { throw new Error(`«${name}»: titolo «${heading}» non trovato`); });
+    }
+    // Le azioni rapide della panoramica portano a schermate vere.
+    for (const [button, heading] of [["Crea o importa un componente", "Crea un plugin"], ["Consulta gli installati", "Installati"], ["Apri il Second Brain", "Second Brain"]]) {
+      await nav("Inizio");
+      await page.getByRole("button", { name: button }).click();
+      await page.getByRole("heading", { name: heading, exact: true }).first().waitFor();
+    }
+  });
+
+  await check("T-43 Menu comprimibile: solo icone, poi di nuovo con i nomi", async () => {
+    await page.getByTestId("menu-toggle").click();
+    expect(await page.locator(".shell-compact").count() === 1, "menu non ridotto");
+    expect(!(await page.getByTestId("menu").getByText("Quick Setup").isVisible()), "nomi ancora visibili");
+    await page.getByTestId("menu").getByRole("button", { name: "Verifiche" }).click();
+    await page.getByRole("heading", { name: "Verifiche", exact: true }).waitFor();
+    await shot("61-menu-ridotto");
+    await page.getByTestId("menu-toggle").click();
+    await page.getByTestId("menu").getByText("Quick Setup").waitFor();
+  });
+
+  await check("T-45/T-46 Panoramica con lo stato reale: sei righe, quattro stati, verifica completa con prova pratica", async () => {
+    await nav("Inizio");
+    const rows = page.getByTestId("health-rows");
+    await rows.waitFor();
+    for (const id of ["standard_package", "claude_code", "orchestrator", "second_brain", "connectors", "skills_plugins"]) await rows.getByTestId(`health-${id}`).waitFor();
+    // Il controllo del core e la panoramica dicono la stessa cosa.
+    const last = (await ipc("setup_health_last")).report;
+    expect(last && last.areas.length === 6, "rapporto del core");
+    await page.getByTestId("health-sentence").getByText(last.summary, { exact: true }).waitFor();
+    for (const a of last.areas) await rows.getByTestId(`health-${a.id}`).getByText({ working: "Funzionante", warning: "Attenzione", broken: "Non funzionante", unchecked: "Non verificato" }[a.status], { exact: true }).first().waitFor();
+    await rows.getByTestId("health-claude_code").getByText("Claude Code è collegato correttamente (versione 2.1.337, accesso con il tuo abbonamento).").waitFor();
+    // Il pacchetto standard (base vera) non è installato: non può risultare funzionante, e si offre «Ripara».
+    expect(last.areas.find((a) => a.id === "standard_package").status !== "working", "pacchetto standard funzionante senza installazioni");
+    await page.getByTestId("health-repair").waitFor();
+    // Verifica completa: prova pratica dell'orchestratore con il «claude» di prova (sola lettura, mai «Applica»).
+    const tn = Number(existsSync(join(fakeDir, "tn")) ? readFileSync(join(fakeDir, "tn"), "utf8") : 0);
+    const sn = Number(existsSync(join(fakeDir, "sn")) ? readFileSync(join(fakeDir, "sn"), "utf8") : 0);
+    writeFileSync(join(fakeDir, "tasks", `${tn + 1}.json`), JSON.stringify({ kind: "plan", assumptions: [], steps: [{ id: "s1", title: "Leggi LEGGIMI.md", goal: "Leggere LEGGIMI.md e dire che cosa dice.", done_when: "C'è una frase che riassume il file.", mode: "read", components: [], depends_on: [], write_paths: [], outputs: ["Una frase"] }] }));
+    writeFileSync(join(fakeDir, "steps", `${sn + 1}.json`), JSON.stringify({ actions: [{ tool: "Read", path: "LEGGIMI.md" }], result: "Il file dice che la cartella serve a provare l'orchestratore." }));
+    await page.getByTestId("health-full").click();
+    await page.getByTestId("health-when").getByText("(verifica completa)", { exact: false }).waitFor({ timeout: 60000 });
+    const full = (await ipc("setup_health_last")).report;
+    const orch = full.areas.find((a) => a.id === "orchestrator");
+    expect(orch.facts.some((f) => f.includes("riuscita")), "prova pratica non riuscita: " + JSON.stringify(orch));
+    await rows.getByTestId("health-orchestrator").getByText(orch.summary, { exact: true }).waitFor();
+    const runs = (await ipc("task_list", { limit: 50 })).runs;
+    expect(runs.every((r) => r.changes_state !== "applied" || r.request !== null && !r.request.includes("LEGGIMI")), "la prova pratica ha applicato modifiche");
+    await page.getByTestId("health-full").scrollIntoViewIfNeeded();
+    await shot("60-panoramica");
+    await nav("Verifiche");
+    await page.getByRole("heading", { name: "Stato del sistema" }).waitFor();
+    await page.getByTestId("health-rows").waitFor();
+    await nav("Registro attività");
+    await page.getByText("Controllato lo stato di Plutonio").first().waitFor();
   });
 
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {

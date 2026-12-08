@@ -49,7 +49,7 @@ export function Installed({ shell }: { shell: Shell }) {
       )}
 
       {list && list.installed.length === 0 && (
-        <p className="empty" data-testid="installed-empty">Non hai ancora installato nulla. Puoi installare un plugin creato con «Crea» oppure un componente approvato dal «Catalogo».</p>
+        <p className="empty" data-testid="installed-empty">Non hai ancora installato nulla. Puoi installare un plugin creato con «Crea e importa» oppure un componente approvato dal «Catalogo».</p>
       )}
       {list && list.installed.length > 0 && (
         <table className="grid" data-testid="installed-table">

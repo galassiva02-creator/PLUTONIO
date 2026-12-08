@@ -1,4 +1,4 @@
-// Schermata «Altri programmi»: Gemini CLI e Codex sul PC, skill installate da Plutonio, cartelle da importare.
+// Pannello «Altri programmi» (in «Impostazioni e dati › Processi interni»): Gemini CLI e Codex sul PC, skill installate da Plutonio, cartelle da importare.
 import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { when } from "../it";

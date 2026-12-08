@@ -212,7 +212,7 @@ export function Brain({ shell }: { shell: Shell }) {
         </label>
       </div>
       <p className="lead">Qui c'è ciò che sai su un progetto: documenti, decisioni, problemi capitati e lezioni imparate. Ogni risultato dice da dove viene. Un progetto non vede quello degli altri, a meno che non sia tu a condividerlo.</p>
-      {!projects.length && <p className="empty">Crea prima un progetto nella sezione «Progetti».</p>}
+      {!projects.length && <p className="empty">Crea prima un progetto: <button type="button" className="link" onClick={() => shell.go("projects")}>Nuovo progetto</button> (in «Impostazioni e dati › Progetti»).</p>}
       <ProposalsPanel shell={shell} />
       {job?.running && (
         <p className="working" data-testid="brain-working">
@@ -351,7 +351,7 @@ export function Brain({ shell }: { shell: Shell }) {
             <div>
               {!status?.claude_available && <p className="notice notice-error">Claude Code non è disponibile su questo computer, quindi non puoi fare domande.</p>}
               {status?.project && !status.project.consent && (
-                <p className="consent" data-testid="brain-consent">Per fare domande serve il consenso del progetto (lo stesso dei «Compiti»), perché i pezzi di documento trovati vengono mandati a Claude. Il consenso si dà nella sezione «Compiti».</p>
+                <p className="consent" data-testid="brain-consent">Per fare domande serve il consenso del progetto (lo stesso dei compiti dell'orchestratore), perché i pezzi di documento trovati vengono mandati a Claude. Il consenso si dà nella sezione «Compiti».</p>
               )}
               <form onSubmit={ask}>
                 <label className="field">Domanda

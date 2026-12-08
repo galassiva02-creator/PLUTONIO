@@ -102,3 +102,4 @@ D-25: Valerio ha approvato il blueprint della Fase 6 il 2026-12-07 («Approvo, i
 - 2026-12-07: D-30, Valerio ha chiuso la Fase 8 («Sì, chiudi la Fase 8»). Prossima: piano della fase successiva (master §30), niente codice prima dell'approvazione.
 - 2026-12-08: tappa 9.9 fatta in cloud (ponte con Claude Code: plugin `plutonio`, connettore `plutonio-brain`, note proposte col sì; T-39, T-40). `cargo test` 314/314, browser 51/51. Prossima: 9.10, poi prove sul PC (9.8). Dettagli in `docs/release-1.0-results.md`.
 - 2026-12-08: tappa 9.10 fatta in cloud (ciò che c'era già in Claude Code: controllo, rimozione col sì con copia, «Rimetti com'era»; T-41). `cargo test` 315/315, browser 52/52. Prossima: prove sul PC (9.8), col sì di Valerio.
+- 2026-12-08: R.UI fatta in cloud (menu a 6 sezioni, panoramica con stato reale, nuovo stile; D-42, D-43). `cargo test` 319/319, browser 55/55. Da vedere sul PC con la prossima build.

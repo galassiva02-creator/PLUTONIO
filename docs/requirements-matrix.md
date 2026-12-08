@@ -70,7 +70,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-035 | P0 | Componenti già presenti in Claude Code: lettura, verifica, proposta e rimozione reversibile con un sì per voce | Installer | 9 | Fatto in cloud (tappa 9.10); sul PC alla 9.8 | T-41 |
 | FR-036 | P1 | Testi dell'interfaccia in italiano semplice e corretto per chi non è tecnico (guida `docs/ui-text-guide.md`) | Interfaccia | 1.0 | Fatto (2026-12-08, e2e 50/50) | controllo `check_ui_text.py` + prova nel browser |
 | FR-037 | P0 | Regola generale delle autorizzazioni: configurazione standard in automatico; permesso solo per componenti nuovi (con spiegazione) e per le rimozioni (con motivo e conseguenze) | Installer / Orchestratore / Primo avvio | 9 | Progettato (D-40) | T-42 |
-| FR-038 | P0 | Interfaccia semplificata: sei sezioni nel menu, dashboard iniziale con stato reale dell'ecosistema (quattro stati, controlli veri, riparazione), nessuna funzione persa | Interfaccia / Ecosistema | 1.0 | Approvato (D-42) | T-43, T-44, T-45, T-46 |
+| FR-038 | P0 | Interfaccia semplificata: sei sezioni nel menu, dashboard iniziale con stato reale dell'ecosistema (quattro stati, controlli veri, riparazione), nessuna funzione persa | Interfaccia / Ecosistema | 1.0 | Fatto in cloud (2026-12-08; cargo 319/319, browser 55/55) | T-43, T-44, T-45, T-46 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 

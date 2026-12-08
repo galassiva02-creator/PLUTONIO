@@ -320,6 +320,7 @@ impl<B: Below> EcoHost<B> {
 
     /// Un giro delle automazioni: chiude i compiti ricorrenti finiti, poi esegue ciò che è in orario.
     fn tick(&mut self) -> Result<Value> {
+        ensure_default_automations(self.inner.store())?;
         let now = (self.clock)(self.inner.store())?;
         let mut notices = vec![];
         for done in automation::settle(self.inner.store())? {
@@ -399,6 +400,27 @@ impl<B: Below> EcoHost<B> {
 }
 
 /// Le operazioni di «Prepara tutto» passano dai comandi già esistenti dell'host sottostante.
+/// Controlli ricorrenti senza costi, attivati da Plutonio (piano R.UI, D-42, regola D-40): aggiornamenti delle
+/// fonti, nuova verifica quando cambiano le regole, Second Brain aggiornato; una volta al giorno, ad app aperta.
+/// Se un controllo di quel tipo c'è già (anche messo in pausa dalla persona) non se ne crea un altro.
+/// I compiti ricorrenti, che usano l'abbonamento, restano solo su richiesta.
+pub const DEFAULT_AUTOMATIONS: [(&str, &str); 3] = [
+    ("source_updates", "Cerca aggiornamenti delle fonti su GitHub"),
+    ("reaudit", "Verifica di nuovo quando cambiano le regole"),
+    ("brain_reindex", "Tieni aggiornato il Second Brain"),
+];
+
+pub fn ensure_default_automations(store: &Store) -> Result<()> {
+    for (kind, label) in DEFAULT_AUTOMATIONS {
+        let exists: bool = store.conn().query_row("SELECT EXISTS(SELECT 1 FROM automation WHERE kind = ?1)", [kind], |r| r.get(0)).map_err(AppError::storage)?;
+        if !exists {
+            let a = NewAutomation { kind: kind.into(), label: label.into(), every_minutes: 1440, template_run_id: None, max_usd_per_run: None, max_usd_per_month: None };
+            automation::create(store, &a, false)?;
+        }
+    }
+    Ok(())
+}
+
 struct OpsOf<'a, B: Below>(&'a mut B);
 
 impl<B: Below> prepare::Ops for OpsOf<'_, B> {

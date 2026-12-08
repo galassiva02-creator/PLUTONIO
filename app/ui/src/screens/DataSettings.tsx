@@ -108,7 +108,7 @@ export function DataSettings({ shell }: { shell: Shell }) {
       <p className="muted small" data-testid="install-autonomy-help">
         Installazioni in Claude Code: ogni modifica parte solo quando premi un pulsante, e prima vedi un'anteprima. Alcune azioni chiedono sempre una conferma in più: la primissima installazione,
         la rimozione, il ritorno alla versione precedente, i permessi nuovi e i file modificati a mano. Con «Autonomo controllato» installare, riattivare e aggiornare un componente approvato
-        partono subito; con «Bilanciato» ti chiedono conferma; con «Assistito» la chiede anche la disattivazione. Ogni progetto può essere più prudente di così (schermata «Progetti»).
+        partono subito; con «Bilanciato» ti chiedono conferma; con «Assistito» la chiede anche la disattivazione. Ogni progetto può essere più prudente di così («Impostazioni e dati › Progetti»).
       </p>
 
       <h2>«Crea» e Claude Code</h2>

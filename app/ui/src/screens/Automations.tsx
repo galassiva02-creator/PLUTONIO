@@ -1,4 +1,4 @@
-// Schermata «Automazioni»: controlli ricorrenti e compiti ricorrenti, solo mentre Plutonio è aperto.
+// Pannello «Controlli automatici» (in «Impostazioni e dati › Processi interni»): controlli ricorrenti e compiti ricorrenti, solo mentre Plutonio è aperto.
 // Le esecuzioni perse quando Plutonio era chiuso si vedono qui e non si recuperano da sole.
 import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";

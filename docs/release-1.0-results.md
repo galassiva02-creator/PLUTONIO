@@ -311,3 +311,19 @@ nel catalogo come componenti normali.
   che non consumi il limite dell'API è **dedotto**, da confermare sul PC) con ritorno all'API se non va; commit interi nella base
   (14 commit abbreviati risolti il 2026-12-08 con `git fetch --filter=blob:none`), così non serve chiedere a GitHub di risolverli.
   Comandi `setup_github_token_save/status/remove` (IPC 155), riquadro nel «Primo avvio». `cargo test` 317/317, e2e 52/52, schemi 247/247.
+
+## R.UI — Interfaccia semplificata e stato reale (piano `specs/ui-restyle-blueprint.md`, D-42, D-43)
+
+Fatto in cloud il 2026-12-08 sul ramo `claude/project-thread-w321ub` (partito da `claude/project-thread-a7h0u9` e unito con ec29086).
+- Menu a sei sezioni (Quick Setup, Crea e importa, Fonti catalogo e installati, Verifiche, Second Brain, Impostazioni e dati), comprimibile;
+  panoramica all'avvio (dal logo); schede per sezione. Compiti, controlli automatici e altri programmi in «Impostazioni e dati › Processi interni»;
+  progetti e computer collegati in «Impostazioni e dati». Nessun comando, servizio o schermata cancellato (solo `Home.tsx`, sostituita dalla panoramica).
+- Stato reale (§4-bis): modulo `app/ecosystem/src/health.rs`, comandi `setup_health_check/tick/last` (IPC 158), sola lettura; rapporto in
+  `<dati>/health/last.json` e nel registro («health.check»). Prova pratica dell'orchestratore solo con «Verifica completa» (D-43): compito di sola
+  lettura su un progetto di prova di Plutonio, mai «Applica»; vale 7 giorni nei controlli rapidi.
+- Controlli automatici senza costi attivati da Plutonio (aggiornamenti delle fonti, nuova verifica, Second Brain), uno per tipo, ogni giorno, ad app aperta.
+- Il ponte di sviluppo ora ha i fatti del PC dal `claude` di prova (prima «non disponibile» nella prova del browser).
+- Prove: `cargo test` **319/319** (nuove `ecosystem/tests/health.rs` T-46, 2/2: quattro stati, file presenti ma non visti da Claude Code ≠
+  «Funzionante», connettore da accedere = «Attenzione», Second Brain vuoto = «Non verificato», prova pratica che non applica mai);
+  browser **55/55** (nuove T-43 menu e comprimibile, T-44 le 16 voci della 0.9.0 raggiungibili e azioni rapide, T-45/T-46 panoramica uguale al
+  rapporto del core e verifica completa); `check_ui_text.py` 0 problemi. **Non provato sul PC:** serve la prossima build (`build_windows.ps1`).

@@ -1,6 +1,6 @@
 // Testi dell'interfaccia in italiano. Tenerli qui permette di aggiungere altre lingue.
 export const t = {
-  nav: { home: "Inizio", setup: "Prepara tutto", builder: "Crea", import: "Importa", sources: "Fonti", catalog: "Catalogo", installed: "Installati", programs: "Altri programmi", collections: "Raccolte", automations: "Automazioni", projects: "Progetti", tasks: "Compiti", brain: "Second Brain", checks: "Verifiche", data: "Impostazioni e dati", audit: "Registro attività" },
+  nav: { setup: "Quick Setup", create: "Crea e importa", library: "Fonti, catalogo e installati", checks: "Verifiche", brain: "Second Brain", settings: "Impostazioni e dati" } as Record<string, string>,
   unknown: "non noto",
   origin: {
     extracted: "letto nella fonte",
@@ -40,7 +40,7 @@ export const t = {
     controlled_autonomy: "Plutonio installa da solo ciò che hai già approvato e che non contiene programmi. Per tutto il resto ti chiede il permesso.",
   } as Record<string, string>,
   action: {
-    "store.created": "Archivio creato", "store.migration": "Dati aggiornati alla nuova versione di Plutonio",
+    "store.created": "Archivio creato", "health.check": "Controllato lo stato di Plutonio", "store.migration": "Dati aggiornati alla nuova versione di Plutonio",
     "catalog.loaded": "Componenti caricati da un file", "component.archived": "Componente archiviato",
     "project.created": "Progetto creato", "project.updated": "Progetto modificato", "project.archived": "Progetto archiviato",
     "settings.changed": "Impostazione cambiata", "backup.created": "Copia di sicurezza creata", "backup.restore": "Dati ripristinati da una copia di sicurezza",

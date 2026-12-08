@@ -1,9 +1,9 @@
-// Schermata «Prepara tutto» (Fase 9, regola D-40): la configurazione standard in un solo gesto.
+// Schermata «Quick Setup» (prima «Prepara tutto») (Fase 9, regola D-40): la configurazione standard in un solo gesto.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { when } from "../it";
 import type { Shell } from "../App";
-import { EcosystemPanel } from "./EcosystemPanel";
+import { HealthSummary, useHealth } from "./ui";
 
 type LogItem = { expected_id: string; name: string; what: string; outcome: string; detail: string };
 type Status = { phase: string; done: boolean; ok?: number; skipped?: number; waiting?: number; failed?: number; blocked?: number; log: LogItem[] };
@@ -117,11 +117,28 @@ export function Setup({ shell }: { shell: Shell }) {
     }
   }
 
+  const health = useHealth(shell, false);
+  const configured = health.report?.areas.find((a) => a.id === "standard_package")?.status === "working";
   const running = timer.current !== null || (status !== null && !status.done && status.phase !== "none");
 
   return (
     <section aria-labelledby="setup-title">
-      <h1 id="setup-title">Prepara tutto</h1>
+      <h1 id="setup-title">Quick Setup</h1>
+      {configured && (
+        <div data-testid="setup-done">
+          <p className="lead">La configurazione è completa. Da qui puoi controllare l'installazione o ripararla, senza rifare la guida.</p>
+          <HealthSummary h={health} compact />
+        </div>
+      )}
+      <details className="guide" open={!configured} data-testid="setup-guide">
+      <summary>{configured ? "Rivedi i passi della configurazione" : "Guida alla prima configurazione"}</summary>
+      {!configured && (
+        <ol className="stepper" aria-label="Passi">
+          <li>Controlla il computer e Claude Code</li>
+          <li>Premi «Prepara tutto»: Plutonio prende, verifica e installa il pacchetto standard</li>
+          <li>Fai tu solo gli accessi ai tuoi account (per esempio Figma) in Claude Code</li>
+        </ol>
+      )}
       <p className="lead">
         Con un solo clic Plutonio prepara la configurazione standard: prende da GitHub i componenti previsti, li controlla, installa in
         Claude Code quelli che passano i controlli e salta quelli che ci sono già. Non ti chiede conferma a ogni passo.
@@ -175,8 +192,6 @@ export function Setup({ shell }: { shell: Shell }) {
       <ConnectorsPanel shell={shell} plan={plan} reload={load} />
       <ProgramsPanel shell={shell} plan={plan} reload={load} />
 
-      <EcosystemPanel shell={shell} />
-
       <h2>Componenti previsti</h2>
       {plan && (
         <table className="grid" data-testid="setup-plan">
@@ -197,6 +212,7 @@ export function Setup({ shell }: { shell: Shell }) {
           </tbody>
         </table>
       )}
+      </details>
     </section>
   );
 }

@@ -279,7 +279,7 @@ impl Check {
             return a;
         }
         let missing = counted.len() - ready;
-        set(&mut a, if ready == 0 { "broken" } else { "warning" }, format!("{} su {} sono a posto; {} da completare.", ready, counted.len(), plural(missing, "componente", "componenti")));
+        set(&mut a, if ready == 0 { "broken" } else { "warning" }, format!("{} su {} {} a posto; {} da completare.", ready, counted.len(), if ready == 1 { "è" } else { "sono" }, plural(missing, "componente", "componenti")));
         if !auto.is_empty() {
             let names: Vec<&str> = auto.iter().take(4).filter_map(|i| i["name"].as_str()).collect();
             push(&mut a, "problems", problem(

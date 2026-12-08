@@ -91,7 +91,7 @@ export function InstallFlow({ shell, request, onClose }: { shell: Shell; request
               <label className="choice">
                 <input type="radio" name="scope" checked={scope === "local"} disabled={projects.length === 0} onChange={() => setScope("local")} />
                 <span><strong>Solo in un progetto, solo per te</strong>
-                  <span className="muted small">{projects.length === 0 ? "Prima crea un progetto con una cartella (schermata «Progetti»)." : "Claude Code lo segna nelle impostazioni personali di quel progetto, che non finiscono nel repository."}</span></span>
+                  <span className="muted small">{projects.length === 0 ? "Prima crea un progetto con una cartella («Impostazioni e dati › Progetti»)." : "Claude Code lo segna nelle impostazioni personali di quel progetto, che non finiscono nel repository."}</span></span>
               </label>
             </fieldset>
             {scope === "local" && (

@@ -5,6 +5,7 @@ import type { AuditScope, AuditSummary, RelationPage, SourceSummary } from "../t
 import type { Shell } from "../App";
 import { ComponentCard } from "./ComponentCard";
 import { RelationItem, RunProgress, useAuditRun } from "./Verification";
+import { HealthRows, HealthSummary, useHealth } from "./ui";
 
 const OUTCOMES = ["blocked", "conflicting", "redundant", "not_verifiable", "compatible_with_conditions", "compatible"] as const;
 const PAGE = 30;
@@ -52,6 +53,7 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
   }, [relType, page, reload, fail]);
 
   const audited = summary ? summary.total - summary.not_audited : 0;
+  const health = useHealth(shell, false);
   const last = summary?.last_run ?? null;
   const pages = relations ? Math.max(1, Math.ceil(relations.total / PAGE)) : 1;
 
@@ -59,6 +61,11 @@ export function Checks({ shell, onOpenCatalog, onOpenSource }: {
     <section aria-labelledby="checks-title" className="split">
       <div className="split-main">
         <h1 id="checks-title">Verifiche</h1>
+        <h2>Stato del sistema</h2>
+        <p className="lead">Claude Code, pacchetto standard, orchestratore, Second Brain, connettori, skill e plugin: Plutonio controlla che funzionino davvero, non solo che i file ci siano.</p>
+        <HealthSummary h={health} />
+        <HealthRows h={health} shell={shell} />
+        <h2>Controlli dei componenti</h2>
         <p className="lead">
           La verifica legge i file di ogni componente e li controlla con un elenco di regole scritte, ognuna con la sua fonte.
           Non avvia nessun programma, non usa l'intelligenza artificiale e non installa niente. Un buon risultato non è però una garanzia di sicurezza.

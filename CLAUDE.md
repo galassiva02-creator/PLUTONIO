@@ -50,7 +50,7 @@ Eseguiti e riusciti il 7 dicembre 2026 su Linux; `probe.sh` anche su Windows in 
 - `bash prototype/adapter_probe/probe.sh` — comandi `claude plugin` in profilo isolato (`CLAUDE_CONFIG_DIR`).
 
 - `cd app && cargo test` — prove del core, dell'importazione, della verifica e del Builder (eseguito il 7 dicembre 2026 su Linux, Rust 1.97, 285/285 alla tappa 8.7; 262/262 su Windows alla P8-17).
-- `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core, con un GitHub finto locale e un `claude` finto per il Builder e per l'installatore (eseguito il 7 dicembre 2026 in cloud, 50/50 alla tappa 8.6).
+- `cd app && cargo build -p plutonio-devbridge && cd ui && npm ci && PLAYWRIGHT_PATH=<percorso di playwright> node e2e/run.mjs` — prova end-to-end delle schermate contro il core, con un GitHub finto locale e un `claude` finto per il Builder e per l'installatore (eseguito il 7 dicembre 2026 in cloud, 50/50 alla tappa 8.6; 55/55 l'8 dicembre 2026 con l'interfaccia semplificata R.UI).
 - `cd app && cargo run --release -p plutonio-core --example audit_corpus -- <corpus> <rapporto.json>` — importa e verifica il corpus, senza rete (eseguito il 7 dicembre 2026 in cloud: 4.360 componenti in 3,8 s).
 - `cd app && cargo run --release -p plutonio-core --example p3_15 -- <rapporto.json>` — verifica di una cartella di prova su dati temporanei (eseguito il 7 dicembre 2026 in cloud, 12/12).
 - `python3 execution/scripts/list_dependencies.py` — rigenera `docs/dependencies.md`.
@@ -88,6 +88,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `docs/phase-8-results.md` | Prove eseguite della Fase 8, tappa per tappa |
 | `specs/phase-8-blueprint.md` | Blueprint della Fase 8, altri programmi, raccolte firmate, automazioni (approvato, D-29) |
 | `specs/release-1.0-blueprint.md` | Bozza della rifinitura verso la 1.0, dopo la Fase 8 (approvato, D-31) |
+| `specs/ui-restyle-blueprint.md` | Interfaccia semplificata: menu a sei sezioni, panoramica con stato reale (approvato, D-42; prova pratica D-43) |
 | `specs/phase-9-blueprint.md` | Blueprint della Fase 9: più computer, primo avvio guidato, base dell'ecosistema (approvato, D-33) |
 | `docs/release-1.0-results.md` | Prove della rifinitura e della Fase 9, tappa per tappa (R.0 inventario) |
 | `docs/dependencies.md` | Dipendenze dell'app, versioni e licenze |

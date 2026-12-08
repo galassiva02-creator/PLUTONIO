@@ -170,7 +170,7 @@ export function Tasks({ shell }: { shell: Shell }) {
       <h1 id="tasks-title">Compiti</h1>
       <p className="lead">Chiedi un lavoro su un tuo progetto. Plutonio prepara un piano e lo fa svolgere al tuo Claude Code su una copia del progetto; poi controlla ogni passo e ti mostra il risultato. Il progetto vero cambia solo se premi «Applica».</p>
 
-      {projects.length === 0 && <p className="empty" data-testid="tasks-no-project">Per un compito serve un progetto collegato a una cartella del computer: crealo in «Progetti».</p>}
+      {projects.length === 0 && <p className="empty" data-testid="tasks-no-project">Per un compito serve un progetto collegato a una cartella del computer: crealo in «Impostazioni e dati › Progetti».</p>}
       {projects.length > 0 && (
         <div className="import-form" data-testid="task-form">
           <div className="fields">

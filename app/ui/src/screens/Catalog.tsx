@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { label, t } from "../it";
-import type { Filters, LoadReport, SearchResult, SourceSummary } from "../types";
+import type { Filters, InstallList, LoadReport, SearchResult, SourceSummary } from "../types";
 import type { Shell } from "../App";
 import { ComponentCard } from "./ComponentCard";
 import { OutcomeMark } from "./Verification";
@@ -29,6 +29,13 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
   const [report, setReport] = useState<LoadReport | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  // Stato di installazione in Claude Code, dai dati veri dell'installatore (plugin installati da Plutonio).
+  const [installed, setInstalled] = useState<Map<string, string> | null>(null);
+  useEffect(() => {
+    call<InstallList>("install_list")
+      .then((l) => setInstalled(new Map(l.installed.map((i) => [i.plugin_name, i.state === "disabled" ? "Installato, spento" : i.update ? "Da aggiornare" : "Installato"]))))
+      .catch(() => setInstalled(null));
+  }, [reload]);
   const file = useRef<HTMLInputElement>(null);
   const { fail, say } = shell;
 
@@ -192,7 +199,7 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
         {result && total > 0 && (
           <table className="grid">
             <thead>
-              <tr><th>Nome</th><th>Tipo</th><th>Funziona con</th><th>Licenza</th><th>Verifica</th><th>Stato</th></tr>
+              <tr><th>Nome</th><th>Tipo</th><th>Funziona con</th><th>Licenza</th><th>Verifica</th><th>Stato</th><th>In Claude Code</th></tr>
             </thead>
             <tbody>
               {result.items.map((c) => (
@@ -209,6 +216,7 @@ export function Catalog({ shell, source, onSource, onOpenSource, outcome: initia
                   <td>{c.license === "unknown" ? <em>{t.unknown}</em> : c.license}</td>
                   <td><OutcomeMark outcome={c.audit_outcome} stale={c.audit_stale} /></td>
                   <td>{label(t.state, c.state)}</td>
+                  <td data-testid="catalog-installed">{installed === null ? <span className="muted">non disponibile</span> : installed.get(c.slug) ?? installed.get(c.name) ?? (c.state === "rejected" || c.audit_outcome === "blocked" ? "Bloccato" : "Non installato")}</td>
                 </tr>
               ))}
             </tbody>
