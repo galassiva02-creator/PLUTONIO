@@ -16,7 +16,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/mattpocock/skills",
-        "commit": "3744ea9",
+        "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
         "checked_at": "2026-12-07"
       },
       "technical_type": "skill_pack",
@@ -43,7 +43,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/obra/superpowers",
-        "commit": "22f0b46",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -70,7 +70,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/affaan-m/ECC",
-        "commit": "4adeee6",
+        "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -98,7 +98,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/DietrichGebert/ponytail",
-        "commit": "ebd8654",
+        "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -123,7 +123,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/Graphify-Labs/graphify",
-        "commit": "da1245e",
+        "commit": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
         "checked_at": "2026-12-08"
       },
       "technical_type": "tool",
@@ -162,7 +162,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/garrytan/gstack",
-        "commit": "6c9ffa5",
+        "commit": "6c9ffa552768cf8963dda3253400e7a617bd1455",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -189,7 +189,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/addyosmani/agent-skills",
-        "commit": "57d90c8",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -214,7 +214,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/anthropics/claude-plugins-official",
-        "commit": "6690391",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
         "checked_at": "2026-12-07"
       },
       "technical_type": "marketplace",
@@ -239,7 +239,7 @@
       "source": {
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev",
-        "commit": "6690391",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -264,7 +264,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/vercel-labs/skills",
-        "commit": "fc1cc73",
+        "commit": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
         "checked_at": "2026-12-08"
       },
       "technical_type": "tool",
@@ -445,7 +445,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/anthropics/skills",
-        "commit": "c82f95b",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
         "checked_at": "2026-12-07"
       },
       "technical_type": "skill_pack",
@@ -470,7 +470,7 @@
       "source": {
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/skills/tree/main/skills/canvas-design",
-        "commit": "c82f95b",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
         "checked_at": "2026-12-07"
       },
       "technical_type": "skill",
@@ -520,7 +520,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-        "commit": "10228aa",
+        "commit": "10228aa6ab781b803a3f3fe9e47c19344376d728",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -547,7 +547,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/leonxlnx/taste-skill",
-        "commit": "952435f",
+        "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
         "checked_at": "2026-12-07"
       },
       "technical_type": "skill",
@@ -574,7 +574,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/pbakaus/impeccable",
-        "commit": "d94baf8",
+        "commit": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
         "checked_at": "2026-12-07"
       },
       "technical_type": "plugin",
@@ -651,7 +651,7 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/cloudflare/security-audit-skill",
-        "commit": "c1c8a8c",
+        "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
         "checked_at": "2026-12-07"
       },
       "technical_type": "skill",

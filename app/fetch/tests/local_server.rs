@@ -53,7 +53,10 @@ fn start() -> Server {
             log2.lock().unwrap().push(format!("{} {}", line.split_whitespace().next().unwrap_or(""), path));
             let ua = headers.iter().any(|h| h.to_ascii_lowercase().starts_with("user-agent: plutonio/"));
             let auth = headers.iter().any(|h| h.to_ascii_lowercase().starts_with("authorization"));
-            assert!(ua && !auth, "intestazioni inattese: {headers:?}");
+            assert!(ua, "intestazioni inattese: {headers:?}");
+            if auth {
+                log2.lock().unwrap().push(format!("AUTH {path}"));
+            }
             let (status, extra, body): (&str, String, Vec<u8>) = match path.as_str() {
                 "/repos/owner/repo" | "/repos/owner/evil" | "/repos/owner/big" => (
                     "200 OK",
@@ -68,6 +71,7 @@ fn start() -> Server {
                 p if p.starts_with("/repos/owner/repo/commits/") => ("404 Not Found", String::new(), b"{}".to_vec()),
                 p if p == format!("/repos/owner/repo/zipball/{SHA}") => ("302 Found", format!("Location: {base2}/download/archive.zip\r\n"), Vec::new()),
                 "/download/archive.zip" => ("200 OK", String::new(), zip_bytes()),
+                p if p == format!("/owner/repo/legacy.zip/{SHA}") => ("200 OK", String::new(), zip_bytes()),
                 p if p == format!("/repos/owner/evil/zipball/{SHA}") => ("302 Found", "Location: http://evil.example.net/steal.zip\r\n".into(), Vec::new()),
                 p if p == format!("/repos/owner/evil2/zipball/{SHA}") => ("302 Found", "Location: https://evil.example.net/steal.zip\r\n".into(), Vec::new()),
                 p if p == format!("/repos/owner/big/zipball/{SHA}") => ("200 OK", String::new(), vec![b'x'; 3 * 1024 * 1024]),
@@ -174,4 +178,30 @@ fn full_github_import_through_the_app() {
     // Tre richieste a «GitHub» più quella alla destinazione del reindirizzamento.
     assert_eq!(fetcher.requests_made(), 4);
     assert!(!data.path().join("staging").join(format!("{job}.zip")).exists());
+}
+
+#[test]
+fn d41_token_only_to_the_api_and_archive_straight_from_codeload() {
+    let server = start();
+    let token: plutonio_fetch::TokenSource = Arc::new(|| Some("github_pat_11PROVA0000000000000000000000000000000000".to_string()));
+    let f = GithubFetcher::for_local_tests(&server.base, &[]).with_codeload(&server.base).with_token(token);
+    f.repo_info("owner/repo").unwrap();
+    // Commit intero: nessuna richiesta.
+    let before = server.log.lock().unwrap().len();
+    assert_eq!(f.resolve_commit("owner/repo", SHA).unwrap(), SHA);
+    assert_eq!(server.log.lock().unwrap().len(), before);
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("a.zip");
+    f.download_archive("owner/repo", SHA, &dest, 10 << 20, &no_cancel(), &|_| {}).unwrap();
+    assert_eq!(std::fs::read(&dest).unwrap(), zip_bytes());
+    let log = server.log.lock().unwrap().clone();
+    assert!(log.iter().any(|l| l == &format!("GET /owner/repo/legacy.zip/{SHA}")), "{log:?}");
+    assert!(!log.iter().any(|l| l.contains("zipball")), "{log:?}");
+    // Il token è andato solo all'API.
+    let auth: Vec<&String> = log.iter().filter(|l| l.starts_with("AUTH ")).collect();
+    assert_eq!(auth, [&"AUTH /repos/owner/repo".to_string()], "{log:?}");
+    // Senza token, nessuna intestazione di accesso.
+    let g = GithubFetcher::for_local_tests(&server.base, &[]);
+    g.repo_info("owner/repo").unwrap();
+    assert_eq!(server.log.lock().unwrap().iter().filter(|l| l.starts_with("AUTH ")).count(), 1);
 }
