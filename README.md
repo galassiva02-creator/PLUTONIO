@@ -2,7 +2,10 @@
 
 Applicazione desktop per costruire, organizzare, verificare e orchestrare ecosistemi di strumenti per agenti AI. Primo runtime supportato: Claude Code.
 
-## Stato (7 dicembre 2026)
+## Stato (8 dicembre 2026)
+**Plutonio 1.0.0 installato sul PC di Valerio (R.5, 8 dicembre 2026).** Fasi 1–9 fatte; collaudo unico sul PC superato con i limiti scritti (`docs/release-1.0-results.md`). Guida d'uso: [`docs/guida-utente.md`](docs/guida-utente.md). Restano la pulizia dei dati di prova (R.3) e l'unione in `main` (R.6), ognuna col sì di Valerio.
+
+### Stato precedente (7 dicembre 2026)
 **Fase 5 — Installazione sicura in Claude Code: conclusa il 7 dicembre 2026 (D-24).** Plutonio 0.5.0 installa in Claude Code i componenti approvati (creati con il Builder o importati), senza parti che eseguono programmi: anteprima di che cosa cambia, conferma, copia di sicurezza delle impostazioni, comandi ufficiali `claude plugin`, controllo di salute e ritorno indietro se qualcosa va storto; poi disattiva, riattiva, aggiorna, torna alla versione precedente, rimuovi. Prove in `docs/phase-5-results.md`. Fasi 1–4 concluse (D-16, D-18, D-20, D-22). Prossima: blueprint della Fase 6.
 
 **Fase 1 — Fondamenta desktop e dati: conclusa il 7 dicembre 2026 (D-16). Fase 2 — Importazione e parser: conclusa il 7 dicembre 2026 (D-18).** Plutonio 0.2.0 importa da GitHub, cartelle e file .zip senza eseguire nulla; prove in `docs/phase-2-results.md`. L'app Windows (catalogo con ricerca, schede, progetti, backup, registro attività) è in `app/`; prove in `docs/phase-1-results.md`. La Fase 0 è conclusa e approvata.
