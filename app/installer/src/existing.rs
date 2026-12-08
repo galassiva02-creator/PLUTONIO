@@ -47,6 +47,9 @@ pub fn parse_mcp_list(stdout: &str) -> Vec<(String, String, String)> {
                 return None;
             }
             let (target, status) = rest.rsplit_once(" - ").map(|(a, b)| (a, b)).unwrap_or((rest, ""));
+            // «https://… (HTTP)» o «(SSE)»: il tipo non fa parte dell'indirizzo.
+            let target = target.trim().trim_end_matches(" -").trim();
+            let target = target.rsplit_once(" (").filter(|(_, t)| t.ends_with(')') && t.len() <= 12 && t.chars().all(|c| c.is_ascii_uppercase() || c == ')')).map(|(a, _)| a).unwrap_or(target);
             let status = status.to_lowercase();
             let status = if status.contains("needs authentication") {
                 "needs_auth"
@@ -110,7 +113,9 @@ pub fn scan(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config: Opti
     }
     for p in &plugins {
         let Some(id) = p["id"].as_str() else { continue };
-        if id.ends_with(&format!("@{MARKETPLACE}")) {
+        // I plugin di Plutonio e quelli che fanno parte di Claude Code stesso («@builtin», senza cartella:
+        // visti sul PC di Valerio il 2026-12-08 con Claude Code 2.1.33x) non sono «altro».
+        if id.ends_with(&format!("@{MARKETPLACE}")) || id.ends_with("@builtin") {
             continue;
         }
         let scope = p["scope"].as_str().unwrap_or("unknown");

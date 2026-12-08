@@ -112,7 +112,12 @@ $report.after = $after
 Check 'dati passati allo schema 9' ($after -and $after.schema_version -eq 9) "schema $($after.schema_version)"
 Check 'componenti e progetti conservati' ($after -and $after.components -eq $before.components -and $after.projects -eq $before.projects) "$($after.components) componenti, $($after.projects) progetti"
 Check 'registro attività integro' ($after -and $after.audit_intact) "$($after.audit_events) eventi"
-Check 'backup automatico fatto prima del passaggio di schema' ($after -and $after.backups -gt $before.backups) "$($before.backups) -> $($after.backups)"
+if ($before.schema_version -lt 9) {
+    Check 'backup automatico fatto prima del passaggio di schema' ($after -and $after.backups -gt $before.backups) "$($before.backups) -> $($after.backups)"
+} else {
+    # Rilancio sopra una 0.9.0: lo schema non cambia, quindi nessun backup nuovo; quelli di prima restano.
+    Check 'backup conservati (schema già 9, reinstallazione)' ($after -and $after.backups -ge $before.backups) "$($before.backups) -> $($after.backups)"
+}
 $dll = Join-Path $inst.dir 'onnxruntime.dll'
 $dllSha = $(if (Test-Path $dll) { (Get-FileHash $dll -Algorithm SHA256).Hash.ToLower() } else { 'assente' })
 Check 'onnxruntime.dll 1.31.1 ufficiale accanto all''app' ($dllSha -eq 'cb2fa518b18356617f6f9f460c012501da2819ec7e5c1d80bd8f5de20492db0c') "$dll $dllSha"

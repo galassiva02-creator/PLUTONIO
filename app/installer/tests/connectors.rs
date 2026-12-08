@@ -136,3 +136,13 @@ fn t37_connectors_are_added_automatically_and_never_overwritten() {
     let n = |a: &str| count(&app, &format!("SELECT count(*) FROM audit_event WHERE action = '{a}'"));
     assert_eq!((n("connector.added"), n("connector.already_present"), n("connector.removed"), n("connector.url_set")), (2, 2, 1, 1));
 }
+
+#[test]
+fn mcp_list_lines_are_read_without_the_type_marker() {
+    let out = "Checking MCP server health…\n\nfigma: https://mcp.figma.com/mcp (HTTP) - × Failed to connect — ERR\nloc: C:\\Program Files\\x.exe --data C:\\d d - - Not checked (folder not trusted; run `claude` here)\nauth: https://a.b/sse (SSE) - ! Needs authentication\n";
+    let r = plutonio_installer::existing::parse_mcp_list(out);
+    assert_eq!(r.len(), 3, "{r:?}");
+    assert_eq!(r[0], ("figma".into(), "https://mcp.figma.com/mcp".into(), "failed".into()));
+    assert_eq!(r[1].1, "C:\\Program Files\\x.exe --data C:\\d d");
+    assert_eq!(r[2], ("auth".into(), "https://a.b/sse".into(), "needs_auth".into()));
+}

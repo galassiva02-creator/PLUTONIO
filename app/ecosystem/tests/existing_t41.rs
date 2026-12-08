@@ -82,6 +82,7 @@ fn t41_existing_components_found_checked_removed_and_restored() {
         assert_eq!(it["scope"], "user");
     }
     assert_eq!(conn["verdict"], "not_verifiable");
+    assert_eq!(conn["location"], "https://example.com/mcp");
     // Solo lettura: nulla approvato, nulla installato da Plutonio.
     let store = h.inner().store();
     let approved: i64 = store.conn().query_row("SELECT count(*) FROM component_version WHERE state IN ('approved','restricted')", [], |r| r.get(0)).unwrap();

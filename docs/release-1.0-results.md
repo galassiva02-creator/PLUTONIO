@@ -281,3 +281,15 @@ Limiti: l'ambito «organizzazione» (managed) non si può creare in cloud senza 
 scritta nel database, non con un plugin managed vero. I connettori aggiunti in Claude Desktop o claude.ai che `claude mcp list` non vede
 restano invisibili. Il passo 5 del primo avvio rimanda per ora alla schermata «Installati». Le cartelle importate per la verifica restano
 nel catalogo come componenti normali.
+
+## Tappa 9.8 — prima prova sul PC (2026-12-08, sì di Valerio alle 11:07 UTC)
+
+`build_windows.ps1` + `p9_08_windows.ps1` al commit 47ebd01:
+- `p9_08`: **16/16**. Plutonio 0.9.0 installato sopra la 0.8.0, schema 8 → 9 con backup (8 → 9), 91 componenti e 1 progetto
+  conservati, registro integro, `onnxruntime.dll` ufficiale, `plutonio-mcp.exe` accanto all'app (sha256 0175585…), il connettore risponde a
+  `initialize` (protocollo 2025-11-25), dà i 6 strumenti e l'elenco dei progetti visibili sui dati veri, in sola lettura.
+- `cargo test` su Windows: **fallita T-41**. Sul PC Claude Code elenca anche 4 plugin interni «@builtin» (es. `cc-plugin-privacy@builtin`,
+  senza cartella) che in cloud non compaiono: Plutonio li trattava come «altro in Claude Code». Corretto: i plugin `@builtin` sono parte di
+  Claude Code e non si elencano né si tolgono. Corretto anche l'indirizzo dei connettori letto da `claude mcp list` (senza « (HTTP)»).
+  Siccome `cargo test` si ferma alla prima prova fallita, le prove dei crate successivi su Windows vanno rifatte.
+- Il programma installato alla 0.9.0 ha ancora il difetto: si reinstalla con il rilancio (lo script ora accetta lo schema già a 9).
