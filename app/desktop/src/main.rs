@@ -79,9 +79,15 @@ fn open_core(runtime: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, A
     let tasks = exe.map(|exe| TaskEngine::claude(exe, &dir));
     let tasks = TaskHost::new(InstallHost::new(Host::new(app, engine)), tasks);
     let model = tasks.model();
+    let runtime_ok = runtime.is_some();
     let brain = BrainHost::new(tasks, model, Some(model_getter()), EmbedSource::Onnx { runtime });
     // Fase 8: cartelle delle skill di Gemini CLI e Codex nella cartella dell'utente (nessun programma avviato).
-    Ok(EcoHost::new(brain, plutonio_adapter_skills::runtime::Env::from_system()))
+    let mut eco = EcoHost::new(brain, plutonio_adapter_skills::runtime::Env::from_system());
+    // Fase 9: fatti veri del PC per il primo avvio (solo letture; avvia soltanto `claude`).
+    let work = dir.join("setup").join("work");
+    let _ = std::fs::create_dir_all(&work);
+    eco.probe = Some(Box::new(plutonio_ecosystem::probe::SystemProbe { claude: claude_exe(), data_dir: work, runtime_ok, webview2: Some("presente".into()) }));
+    Ok(eco)
 }
 
 fn main() {

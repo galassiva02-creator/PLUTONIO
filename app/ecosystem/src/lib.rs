@@ -18,6 +18,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 pub mod prepare;
+pub mod probe;
 use plutonio_multipc::setup::SetupProbe;
 
 type Result<T> = std::result::Result<T, AppError>;

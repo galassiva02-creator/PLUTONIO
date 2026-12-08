@@ -9,6 +9,14 @@ type Status = { phase: string; done: boolean; ok?: number; skipped?: number; wai
 type PlanItem = { id: string; name: string; readiness: string; reason: string; action: string; install_mode: string; warning?: string };
 type Plan = { items: PlanItem[] };
 type Consent = { active: { id: string; granted_at: string } | null };
+type Step = { step: string; outcome: string; reason: string };
+type Report = { steps: Step[] };
+
+const STEP: Record<string, string> = {
+  ecosystem: "0. Ecosistema", computer: "1. Computer", claude_code: "2. Claude Code", second_brain: "3. Second Brain",
+  orchestrator: "4. Orchestratore", components: "5. Componenti", final_check: "6. Controllo finale",
+};
+const STEP_OUTCOME: Record<string, string> = { ok: "A posto", todo: "Da fare", impossible: "Non possibile" };
 
 const PHASE: Record<string, string> = {
   none: "Non è ancora partita.",
@@ -34,10 +42,13 @@ export function Setup({ shell }: { shell: Shell }) {
   const [consent, setConsent] = useState<Consent | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const timer = useRef<number | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
+  const [probeMissing, setProbeMissing] = useState<string | null>(null);
 
   const load = useCallback(() => {
     call<Plan>("align_plan").then(setPlan).catch(fail);
     call<Consent>("consent_status").then(setConsent).catch(fail);
+    call<{ report: Report | null }>("setup_report").then((r) => setReport(r.report)).catch(fail);
     call<Status>("setup_prepare_status").then((s) => setStatus(s.phase === "none" ? null : s)).catch(fail);
   }, [fail]);
   useEffect(load, [load]);
@@ -72,6 +83,15 @@ export function Setup({ shell }: { shell: Shell }) {
       setConsent(await call<Consent>("consent_status"));
     } catch (e) {
       fail(e);
+    }
+  }
+
+  async function checkComputer() {
+    try {
+      setReport(await call<Report>("setup_run"));
+      setProbeMissing(null);
+    } catch (e) {
+      setProbeMissing((e as { message?: string })?.message ?? "Controllo non disponibile.");
     }
   }
 
@@ -111,6 +131,23 @@ export function Setup({ shell }: { shell: Shell }) {
         <li>Gli accessi ai tuoi account (per esempio Figma o ElevenLabs) li fai tu in Claude Code. Windows potrebbe chiederti un permesso per alcuni programmi.</li>
       </ul>
 
+      <h2>Il tuo computer</h2>
+      <div className="actions">
+        <button type="button" className="quiet" data-testid="setup-check" onClick={checkComputer}>Controlla il computer</button>
+      </div>
+      {probeMissing && <p className="small muted" data-testid="setup-check-missing">{probeMissing}</p>}
+      {report && (
+        <table className="grid" data-testid="setup-steps">
+          <thead><tr><th>Passo</th><th>Stato</th><th>Che cosa vuol dire</th></tr></thead>
+          <tbody>
+            {report.steps.map((st) => (
+              <tr key={st.step}><td>{STEP[st.step] ?? st.step}</td><td>{STEP_OUTCOME[st.outcome] ?? st.outcome}</td><td className="small">{st.reason}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2>Configurazione standard</h2>
       <div className="actions">
         <button type="button" data-testid="setup-prepare-all" onClick={prepareAll} disabled={running}>Prepara tutto</button>
         {consent?.active && <button type="button" className="quiet" data-testid="setup-stop" onClick={stop}>Ferma la configurazione automatica</button>}

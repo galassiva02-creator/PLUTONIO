@@ -1314,6 +1314,9 @@ try {
     await nav("Prepara tutto");
     await page.getByRole("heading", { name: "Prepara tutto" }).waitFor();
     await page.getByTestId("setup-rule").getByText("nuovo").waitFor();
+    // Nella prova del browser i fatti del computer non ci sono: lo dice senza errori.
+    await page.getByTestId("setup-check").click();
+    await page.getByTestId("setup-check-missing").getByText("non è disponibile").waitFor();
     const row = page.getByTestId("setup-item-heygen-com/hyperframes");
     await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();
