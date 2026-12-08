@@ -1,7 +1,7 @@
 //! Primo avvio guidato, ripetibile (blueprint §4). Sette passi (0-6), tre esiti: «ok» (a posto),
 //! «todo» (da fare, con le azioni proposte), «impossible» (non possibile, con il motivo).
 //! Il motore **non fa nulla da solo**: legge i fatti dal `SetupProbe` e dal database, scrive il
-//! rapporto e propone azioni; ogni azione (installare, scaricare, accedere) passa poi dal sì di Valerio.
+//! rapporto e propone azioni; le azioni della configurazione standard partono in automatico dopo «Prepara tutto» (D-40); accedere agli account resta alla persona.
 use crate::{align, ecosystem};
 use plutonio_core::audit_log::{self, now_utc, Actor, NewEvent, Outcome};
 use plutonio_core::error::{AppError, Result};
@@ -68,18 +68,18 @@ fn step(name: &str, outcome: &str, reason: impl Into<String>, actions: Value) ->
 
 fn ecosystem_step(store: &Store) -> Result<Value> {
     let Some(dev) = ecosystem::device(store)? else {
-        return Ok(step("ecosystem", "todo", "Questo computer è nuovo per Plutonio: dagli un nome e crea la sua identità.", json!([{"action": "create_device", "needs_yes": true}])));
+        return Ok(step("ecosystem", "todo", "Questo computer è nuovo per Plutonio: dagli un nome e crea la sua identità.", json!([{"action": "create_device", "needs_yes": false, "by_user": "name"}])));
     };
     let Some(eco) = ecosystem::current(store)? else {
         return Ok(step(
             "ecosystem",
             "todo",
             format!("«{}» non fa ancora parte di un ecosistema. Crea un ecosistema nuovo o collegati a quello degli altri tuoi computer.", dev["name"].as_str().unwrap_or("")),
-            json!([{"action": "create_ecosystem", "needs_yes": true}, {"action": "join_ecosystem", "needs_yes": true}]),
+            json!([{"action": "create_ecosystem", "needs_yes": false, "by_user": "choice"}, {"action": "join_ecosystem", "needs_yes": false, "by_user": "choice"}]),
         ));
     };
     if eco["transport"] == "github" && eco["has_token"] != true {
-        return Ok(step("ecosystem", "todo", "Manca il token del repository dell'ecosistema su questo computer: incollalo.", json!([{"action": "set_token", "needs_yes": true}])));
+        return Ok(step("ecosystem", "todo", "Manca il token del repository dell'ecosistema su questo computer: incollalo.", json!([{"action": "set_token", "needs_yes": false, "by_user": "token"}])));
     }
     let pending: Vec<Value> = ecosystem::members(store)?.into_iter().filter(|m| m["state"] == "pending").collect();
     if !pending.is_empty() {
@@ -126,8 +126,8 @@ fn claude_step(f: &ClaudeFacts) -> Value {
         ClaudeState::Missing if f.winget_available => step(
             "claude_code",
             "todo",
-            "Claude Code non è installato. Plutonio può installarlo con l'installatore ufficiale (WinGet), solo con il tuo sì.",
-            json!([{"action": "install_claude_winget", "command": "winget install Anthropic.ClaudeCode", "needs_yes": true}]),
+            "Claude Code non è installato. Plutonio può installarlo con l'installatore ufficiale (WinGet), in automatico con la configurazione standard (Windows potrebbe chiederti un permesso).",
+            json!([{"action": "install_claude_winget", "command": "winget install Anthropic.ClaudeCode", "needs_yes": false, "auto": true}]),
         ),
         ClaudeState::Missing => step(
             "claude_code",
@@ -140,9 +140,9 @@ fn claude_step(f: &ClaudeFacts) -> Value {
             "claude_code",
             "todo",
             "Claude Code non ha un accesso attivo. Plutonio apre l'accesso: entri tu nel browser col tuo account Claude (Plutonio non vede la password).",
-            json!([{"action": "claude_login", "command": "claude auth login", "needs_yes": true}]),
+            json!([{"action": "claude_login", "command": "claude auth login", "needs_yes": false, "by_user": "login"}]),
         ),
-        ClaudeState::OtherAuth => step("claude_code", "todo", "Claude Code usa un accesso diverso dall'abbonamento (per esempio una chiave a consumo): Plutonio lo usa solo con l'abbonamento.", json!([{"action": "claude_login", "command": "claude auth login", "needs_yes": true}])),
+        ClaudeState::OtherAuth => step("claude_code", "todo", "Claude Code usa un accesso diverso dall'abbonamento (per esempio una chiave a consumo): Plutonio lo usa solo con l'abbonamento.", json!([{"action": "claude_login", "command": "claude auth login", "needs_yes": false, "by_user": "login"}])),
         ClaudeState::DoctorFailed => step("claude_code", "todo", format!("Il controllo ufficiale di Claude Code ha trovato problemi: {}", f.detail.chars().take(200).collect::<String>()), json!([{"action": "recheck"}])),
         ClaudeState::Error => step("claude_code", "impossible", format!("Plutonio non riesce a interrogare Claude Code: {}", f.detail.chars().take(200).collect::<String>()), json!([{"action": "recheck"}])),
     }
@@ -156,7 +156,7 @@ fn brain_step(f: &BrainFacts) -> Value {
         return step("second_brain", "todo", "Manca il motore locale per la ricerca per significato (onnxruntime.dll): reinstalla Plutonio.", json!([]));
     }
     if !f.model_ready {
-        return step("second_brain", "todo", "Il modello locale per la ricerca per significato non c'è: si scarica una volta, circa 510 MB, solo con il tuo sì.", json!([{"action": "download_model", "needs_yes": true}]));
+        return step("second_brain", "todo", "Il modello locale per la ricerca per significato non c'è: si scarica una volta, circa 510 MB, in automatico con la configurazione standard.", json!([{"action": "download_model", "needs_yes": false, "auto": true}]));
     }
     step("second_brain", "ok", "Second Brain pronto: database e modello locale presenti con le impronte giuste.", json!([]))
 }
@@ -166,12 +166,12 @@ fn orchestrator_step(f: &OrchestratorFacts, claude_ok: bool) -> Value {
         return step("orchestrator", "todo", "L'orchestratore usa Claude Code: sistema prima il passo 2.", json!([]));
     }
     if !f.profile_set {
-        return step("orchestrator", "todo", "Scegli il profilo di autonomia (consigliato «Autonomo controllato»).", json!([{"action": "set_profile", "suggested": "controlled_autonomous", "needs_yes": true}]));
+        return step("orchestrator", "todo", "Scegli il profilo di autonomia (consigliato «Autonomo controllato»).", json!([{"action": "set_profile", "suggested": "controlled_autonomous", "needs_yes": false, "auto": true}]));
     }
     match f.short_test_ok {
         Some(true) => step("orchestrator", "ok", "Orchestratore pronto: profilo impostato, prova breve superata.", json!([])),
-        Some(false) => step("orchestrator", "todo", "La prova breve dell'orchestratore non è riuscita: riprova.", json!([{"action": "orchestrator_short_test", "needs_yes": true, "cost": "pochi centesimi sull'abbonamento"}])),
-        None => step("orchestrator", "todo", "Profilo impostato. Manca la prova breve con Claude Code (pochi centesimi sull'abbonamento).", json!([{"action": "orchestrator_short_test", "needs_yes": true}])),
+        Some(false) => step("orchestrator", "todo", "La prova breve dell'orchestratore non è riuscita: riprova.", json!([{"action": "orchestrator_short_test", "needs_yes": false, "auto": true, "cost": "pochi centesimi sull'abbonamento"}])),
+        None => step("orchestrator", "todo", "Profilo impostato. Manca la prova breve con Claude Code (pochi centesimi sull'abbonamento).", json!([{"action": "orchestrator_short_test", "needs_yes": false, "auto": true}])),
     }
 }
 
@@ -182,7 +182,7 @@ fn components_step(store: &Store) -> Result<(Value, Value)> {
     let s = if open.is_empty() {
         step("components", "ok", "Tutti i componenti previsti sono a posto, esclusi o solo di riferimento.", json!([]))
     } else {
-        step("components", "todo", align::summary_text(&plan), json!([{"action": "open_alignment_plan", "open_items": open.len()}]))
+        step("components", "todo", align::summary_text(&plan), json!([{"action": "prepare_all", "open_items": open.len(), "needs_yes": false, "auto": true}]))
     };
     Ok((s, plan))
 }

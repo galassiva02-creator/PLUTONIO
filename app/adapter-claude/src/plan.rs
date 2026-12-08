@@ -91,6 +91,10 @@ pub struct PlanInput {
     pub manually_changed: Vec<String>,
     /// Il profilo di autonomia in vigore chiede una conferma anche per questa azione (blueprint §6).
     pub profile_confirm: bool,
+    /// D-40: versione prevista coperta dal consenso permanente. Toglie le conferme di installazione,
+    /// prima installazione e permessi nuovi; non toglie quelle di rimozione, ritorno indietro e file
+    /// modificati a mano.
+    pub standing_consent: bool,
     pub created_at: String,
     pub expires_at: String,
 }
@@ -254,6 +258,9 @@ pub fn build(input: &PlanInput) -> Result<(Value, Value), PlanError> {
     }
     if approvals.contains(&"first_install") {
         warnings.push("È la prima installazione: Plutonio aggiunge il suo elenco di plugin alle impostazioni di Claude Code.".into());
+    }
+    if input.standing_consent {
+        approvals.retain(|a| !matches!(*a, "install" | "first_install" | "new_permission"));
     }
     approvals.dedup();
 

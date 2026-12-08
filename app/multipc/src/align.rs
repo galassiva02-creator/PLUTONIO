@@ -15,18 +15,7 @@ fn st(e: rusqlite::Error) -> AppError {
     AppError::storage(e)
 }
 
-/// `https://github.com/Owner/Repo(.git)(/)` oppure `owner/repo` → `owner/repo` in minuscolo.
-pub fn repo_key(url: &str) -> Option<String> {
-    let u = url.trim().trim_end_matches('/');
-    let u = u.strip_prefix("https://github.com/").or_else(|| u.strip_prefix("http://github.com/")).unwrap_or(u);
-    let u = u.strip_suffix(".git").unwrap_or(u);
-    let mut parts = u.split('/');
-    let (o, r) = (parts.next()?, parts.next()?);
-    if o.is_empty() || r.is_empty() || o.contains(':') {
-        return None;
-    }
-    Some(format!("{}/{}", o.to_ascii_lowercase(), r.to_ascii_lowercase()))
-}
+pub use plutonio_core::consent::repo_key;
 
 /// Carica (o aggiorna) le schede della base tra i componenti previsti. Non tocca le esclusioni.
 pub fn seed_base(store: &Store) -> Result<usize> {
@@ -126,7 +115,7 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
         .conn()
         .prepare(
             "SELECT c.id, c.name, COALESCE(c.path_in_source, ''), s.url,
-                    v.content_hash, v.state, v.has_executable_surface
+                    v.content_hash, v.state, v.has_executable_surface, v.id
              FROM component c JOIN source_repository s ON s.id = c.source_repository_id
              JOIN component_version v ON v.component_id = c.id
              WHERE s.kind = 'github' AND c.archived_at IS NULL
@@ -134,18 +123,21 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
              ORDER BY c.name",
         )
         .map_err(st)?;
-    let rows: Vec<(String, String, String, String, String, String, bool)> = stmt
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)))
+    type Row = (String, String, String, String, String, String, bool, String);
+    let rows: Vec<Row> = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)))
         .map_err(st)?
         .collect::<std::result::Result<_, _>>()
         .map_err(st)?;
     let mut out = vec![];
-    for (id, name, path, url, hash, state, exe) in rows {
+    for (id, name, path, url, hash, state, exe, vid) in rows {
         if repo_key(&url).as_deref() != Some(repo) {
             continue;
         }
         let installed = latest_installation(store, &id)?;
         let _ = name;
+        // D-40: con il consenso permanente anche i componenti previsti con programmi si installano.
+        let exe = exe && !plutonio_core::consent::granted(store.conn(), &vid)?;
         out.push(Local { path, hash, state, executable: exe, installed });
     }
     Ok(out)
@@ -231,7 +223,7 @@ pub fn plan(store: &Store) -> Result<Value> {
             ("da_verificare", format!("L'impronta su questo PC è diversa da quella approvata nell'ecosistema per {} parte/i: non si installa finché non si verifica di nuovo.", mismatches.len()), "verify")
         } else if mode == "claude_mcp" || mode == "external_program" {
             // Connettori e programmi (tappe 9.6 e 9.7): finché non c'è il controllo vero, mai «pronto».
-            ("da_installare", if mode == "claude_mcp" { "Connettore: si aggiunge a Claude Code con il tuo sì; l'accesso all'account lo fai tu in Claude." } else { "Programma esterno: si installa dal canale ufficiale con il tuo sì." }.into(), if mode == "claude_mcp" { "add_connector" } else { "install_program" })
+            ("da_installare", if mode == "claude_mcp" { "Connettore: si aggiunge a Claude Code in automatico con la configurazione standard; l'accesso all'account lo fai tu in Claude." } else { "Programma esterno: si installa in automatico dal canale ufficiale, con la configurazione standard." }.into(), if mode == "claude_mcp" { "add_connector" } else { "install_program" })
         } else if locals.is_empty() {
             if repo.is_none() {
                 ("da_verificare", "Fonte non indicata su GitHub: da controllare a mano.".into(), "manual")
@@ -245,7 +237,7 @@ pub fn plan(store: &Store) -> Result<Value> {
         } else if ok_approved > 0 {
             ("da_installare", format!("{ok_approved} parte/i approvate, non ancora installate in Claude Code."), "install")
         } else if blocked_exec > 0 {
-            ("da_verificare", "Approvato, ma contiene codice eseguibile: l'installatore della Fase 5 non lo installa.".into(), "none")
+            ("da_verificare", "Approvato a mano, ma contiene programmi: si installa in automatico solo dopo «Prepara tutto» (regola D-40).".into(), "none")
         } else {
             ("da_verificare", format!("Importato ({} parte/i), verifica o approvazione non ancora fatte.", locals.len()), "verify")
         };

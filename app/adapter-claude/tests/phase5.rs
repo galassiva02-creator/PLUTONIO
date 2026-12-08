@@ -56,6 +56,7 @@ fn input(action: Action) -> PlanInput {
         user_limits: vec!["Solo per progetti personali".into()],
         manually_changed: vec![],
         profile_confirm: false,
+        standing_consent: false,
         created_at: "2026-12-07T17:00:00Z".into(),
         expires_at: "2026-12-07T17:15:00Z".into(),
     }

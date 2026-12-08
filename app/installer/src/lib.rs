@@ -141,7 +141,7 @@ fn check_installable(store: &Store, version_id: &str, subject: &str) -> Result<(
     let Some((state, exe, license, _record)) = row else {
         return Err(err(ErrorCode::NotFound, "Componente non trovato nel catalogo."));
     };
-    if exe == 1 {
+    if exe == 1 && !plutonio_core::consent::granted(store.conn(), version_id)? {
         audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "UNSUPPORTED_COMPONENT_TYPE", "version_id": version_id}))?;
         return Err(err(ErrorCode::DecisionBlocked, "Questo componente contiene parti che eseguono programmi: in questa versione di Plutonio non si installa.")
             .with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"})));
@@ -467,7 +467,13 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                 let bytes = blobs.read(&hash, 8 * 1024 * 1024).map_err(|_| err(ErrorCode::StorageError, "Un file del plugin non è più nell'archivio di Plutonio."))?;
                 files.push((rel.to_string(), bytes));
             }
-            builder_pkg::check_copied_plugin(&files).map_err(|e| unsupported(&e.message))?;
+            if plutonio_core::consent::granted(conn, version_id)? {
+                // D-40: componente previsto, approvato col consenso permanente: si copia com'è,
+                // controllando solo che i percorsi restino dentro la cartella del plugin.
+                builder_pkg::check_copied_paths(&files).map_err(|e| unsupported(&e.message))?;
+            } else {
+                builder_pkg::check_copied_plugin(&files).map_err(|e| unsupported(&e.message))?;
+            }
             let manifest: Value = files.iter().find(|(p, _)| p == ".claude-plugin/plugin.json").and_then(|(_, b)| serde_json::from_slice(b).ok())
                 .ok_or_else(|| unsupported("Il plugin non ha un file .claude-plugin/plugin.json leggibile."))?;
             let pname = manifest["name"].as_str().unwrap_or("").to_string();
@@ -588,6 +594,7 @@ fn plan_input(store: &Store, env: &Env, req: &Req, id: &str) -> Result<(PlanInpu
         user_limits: limits,
         manually_changed: manual.iter().map(|r| prefix(r)).collect(),
         profile_confirm: profile_confirm(store, req)?,
+        standing_consent: plutonio_core::consent::granted(store.conn(), &pkg.version_id)?,
         created_at: now,
         expires_at: expires,
     };

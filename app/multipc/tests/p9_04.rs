@@ -113,7 +113,8 @@ fn t33_claude_missing_or_not_logged_in() {
     let c = outcome(&r, "claude_code");
     assert_eq!(c["outcome"], "todo");
     assert_eq!(c["actions"][0]["action"], "install_claude_winget");
-    assert_eq!(c["actions"][0]["needs_yes"], true);
+    assert_eq!(c["actions"][0]["needs_yes"], false, "D-40: fa parte della configurazione standard");
+    assert_eq!(c["actions"][0]["auto"], true);
     assert_eq!(c["actions"][0]["command"], "winget install Anthropic.ClaudeCode");
     assert_eq!(outcome(&r, "orchestrator")["outcome"], "todo", "senza Claude Code l'orchestratore aspetta");
     assert!(outcome(&r, "final_check")["not_proven"].as_array().unwrap().iter().any(|x| x == "plugin visti da Claude Code"));

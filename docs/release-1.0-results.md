@@ -128,3 +128,12 @@ Letti dal cloud con `git fetch --depth 1` il 2026-12-08, commit fissati nella ba
 | lemomo-ai/lemo-opuscar | plugin | MIT AND CC-BY-NC-4.0 | 439b98a | i film creati sono di chi li crea, anche per uso commerciale |
 
 Valerio ha scelto il 2026-12-08 01:08 UTC che i componenti della base con programmi si installino in automatico (dopo la verifica): regola D-40, da scrivere. Il connettore MaxFusion non è nella base: è un connettore nuovo e chiede il sì (D-40 A). Prove: `ecosystem_base` 4/4, schemi 247/247, `build_ecosystem_base.py --check` uguale.
+
+## D-40 nel motore (2026-12-08, in cloud)
+
+- `app/core/src/consent.rs`: consenso permanente (`grant` / `revoke` / `active`), registrato come approvazione della persona (`decided_by = 'user'`, una sola volta); `expected_for` collega una versione alla sua scheda prevista (anche per sottocartella); `auto_approve` approva le voci previste non bloccate dalla verifica, rifiuta le voci nuove (`not_expected`, caso A) e annota tutto nel registro (`component.auto_decided`).
+- Migrazione 0009 (non ancora uscita sul PC): tabelle `standing_consent` e `standing_grant`; il controllo del database sulle installazioni ammette parti che eseguono programmi **solo** per versioni coperte da un consenso attivo.
+- Installatore: per le voci coperte niente conferma di installazione, di prima installazione o di permessi nuovi; restano le conferme di rimozione, ritorno alla versione precedente e file modificati a mano. Plugin e skill previsti si copiano com'erano, script compresi (controllo solo sui percorsi).
+- Primo avvio: azioni della configurazione standard segnate `auto` (Claude Code con WinGet, modello locale, profilo, prova breve, «Prepara tutto»); restano alla persona nome del PC, scelta dell'ecosistema, token, accesso agli account e accettazione di un PC nuovo.
+- Prove: **T-42** (`installer/tests/standing_consent.rs`, con Claude Code 2.1.337 vero in un profilo separato): senza consenso nulla si approva; con un solo consenso un plugin con hook e script e una skill con script previsti si approvano e si installano senza conferme; un plugin nuovo resta fuori; la rimozione aspetta il sì; il consenso ritirato toglie l'automatismo. `cargo test --no-fail-fast` **302/302**, schemi 247/247.
+- Da fare: comandi e schermata «Prepara tutto» (9.5), esecuzione automatica di importazione, verifica, connettori e programmi (9.5-9.7), orchestratore che propone un componente nuovo solo con la spiegazione (caso A).

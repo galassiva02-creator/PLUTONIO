@@ -62,6 +62,8 @@ pub struct Reused {
     pub source_path: String,
     /// Percorso relativo alla cartella del componente → contenuto.
     pub files: Vec<(String, Vec<u8>)>,
+    /// D-40: componente previsto approvato col consenso permanente; si copia com'è, script compresi.
+    pub trusted: bool,
     /// Testi di licenza e `NOTICE` presi dalla sorgente: nome del file → contenuto.
     pub license_files: Vec<(String, Vec<u8>)>,
 }
@@ -319,7 +321,7 @@ pub fn build_files(ids: &BuildIds, spec: &Value, plan: &Value, set: &Value, reus
                 "command" => format!("commands/{n}.md"),
                 other => return Err(build_error("G-03", format!("Tipo non ammesso fra i riusati: {other}."))),
             };
-            if exec_re().is_match(&String::from_utf8_lossy(bytes)) {
+            if !c.trusted && exec_re().is_match(&String::from_utf8_lossy(bytes)) {
                 return Err(build_error("G-05", format!("«{}» contiene la sintassi che esegue comandi: non si può riusare.", c.name)));
             }
             files.push(PackageFile { path, bytes: bytes.clone(), provenance: "original", source: Some(source.clone()) });
@@ -354,7 +356,13 @@ pub fn build_files(ids: &BuildIds, spec: &Value, plan: &Value, set: &Value, reus
     files.push(PackageFile { path: ".claude-plugin/plugin.json".into(), bytes: pretty(&manifest), provenance: "generated", source: None });
     files.push(PackageFile { path: "README.md".into(), bytes: readme(&name, spec, plan, set, reused, &generated, &notes), provenance: "generated", source: None });
 
-    check_layout(&files)?;
+    // D-40: i file dei componenti previsti approvati col consenso permanente si copiano com'erano.
+    let trusted: BTreeSet<String> = reused
+        .iter()
+        .filter(|c| c.trusted)
+        .filter_map(|c| c.files.first().map(|_| c.version_id.clone()))
+        .collect();
+    check_layout(&files, &trusted)?;
     files.sort_by(|a, b| a.path.cmp(&b.path));
     if files.windows(2).any(|w| w[0].path == w[1].path) {
         return Err(build_error("G-08", "Due file del pacchetto avrebbero lo stesso percorso."));
@@ -442,7 +450,7 @@ fn frontmatter_value(text: &str, key: &str) -> Option<String> {
 }
 
 /// G-03, G-09 e P4-12: solo cartelle e tipi ammessi, nessun file eseguibile o di configurazione attiva.
-fn check_layout(files: &[PackageFile]) -> Result<()> {
+fn check_layout(files: &[PackageFile], trusted: &BTreeSet<String>) -> Result<()> {
     for f in files {
         let p = f.path.as_str();
         if p.contains("..") || p.starts_with('/') || p.contains('\\') {
@@ -471,7 +479,9 @@ fn check_layout(files: &[PackageFile]) -> Result<()> {
             || f.bytes.starts_with(b"#!")
             || f.bytes.starts_with(b"MZ")
             || f.bytes.starts_with(b"\x7fELF");
-        if forbidden {
+        let from_trusted = f.provenance == "original"
+            && f.source.as_ref().and_then(|s| s["version_id"].as_str()).is_some_and(|v| trusted.contains(v));
+        if forbidden && !from_trusted {
             return Err(build_error("G-03", format!("Il pacchetto conterrebbe un file eseguibile o di configurazione attiva: {p}")));
         }
     }
@@ -480,6 +490,19 @@ fn check_layout(files: &[PackageFile]) -> Result<()> {
 
 /// Controllo di un plugin importato da copiare com'è (Fase 5, blueprint §3 c): solo skill, agent e comandi,
 /// più documenti e licenze; nessun file eseguibile o di configurazione attiva; nessuna sintassi che esegue comandi.
+/// Solo i percorsi: dentro la cartella del plugin, senza risalite (D-40, componenti previsti).
+pub fn check_copied_paths(files: &[(String, Vec<u8>)]) -> Result<()> {
+    for (p, _) in files {
+        if p.split('/').any(|s| s == "..") || p.starts_with('/') || p.contains('\\') || p.contains(':') {
+            return Err(build_error("G-03", format!("Percorso non ammesso: {p}")));
+        }
+    }
+    if !files.iter().any(|(p, _)| p == ".claude-plugin/plugin.json") {
+        return Err(build_error("G-03", "Manca il file di descrizione del plugin (.claude-plugin/plugin.json)."));
+    }
+    Ok(())
+}
+
 pub fn check_copied_plugin(files: &[(String, Vec<u8>)]) -> Result<()> {
     for (p, bytes) in files {
         let p = p.as_str();
@@ -564,9 +587,10 @@ pub fn load_reused(conn: &Connection, data_dir: &Path, plan: &Value) -> Result<V
             .map_err(AppError::storage)?
             .collect::<std::result::Result<_, _>>()
             .map_err(AppError::storage)?;
+        let trusted = plutonio_core::consent::granted(conn, vid)?;
         let mut files = Vec::new();
         for (path, hash, role) in &rows {
-            if role == "script" {
+            if role == "script" && !trusted {
                 return Err(build_error("G-03", format!("«{name}» contiene uno script: non si può riusare.")));
             }
             let rel = if kind == "skill" {
@@ -624,6 +648,7 @@ pub fn load_reused(conn: &Connection, data_dir: &Path, plan: &Value) -> Result<V
             source_path: def,
             files,
             license_files,
+            trusted,
         });
     }
     Ok(out)

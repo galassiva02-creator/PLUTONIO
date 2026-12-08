@@ -3,6 +3,7 @@
 pub mod audit_log;
 pub mod backup;
 pub mod catalog;
+pub mod consent;
 pub mod error;
 pub mod generated;
 pub mod import;

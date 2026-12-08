@@ -50,7 +50,7 @@ export const t = {
     "source.checked": "Cercati aggiornamenti della fonte", "finding.status_changed": "Segnalazione rivista", "component.roles_changed": "Ruoli corretti a mano",
     "verification.started": "Verifica avviata", "verification.completed": "Verifica conclusa",
     "verification.cancelled": "Verifica annullata", "verification.failed": "Verifica non riuscita",
-    "component.decided": "Hai deciso su un componente",
+    "component.decided": "Hai deciso su un componente", "component.auto_decided": "Componente previsto approvato in automatico (regola D-40)", "consent.standing_granted": "Hai avviato la configurazione standard in automatico", "consent.standing_revoked": "Hai fermato la configurazione automatica",
     "builder.package_saved": "Pacchetto generato salvato nel catalogo", "builder.package_exported": "Pacchetto generato esportato",
     "install.planned": "Modifica a Claude Code preparata", "install.approval": "Hai confermato una modifica a Claude Code",
     "install.confirmation_required": "Modifica in attesa della tua conferma", "install.refused": "Installazione rifiutata",

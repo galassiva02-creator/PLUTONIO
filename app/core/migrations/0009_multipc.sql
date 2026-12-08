@@ -85,3 +85,39 @@ CREATE TABLE setup_step (
   actions_json TEXT NOT NULL,
   PRIMARY KEY (run_id, step)
 ) STRICT;
+
+-- ---------- Regola generale delle autorizzazioni (D-40, blueprint §5-quinquies) ----------
+-- Un solo gesto della persona («Prepara tutto») vale come consenso permanente per i componenti previsti
+-- (base ed ecosistema, non esclusi). Il consenso è un'approvazione dell'utente (approval.decided_by = 'user')
+-- e si può ritirare. Le voci coperte si approvano senza altre conferme solo se la verifica non le blocca.
+CREATE TABLE standing_consent (
+  id           TEXT PRIMARY KEY,
+  approval_id  TEXT NOT NULL REFERENCES approval(id),
+  granted_at   TEXT NOT NULL,
+  revoked_at   TEXT
+) STRICT;
+
+-- Versione di un componente previsto approvata grazie al consenso permanente.
+CREATE TABLE standing_grant (
+  version_id   TEXT PRIMARY KEY REFERENCES component_version(id),
+  consent_id   TEXT NOT NULL REFERENCES standing_consent(id),
+  expected_id  TEXT NOT NULL REFERENCES expected_component(id),
+  approval_id  TEXT NOT NULL REFERENCES approval(id),
+  granted_at   TEXT NOT NULL
+) STRICT;
+
+-- La regola della Fase 5 resta per tutto il resto: si installano solo versioni approvate e, se hanno
+-- parti che eseguono programmi, solo quelle previste coperte da un consenso permanente attivo.
+DROP TRIGGER install_plan_only_approved;
+CREATE TRIGGER install_plan_only_approved BEFORE INSERT ON install_plan
+BEGIN
+  SELECT RAISE(ABORT, 'component_not_approved')
+  WHERE NEW.action IN ('install','update','enable','rollback_version')
+    AND NOT EXISTS (SELECT 1 FROM component_version v
+                    WHERE v.id = NEW.version_id AND v.state IN ('approved','restricted'));
+  SELECT RAISE(ABORT, 'unsupported_component_type')
+  WHERE NEW.action IN ('install','update','enable','rollback_version')
+    AND EXISTS (SELECT 1 FROM component_version v WHERE v.id = NEW.version_id AND v.has_executable_surface = 1)
+    AND NOT EXISTS (SELECT 1 FROM standing_grant g JOIN standing_consent c ON c.id = g.consent_id
+                    WHERE g.version_id = NEW.version_id AND c.revoked_at IS NULL);
+END;
