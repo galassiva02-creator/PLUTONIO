@@ -63,6 +63,8 @@ fn start() -> Server {
                 "/repos/owner/limited" => ("403 Forbidden", "x-ratelimit-remaining: 0\r\nx-ratelimit-reset: 1796648700\r\n".into(), b"{\"message\":\"rate limit\"}".to_vec()),
                 "/repos/owner/missing" => ("404 Not Found", String::new(), b"{}".to_vec()),
                 "/repos/owner/repo/commits/heads/main" | "/repos/owner/repo/commits/tags/v1" | "/repos/owner/evil/commits/heads/main" | "/repos/owner/evil2/commits/heads/main" | "/repos/owner/big/commits/heads/main" => ("200 OK", String::new(), SHA.as_bytes().to_vec()),
+                p if p == format!("/repos/owner/repo/commits/{}", &SHA[..7]) => ("200 OK", String::new(), SHA.as_bytes().to_vec()),
+                "/repos/owner/repo/commits/abcdef0" => ("200 OK", String::new(), SHA.as_bytes().to_vec()),
                 p if p.starts_with("/repos/owner/repo/commits/") => ("404 Not Found", String::new(), b"{}".to_vec()),
                 p if p == format!("/repos/owner/repo/zipball/{SHA}") => ("302 Found", format!("Location: {base2}/download/archive.zip\r\n"), Vec::new()),
                 "/download/archive.zip" => ("200 OK", String::new(), zip_bytes()),
@@ -114,6 +116,10 @@ fn repository_commit_and_archive_through_allowed_redirect() {
     // Un tag: prima si prova il ramo (404), poi il tag.
     assert_eq!(f.resolve_commit("owner/repo", "v1").unwrap(), SHA);
     assert_eq!(f.resolve_commit("owner/repo", "nope").unwrap_err().code, ErrorCode::SourceNotFound);
+    // Commit abbreviato, come nella base dell'ecosistema (difetto trovato sul PC il 2026-12-08).
+    assert_eq!(f.resolve_commit("owner/repo", &SHA[..7]).unwrap(), SHA);
+    // Se GitHub rispondesse con un commit che non inizia con quelle cifre, si rifiuta.
+    assert!(f.resolve_commit("owner/repo", "abcdef0").is_err());
     let dir = tempfile::tempdir().unwrap();
     let dest = dir.path().join("a.zip");
     let n = f.download_archive("owner/repo", SHA, &dest, 10 << 20, &no_cancel(), &|_| {}).unwrap();

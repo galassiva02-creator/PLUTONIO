@@ -300,3 +300,7 @@ nel catalogo come componenti normali.
 - Terzo lancio al commit 2207eba (11:24 UTC): `build_windows.ps1` tutto riuscito, `cargo test --no-fail-fast` su Windows **293/293**
   (le restanti prove di Linux sono solo per Linux), comprese T-37, T-38 (anche npm e uv veri, se presenti), T-40 col programma vero
   dentro Claude Code vero, T-41 e T-42. Tappa 9.8, primo passo: **superato**. Prossimo: «Prepara tutto» nell'app, sul Claude Code di Valerio.
+- «Prepara tutto» sul PC (11:31 UTC): tutte le voci GitHub fallite con «Il ramo o tag «57d90c8» non esiste». La base fissa i commit in forma
+  abbreviata (7 cifre) e il modulo di rete accettava solo commit interi, rami o tag. Verificato il 2026-12-08 che l'API `commits/{ref}`
+  accetta anche il commit abbreviato e restituisce quello intero; corretto: si prova prima il commit abbreviato e si rifiuta una risposta
+  che non inizia con quelle cifre (prova in `fetch/tests/local_server.rs`). Le prove in cloud non lo vedevano perché il GitHub finto ignora il riferimento.

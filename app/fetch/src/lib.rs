@@ -228,8 +228,14 @@ impl RemoteSource for GithubFetcher {
             return Err(AppError::new(ErrorCode::ValidationFailed, "Repository, ramo o tag non validi."));
         }
         // La documentazione indica `heads/RAMO` o `tags/TAG`; si prova prima il ramo, poi il tag.
-        let candidates: Vec<String> = if reference.len() == 40 && reference.bytes().all(|b| b.is_ascii_hexdigit()) {
+        // Commit abbreviato (7-39 cifre esadecimali, come nella base dell'ecosistema): l'API lo accetta in `commits/{ref}`
+        // (verificato il 2026-12-08); il commit restituito deve iniziare con quelle cifre.
+        let hex = reference.bytes().all(|b| b.is_ascii_hexdigit());
+        let short = hex && (7..40).contains(&reference.len());
+        let candidates: Vec<String> = if reference.len() == 40 && hex {
             vec![reference.to_ascii_lowercase()]
+        } else if short {
+            vec![reference.to_ascii_lowercase(), format!("heads/{reference}"), format!("tags/{reference}")]
         } else if reference.starts_with("heads/") || reference.starts_with("tags/") {
             vec![reference.to_string()]
         } else {
@@ -243,6 +249,9 @@ impl RemoteSource for GithubFetcher {
                 Ok(()) => {
                     let sha = resp.body_mut().with_config().limit(256).read_to_string().map_err(network)?.trim().to_ascii_lowercase();
                     if sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+                        if short && !candidate.contains('/') && !sha.starts_with(&reference.to_ascii_lowercase()) {
+                            return Err(network("GitHub ha restituito un commit diverso da quello fissato"));
+                        }
                         return Ok(sha);
                     }
                     return Err(network("GitHub non ha restituito un commit valido"));
