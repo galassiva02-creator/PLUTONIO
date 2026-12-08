@@ -80,6 +80,15 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-41 | Già presenti in Claude Code | Profilo separato con un plugin, una skill e un connettore messi a mano, più uno in ambito managed | Apro il controllo | Trovati e verificati; senza sì nulla cambia; col sì tolti con copia; «Rimetti com'era» li riporta; managed non toccato | Rapporto + registro |
 | T-42 | Regola delle autorizzazioni (D-40) | Profilo Claude separato, base ridotta di prova con una voce già installata, una bloccata dalla verifica e una con programmi | Avvio «Prepara tutto» una volta; poi propongo un componente nuovo e una rimozione | Installate tutte le voci previste senza altre conferme, quella già presente saltata, quella bloccata non installata e spiegata; componente nuovo e rimozione in attesa del sì con spiegazione; ogni passo nel registro | Rapporto + registro |
 
+## H. Interfaccia semplificata (rifinitura 1.0, da `specs/ui-restyle-blueprint.md`, D-41)
+
+| ID | Scenario | Dato | Quando | Allora | Prova |
+|---|---|---|---|---|---|
+| T-43 | Menu a sei sezioni | App aperta | Guardo il menu | Esattamente 6 voci nell'ordine Quick Setup, Crea e importa, Fonti catalogo e installati, Verifiche, Second Brain, Impostazioni e dati; menu comprimibile; all'avvio si vede la dashboard | Prova nel browser |
+| T-44 | Nessuna funzione persa | Le 16 voci della 0.9.0 | Raggiungo ognuna partendo dal nuovo menu | Ogni funzione si apre; nessun pulsante porta a una schermata vuota o inesistente | Prova nel browser |
+| T-45 | Dashboard con dati veri | Dati vuoti, poi importazione e installazione | Apro la dashboard | I numeri coincidono con quelli del core; al primo avvio il riquadro Quick Setup è in cima, a configurazione completa no | Prova nel browser |
+| T-46 | Stato reale | Claude Code finto: plugin visto / non visto, connettore collegato / da accedere, Second Brain con e senza voci | Avvio «Verifica completa» | Quattro stati corretti per riga; file presenti ma non visti da Claude Code ≠ «Funzionante»; riepilogo generale e data del controllo | Prova Rust + prova nel browser |
+
 ## F. Criteri di rilascio dell'MVP
 
 L'MVP è accettabile quando:
