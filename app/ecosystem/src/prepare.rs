@@ -22,6 +22,7 @@ pub struct Prepare {
     audit_run: Option<String>,
     queue: Vec<(String, String, String)>, // (scheda prevista, versione, nome)
     connectors: Vec<(String, String)>,     // (scheda prevista, nome)
+    programs: Vec<(String, String)>,       // (scheda prevista, nome), dipendenze prima
     pub log: Vec<Value>,
 }
 
@@ -76,7 +77,7 @@ impl Prepare {
             "phase": self.phase(),
             "done": self.done(),
             "pending_imports": self.imports.iter().filter(|i| !i.done).count(),
-            "queue": self.queue.len() + self.connectors.len(),
+            "queue": self.queue.len() + self.connectors.len() + self.programs.len(),
             "ok": count("ok"), "skipped": count("skipped"), "waiting": count("waiting"), "failed": count("failed"), "blocked": count("blocked"),
             "log": self.log,
         })
@@ -134,11 +135,23 @@ impl Prepare {
                 }
                 "add_connector" | "configure_connector" => self.connectors.push((id.clone(), name.clone())),
                 "connector_url" => item(&mut self.log, &id, &name, "connector", "waiting", it["reason"].as_str().unwrap_or("Serve l'indirizzo del servizio.")),
-                "install_program" => item(&mut self.log, &id, &name, "program", "waiting", "I programmi esterni si installano con la tappa 9.7."),
+                "install_program" => self.programs.push((id.clone(), name.clone())),
                 "manual" => item(&mut self.log, &id, &name, "manual", "waiting", it["reason"].as_str().unwrap_or("Da controllare a mano.")),
                 _ => {}
             }
         }
+        // Prima le dipendenze (uv, FFmpeg), poi chi le usa.
+        let required: std::collections::BTreeSet<String> = plan["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|it| it["id"].as_str())
+            .filter_map(|id| ops.store().conn().query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [id], |r| r.get::<_, String>(0)).ok())
+            .filter_map(|t| serde_json::from_str::<Value>(&t).ok())
+            .flat_map(|e| e["program"]["requires"].as_array().cloned().unwrap_or_default())
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .collect();
+        self.programs.sort_by_key(|(id, _)| !required.contains(id));
         self.phase = if self.imports.is_empty() { Phase::Auditing } else { Phase::Importing };
         Ok(())
     }
@@ -250,7 +263,31 @@ impl Prepare {
                     Err(e) => item(&mut self.log, &exp, &name, "connector", "failed", e.message),
                 }
             }
-            if self.connectors.is_empty() {
+            else if let Some((exp, name)) = self.programs.first().cloned() {
+                // Programmi esterni (tappa 9.7): uno alla volta, in sottofondo; si richiama finché lavora.
+                match ops.call("install_program_install", json!({"expected_id": exp})) {
+                    Ok(v) if matches!(v["state"].as_str(), Some("running" | "busy")) => {}
+                    Ok(v) => {
+                        self.programs.remove(0);
+                        let (outcome, why) = match v["state"].as_str().unwrap_or("") {
+                            "installed" if v["already"] == true => ("skipped", "Già installato: non si reinstalla.".to_string()),
+                            "installed" => ("ok", format!("Installato ({}).", v["command"].as_str().unwrap_or(""))),
+                            "present" => ("skipped", format!("C'era già su questo computer (versione {}).", v["version"].as_str().unwrap_or("?"))),
+                            "not_installable" => ("waiting", v["reason"].as_str().unwrap_or("Nessun canale ufficiale.").to_string()),
+                            "waiting" if v["reason"] == "requires" => ("waiting", format!("Aspetta prima «{}».", v["requires"].as_str().unwrap_or("?"))),
+                            "waiting" => ("waiting", v["message"].as_str().unwrap_or("Manca un programma che serve.").to_string()),
+                            "skipped" => ("skipped", "Tolto dai componenti previsti.".to_string()),
+                            _ => ("failed", v["detail"].as_str().unwrap_or("Installazione non riuscita.").to_string()),
+                        };
+                        item(&mut self.log, &exp, &name, "program", outcome, why);
+                    }
+                    Err(e) => {
+                        self.programs.remove(0);
+                        item(&mut self.log, &exp, &name, "program", "waiting", e.message);
+                    }
+                }
+            }
+            if self.connectors.is_empty() && self.programs.is_empty() {
                 self.phase = Phase::Done;
             }
             return Ok(());
@@ -264,7 +301,7 @@ impl Prepare {
             Ok(v) => item(&mut self.log, &exp, &name, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
             Err(e) => item(&mut self.log, &exp, &name, "install", "failed", e.message),
         }
-        if self.queue.is_empty() && self.connectors.is_empty() {
+        if self.queue.is_empty() && self.connectors.is_empty() && self.programs.is_empty() {
             self.phase = Phase::Done;
         }
         Ok(())

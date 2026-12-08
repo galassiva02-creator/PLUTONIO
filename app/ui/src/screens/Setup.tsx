@@ -172,6 +172,7 @@ export function Setup({ shell }: { shell: Shell }) {
       )}
 
       <ConnectorsPanel shell={shell} plan={plan} reload={load} />
+      <ProgramsPanel shell={shell} plan={plan} reload={load} />
 
       <EcosystemPanel shell={shell} />
 
@@ -289,6 +290,67 @@ function ConnectorsPanel({ shell, plan, reload }: { shell: Shell; plan: Plan | n
           </tbody>
         </table>
       )}
+    </div>
+  );
+}
+
+type Program = { expected_id: string; name: string | null; channel: string; package: string; version: string; owned: boolean; state: string; detail: string | null };
+const PROG_STATE: Record<string, string> = { installed: "Installato da Plutonio", present: "C'era già", failed: "Non riuscito", removed: "Disinstallato" };
+const CHANNEL: Record<string, string> = { winget: "WinGet", npm_global: "npm", uv_tool: "uv" };
+
+/** Programmi esterni (tappa 9.7): stato e disinstallazione con conferma (D-40 B). */
+function ProgramsPanel({ shell, plan, reload }: { shell: Shell; plan: Plan | null; reload: () => void }) {
+  const { fail, say } = shell;
+  const [list, setList] = useState<Program[]>([]);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => {
+    call<{ programs: Program[] }>("install_program_list").then((r) => setList(r.programs)).catch(fail);
+  }, [fail]);
+  useEffect(load, [load, plan]);
+
+  async function uninstall(p: Program) {
+    setBusy(true);
+    try {
+      await call("install_program_uninstall", { expected_id: p.expected_id, confirmed: true });
+      say(`«${p.name ?? p.package}» disinstallato. «Prepara tutto» non lo rimette: per riaverlo, «Rimetti tra i previsti».`);
+      setAsking(null);
+      load();
+      reload();
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (list.length === 0) return null;
+  return (
+    <div data-testid="setup-programs">
+      <h2>Programmi</h2>
+      <table className="grid">
+        <thead><tr><th>Programma</th><th>Situazione</th><th>Versione</th><th></th></tr></thead>
+        <tbody>
+          {list.map((p) => (
+            <tr key={p.expected_id}>
+              <td>{p.name ?? p.package}<span className="row-sub">{CHANNEL[p.channel] ?? p.channel}: {p.package}</span></td>
+              <td>{PROG_STATE[p.state] ?? p.state}{p.detail && <span className="row-sub">{p.detail}</span>}</td>
+              <td>{p.version}</td>
+              <td>
+                {p.state === "installed" && p.owned && (asking === p.expected_id ? (
+                  <span>
+                    <span className="row-sub">Disinstallare «{p.name ?? p.package}»? Le skill che lo usano non funzioneranno finché non lo reinstalli.</span>
+                    <button type="button" className="danger" onClick={() => uninstall(p)} disabled={busy}>Sì, disinstalla</button>{" "}
+                    <button type="button" className="quiet" onClick={() => setAsking(null)}>Annulla</button>
+                  </span>
+                ) : (
+                  <button type="button" className="quiet" onClick={() => setAsking(p.expected_id)}>Disinstalla</button>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

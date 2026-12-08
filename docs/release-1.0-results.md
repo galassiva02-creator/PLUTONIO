@@ -177,3 +177,38 @@ Fatto:
 Prove: `installer/tests/connectors.rs` (T-37) 3/3 con Claude Code vero; `cargo test` 308/308; e2e 51/51 (passo T-42 esteso
 con l'indirizzo di n8n); testi 0 problemi. Limite: in cloud la rete verso i servizi è chiusa, quindi lo stato «collegato»
 e l'accesso con /mcp si provano solo sul PC (9.8).
+
+## Tappa 9.7 — programmi esterni (2026-12-08, in cloud)
+
+Canali e versioni verificati alla fonte il 2026-12-08 (manifesti WinGet da https://github.com/microsoft/winget-pkgs al HEAD del giorno;
+npm e PyPI con la versione pubblicata quel giorno; comandi dai README ufficiali). Opzioni di `winget install` da
+https://learn.microsoft.com/en-us/windows/package-manager/winget/install; `uv tool` da https://docs.astral.sh/uv/concepts/tools/.
+
+| Voce | Canale | Pacchetto e versione fissata | Note |
+|---|---|---|---|
+| FFmpeg (nuova, dipendenza) | WinGet | `Gyan.FFmpeg` 9.1 | GPL-3.0; serve a Whisper e alle skill video |
+| uv (nuova, dipendenza) | WinGet | `astral-sh.uv` 0.13.13 | Apache-2.0 o MIT; ogni programma Python in un ambiente separato |
+| RTK | WinGet | `rtk-ai.rtk` 1.3.0 | comando dal README ufficiale |
+| Wispr Flow | WinGet | `WisprFlow.WisprFlow` 1.6.1710 | proprietario, account proprio |
+| Google Antigravity | WinGet | `Google.Antigravity` 2.38.0 | proprietario, account Google |
+| Vercel Skills CLI | npm | `skills` 1.10.1 | |
+| Playwright CLI | npm | `@playwright/cli` 0.1.25 | il README dice `@latest`: Plutonio fissa la versione |
+| Graphify | uv | `graphifyy` 0.9.128 | comando `graphify` |
+| Whisper | uv | `openai-whisper` 20250625 | il README usa pip; uv tool = stesso pacchetto in un ambiente separato (**dedotto**); scarica PyTorch |
+| Browser Use | uv | `browser-use` 1.0.9 | comando `browser-use` nel pacchetto |
+| MiroFish, Remotion, RobustVideoMatting, Video Use | nessuno | — | restano «da controllare» con la spiegazione; non si installano |
+
+Fatto:
+- `model/src/programs.rs`: solo `winget`, `npm`, `uv`; argomenti costruiti dal codice, versione sempre fissata (niente `latest`
+  o intervalli), nomi controllati; WinGet con `--scope user --silent` e accettazione degli accordi (D-40); nessuna shell.
+- `installer/src/program.rs`: anteprima con comando, licenza, requisiti e avvisi; installazione automatica solo con «Prepara tutto»;
+  prima le dipendenze; un programma già presente non si reinstalla né cambia versione; voce senza canale mai installabile;
+  disinstallazione solo con la conferma e solo di ciò che ha installato Plutonio; dopo una rimozione la voce esce dai previsti
+  (anche per i connettori), così «Prepara tutto» non la rimette.
+- 4 comandi `install_program_*` (IPC 142); installazione in sottofondo, una alla volta; la preparazione li richiama finché finiscono.
+- migrazione 0009: tabella `program_installation`; base a 52 voci con il campo `program`; sezione «Programmi» nella schermata.
+- L'app sul PC usa i programmi veri; il ponte di sviluppo e le prove nel browser non avviano programmi.
+
+Prove: `installer/tests/programs.rs` (T-38, esecutore finto) 2/2; `programs_real.rs` con **npm e uv veri** in cartelle temporanee
+(installazione di `skills` 1.10.1 e `graphifyy` 0.9.128, controllo, disinstallazione) 1/1; `programs_host.rs` (sottofondo) 1/1;
+`cargo test` 312/312; e2e 51/51; testi 0 problemi. Limite: WinGet esiste solo su Windows, si prova sul PC alla 9.8.

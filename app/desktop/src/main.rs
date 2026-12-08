@@ -77,7 +77,14 @@ fn open_core(runtime: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, A
     let engine = exe.clone().map(|exe| Engine::claude(exe, &dir));
     // Compiti (Fase 6): un'istanza a parte, con il proprio «Ferma».
     let tasks = exe.map(|exe| TaskEngine::claude(exe, &dir));
-    let tasks = TaskHost::new(InstallHost::new(Host::new(app, engine)), tasks);
+    let mut install = InstallHost::new(Host::new(app, engine));
+    // Fase 9 (tappa 9.7, D-40): programmi della base solo con WinGet, npm e uv, versione fissata.
+    install.programs = Some(Arc::new(plutonio_model::programs::SystemPrograms {
+        path: std::env::var_os("PATH"),
+        extra_dirs: plutonio_model::programs::SystemPrograms::default_extra_dirs(),
+        work_dir: dir.join("programs").join("work"),
+    }));
+    let tasks = TaskHost::new(install, tasks);
     let model = tasks.model();
     let runtime_ok = runtime.is_some();
     let brain = BrainHost::new(tasks, model, Some(model_getter()), EmbedSource::Onnx { runtime });

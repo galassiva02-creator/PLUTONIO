@@ -144,3 +144,18 @@ CREATE TABLE connector_installation (
   checked_at  TEXT,
   removed_at  TEXT
 ) STRICT;
+
+-- ---------- Programmi esterni della base (D-36, D-40, tappa 9.7) ----------
+-- owned = 1 solo se l'ha installato Plutonio; un programma che c'era già non si reinstalla e non si disinstalla.
+CREATE TABLE program_installation (
+  expected_id  TEXT PRIMARY KEY REFERENCES expected_component(id),
+  channel      TEXT NOT NULL CHECK (channel IN ('winget','npm_global','uv_tool')),
+  package      TEXT NOT NULL,
+  version      TEXT NOT NULL,
+  owned        INTEGER NOT NULL CHECK (owned IN (0,1)),
+  state        TEXT NOT NULL CHECK (state IN ('installed','present','failed','removed')),
+  detail       TEXT,
+  installed_at TEXT NOT NULL,
+  checked_at   TEXT,
+  removed_at   TEXT
+) STRICT;

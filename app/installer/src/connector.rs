@@ -226,6 +226,14 @@ pub fn remove(store: &Store, cli: &dyn PluginCli, target: &CliTarget, name: &str
             .conn()
             .execute("UPDATE connector_installation SET state = 'removed', removed_at = ?2 WHERE name = ?1", params![name, now])
             .map_err(st)?;
+        // Tolto per scelta della persona: «Prepara tutto» non lo rimette (si rimette con «Rimetti tra i previsti»).
+        store
+            .conn()
+            .execute(
+                "UPDATE expected_component SET excluded = 1, updated_at = ?2 WHERE id = (SELECT expected_id FROM connector_installation WHERE name = ?1)",
+                params![name, now],
+            )
+            .map_err(st)?;
     }
     audit(store, Actor::User, "connector.removed", name, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed },
         json!({"rule": "D-40 B", "scope": "user", "detail": if ok { String::new() } else { out.stdout.trim().to_string() }}))?;

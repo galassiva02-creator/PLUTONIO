@@ -226,6 +226,11 @@ pub fn plan(store: &Store) -> Result<Value> {
             (r, why, if r == "pronto" { "none" } else { "configure_connector" })
         } else if mode == "claude_mcp" && entry["connector"]["url"] == "user_supplied" && !has_url(store, &id)? {
             ("da_configurare", format!("Serve l'indirizzo del tuo servizio ({}): poi il connettore si aggiunge in automatico.", entry["connector"]["url_hint"].as_str().unwrap_or("https://…")), "connector_url")
+        } else if mode == "external_program" && entry["program"]["channel"] == "none" {
+            ("da_verificare", entry["program"]["why_none"].as_str().unwrap_or("Nessun canale ufficiale: Plutonio non lo installa.").to_string(), "none")
+        } else if mode == "external_program" && program_state(store, &id)?.is_some() {
+            let (r, why, a) = program_state(store, &id)?.unwrap_or_default();
+            (r, why, a)
         } else if mode == "claude_mcp" || mode == "external_program" {
             // Connettori e programmi (tappe 9.6 e 9.7): finché non c'è il controllo vero, mai «pronto».
             ("da_installare", if mode == "claude_mcp" { "Connettore: si aggiunge a Claude Code in automatico con la configurazione standard; l'accesso all'account lo fai tu in Claude." } else { "Programma esterno: si installa in automatico dal canale ufficiale, con la configurazione standard." }.into(), if mode == "claude_mcp" { "add_connector" } else { "install_program" })
@@ -291,6 +296,21 @@ fn connector_state(store: &Store, expected_id: &str) -> Result<Option<(&'static 
         (_, "connected") => ("pronto", "Connettore aggiunto a Claude Code e collegato.".to_string()),
         (_, "needs_auth") => ("da_configurare", "Connettore aggiunto: manca il tuo accesso. In Claude Code scrivi /mcp e scegli il connettore.".to_string()),
         _ => ("da_configurare", "Connettore aggiunto, ma non si collega: in Claude Code scrivi /mcp per fare l'accesso o vedere l'errore.".to_string()),
+    }))
+}
+
+/// Stato di un programma esterno previsto (tappa 9.7): pronto se installato o già presente.
+fn program_state(store: &Store, expected_id: &str) -> Result<Option<(&'static str, String, &'static str)>> {
+    let row: Option<(String, String, Option<String>)> = store
+        .conn()
+        .query_row("SELECT state, version, detail FROM program_installation WHERE expected_id = ?1", [expected_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .optional()
+        .map_err(st)?;
+    Ok(row.and_then(|(state, version, detail)| match state.as_str() {
+        "installed" => Some(("pronto", format!("Installato da Plutonio (versione {version})."), "none")),
+        "present" => Some(("pronto", format!("C'era già su questo computer (versione {version}): non si reinstalla."), "none")),
+        "failed" => Some(("da_installare", format!("L'ultima installazione non è riuscita: {}. Si riprova con «Prepara tutto».", detail.unwrap_or_default()), "install_program")),
+        _ => None,
     }))
 }
 

@@ -18,7 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs" / "repository-research.csv"
 OUT = ROOT / "app" / "core" / "seed" / "ecosystem-base.json"
-GENERATED_AT = "2026-12-08T01:40:00Z"
+GENERATED_AT = "2026-12-08T02:10:00Z"
 
 # Campi: id, nome, descrizione, url, tipo tecnico, ruolo, categoria, requisiti,
 # compatibilità con Claude Code, modo d'installazione, stato, motivo, rimando al manuale, note.
@@ -140,6 +140,13 @@ add("wisprflow", "Wispr Flow", "App di dettatura vocale.", "https://wisprflow.ai
 add("n8n", "n8n (connettore)", "Connettore MCP del tuo n8n: Claude può vedere e avviare i tuoi workflow.", "https://docs.n8n.io/connect/connect-to-n8n-mcp-server/",
     "mcp", "integration", "Automazione", ["Un'istanza n8n tua con il server MCP attivo", "Account n8n"], "unknown", "claude_mcp", "da_verificare",
     "Serve l'indirizzo del tuo n8n", "§5.6", license="unknown", kind="website", notes="Connettore confermato da Valerio il 2026-12-08 (D-35).")
+# Dipendenze dei programmi esterni (D-40: le dipendenze fanno parte della configurazione standard).
+add("gyan/ffmpeg", "FFmpeg", "Programma per leggere, convertire e montare audio e video; serve a Whisper e alle skill video.", "https://www.gyan.dev/ffmpeg/builds/",
+    "tool", "environment", "Video", [], "not_applicable", "external_program", "da_verificare", "Dipendenza", "§5.6", license="GPL-3.0", kind="website",
+    notes="Dipendenza aggiunta il 2026-12-08 (tappa 9.7): build Windows di Gyan, pacchetto WinGet Gyan.FFmpeg.")
+add("astral-sh/uv", "uv", "Gestore di programmi Python: installa ogni programma in un ambiente separato.", "https://github.com/astral-sh/uv",
+    "tool", "environment", "Ambienti", [], "not_applicable", "external_program", "da_verificare", "Dipendenza", "§5.6", license="Apache-2.0 OR MIT", kind="github",
+    notes="Dipendenza aggiunta il 2026-12-08 (tappa 9.7): serve per installare Graphify, Whisper e Browser Use in ambienti Python separati.")
 # §25.7 — integrazioni da chiarire
 add("figma-mcp", "Figma MCP (\"SIGMA MCP\")", "Server MCP remoto ufficiale di Figma; Valerio ha confermato che SIGMA MCP è questo (D-05, 2026-12-08).",
     "https://mcp.figma.com/mcp", "mcp", "integration", "Design", ["Account Figma"], "unknown", "not_installable_by_plutonio", "da_verificare",
@@ -228,6 +235,44 @@ CONN_REASON = {
 }
 
 
+# Programmi esterni (D-36, D-40, tappa 9.7): canale ufficiale e versione fissata, verificati il 2026-12-08.
+# winget: manifesti in https://github.com/microsoft/winget-pkgs (HEAD del 2026-12-08); npm e PyPI: versione pubblicata il 2026-12-08.
+# channel 'none': nessun canale ufficiale installabile; resta da_verificare e non si installa.
+WG = "https://github.com/microsoft/winget-pkgs/tree/master/manifests/"
+PROGRAM = {
+    "gyan/ffmpeg": dict(channel="winget", package="Gyan.FFmpeg", version="9.1", command="ffmpeg", source_doc=WG + "g/Gyan/FFmpeg/9.1"),
+    "astral-sh/uv": dict(channel="winget", package="astral-sh.uv", version="0.13.13", command="uv", source_doc=WG + "a/astral-sh/uv/0.13.13"),
+    "rtk-ai/rtk": dict(channel="winget", package="rtk-ai.rtk", version="1.3.0", command="rtk", source_doc="https://github.com/rtk-ai/rtk (README, «winget install rtk-ai.rtk»)"),
+    "wisprflow": dict(channel="winget", package="WisprFlow.WisprFlow", version="1.6.1710", command="Wispr Flow", source_doc=WG + "w/WisprFlow/WisprFlow/1.6.1710"),
+    "google-antigravity": dict(channel="winget", package="Google.Antigravity", version="2.38.0", command="Antigravity", source_doc=WG + "g/Google/Antigravity/2.38.0"),
+    "vercel-labs/skills": dict(channel="npm_global", package="skills", version="1.10.1", command="skills", source_doc="https://github.com/vercel-labs/skills (README, «npx skills»)"),
+    "microsoft/playwright": dict(channel="npm_global", package="@playwright/cli", version="0.1.25", command="playwright-cli",
+                                 source_doc="https://github.com/microsoft/playwright-cli (README, «npm install -g @playwright/cli»)"),
+    "graphify-labs/graphify": dict(channel="uv_tool", package="graphifyy", version="0.9.128", command="graphify", requires=["astral-sh/uv"],
+                                   source_doc="https://github.com/Graphify-Labs/graphify (README, «uv tool install graphifyy»)"),
+    "openai/whisper": dict(channel="uv_tool", package="openai-whisper", version="20250625", command="whisper", requires=["astral-sh/uv", "gyan/ffmpeg"],
+                           source_doc="https://github.com/openai/whisper (README, «pip install -U openai-whisper»; uv tool = stesso pacchetto in un ambiente separato, dedotto)",
+                           note="Scarica anche PyTorch: diversi GB"),
+    "browser-use/browser-use": dict(channel="uv_tool", package="browser-use", version="1.0.9", command="browser-use", requires=["astral-sh/uv"],
+                                    source_doc="https://github.com/browser-use/browser-use (README; comando browser-use nel pacchetto 1.0.9)"),
+    "666ghj/mirofish": dict(channel="none", why_none="Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
+                            source_doc="https://github.com/666ghj/MiroFish"),
+    "remotion-dev/remotion": dict(channel="none", why_none="Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
+                                  source_doc="https://github.com/remotion-dev/remotion"),
+    "peterl1n/robustvideomatting": dict(channel="none", why_none="Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
+                                        source_doc="https://github.com/PeterL1n/RobustVideoMatting"),
+    "browser-use/video-use": dict(channel="none", why_none="Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
+                                  source_doc="https://github.com/browser-use/video-use"),
+}
+
+
+def program_reason(p):
+    if p["channel"] == "none":
+        return p["why_none"]
+    how = {"winget": "WinGet", "npm_global": "npm", "uv_tool": "uv (ambiente Python separato)"}[p["channel"]]
+    return f"Programma esterno: Plutonio lo installa in automatico con {how}, versione {p['version']} fissata"
+
+
 def main() -> int:
     rows = {r["repository"].lower(): r for r in csv.DictReader(CSV.open(encoding="utf-8"))}
     entries = []
@@ -258,6 +303,12 @@ def main() -> int:
             entry["install_mode"], entry["readiness"], entry["readiness_reason"] = ov[0], ov[1], ov[2]
             if ov[3]:
                 entry["warning"] = ov[3]
+        if entry["id"] in PROGRAM:
+            p = dict(PROGRAM[entry["id"]])
+            p["checked_at"] = "2026-12-08"
+            entry["program"] = p
+            entry["readiness_reason"] = program_reason(p)
+            entry["source"]["checked_at"] = "2026-12-08"
         if entry["id"] in CONNECTOR:
             entry["connector"] = CONNECTOR[entry["id"]]
             entry["readiness_reason"] = CONN_REASON[entry["id"]]

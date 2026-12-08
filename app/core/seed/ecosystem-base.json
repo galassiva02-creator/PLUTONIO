@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-12-08T01:40:00Z",
+  "generated_at": "2026-12-08T02:10:00Z",
   "sources": [
     "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
     "docs/repository-research.csv (2026-12-07)",
@@ -124,7 +124,7 @@
         "kind": "github",
         "url": "https://github.com/Graphify-Labs/graphify",
         "commit": "da1245e",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "tool",
       "functional_role": "cross_cutting",
@@ -140,8 +140,19 @@
       "install_mode": "external_program",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con uv (ambiente Python separato), versione 0.9.128 fissata",
       "manual_ref": "§5.1",
+      "program": {
+        "channel": "uv_tool",
+        "package": "graphifyy",
+        "version": "0.9.128",
+        "command": "graphify",
+        "requires": [
+          "astral-sh/uv"
+        ],
+        "source_doc": "https://github.com/Graphify-Labs/graphify (README, «uv tool install graphifyy»)",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: medio-alto (hook con download pacchetto a versione fissata; nome pacchetto `graphifyy` coerente con pyproject.toml)."
     },
     {
@@ -254,7 +265,7 @@
         "kind": "github",
         "url": "https://github.com/vercel-labs/skills",
         "commit": "fc1cc73",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "tool",
       "functional_role": "environment",
@@ -269,8 +280,16 @@
       "install_mode": "external_program",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con npm, versione 1.10.1 fissata",
       "manual_ref": "§5.1",
+      "program": {
+        "channel": "npm_global",
+        "package": "skills",
+        "version": "1.10.1",
+        "command": "skills",
+        "source_doc": "https://github.com/vercel-labs/skills (README, «npx skills»)",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: basso-medio (CLI che scrive in directory degli agenti)."
     },
     {
@@ -331,7 +350,7 @@
         "kind": "github",
         "url": "https://github.com/rtk-ai/rtk",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "tool",
       "functional_role": "environment",
@@ -346,8 +365,16 @@
       "install_mode": "external_program",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 1.3.0 fissata",
       "manual_ref": "§25.1",
+      "program": {
+        "channel": "winget",
+        "package": "rtk-ai.rtk",
+        "version": "1.3.0",
+        "command": "rtk",
+        "source_doc": "https://github.com/rtk-ai/rtk (README, «winget install rtk-ai.rtk»)",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: medio (proxy che intercetta comandi)."
     },
     {
@@ -358,7 +385,7 @@
         "kind": "github",
         "url": "https://github.com/666ghj/MiroFish",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "framework",
       "functional_role": "domain",
@@ -371,9 +398,15 @@
       "install_mode": "external_program",
       "license": "AGPL-3.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
       "manual_ref": "§5.5",
       "warning": "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito",
+      "program": {
+        "channel": "none",
+        "why_none": "Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
+        "source_doc": "https://github.com/666ghj/MiroFish",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: LICENZA AGPL-3.0: nessuna incorporazione di codice senza revisione legale; ultimo push 2026-10-16."
     },
     {
@@ -673,7 +706,7 @@
         "kind": "github",
         "url": "https://github.com/microsoft/playwright",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "framework",
       "functional_role": "environment",
@@ -689,8 +722,16 @@
       "install_mode": "external_program",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con npm, versione 0.1.25 fissata",
       "manual_ref": "§25.4",
+      "program": {
+        "channel": "npm_global",
+        "package": "@playwright/cli",
+        "version": "0.1.25",
+        "command": "playwright-cli",
+        "source_doc": "https://github.com/microsoft/playwright-cli (README, «npm install -g @playwright/cli»)",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: basso."
     },
     {
@@ -828,7 +869,7 @@
         "kind": "github",
         "url": "https://github.com/openai/whisper",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "model",
       "functional_role": "domain",
@@ -845,8 +886,21 @@
       "install_mode": "external_program",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con uv (ambiente Python separato), versione 20250625 fissata",
       "manual_ref": "§5.6",
+      "program": {
+        "channel": "uv_tool",
+        "package": "openai-whisper",
+        "version": "20250625",
+        "command": "whisper",
+        "requires": [
+          "astral-sh/uv",
+          "gyan/ffmpeg"
+        ],
+        "source_doc": "https://github.com/openai/whisper (README, «pip install -U openai-whisper»; uv tool = stesso pacchetto in un ambiente separato, dedotto)",
+        "note": "Scarica anche PyTorch: diversi GB",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: basso; ultimo push 2026-08-31."
     },
     {
@@ -857,7 +911,7 @@
         "kind": "github",
         "url": "https://github.com/remotion-dev/remotion",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "framework",
       "functional_role": "domain",
@@ -872,8 +926,14 @@
       "install_mode": "external_program",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; licenza da leggere",
+      "readiness_reason": "Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
       "manual_ref": "§5.6",
+      "program": {
+        "channel": "none",
+        "why_none": "Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
+        "source_doc": "https://github.com/remotion-dev/remotion",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: LICENZA non standard (NOASSERTION): licenza Remotion propria, verificare condizioni d'uso commerciale."
     },
     {
@@ -884,7 +944,7 @@
         "kind": "github",
         "url": "https://github.com/PeterL1n/RobustVideoMatting",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "model",
       "functional_role": "domain",
@@ -900,9 +960,15 @@
       "install_mode": "external_program",
       "license": "GPL-3.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
       "manual_ref": "§5.6",
       "warning": "Licenza GPL-3.0 e progetto non più mantenuto",
+      "program": {
+        "channel": "none",
+        "why_none": "Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
+        "source_doc": "https://github.com/PeterL1n/RobustVideoMatting",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: LICENZA GPL-3.0 (copyleft); ultimo push 2024-04-02: non mantenuto."
     },
     {
@@ -966,7 +1032,7 @@
         "kind": "github",
         "url": "https://github.com/browser-use/video-use",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "tool",
       "functional_role": "domain",
@@ -979,8 +1045,14 @@
       "install_mode": "external_program",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; identità del repository da verificare",
+      "readiness_reason": "Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
       "manual_ref": "§25.6",
+      "program": {
+        "channel": "none",
+        "why_none": "Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
+        "source_doc": "https://github.com/browser-use/video-use",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08."
     },
     {
@@ -991,7 +1063,7 @@
         "kind": "github",
         "url": "https://github.com/browser-use/browser-use",
         "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "framework",
       "functional_role": "domain",
@@ -1006,8 +1078,19 @@
       "install_mode": "external_program",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con uv (ambiente Python separato), versione 1.0.9 fissata",
       "manual_ref": "§5.6",
+      "program": {
+        "channel": "uv_tool",
+        "package": "browser-use",
+        "version": "1.0.9",
+        "command": "browser-use",
+        "requires": [
+          "astral-sh/uv"
+        ],
+        "source_doc": "https://github.com/browser-use/browser-use (README; comando browser-use nel pacchetto 1.0.9)",
+        "checked_at": "2026-12-08"
+      },
       "notes": "Rischi annotati il 2026-12-07: alto se usato (browser reale, rete)."
     },
     {
@@ -1054,7 +1137,7 @@
         "kind": "website",
         "url": "https://wisprflow.ai/",
         "commit": "unknown",
-        "checked_at": "unknown"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "service",
       "functional_role": "integration",
@@ -1069,8 +1152,16 @@
       "install_mode": "external_program",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; app con account proprio",
-      "manual_ref": "§5.6"
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 1.6.1710 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "winget",
+        "package": "WisprFlow.WisprFlow",
+        "version": "1.6.1710",
+        "command": "Wispr Flow",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WisprFlow/WisprFlow/1.6.1710",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "id": "n8n",
@@ -1108,6 +1199,72 @@
         "command_source": "official"
       },
       "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+    },
+    {
+      "id": "gyan/ffmpeg",
+      "name": "FFmpeg",
+      "description": "Programma per leggere, convertire e montare audio e video; serve a Whisper e alle skill video.",
+      "source": {
+        "kind": "website",
+        "url": "https://www.gyan.dev/ffmpeg/builds/",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Video",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "GPL-3.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 9.1 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "winget",
+        "package": "Gyan.FFmpeg",
+        "version": "9.1",
+        "command": "ffmpeg",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Gyan/FFmpeg/9.1",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): build Windows di Gyan, pacchetto WinGet Gyan.FFmpeg."
+    },
+    {
+      "id": "astral-sh/uv",
+      "name": "uv",
+      "description": "Gestore di programmi Python: installa ogni programma in un ambiente separato.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/astral-sh/uv",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Ambienti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0 OR MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 0.13.13 fissata",
+      "manual_ref": "§5.6",
+      "program": {
+        "channel": "winget",
+        "package": "astral-sh.uv",
+        "version": "0.13.13",
+        "command": "uv",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/astral-sh/uv/0.13.13",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): serve per installare Graphify, Whisper e Browser Use in ambienti Python separati."
     },
     {
       "id": "figma-mcp",
@@ -1187,7 +1344,7 @@
         "kind": "website",
         "url": "https://antigravity.google/",
         "commit": "unknown",
-        "checked_at": "unknown"
+        "checked_at": "2026-12-08"
       },
       "technical_type": "runtime",
       "functional_role": "environment",
@@ -1200,8 +1357,16 @@
       "install_mode": "external_program",
       "license": "unknown",
       "readiness": "da_verificare",
-      "readiness_reason": "Programma esterno: canale ufficiale, versione e requisiti da verificare alla tappa 9.7; si installa solo col sì; app con account Google",
-      "manual_ref": "§25.7"
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con WinGet, versione 2.38.0 fissata",
+      "manual_ref": "§25.7",
+      "program": {
+        "channel": "winget",
+        "package": "Google.Antigravity",
+        "version": "2.38.0",
+        "command": "Antigravity",
+        "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Google/Antigravity/2.38.0",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "id": "jakeschincariol/instagram-agent-skill",
