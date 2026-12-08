@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-model"
-version = "1.0.2"
+version = "1.0.3"
 edition.workspace = true
 publish.workspace = true
 description = "Il solo modulo di PLUTONIO che avvia un processo esterno: il comando `claude` di Claude Code, con gli argomenti fissi di ADR-011, senza shell e senza strumenti."

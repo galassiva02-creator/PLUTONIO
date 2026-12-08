@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Guida a Plutonio</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --ink:#16202c; --soft:#5a6675; --blue:#2f55d4; --green:#1f7a3f; --amber:#b26a00; --red:#b3261e; --line:#dfe4ea; --bg:#f4f6f9; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 11.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 30pt; margin: 0 0 4mm; letter-spacing: -0.5px; }
+  h2 { font-size: 17pt; margin: 0 0 3mm; padding-top: 2mm; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  .chapter { break-before: page; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+  .logo { width: 22mm; height: 22mm; border: 2px solid #c7d94a; border-radius: 4mm; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20pt; background: #121a24; color: #fff; margin-bottom: 8mm; }
+  .lead { font-size: 14pt; color: var(--soft); max-width: 150mm; }
+  .box { background: var(--bg); border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .tip { border-left: 4px solid var(--blue); }
+  .warn { border-left: 4px solid var(--amber); }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 3mm; }
+  .steps > li { counter-increment: s; position: relative; padding: 0 0 3mm 11mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10.5pt; }
+  .btn { display: inline-block; padding: 0.6mm 2.6mm; border-radius: 1.5mm; font-weight: 600; font-size: 10pt; background: var(--blue); color: #fff; white-space: nowrap; }
+  .btn.w { background: #fff; color: var(--ink); border: 1px solid #c9d0d8; }
+  .tag { display: inline-block; padding: 0.3mm 2mm; border-radius: 3mm; font-size: 9.5pt; font-weight: 600; }
+  .ok { background: #e3f3e8; color: var(--green); } .at { background: #fdf0d9; color: var(--amber); } .ko { background: #fbe4e2; color: var(--red); } .no { background: #eceff3; color: var(--soft); }
+  figure { margin: 3mm 0 5mm; break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 88mm; width: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 2mm; display: block; }
+  figcaption { font-size: 9.5pt; color: var(--soft); margin-top: 1.5mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 10.5pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg); }
+  code { font-family: Consolas, monospace; background: #eef1f5; padding: 0.2mm 1.2mm; border-radius: 1mm; font-size: 10pt; }
+  .flow { display: flex; align-items: stretch; gap: 3mm; margin: 4mm 0 6mm; break-inside: avoid; }
+  .flow > div { flex: 1; border: 1.5px solid var(--line); border-radius: 3mm; padding: 3mm; text-align: center; font-size: 10.5pt; }
+  .flow > .arrow { flex: 0 0 6mm; border: none; display: flex; align-items: center; justify-content: center; font-size: 16pt; color: var(--soft); padding: 0; }
+  .flow b { display: block; font-size: 12pt; margin-bottom: 1mm; }
+  .big { font-size: 22pt; display: block; margin-bottom: 1mm; }
+  .say { font-style: italic; background: #fff; border: 1px dashed #c9d0d8; border-radius: 2mm; padding: 2mm 3mm; margin: 1.5mm 0; }
+  .two { display: flex; gap: 5mm; } .two > div { flex: 1; }
+  .small { font-size: 9.5pt; color: var(--soft); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="logo">Pu</div>
+  <h1>Guida a Plutonio</h1>
+  <p class="lead">Che cosa fa, come si installa e come si usa ogni giorno. Spiegata semplice, passo per passo, con le immagini.</p>
+  <p class="small" style="margin-top:12mm">Plutonio 1.0.3 · dicembre 2026 · Per Windows 10 e 11</p>
+</section>
+
+<section class="chapter">
+  <h2>1. Che cos'è Plutonio, in una pagina</h2>
+  <p><b>Claude Code</b> è l'assistente di Anthropic che lavora sul tuo computer: scrive, sistema file, crea siti, video, testi. Diventa più bravo se gli aggiungi degli «attrezzi»: <b>skill</b> (istruzioni da esperto), <b>plugin</b> (pacchetti di attrezzi) e <b>connettori</b> (collegamenti a servizi come Figma).</p>
+  <p>Il problema: online ce ne sono migliaia, alcuni fatti male o pericolosi, e tenerli in ordine è faticoso. <b>Plutonio fa questo lavoro per te.</b></p>
+
+  <div class="flow">
+    <div><span class="big">🔎</span><b>Trova</b>prende gli attrezzi da GitHub, senza eseguirli</div>
+    <div class="arrow">→</div>
+    <div><span class="big">🛡️</span><b>Controlla</b>cerca rischi, licenze e doppioni</div>
+    <div class="arrow">→</div>
+    <div><span class="big">📦</span><b>Installa</b>mette in Claude Code solo quelli che passano</div>
+    <div class="arrow">→</div>
+    <div><span class="big">🧭</span><b>Guida</b>l'orchestratore sceglie l'attrezzo giusto per ogni lavoro</div>
+  </div>
+
+  <h3>Le quattro parti di Plutonio</h3>
+  <table>
+    <tr><th style="width:32%">Parte</th><th>A che cosa ti serve</th></tr>
+    <tr><td><b>Pacchetto standard</b></td><td>Circa 55 attrezzi già scelti e controllati: sviluppo, design, video, social, marketing, audio, sicurezza. Si installano da soli con un clic.</td></tr>
+    <tr><td><b>Orchestratore</b></td><td>Il «capocantiere» dentro Claude Code: per un lavoro lungo fa un piano, sceglie gli attrezzi adatti e controlla il risultato con prove vere.</td></tr>
+    <tr><td><b>Second Brain</b></td><td>La memoria dei tuoi progetti: documenti, decisioni, lezioni imparate. Claude la consulta prima di lavorare.</td></tr>
+    <tr><td><b>Panoramica</b></td><td>Un semaforo che ti dice se tutto funziona, e un pulsante <span class="btn w">Ripara</span> quando qualcosa non va.</td></tr>
+  </table>
+
+  <div class="box tip"><b>Le tre promesse di Plutonio</b><br>
+  1. I tuoi dati restano sul tuo computer.<br>
+  2. Installa da solo soltanto ciò che è previsto e ha passato i controlli.<br>
+  3. Ti chiede il permesso <b>solo</b> per aggiungere qualcosa di nuovo o per togliere qualcosa.</div>
+</section>
+
+<section class="chapter">
+  <h2>2. Installare Plutonio</h2>
+  <h3>Che cosa ti serve</h3>
+  <ul>
+    <li>Un computer con Windows 10 o 11 e internet.</li>
+    <li>Un abbonamento a Claude (lo usi per entrare in Claude Code).</li>
+    <li>Un account GitHub gratuito (serve per un «token», cioè una chiave di sola lettura: vedi il capitolo 3).</li>
+  </ul>
+  <h3>Passi</h3>
+  <ol class="steps">
+    <li>Apri la cartella <b>Plutonio-1.0.3-installazione</b> (o lo zip) e fai doppio clic su <code>Plutonio_1.0.3_x64-setup.exe</code>.</li>
+    <li>Se compare <b>«PC protetto da Windows»</b>, non preoccuparti: succede ai programmi senza una firma a pagamento. Premi <b>Ulteriori informazioni</b>, poi <span class="btn w">Esegui comunque</span>.</li>
+    <li>L'installazione dura pochi secondi. Alla fine trovi l'icona <b>Plutonio</b> sul desktop e nel menu Start.</li>
+    <li>Apri Plutonio. A sinistra vedi il menu con sei sezioni.</li>
+  </ol>
+  <div class="two">
+    <div style="flex:0 0 52mm"><figure><img src="img/menu.png" alt="Il menu di Plutonio"><figcaption>Il menu. Lo puoi stringere con «Riduci il menu».</figcaption></figure></div>
+    <div>
+      <table>
+        <tr><th>Sezione</th><th>Che cosa c'è</th></tr>
+        <tr><td>Quick Setup</td><td>Il primo avvio e «Prepara tutto».</td></tr>
+        <tr><td>Crea e importa</td><td>Creare un attrezzo nuovo o prenderne uno.</td></tr>
+        <tr><td>Fonti, catalogo e installati</td><td>Tutto ciò che Plutonio conosce e ha installato.</td></tr>
+        <tr><td>Verifiche</td><td>Controlli di sicurezza e stato del sistema.</td></tr>
+        <tr><td>Second Brain</td><td>La memoria dei progetti.</td></tr>
+        <tr><td>Impostazioni e dati</td><td>Copie di sicurezza, progetti, registro.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="chapter">
+  <h2>3. Il primo avvio: Quick Setup</h2>
+  <p>Lo fai una volta sola su ogni computer. Ci vogliono circa 10 minuti, quasi tutti di attesa.</p>
+  <ol class="steps">
+    <li>Apri <b>Quick Setup</b> e premi <span class="btn w">Controlla il computer</span>. Plutonio guarda se c'è Claude Code e se hai fatto l'accesso.
+      <br><span class="small">Se Claude Code manca, Plutonio ti propone di installarlo: premi il pulsante. Poi entra con il tuo account Claude nella finestra che si apre.</span></li>
+    <li><b>Crea il token di GitHub</b> (solo la prima volta). È una chiave che permette a Plutonio di <i>leggere</i> GitHub senza limiti stretti. Non può cambiare niente.
+      <div class="box">Su github.com: la tua foto in alto a destra → <b>Settings</b> → <b>Developer settings</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.<br>
+      In «Repository access» scegli <b>Public repositories</b>. Non aggiungere altri permessi. Premi <b>Generate</b> e copia il testo che inizia con <code>github_pat_</code>.</div>
+      Incollalo nel campo <b>Token GitHub</b> e premi <span class="btn w">Salva il token</span>. Plutonio lo tiene protetto sul computer.</li>
+    <li>Premi <span class="btn">Prepara tutto</span>. Plutonio prende gli attrezzi del pacchetto standard, li controlla e li installa in Claude Code. Intanto puoi usare le altre sezioni: il lavoro continua.</li>
+    <li><b>Gli accessi ai tuoi account li fai tu.</b> Apri Claude Code, scrivi <code>/mcp</code>, scegli <b>figma</b>, <b>elevenlabs</b> o <b>hostinger</b> e segui il login. Plutonio non vede mai le tue password.</li>
+  </ol>
+  <figure><img src="img/prepara-tutto.png" alt="Configurazione standard"><figcaption>La parte «Configurazione standard» di Quick Setup: il campo del token e il pulsante «Prepara tutto».</figcaption></figure>
+  <div class="box warn"><b>Windows chiede un permesso?</b> Alcuni programmi del pacchetto (per esempio FFmpeg) si installano con lo strumento ufficiale di Windows: se compare una richiesta di autorizzazione, puoi dire di sì.</div>
+</section>
+
+<section class="chapter">
+  <h2>4. La Panoramica: il semaforo</h2>
+  <p>È la prima schermata. Ti dice in una frase se tutto va bene e controlla sei cose: pacchetto standard, Claude Code, orchestratore, Second Brain, connettori, skill e plugin.</p>
+  <figure><img src="img/panoramica.png" alt="La Panoramica"><figcaption>Un esempio con qualcosa da sistemare: in alto la frase riassuntiva, a destra i due pulsanti, sotto le schede.</figcaption></figure>
+  <table>
+    <tr><th style="width:30%">Colore</th><th>Che cosa vuol dire</th><th style="width:30%">Che cosa fai</th></tr>
+    <tr><td><span class="tag ok">✓ Funzionante</span></td><td>Tutto a posto.</td><td>Niente.</td></tr>
+    <tr><td><span class="tag at">⚠ Attenzione</span></td><td>Qualcosa è da completare.</td><td>Premi <span class="btn w">Ripara</span>.</td></tr>
+    <tr><td><span class="tag ko">✕ Non funzionante</span></td><td>Qualcosa non va.</td><td>Leggi la riga «Serve te», poi Ripara.</td></tr>
+    <tr><td><span class="tag no">Non verificato</span></td><td>Non ancora controllato.</td><td>Premi <span class="btn">Verifica completa</span>.</td></tr>
+  </table>
+  <h3>I due pulsanti</h3>
+  <ul>
+    <li><span class="btn w">Ripara (n)</span>: sistema da solo tutto ciò che può, poi ricontrolla. Il numero dice quante cose ripara. Se una cosa non si può riparare da sola, te lo scrive con il motivo.</li>
+    <li><span class="btn">Verifica completa</span>: controlla tutto e fa una piccola prova vera con Claude Code. Usa un pochino del tuo abbonamento (pochi centesimi). Il controllo rapido, gratis, si ripete da solo quando apri la Panoramica, al massimo una volta l'ora.</li>
+  </ul>
+  <div class="box tip">Mentre Plutonio ripara o verifica puoi cambiare sezione: il lavoro continua e l'avanzamento si vede ovunque.</div>
+</section>
+
+<section class="chapter">
+  <h2>5. Usarlo ogni giorno: parla con Claude Code</h2>
+  <p>Dopo la configurazione <b>non devi aprire Plutonio per lavorare</b>. Apri Claude Code e chiedi quello che ti serve, in italiano normale. L'orchestratore di Plutonio è già dentro Claude Code.</p>
+  <h3>Come si comporta l'orchestratore</h3>
+  <table>
+    <tr><th style="width:35%">Se chiedi…</th><th>Lui…</th></tr>
+    <tr><td>Una cosa semplice (uno o due passi)</td><td>La fa subito, con l'attrezzo giusto. Niente giri inutili.</td></tr>
+    <tr><td>Un lavoro lungo (tre passi o più)</td><td>Fa un piano breve, sceglie un attrezzo per ogni passo, fa insieme i passi indipendenti, e alla fine controlla con prove vere. Se trova errori li corregge, al massimo due volte, poi ti dice che cosa resta.</td></tr>
+    <tr><td>Qualcosa che richiede un attrezzo che non hai</td><td>Non lo installa: ti spiega che cos'è e che cosa aggiungerebbe. Decidi tu.</td></tr>
+  </table>
+  <h3>Esempi di richieste</h3>
+  <div class="say">«Crea una landing page per il mio corso, stile pulito, con il modulo di iscrizione.»</div>
+  <div class="say">«Taglia questo video in tre clip verticali da 30 secondi con i sottotitoli.»</div>
+  <div class="say">«Scrivi un piano di contenuti Instagram per dicembre e prepara i testi dei primi 5 post.»</div>
+  <div class="say">«Controlla la sicurezza del mio progetto e dimmi che cosa sistemare, in ordine di importanza.»</div>
+  <div class="box tip"><b>Consiglio:</b> più è chiaro il risultato che vuoi («una pagina», «tre clip», «un elenco»), meglio lavora. Se manca un'informazione importante, l'orchestratore ti fa <b>una</b> domanda.</div>
+</section>
+
+<section class="chapter">
+  <h2>6. Il Second Brain: la memoria dei progetti</h2>
+  <p>Il Second Brain conserva ciò che sai su ogni progetto: documenti, decisioni, problemi capitati e lezioni imparate. <b>Sta tutto sul tuo computer.</b></p>
+  <ul>
+    <li><b>Cerca</b>: trova per parole e anche per significato. Se cerchi «pagamento» trova anche «fattura».</li>
+    <li><b>Fai una domanda</b>: Claude risponde usando solo i documenti di quel progetto e dice da dove prende ogni frase. Se una frase non ha una fonte, Plutonio la segnala.</li>
+    <li><b>Lezioni</b>: quando un lavoro insegna qualcosa, Claude può proporre una nota. Si salva solo se la approvi tu.</li>
+    <li>In Claude Code lo stesso archivio si consulta da solo grazie al connettore <b>plutonio-brain</b>, solo per i progetti a cui hai dato il permesso.</li>
+  </ul>
+  <figure><img src="img/brain-cerca.png" alt="Cerca nel Second Brain"><figcaption>«Cerca»: ogni risultato dice da quale documento e da quali righe viene.</figcaption></figure>
+  <figure><img src="img/brain-domanda.png" alt="Fai una domanda"><figcaption>«Fai una domanda»: la frase senza fonte è segnalata in grigio.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>7. Aggiungere o togliere attrezzi</h2>
+  <ul>
+    <li><b>Fonti, catalogo e installati → Catalogo</b>: tutto ciò che Plutonio conosce, con l'esito dei controlli.</li>
+    <li><b>Installati</b>: ciò che Plutonio ha messo in Claude Code. Per ognuno: <span class="btn w">Controlla che funzioni</span>, <span class="btn w">Disattiva</span>, <span class="btn w">Rimuovi</span>. Ogni modifica si può annullare.</li>
+    <li><b>Altro in Claude Code</b>: ciò che hai installato tu o altri programmi. Plutonio lo controlla, ma lo toglie solo se tu dici di sì.</li>
+    <li>In <b>Quick Setup</b>, ogni attrezzo del pacchetto standard ha <span class="btn w">Non installarlo</span>: se non ti serve, lo escludi. Con <span class="btn w">Rimetti tra i previsti</span> torna.</li>
+  </ul>
+  <figure><img src="img/installati.png" alt="Installati"><figcaption>«Installati»: stato, ultimo controllo e i pulsanti per ogni plugin.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>8. Se qualcosa non va</h2>
+  <table>
+    <tr><th style="width:38%">Che cosa vedi</th><th>Che cosa fai</th></tr>
+    <tr><td>La Panoramica dice <span class="tag at">Attenzione</span> con <span class="btn w">Ripara (n)</span></td><td>Premi Ripara e aspetta. Poi rileggi la frase in alto.</td></tr>
+    <tr><td>Un connettore «da autenticare»</td><td>In Claude Code scrivi <code>/mcp</code>, scegli il connettore e fai il login.</td></tr>
+    <tr><td>«Limite di richieste a GitHub»</td><td>Controlla di aver salvato il token in Quick Setup (capitolo 3).</td></tr>
+    <tr><td>Un attrezzo «bloccato dai controlli di sicurezza»</td><td>È normale: Plutonio non installa ciò che è rischioso. Puoi escluderlo con «Non installarlo».</td></tr>
+    <tr><td>Windows dice «PC protetto»</td><td>Ulteriori informazioni → Esegui comunque (capitolo 2).</td></tr>
+    <tr><td>Claude Code non vede un attrezzo nuovo</td><td>Chiudi e riapri Claude Code: legge gli attrezzi all'avvio.</td></tr>
+  </table>
+  <h3>Su un altro computer</h3>
+  <p>Ripeti i capitoli 2 e 3: installa, Quick Setup, token, Prepara tutto, login dei connettori. I progetti e il Second Brain <b>non</b> passano da un computer all'altro: restano dove li hai creati.</p>
+  <h3>Le regole che Plutonio rispetta sempre</h3>
+  <ul>
+    <li>Non esegue mai ciò che scarica prima di averlo controllato.</li>
+    <li>Non vede e non salva le tue password; il token GitHub serve solo a leggere.</li>
+    <li>Chiede il permesso per ogni attrezzo nuovo e per ogni rimozione.</li>
+    <li>Prima di cambiare le impostazioni di Claude Code fa una copia di sicurezza.</li>
+  </ul>
+</section>
+
+</body>
+</html>

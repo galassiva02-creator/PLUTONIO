@@ -445,3 +445,10 @@ Con il controllo dello schermo concesso da Valerio: le schermate rispondono dura
 - **Esito sul PC (22:06 UTC, bc147f7):** p9_08 16/16, «Ripara» senza voci non riuscite; Panoramica «55 su 56 a posto», resta solo Agency Agents. Connettori 4/4, skill e plugin 59/59.
 - **Stato condiviso fra le schermate.** Cambiando sezione durante «Ripara» la nuova schermata non sapeva del lavoro in corso: mostrava «Non c'è un controllo in corso» e «Ripara» di nuovo premibile, e il nuovo esito arrivava solo alla schermata lasciata. Ora controllo e riparazione hanno un solo stato per tutta l'app (`ui.tsx`). e2e 55/55 (tolto il passo dell'indirizzo n8n, uscito con D-48).
 - **Esito sul PC (22:17 UTC, 8673f8e):** p9_08 16/16. «Verifica completa» avviata e seguita cambiando sezione (Verifiche, catalogo con 9.925 componenti, Panoramica): avanzamento visibile ovunque, pulsante disattivato, app reattiva. Finita in circa 3,5 minuti: prova pratica dell'orchestratore riuscita, 55 su 56 a posto. Nota: la barra resta a lungo su «Chiedo a Claude Code quali skill e plugin vede…».
+
+## 1.0.3 — orchestratore rivisto, pacchetto di installazione, guida (2026-12-08)
+
+- **D-49** (Valerio, 22:31 UTC): sette regole nuove per il plugin `plutonio` in Claude Code (`ecosystem/src/bridge.rs`): elenco anche nel pianificatore, elenco per gruppi d'uso, lavori semplici fatti subito, un componente per bisogno, controlli con prove vere e al massimo 2 giri di correzione, pianificatore e controllore in sola lettura (controllore su `sonnet`), passi indipendenti in parallelo e Second Brain consultato all'inizio. Prova `bridge::tests::rules_d49`; `prepare_all` installa il plugin con il Claude Code vero.
+- **Pacchetto per altri computer:** `execution/scripts/package_windows.ps1` (dopo `build_windows.ps1`): cartella e zip sul Desktop con installatore, impronta SHA-256, `LEGGIMI.txt` e la guida.
+- **Guida illustrata:** `docs/guida/guida.html` → `docs/guida/Guida-Plutonio.pdf` (10 pagine, immagini dalle prove e2e).
+- Prove in cloud: cargo 322/322.
