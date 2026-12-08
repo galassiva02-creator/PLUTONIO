@@ -610,10 +610,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "external_program",
+      "install_mode": "reference_only",
       "license": "AGPL-3.0",
-      "readiness": "da_verificare",
-      "readiness_reason": "Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Tolto dal pacchetto standard da Valerio (D-48): resta nel catalogo come riferimento",
       "manual_ref": "§5.5",
       "warning": "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito",
       "program": {
@@ -994,10 +994,10 @@
         "claude_code": "unknown",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "claude_plugin",
+      "install_mode": "reference_only",
       "license": "Apache-2.0",
-      "readiness": "da_verificare",
-      "readiness_reason": "Usa un MCP esterno: Plutonio non installa MCP",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Tolto dal pacchetto standard da Valerio (D-48) insieme al connettore n8n",
       "manual_ref": "§5.6",
       "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (dipende da servizio esterno)."
     },
@@ -1166,10 +1166,10 @@
         "claude_code": "not_applicable",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "external_program",
+      "install_mode": "reference_only",
       "license": "GPL-3.0",
-      "readiness": "da_verificare",
-      "readiness_reason": "Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Tolto dal pacchetto standard da Valerio (D-48): resta nel catalogo come riferimento",
       "manual_ref": "§5.6",
       "warning": "Licenza GPL-3.0 e progetto non più mantenuto",
       "program": {
@@ -1418,10 +1418,10 @@
         "claude_code": "unknown",
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
-      "install_mode": "claude_mcp",
+      "install_mode": "reference_only",
       "license": "unknown",
-      "readiness": "da_verificare",
-      "readiness_reason": "Serve l'indirizzo del tuo n8n: poi Plutonio aggiunge il connettore in automatico; l'accesso lo fai tu in Claude con /mcp",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Tolto dal pacchetto standard da Valerio (D-48): se un giorno usi n8n, si aggiunge con il tuo indirizzo",
       "manual_ref": "§5.6",
       "connector": {
         "name": "n8n",

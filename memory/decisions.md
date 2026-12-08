@@ -162,3 +162,4 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 
 - **D-46** (2026-12-08 20:43 UTC, Valerio, scheda «Sì, unisci in main»): la 1.0.1 (correzioni dopo l'uso sul PC: doppioni, «Ripara», claude-api) entra in `main` con la PR 3 (merge 15d9613).
 - **D-47** (2026-12-08 20:47 UTC, Valerio, scheda «Aggiungi i 3 utili, lascia gli altri 2»): nella configurazione automatica entrano Remotion (skill ufficiali), Video Use (come skill) e FFmpeg Skill (con eccezione alla verifica approvata da Valerio, da limitare alla regola che la blocca); MiroFish e RobustVideoMatting restano fuori.
+- **D-48** (2026-12-08 21:24 UTC, Valerio, nel thread): MiroFish, RobustVideoMatting, il connettore n8n e n8n Skills escono dal pacchetto standard (restano nel catalogo come riferimento).

@@ -424,6 +424,7 @@ schemi 247/247, testi 0 problemi. Sul PC: da fare con il sì di Valerio (build_w
   (`install_existing_scan` con `plugins_only`).
 - **«Ripara» sembrava fare una cosa sola.** Ciò che non riesce ora si dice alla fine, con il motivo; una voce senza parti installabili
   (Agency Agents: gli agenti stanno in cartelle per argomento, non in `agents/`) non conta più come riparabile.
+- **D-48 (Valerio, 21:24 UTC):** MiroFish, RobustVideoMatting, connettore n8n e n8n Skills escono dal pacchetto standard (solo riferimento; una scheda di riferimento non copre più i componenti, quindi ciò che era già installato va nel riquadro «Da togliere»).
 - **D-47 (Valerio, 20:47 UTC):** entrano Remotion Skills (`remotion-dev/skills` al commit 1441a11, fonte
   https://www.remotion.dev/docs/ai/skills) e Video Use come skill (`browser-use/video-use` al commit 43cfc56, MIT; librerie Python e chiave
   ElevenLabs al primo uso, chieste da Claude). Remotion resta riferimento (si avvia con npx dentro i progetti). FFmpeg Skill: eccezione da

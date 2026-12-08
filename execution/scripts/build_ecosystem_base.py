@@ -253,8 +253,10 @@ OVERRIDE = {
     "wisprflow": ("external_program", "da_verificare", PROG + "; app con account proprio", None),
     "google-antigravity": ("external_program", "da_verificare", PROG + "; app con account Google", None),
     "vercel-labs/skills": ("external_program", "da_verificare", PROG, None),
-    "666ghj/mirofish": ("external_program", "da_verificare", PROG, "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito"),
-    "peterl1n/robustvideomatting": ("external_program", "da_verificare", PROG, "Licenza GPL-3.0 e progetto non più mantenuto"),
+    "666ghj/mirofish": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48): resta nel catalogo come riferimento", "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito"),
+    "peterl1n/robustvideomatting": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48): resta nel catalogo come riferimento", "Licenza GPL-3.0 e progetto non più mantenuto"),
+    "n8n": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48): se un giorno usi n8n, si aggiunge con il tuo indirizzo", None),
+    "n8n-io/skills": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48) insieme al connettore n8n", None),
     "affaan-m/ecc": ("claude_plugin", "da_verificare", "Plugin molto grande con hook che eseguono script: serve la verifica", "Molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere solo le parti utili"),
     "figma-mcp": ("claude_mcp", "da_verificare", "Comando ufficiale verificato il 2026-12-08: claude mcp add --transport http figma https://mcp.figma.com/mcp (ambito user); accesso con /mcp in Claude; manca il sì di Valerio", None),
     "elevenlabs": ("claude_mcp", "da_verificare", MCP + "; servizio a pagamento con account proprio", None),
@@ -360,6 +362,8 @@ def main() -> int:
             entry["connector"] = CONNECTOR[entry["id"]]
             entry["readiness_reason"] = CONN_REASON[entry["id"]]
             entry["source"]["checked_at"] = "2026-12-08"
+        if ov and ov[0] == "reference_only":
+            entry["readiness_reason"] = ov[2]  # D-48: il motivo della scelta di Valerio vince su quello del canale
         if entry["id"] in ("figma-mcp", "n8n-io/skills", "kajisho5/ffmpeg-skill", "nextlevelbuilder/ui-ux-pro-max-skill", "elevenlabs", "hostinger"):
             e["notes"] = (e["notes"] + " " if e["notes"] else "") + "Connettore confermato da Valerio il 2026-12-08 (D-35)."
         if row:
