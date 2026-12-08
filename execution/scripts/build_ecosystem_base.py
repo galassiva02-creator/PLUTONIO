@@ -162,12 +162,23 @@ add("remotion-dev/remotion", "Remotion", "Framework per generare video con React
     "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF + "; licenza da leggere (NOASSERTION)", "§5.6", "remotion-dev/remotion")
 add("PeterL1n/RobustVideoMatting", "RobustVideoMatting", "Modello per togliere lo sfondo dai video.", "https://github.com/PeterL1n/RobustVideoMatting", "model", "domain", "Video",
     ["Python", "GPU consigliata"], "not_applicable", "reference_only", "solo_riferimento", "Licenza GPL-3.0 e progetto non mantenuto: solo riferimento", "§5.6", "PeterL1n/RobustVideoMatting")
+# D-47 (2026-12-08, Valerio): le skill ufficiali di Remotion entrano nella base (https://www.remotion.dev/docs/ai/skills,
+# letto il 2026-12-08: «npx skills add remotion-dev/skills»); commit letto dall'API di GitHub il 2026-12-08.
+add("remotion-dev/skills", "Remotion Skills", "Skill ufficiali di Remotion: creare, animare, sottotitolare e rendere video con React.",
+    "https://github.com/remotion-dev/skills", "skill_pack", "domain", "Video", ["Node.js (Remotion parte da solo dentro ogni progetto video, con npx)"],
+    "declared", "claude_plugin", "da_importare", "Skill ufficiali: Plutonio le installa in automatico", "§5.6",
+    commit="1441a11e95db35443bd76bb318386c0d3ca00053", notes="Aggiunte per scelta di Valerio (D-47).")
 add("kajisho5/ffmpeg-skill", "FFmpeg Skill", "Skill e server MCP che guidano FFmpeg.", "https://github.com/kajisho5/ffmpeg-skill", "skill", "domain", "Video", ["FFmpeg installato a parte", "Server MCP"],
     "unknown", "skill_folder", "da_verificare", "Contiene un MCP: Plutonio non installa MCP; la skill va verificata", "§5.6", "kajisho5/ffmpeg-skill")
 add("kar2phi/video-lens", "Video Lens", "Sintesi e analisi di video con timestamp.", "https://github.com/kar2phi/video-lens", "skill", "domain", "Video", [], "unknown", "skill_folder",
     "da_importare", IMPORT, "§5.6", "kar2phi/video-lens")
-add("browser-use/video-use", "Video Use", "Montaggio video con agenti.", "https://github.com/browser-use/video-use", "tool", "domain", "Video", [], "unknown", "not_installable_by_plutonio",
-    "da_verificare", "Il manuale chiede di verificare identità e funzione del repository", "§25.6", "browser-use/video-use")
+add("browser-use/video-use", "Video Use", "Montaggio video con agenti: trascrive, taglia, rende e corregge il colore partendo dalla conversazione.",
+    "https://github.com/browser-use/video-use", "skill", "domain", "Video",
+    ["FFmpeg", "Python 3.10+ con requests, librosa, matplotlib, pillow, numpy (le chiede Claude al primo uso)", "Chiave ElevenLabs (la inserisci tu al primo uso)"],
+    "declared", "skill_folder", "da_importare",
+    "Skill: Plutonio la installa in automatico (D-47); le librerie Python e la chiave ElevenLabs le chiede Claude al primo uso", "§25.6", "browser-use/video-use",
+    license="MIT", commit="43cfc566833548093455c9d4a46bd69913b7e552",
+    notes="README letto il 2026-12-08: SKILL.md nella radice, script accanto; si installa come skill (D-47).")
 add("browser-use/browser-use", "Browser Use", "Framework di agenti per il browser.", "https://github.com/browser-use/browser-use", "framework", "domain", "Browser", ["Python"],
     "not_applicable", "not_installable_by_plutonio", "solo_riferimento", REF, "§5.6", "browser-use/browser-use")
 add("elevenlabs", "ElevenLabs", "Servizio esterno di voce e sintesi vocale.", "https://elevenlabs.io/", "service", "integration", "Audio",
@@ -237,14 +248,15 @@ OVERRIDE = {
     "rtk-ai/rtk": ("external_program", "da_verificare", PROG, None),
     "microsoft/playwright": ("external_program", "da_verificare", PROG, None),
     "openai/whisper": ("external_program", "da_verificare", PROG, None),
-    "remotion-dev/remotion": ("external_program", "da_verificare", PROG + "; licenza da leggere", None),
-    "browser-use/video-use": ("external_program", "da_verificare", PROG + "; identità del repository da verificare", None),
+    "remotion-dev/remotion": ("reference_only", "solo_riferimento", "Si usa dentro ogni progetto video (npx create-video): le skill ufficiali sono nella voce «Remotion Skills» (D-47); licenza speciale per le aziende", None),
     "browser-use/browser-use": ("external_program", "da_verificare", PROG, None),
     "wisprflow": ("external_program", "da_verificare", PROG + "; app con account proprio", None),
     "google-antigravity": ("external_program", "da_verificare", PROG + "; app con account Google", None),
     "vercel-labs/skills": ("external_program", "da_verificare", PROG, None),
-    "666ghj/mirofish": ("external_program", "da_verificare", PROG, "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito"),
-    "peterl1n/robustvideomatting": ("external_program", "da_verificare", PROG, "Licenza GPL-3.0 e progetto non più mantenuto"),
+    "666ghj/mirofish": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48): resta nel catalogo come riferimento", "Licenza AGPL-3.0: uso personale possibile, ma non va incorporato o ridistribuito"),
+    "peterl1n/robustvideomatting": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48): resta nel catalogo come riferimento", "Licenza GPL-3.0 e progetto non più mantenuto"),
+    "n8n": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48): se un giorno usi n8n, si aggiunge con il tuo indirizzo", None),
+    "n8n-io/skills": ("reference_only", "solo_riferimento", "Tolto dal pacchetto standard da Valerio (D-48) insieme al connettore n8n", None),
     "affaan-m/ecc": ("claude_plugin", "da_verificare", "Plugin molto grande con hook che eseguono script: serve la verifica", "Molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere solo le parti utili"),
     "figma-mcp": ("claude_mcp", "da_verificare", "Comando ufficiale verificato il 2026-12-08: claude mcp add --transport http figma https://mcp.figma.com/mcp (ambito user); accesso con /mcp in Claude; manca il sì di Valerio", None),
     "elevenlabs": ("claude_mcp", "da_verificare", MCP + "; servizio a pagamento con account proprio", None),
@@ -297,12 +309,8 @@ PROGRAM = {
                                     source_doc="https://github.com/browser-use/browser-use (README; comando browser-use nel pacchetto 1.0.9)"),
     "666ghj/mirofish": dict(channel="none", why_none="Non ha un pacchetto ufficiale: si avvia dal codice sorgente (Docker oppure Python e Node.js). Plutonio non lo installa.",
                             source_doc="https://github.com/666ghj/MiroFish"),
-    "remotion-dev/remotion": dict(channel="none", why_none="Si usa dentro un progetto video (npx create-video), non come programma del computer; licenza speciale per le aziende.",
-                                  source_doc="https://github.com/remotion-dev/remotion"),
     "peterl1n/robustvideomatting": dict(channel="none", why_none="Nessun pacchetto ufficiale: è un modello da usare dal codice, e il progetto non è più mantenuto.",
                                         source_doc="https://github.com/PeterL1n/RobustVideoMatting"),
-    "browser-use/video-use": dict(channel="none", why_none="Nessun pacchetto pubblicato: si usa dal suo repository (uv sync).",
-                                  source_doc="https://github.com/browser-use/video-use"),
 }
 
 
@@ -354,6 +362,8 @@ def main() -> int:
             entry["connector"] = CONNECTOR[entry["id"]]
             entry["readiness_reason"] = CONN_REASON[entry["id"]]
             entry["source"]["checked_at"] = "2026-12-08"
+        if ov and ov[0] == "reference_only":
+            entry["readiness_reason"] = ov[2]  # D-48: il motivo della scelta di Valerio vince su quello del canale
         if entry["id"] in ("figma-mcp", "n8n-io/skills", "kajisho5/ffmpeg-skill", "nextlevelbuilder/ui-ux-pro-max-skill", "elevenlabs", "hostinger"):
             e["notes"] = (e["notes"] + " " if e["notes"] else "") + "Connettore confermato da Valerio il 2026-12-08 (D-35)."
         if row:
@@ -365,7 +375,7 @@ def main() -> int:
     assert len(ids) == len(set(ids)), "id doppi"
     doc = {"schema_version": "0.1", "generated_at": GENERATED_AT,
            "sources": ["docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25", "docs/repository-research.csv (2026-12-07)",
-                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything", "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)", "Decisioni D-05, D-35, D-36 del 2026-12-08"],
+                       "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything", "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)", "Decisioni D-05, D-35, D-36, D-47 del 2026-12-08"],
            "entries": entries}
     text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:

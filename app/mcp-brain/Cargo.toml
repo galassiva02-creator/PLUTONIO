@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-mcp"
-version = "1.0.1"
+version = "1.0.3"
 edition.workspace = true
 publish.workspace = true
 description = "Connettore locale `plutonio-brain` (blueprint Fase 9 §5-ter, D-38): server MCP stdio che dà a Claude Code il Second Brain in sola lettura (più la coda delle note proposte). Nessuna rete, nessuna porta."

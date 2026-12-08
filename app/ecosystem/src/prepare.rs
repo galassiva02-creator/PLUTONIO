@@ -226,7 +226,7 @@ impl Prepare {
         };
         // Che cosa c'è già in Claude Code fuori da Plutonio (D-39): un plugin con lo stesso nome preso da un
         // altro elenco non si installa una seconda volta (doppione visto sul PC di Valerio il 2026-12-08, «ecc»).
-        let _ = ops.call("install_existing_scan", json!({}));
+        let _ = ops.call("install_existing_scan", json!({"plugins_only": true}));
         let mut by_expected: std::collections::BTreeMap<String, Vec<(String, String, String)>> = Default::default();
         for (vid, name, kind) in rows {
             if let Some(exp) = consent::expected_for(ops.store().conn(), &vid)?.filter(|e| e != consent::BRIDGE_ID) {

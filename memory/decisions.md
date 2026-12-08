@@ -159,3 +159,14 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Provato in cloud il 2026-12-07 (tappa 4.0, `docs/phase-4-results.md`):** con questi argomenti gli hook dell'utente partono; con `--setting-sources ""` no. Il lanciatore aggiunge quindi `--setting-sources ""`.
 - **Da provare sul PC:** che con `--setting-sources ""` l'accesso dell'abbonamento funzioni; `--json-schema` con gli schemi del Builder; comportamento su Windows.
 - **Approvatore:** Valerio (D-21).
+
+- **D-46** (2026-12-08 20:43 UTC, Valerio, scheda «Sì, unisci in main»): la 1.0.1 (correzioni dopo l'uso sul PC: doppioni, «Ripara», claude-api) entra in `main` con la PR 3 (merge 15d9613).
+- **D-47** (2026-12-08 20:47 UTC, Valerio, scheda «Aggiungi i 3 utili, lascia gli altri 2»): nella configurazione automatica entrano Remotion (skill ufficiali), Video Use (come skill) e FFmpeg Skill (con eccezione alla verifica approvata da Valerio, da limitare alla regola che la blocca); MiroFish e RobustVideoMatting restano fuori.
+- **D-48** (2026-12-08 21:24 UTC, Valerio, nel thread): MiroFish, RobustVideoMatting, il connettore n8n e n8n Skills escono dal pacchetto standard (restano nel catalogo come riferimento).
+
+## D-49 — Regole dell'orchestratore in Claude Code riviste (2026-12-08)
+
+- **Approvata da:** Valerio, 2026-12-08 22:31 UTC (scheda «Sì, applicale tutte»).
+- **Fonti lette il 2026-12-08:** https://anthropic.com/engineering/building-effective-agents, https://code.claude.com/docs/en/sub-agents, https://code.claude.com/docs/en/skills; raccolte diffuse (wshobson/agents, oh-my-claudecode) solo dalle descrizioni.
+- **Che cosa cambia nel plugin `plutonio` (ecosystem/src/bridge.rs):** 1) l'elenco dei componenti pronti anche dentro l'agente pianificatore, che non vede la skill; 2) elenco per gruppi d'uso (categorie della base) con «usalo per» e nome da chiamare (`plugin:skill`); 3) lavori di 1-2 passi fatti subito, piano solo da 3 passi; 4) un componente per bisogno; 5) controllo con prove vere e ciclo correggi-ricontrolla al massimo 2 giri; 6) pianificatore (`tools: Read, Glob, Grep` + lettura del Second Brain, `model: inherit`) e controllore (`tools: Read, Glob, Grep`, `model: sonnet`) in sola lettura; 7) passi indipendenti in parallelo, Second Brain consultato all'inizio.
+- **Versione:** 1.0.3.

@@ -15,13 +15,28 @@ use plutonio_orchestrator::host::{TaskEngine, TaskHost};
 use plutonio_core::{AppError, ErrorCode};
 use serde_json::Value;
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::atomic::Ordering;
+use parking_lot::FairMutex;
 use std::sync::Arc;
 use tauri::path::BaseDirectory;
 use tauri::{Manager, State};
 
-struct Core(Mutex<Result<EcoHost<BrainHost<TaskHost>>, AppError>>);
+type Eco = Result<EcoHost<BrainHost<TaskHost>>, AppError>;
+
+/// Due istanze del core sugli stessi dati (SQLite in WAL): `ui` per le schermate, `work` per «Ripara» /
+/// «Prepara tutto» e per le verifiche della panoramica, i cui passi durano anche decine di secondi
+/// (prendere da GitHub, installare in Claude Code, provare i connettori). Così le schermate non aspettano:
+/// sul PC di Valerio, 2026-12-08, l'app restava ferma cambiando sezione durante «Ripara».
+/// `FairMutex`: le richieste sulla stessa istanza aspettano in fila.
+struct Core {
+    ui: FairMutex<Eco>,
+    work: FairMutex<Eco>,
+}
+
+/// I comandi lunghi che girano sull'istanza `work` (lo stato del lavoro in corso vive lì).
+fn on_worker(command: &str) -> bool {
+    matches!(command, "setup_prepare_all" | "setup_prepare_tick" | "setup_prepare_status" | "setup_health_check" | "setup_health_tick")
+}
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
@@ -47,12 +62,24 @@ fn claude_exe() -> Option<PathBuf> {
 /// mentre il core lavora (le azioni lunghe del Builder sono comunque in sottofondo).
 #[tauri::command(async)]
 fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
-    let mut guard = state
-        .0
-        .lock()
-        .map_err(|_| AppError::new(ErrorCode::Internal, "Errore interno: riavvia Plutonio."))?;
-    match guard.as_mut() {
-        Ok(app) => app.handle(&request),
+    let command = request["command"].as_str().unwrap_or("").to_string();
+    if command == "setup_health_last" {
+        // Se il controllo sta lavorando, la panoramica legge l'ultimo esito salvato senza aspettarlo.
+        if let Some(mut w) = state.work.try_lock() {
+            return handle(&mut w, &request);
+        }
+        let mut v = handle(&mut state.ui.lock(), &request)?;
+        v["running"] = serde_json::json!(true);
+        return Ok(v);
+    }
+    let lock = if on_worker(&command) { &state.work } else { &state.ui };
+    let mut guard = lock.lock();
+    handle(&mut guard, &request)
+}
+
+fn handle(core: &mut Eco, request: &Value) -> Result<Value, AppError> {
+    match core.as_mut() {
+        Ok(app) => app.handle(request),
         // Se l'archivio non si è aperto, ogni richiesta restituisce il motivo.
         Err(e) => Err(e.clone()),
     }
@@ -71,6 +98,8 @@ fn model_getter() -> Getter {
 fn open_core(runtime: Option<PathBuf>, mcp_exe: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
     let dir = data_dir()?;
     let mut app = App::open(&dir)?;
+    // Operazioni su Claude Code rimaste a metà dall'ultima volta: si chiudono come non riuscite.
+    let _ = plutonio_installer::recover_interrupted(app.store());
     // Rete verso GitHub: in sola lettura; con il token di sola lettura della persona se l'ha dato (D-41).
     app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new().with_token(plutonio_ecosystem::github_read::source(&dir))));
     let exe = claude_exe();
@@ -110,7 +139,7 @@ fn main() {
                 .or_else(|| app.path().resolve(plutonio_embed::runtime_library_name(), BaseDirectory::Resource).ok())
                 .filter(|p| p.is_file());
             let mcp_exe = app.path().resolve("plutonio-mcp.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
-            app.manage(Core(Mutex::new(open_core(runtime, mcp_exe))));
+            app.manage(Core { ui: FairMutex::new(open_core(runtime.clone(), mcp_exe.clone())), work: FairMutex::new(open_core(runtime, mcp_exe)) });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![ipc])

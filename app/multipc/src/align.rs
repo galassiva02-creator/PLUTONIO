@@ -110,6 +110,7 @@ struct Local {
     installed: Option<(String, Option<String>)>, // stato dell'installazione e salute
     name: String,
     blocked: bool, // l'ultima verifica l'ha bloccato
+    kind: String,  // tipo del componente (skill, agent, command, plugin, documentation, …)
 }
 
 fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
@@ -117,7 +118,7 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
         .conn()
         .prepare(
             "SELECT c.id, c.name, COALESCE(c.path_in_source, ''), s.url,
-                    v.content_hash, v.state, v.has_executable_surface, v.id
+                    v.content_hash, v.state, v.has_executable_surface, v.id, c.component_type
              FROM component c JOIN source_repository s ON s.id = c.source_repository_id
              JOIN component_version v ON v.component_id = c.id
              WHERE s.kind = 'github' AND c.archived_at IS NULL
@@ -125,14 +126,14 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
              ORDER BY c.name",
         )
         .map_err(st)?;
-    type Row = (String, String, String, String, String, String, bool, String);
+    type Row = (String, String, String, String, String, String, bool, String, String);
     let rows: Vec<Row> = stmt
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)))
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?)))
         .map_err(st)?
         .collect::<std::result::Result<_, _>>()
         .map_err(st)?;
     let mut out = vec![];
-    for (id, name, path, url, hash, state, exe, vid) in rows {
+    for (id, name, path, url, hash, state, exe, vid, kind) in rows {
         if repo_key(&url).as_deref() != Some(repo) {
             continue;
         }
@@ -147,7 +148,7 @@ fn locals_for_repo(store: &Store, repo: &str) -> Result<Vec<Local>> {
             .map_err(st)?;
         // D-40: con il consenso permanente anche i componenti previsti con programmi si installano.
         let exe = exe && !plutonio_core::consent::granted(store.conn(), &vid)?;
-        out.push(Local { path, hash, state, executable: exe, installed, name, blocked });
+        out.push(Local { path, hash, state, executable: exe, installed, name, blocked, kind });
     }
     Ok(out)
 }
@@ -183,6 +184,23 @@ fn present_elsewhere(store: &Store, locals: &[Local]) -> Result<Option<String>> 
                 .map_err(st)?;
             if m.is_some() {
                 return Ok(m);
+            }
+            // Lo stesso nome già installato da Plutonio da un'altra fonte (Hallmark: `nutlope/hallmark` e il plugin
+            // con lo stesso nome dentro un'altra raccolta): Claude Code ne tiene uno solo.
+            let mine: Option<String> = store
+                .conn()
+                .query_row(
+                    "SELECT 'plutonio-local' FROM installation i JOIN install_plan p ON p.id = i.plan_id
+                     WHERE p.plugin_name = ?1 AND i.state = 'installed' AND i.health_status = 'ok'
+                       AND NOT EXISTS (SELECT 1 FROM installation j WHERE j.previous_installation_id = i.id AND j.state IN ('installed','disabled','removed'))
+                     LIMIT 1",
+                    [&n],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(st)?;
+            if mine.is_some() {
+                return Ok(mine);
             }
         }
     }
@@ -262,7 +280,7 @@ pub fn plan(store: &Store) -> Result<Value> {
         let blocked_exec = locals.iter().filter(|l| approved(l) && l.executable).count();
         let audit_blocked: Vec<&str> = locals.iter().filter(|l| l.blocked && !approved(l)).map(|l| l.name.as_str()).collect();
         // Un plugin con lo stesso nome già in Claude Code da un altro elenco (installato a mano): non si fa un doppione.
-        let elsewhere = if ready == 0 && mode == "claude_plugin" { present_elsewhere(store, &locals)? } else { None };
+        let elsewhere = if ready == 0 && matches!(mode.as_str(), "claude_plugin" | "skill_folder") { present_elsewhere(store, &locals)? } else { None };
 
         let (readiness, reason, action): (&str, String, &str) = if excluded {
             ("escluso", "Tolto da Valerio dai componenti previsti.".into(), "none")
@@ -322,13 +340,21 @@ pub fn plan(store: &Store) -> Result<Value> {
                 ("da_importare", format!("Da prendere da GitHub ({}) in sola lettura{}.", repo.as_deref().unwrap_or("?"), entry["source"]["commit"].as_str().filter(|c| *c != "unknown").map(|c| format!(" al commit {c}")).unwrap_or_default()), "import")
             }
         } else if let Some(m) = elsewhere {
-            ("pronto", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."), "none")
+            if m == "plutonio-local" {
+                ("pronto", "In Claude Code c'è già un plugin con lo stesso nome, installato da Plutonio da un'altra fonte: Claude Code ne tiene uno solo.".to_string(), "none")
+            } else {
+                ("pronto", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."), "none")
+            }
         } else if ready > 0 {
             ("pronto", format!("{ready} parte/i installate in Claude Code con controllo di salute superato su questo PC."), "none")
         } else if unhealthy > 0 {
             ("da_configurare", "Installato, ma il controllo di salute non è superato o non è stato fatto: si controlla di nuovo prima di dirlo pronto.".into(), "health_check")
         } else if ok_approved > 0 {
             ("da_installare", format!("{ok_approved} parte/i approvate, non ancora installate in Claude Code."), "install")
+        } else if matches!(mode.as_str(), "claude_plugin" | "skill_folder") && !locals.iter().any(|l| matches!(l.kind.as_str(), "plugin" | "skill" | "agent" | "command")) {
+            // Per esempio Agency Agents: gli agenti stanno in cartelle per argomento, non in `agents/`, e Claude Code
+            // non li legge da solo; Plutonio non trova parti da installare e «Ripara» non può fare nulla.
+            ("da_verificare", format!("Importato ({} parte/i), ma Plutonio non trova parti che Claude Code sa usare (plugin, skill, agenti, comandi): per ora non si installa.", locals.len()), "none")
         } else if !audit_blocked.is_empty() && ok_approved == 0 {
             ("da_verificare", format!("Bloccato dai controlli di sicurezza ({}): Plutonio non lo installa. Puoi lasciarlo fuori dalla configurazione standard.", audit_blocked.join(", ")), "none")
         } else if blocked_exec > 0 {

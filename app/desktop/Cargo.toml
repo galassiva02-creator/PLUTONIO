@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-desktop"
-version = "1.0.1"
+version = "1.0.3"
 edition.workspace = true
 publish.workspace = true
 description = "Plutonio: finestra desktop (Tauri 2). Strato sottile sopra plutonio-core."
@@ -9,6 +9,7 @@ description = "Plutonio: finestra desktop (Tauri 2). Strato sottile sopra pluton
 tauri-build = { version = "=2.8.0", features = [] }
 
 [dependencies]
+parking_lot = "0.12"
 plutonio-core = { path = "../core" }
 plutonio-builder = { path = "../builder" }
 plutonio-installer = { path = "../installer" }

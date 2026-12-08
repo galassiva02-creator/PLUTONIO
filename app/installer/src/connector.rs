@@ -265,7 +265,15 @@ pub fn add_brain(store: &Store, cli: &dyn PluginCli, target: &CliTarget, exe: &s
 
 /// Controlla lo stato di un connettore registrato.
 pub fn check(store: &Store, cli: &dyn PluginCli, target: &CliTarget, name: &str) -> Result<Value> {
-    let info = get(cli, target, name)?;
+    let mut info = get(cli, target, name)?;
+    // Fuori da una cartella fidata Claude Code non controlla i connettori locali («Not checked»): per il connettore
+    // del Second Brain, che è un programma di Plutonio, Plutonio fa da sé la stessa prova (risposta a `initialize`).
+    // Sul PC di Valerio, 2026-12-08: `claude mcp list` diceva «Connected», la panoramica «non verificabile».
+    if name == BRAIN_CONNECTOR && info.exists && info.status == "unknown" {
+        if let Some(exe) = info.command.as_deref().map(std::path::PathBuf::from).filter(|p| p.is_absolute() && p.is_file()) {
+            info.status = if brain_handshake(&exe, store.data_dir()) { "connected" } else { "failed" };
+        }
+    }
     let now = now_utc(store.conn())?;
     let n = store
         .conn()
@@ -328,4 +336,34 @@ pub fn list(store: &Store) -> Result<Vec<Value>> {
         .collect::<std::result::Result<Vec<_>, _>>()
         .map_err(st)?;
     Ok(rows)
+}
+
+/// Avvia `plutonio-mcp` sui dati di Plutonio, manda `initialize` e aspetta la risposta (al massimo 10 secondi).
+/// Non legge né scrive nulla nei dati: il programma risponde con nome e versione del protocollo.
+fn brain_handshake(exe: &std::path::Path, data: &std::path::Path) -> bool {
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::{Command, Stdio};
+    let mut cmd = Command::new(exe);
+    cmd.arg("--data").arg(data).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    let Ok(mut child) = cmd.spawn() else { return false };
+    let req = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "plutonio-health", "version": env!("CARGO_PKG_VERSION")}}});
+    let ok_write = child.stdin.as_mut().map(|i| writeln!(i, "{req}").is_ok()).unwrap_or(false);
+    let (tx, rx) = std::sync::mpsc::channel();
+    if let Some(out) = child.stdout.take() {
+        std::thread::spawn(move || {
+            let mut line = String::new();
+            let _ = BufReader::new(out).read_line(&mut line);
+            let _ = tx.send(line);
+        });
+    }
+    let got = rx.recv_timeout(Duration::from_secs(10)).ok();
+    let _ = child.kill();
+    let _ = child.wait();
+    ok_write && got.and_then(|l| serde_json::from_str::<Value>(l.trim()).ok()).is_some_and(|v| v["id"] == 1 && v["result"].is_object())
 }

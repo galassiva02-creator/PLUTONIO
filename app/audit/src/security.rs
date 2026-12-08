@@ -32,6 +32,13 @@ const DEFINITION_JSON: &[&str] = &["hooks.json", ".mcp.json", ".lsp.json", "moni
 
 /// File di prova del progetto: Claude Code non li esegue mai (sono fuori dai componenti
 /// elencati in plugins-reference). Taratura P3-11.
+/// Automazioni del repository su GitHub (`.github/`, per esempio gli script che pubblicano una versione):
+/// le esegue GitHub, mai Claude Code, e Plutonio non le copia nei plugin che installa (regola S, insieme
+/// 2026-12-08.1; caso `kajisho5/ffmpeg-skill`, `.github/scripts/publish_plugin_branch.sh`, D-47).
+pub fn is_repo_automation(path: &str) -> bool {
+    path.to_ascii_lowercase().split('/').any(|d| d == ".github")
+}
+
 pub fn is_test_path(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
     let name = basename(&lower);
@@ -47,7 +54,7 @@ pub fn is_test_path(path: &str) -> bool {
 pub fn place_of_file(input: &Input, path: &str, role: &str) -> Place {
     let name = basename(path);
     let lower = path.to_ascii_lowercase();
-    if is_test_path(path) {
+    if is_test_path(path) || is_repo_automation(path) {
         return Place::Documentation;
     }
     if role == "script" || is_script(path) || lower.starts_with("bin/") || lower.contains("/bin/") || DEFINITION_JSON.contains(&name) {

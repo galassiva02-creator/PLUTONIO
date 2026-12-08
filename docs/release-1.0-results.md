@@ -416,3 +416,39 @@ Valerio ha segnalato doppioni in Claude Code, connettori «invisibili» e un «R
 
 Prove in cloud: cargo 321/321 (nuova prova `blocked_and_already_in_claude_code_elsewhere` in `multipc/tests/p9_03.rs`), e2e 55/55,
 schemi 247/247, testi 0 problemi. Sul PC: da fare con il sì di Valerio (build_windows + p9_08, poi «Ripara»).
+
+## 1.0.2 — dopo la prima sera d'uso (2026-12-08, sera)
+
+- **App ferma durante «Ripara».** Il controllo dei doppioni chiedeva a Claude Code anche `claude mcp list`, che prova a collegarsi a ogni
+  connettore (63 sul PC di Valerio): oltre un minuto con l'app bloccata. Ora «Prepara tutto» legge solo `claude plugin list`
+  (`install_existing_scan` con `plugins_only`).
+- **«Ripara» sembrava fare una cosa sola.** Ciò che non riesce ora si dice alla fine, con il motivo; una voce senza parti installabili
+  (Agency Agents: gli agenti stanno in cartelle per argomento, non in `agents/`) non conta più come riparabile.
+- **D-48 (Valerio, 21:24 UTC):** MiroFish, RobustVideoMatting, connettore n8n e n8n Skills escono dal pacchetto standard (solo riferimento; una scheda di riferimento non copre più i componenti, quindi ciò che era già installato va nel riquadro «Da togliere»).
+- **D-47 (Valerio, 20:47 UTC):** entrano Remotion Skills (`remotion-dev/skills` al commit 1441a11, fonte
+  https://www.remotion.dev/docs/ai/skills) e Video Use come skill (`browser-use/video-use` al commit 43cfc56, MIT; librerie Python e chiave
+  ElevenLabs al primo uso, chieste da Claude). Remotion resta riferimento (si avvia con npx dentro i progetti). FFmpeg Skill: eccezione da
+  definire quando si legge la regola che la blocca (il pacchetto npm 4.40.11, verificato in cloud, risulta compatibile: 72/72).
+  MiroFish e RobustVideoMatting restano fuori.
+- **App ferma cambiando sezione durante «Ripara» o le verifiche.** Il core era protetto da un `Mutex` non equo: i passi continui di «Ripara» e della verifica lasciavano le altre schermate senza turno. Prima correzione `parking_lot::FairMutex` (provata sul PC alle 21:33 UTC: non basta, un solo passo dura decine di secondi). Ora il programma apre due istanze del core sugli stessi dati: «Prepara tutto»/«Ripara» e le verifiche della panoramica girano sulla seconda, le schermate sulla prima.
+- **«plutonio-brain» non verificabile.** Fuori da una cartella fidata Claude Code risponde «Not checked»: ora Plutonio prova da sé il suo connettore (risposta a `initialize`, al massimo 10 s, senza leggere i dati).
+- Prove in cloud: cargo 321/321, e2e 55/55, schemi 247/247, testi 0 problemi. Base: 61 voci.
+
+## 1.0.2 — prova sul PC fatta da Claude (2026-12-08, 21:44 UTC in poi)
+
+Con il controllo dello schermo concesso da Valerio: le schermate rispondono durante «Ripara» (due istanze del core). Restavano 3 voci «da completare», ora corrette:
+- **FFmpeg Skill bloccata (S-08).** Il blocco veniva da `.github/scripts/publish_plugin_branch.sh` riga 91, uno script di pubblicazione del repository che Claude Code non usa (elenco di testi «curl», «wget», «bash»). Regole `2026-12-08.1`: i file sotto `.github/` contano come documentazione e l'installatore non li copia. Eccezione stretta, non generale (D-47).
+- **Hallmark «da installare».** In Claude Code c'è già lo stesso plugin, installato da Plutonio da un'altra fonte: ora conta come pronto.
+- **«C'è già un'altra operazione in corso».** Un'installazione rimasta a metà dopo la chiusura dell'app bloccava le altre: all'apertura Plutonio la segna come interrotta (`recover_interrupted`, evento `install.recovered`).
+- Agency Agents resta «da verificare»: i suoi agenti stanno in cartelle per argomento e l'importatore li legge come documenti.
+- Prove in cloud: cargo 321/321. Da provare sul PC dopo la build.
+- **Esito sul PC (22:06 UTC, bc147f7):** p9_08 16/16, «Ripara» senza voci non riuscite; Panoramica «55 su 56 a posto», resta solo Agency Agents. Connettori 4/4, skill e plugin 59/59.
+- **Stato condiviso fra le schermate.** Cambiando sezione durante «Ripara» la nuova schermata non sapeva del lavoro in corso: mostrava «Non c'è un controllo in corso» e «Ripara» di nuovo premibile, e il nuovo esito arrivava solo alla schermata lasciata. Ora controllo e riparazione hanno un solo stato per tutta l'app (`ui.tsx`). e2e 55/55 (tolto il passo dell'indirizzo n8n, uscito con D-48).
+- **Esito sul PC (22:17 UTC, 8673f8e):** p9_08 16/16. «Verifica completa» avviata e seguita cambiando sezione (Verifiche, catalogo con 9.925 componenti, Panoramica): avanzamento visibile ovunque, pulsante disattivato, app reattiva. Finita in circa 3,5 minuti: prova pratica dell'orchestratore riuscita, 55 su 56 a posto. Nota: la barra resta a lungo su «Chiedo a Claude Code quali skill e plugin vede…».
+
+## 1.0.3 — orchestratore rivisto, pacchetto di installazione, guida (2026-12-08)
+
+- **D-49** (Valerio, 22:31 UTC): sette regole nuove per il plugin `plutonio` in Claude Code (`ecosystem/src/bridge.rs`): elenco anche nel pianificatore, elenco per gruppi d'uso, lavori semplici fatti subito, un componente per bisogno, controlli con prove vere e al massimo 2 giri di correzione, pianificatore e controllore in sola lettura (controllore su `sonnet`), passi indipendenti in parallelo e Second Brain consultato all'inizio. Prova `bridge::tests::rules_d49`; `prepare_all` installa il plugin con il Claude Code vero.
+- **Pacchetto per altri computer:** `execution/scripts/package_windows.ps1` (dopo `build_windows.ps1`): cartella e zip sul Desktop con installatore, impronta SHA-256, `LEGGIMI.txt` e la guida.
+- **Guida illustrata:** `docs/guida/guida.html` → `docs/guida/Guida-Plutonio.pdf` (10 pagine, immagini dalle prove e2e).
+- Prove in cloud: cargo 322/322.

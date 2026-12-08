@@ -143,7 +143,8 @@ pub fn expected_for(conn: &Connection, version_id: &str) -> Result<Option<String
             Some(sp) => sp.len() + 1,
             None => 0,
         };
-        let catalog_only = entry["technical_type"] == "marketplace";
+        // Una scheda solo di riferimento (anche tolta dal pacchetto standard, D-48) non copre nulla.
+        let catalog_only = entry["technical_type"] == "marketplace" || entry["install_mode"] == "reference_only";
         if best.as_ref().is_none_or(|(d, _, _)| depth > *d) {
             best = Some((depth, id, catalog_only));
         }

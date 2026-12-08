@@ -1387,15 +1387,7 @@ try {
     await row.getByRole("cell", { name: "Escluso da te", exact: true }).waitFor();
     await row.getByRole("button", { name: "Rimetti tra i previsti" }).click();
     await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
-    // Connettori (tappa 9.6): l'indirizzo del tuo n8n si chiede a te, solo https.
-    const conn = page.getByTestId("setup-connectors");
-    const n8n = conn.getByLabel("Indirizzo di n8n (connettore)");
-    await n8n.fill("http://n8n.example.org/mcp-server/http");
-    expect(await conn.getByRole("button", { name: "Salva l'indirizzo" }).isDisabled(), "indirizzo non https accettato");
-    await n8n.fill("https://n8n.example.org/mcp-server/http");
-    await conn.getByRole("button", { name: "Salva l'indirizzo" }).click();
-    await page.getByText("Indirizzo salvato.", { exact: false }).waitFor();
-    await page.getByTestId("setup-item-n8n").getByRole("cell", { name: "Da installare", exact: true }).waitFor();
+    // n8n è uscito dal pacchetto standard (D-48): nessun indirizzo da chiedere.
     await page.getByTestId("setup-prepare-all").click();
     await page.getByTestId("setup-consent").waitFor();
     await page.getByTestId("setup-progress").getByText("Finito.").waitFor({ timeout: 60000 });
