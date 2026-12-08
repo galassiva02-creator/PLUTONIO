@@ -429,4 +429,5 @@ schemi 247/247, testi 0 problemi. Sul PC: da fare con il sì di Valerio (build_w
   ElevenLabs al primo uso, chieste da Claude). Remotion resta riferimento (si avvia con npx dentro i progetti). FFmpeg Skill: eccezione da
   definire quando si legge la regola che la blocca (il pacchetto npm 4.40.11, verificato in cloud, risulta compatibile: 72/72).
   MiroFish e RobustVideoMatting restano fuori.
+- **«plutonio-brain» non verificabile.** Fuori da una cartella fidata Claude Code risponde «Not checked»: ora Plutonio prova da sé il suo connettore (risposta a `initialize`, al massimo 10 s, senza leggere i dati).
 - Prove in cloud: cargo 321/321, e2e 55/55, schemi 247/247, testi 0 problemi. Base: 61 voci.
