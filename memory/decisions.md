@@ -159,3 +159,5 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Provato in cloud il 2026-12-07 (tappa 4.0, `docs/phase-4-results.md`):** con questi argomenti gli hook dell'utente partono; con `--setting-sources ""` no. Il lanciatore aggiunge quindi `--setting-sources ""`.
 - **Da provare sul PC:** che con `--setting-sources ""` l'accesso dell'abbonamento funzioni; `--json-schema` con gli schemi del Builder; comportamento su Windows.
 - **Approvatore:** Valerio (D-21).
+
+- **D-46** (2026-12-08 20:43 UTC, Valerio, scheda «Sì, unisci in main»): la 1.0.1 (correzioni dopo l'uso sul PC: doppioni, «Ripara», claude-api) entra in `main` con la PR 3 (merge 15d9613).
