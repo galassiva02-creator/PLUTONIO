@@ -433,3 +433,12 @@ schemi 247/247, testi 0 problemi. Sul PC: da fare con il sì di Valerio (build_w
 - **App ferma cambiando sezione durante «Ripara» o le verifiche.** Il core era protetto da un `Mutex` non equo: i passi continui di «Ripara» e della verifica lasciavano le altre schermate senza turno. Prima correzione `parking_lot::FairMutex` (provata sul PC alle 21:33 UTC: non basta, un solo passo dura decine di secondi). Ora il programma apre due istanze del core sugli stessi dati: «Prepara tutto»/«Ripara» e le verifiche della panoramica girano sulla seconda, le schermate sulla prima.
 - **«plutonio-brain» non verificabile.** Fuori da una cartella fidata Claude Code risponde «Not checked»: ora Plutonio prova da sé il suo connettore (risposta a `initialize`, al massimo 10 s, senza leggere i dati).
 - Prove in cloud: cargo 321/321, e2e 55/55, schemi 247/247, testi 0 problemi. Base: 61 voci.
+
+## 1.0.2 — prova sul PC fatta da Claude (2026-12-08, 21:44 UTC in poi)
+
+Con il controllo dello schermo concesso da Valerio: le schermate rispondono durante «Ripara» (due istanze del core). Restavano 3 voci «da completare», ora corrette:
+- **FFmpeg Skill bloccata (S-08).** Il blocco veniva da `.github/scripts/publish_plugin_branch.sh` riga 91, uno script di pubblicazione del repository che Claude Code non usa (elenco di testi «curl», «wget», «bash»). Regole `2026-12-08.1`: i file sotto `.github/` contano come documentazione e l'installatore non li copia. Eccezione stretta, non generale (D-47).
+- **Hallmark «da installare».** In Claude Code c'è già lo stesso plugin, installato da Plutonio da un'altra fonte: ora conta come pronto.
+- **«C'è già un'altra operazione in corso».** Un'installazione rimasta a metà dopo la chiusura dell'app bloccava le altre: all'apertura Plutonio la segna come interrotta (`recover_interrupted`, evento `install.recovered`).
+- Agency Agents resta «da verificare»: i suoi agenti stanno in cartelle per argomento e l'importatore li legge come documenti.
+- Prove in cloud: cargo 321/321. Da provare sul PC dopo la build.

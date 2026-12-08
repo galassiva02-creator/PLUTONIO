@@ -475,7 +475,9 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
             let mut files = vec![];
             for (path, entry, hash) in rows {
                 let Some(rel) = path.strip_prefix(&prefix) else { continue };
-                if rel.starts_with(".git/") {
+                // `.git/` e le automazioni di GitHub (`.github/`): non servono a Claude Code e non si copiano
+                // (insieme di regole 2026-12-08.1: la verifica non le conta tra le parti eseguite).
+                if rel.starts_with(".git/") || rel.split('/').any(|d| d == ".github") {
                     continue;
                 }
                 let Some(hash) = hash.filter(|_| entry == "file") else {
@@ -1653,6 +1655,25 @@ pub(crate) fn adapt_copied_plugin(mut files: Vec<(String, Vec<u8>)>, name: &str,
 /// Installazioni fatte da «Prepara tutto» (consenso permanente) per componenti che non sono più nella base:
 /// per esempio i plugin di un marketplace intero, installati per errore prima che le schede di tipo
 /// «marketplace» smettessero di coprire i loro plugin. Si propongono per la rimozione, che resta col sì (caso B).
+/// All'avvio: le operazioni su Claude Code rimaste a metà (Plutonio chiuso o bloccato mentre installava)
+/// diventano «non riuscite», così non fermano le successive con «C'è già un'altra operazione in corso»
+/// (sul PC di Valerio, 2026-12-08). Restituisce quante ne ha chiuse.
+pub fn recover_interrupted(store: &Store) -> Result<usize> {
+    let err = json!({"code": "INTERRUPTED", "message": "Operazione interrotta: Plutonio è stato chiuso mentre lavorava. Si può riprovare."}).to_string();
+    let n = store
+        .conn()
+        .execute(
+            "UPDATE installation SET state = 'failed', error_json = ?1, finished_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+             WHERE state IN ('staging','validating','applying','health_check','removing')",
+            [&err],
+        )
+        .map_err(st)?;
+    if n > 0 {
+        audit(store, Actor::Plutonio, "install.recovered", "installation", AuditOutcome::Ok, json!({"closed": n}))?;
+    }
+    Ok(n)
+}
+
 pub fn outside_base(store: &Store) -> Result<Vec<Value>> {
     let conn = store.conn();
     let mut s = conn

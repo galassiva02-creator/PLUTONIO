@@ -185,6 +185,23 @@ fn present_elsewhere(store: &Store, locals: &[Local]) -> Result<Option<String>> 
             if m.is_some() {
                 return Ok(m);
             }
+            // Lo stesso nome già installato da Plutonio da un'altra fonte (Hallmark: `nutlope/hallmark` e il plugin
+            // con lo stesso nome dentro un'altra raccolta): Claude Code ne tiene uno solo.
+            let mine: Option<String> = store
+                .conn()
+                .query_row(
+                    "SELECT 'plutonio-local' FROM installation i JOIN install_plan p ON p.id = i.plan_id
+                     WHERE p.plugin_name = ?1 AND i.state = 'installed' AND i.health_status = 'ok'
+                       AND NOT EXISTS (SELECT 1 FROM installation j WHERE j.previous_installation_id = i.id AND j.state IN ('installed','disabled','removed'))
+                     LIMIT 1",
+                    [&n],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(st)?;
+            if mine.is_some() {
+                return Ok(mine);
+            }
         }
     }
     Ok(None)
@@ -263,7 +280,7 @@ pub fn plan(store: &Store) -> Result<Value> {
         let blocked_exec = locals.iter().filter(|l| approved(l) && l.executable).count();
         let audit_blocked: Vec<&str> = locals.iter().filter(|l| l.blocked && !approved(l)).map(|l| l.name.as_str()).collect();
         // Un plugin con lo stesso nome già in Claude Code da un altro elenco (installato a mano): non si fa un doppione.
-        let elsewhere = if ready == 0 && mode == "claude_plugin" { present_elsewhere(store, &locals)? } else { None };
+        let elsewhere = if ready == 0 && matches!(mode.as_str(), "claude_plugin" | "skill_folder") { present_elsewhere(store, &locals)? } else { None };
 
         let (readiness, reason, action): (&str, String, &str) = if excluded {
             ("escluso", "Tolto da Valerio dai componenti previsti.".into(), "none")
@@ -323,7 +340,11 @@ pub fn plan(store: &Store) -> Result<Value> {
                 ("da_importare", format!("Da prendere da GitHub ({}) in sola lettura{}.", repo.as_deref().unwrap_or("?"), entry["source"]["commit"].as_str().filter(|c| *c != "unknown").map(|c| format!(" al commit {c}")).unwrap_or_default()), "import")
             }
         } else if let Some(m) = elsewhere {
-            ("pronto", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."), "none")
+            if m == "plutonio-local" {
+                ("pronto", "In Claude Code c'è già un plugin con lo stesso nome, installato da Plutonio da un'altra fonte: Claude Code ne tiene uno solo.".to_string(), "none")
+            } else {
+                ("pronto", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."), "none")
+            }
         } else if ready > 0 {
             ("pronto", format!("{ready} parte/i installate in Claude Code con controllo di salute superato su questo PC."), "none")
         } else if unhealthy > 0 {

@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 
 pub const ANALYZER_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Versione dell'insieme di regole: cambia quando cambia una regola.
-pub const RULES_VERSION: &str = "2026-12-07.2";
+pub const RULES_VERSION: &str = "2026-12-08.1";
 /// Data di lettura delle fonti ufficiali.
 pub const SOURCES_CHECKED_AT: &str = "2026-12-07";
 

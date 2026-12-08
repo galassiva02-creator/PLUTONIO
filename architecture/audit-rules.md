@@ -1,6 +1,6 @@
 # Regole della verifica (Fase 3)
 
-**Insieme di regole:** `2026-12-07.2` (tarato sul corpus; la versione `.1` è descritta in `docs/phase-3-results.md`, tappa 3.6) · **Fonti lette il:** 7 dicembre 2026 · Blueprint: `specs/phase-3-blueprint.md` §6–§9.
+**Insieme di regole:** `2026-12-08.1` (`.github/` come documentazione; prima `2026-12-07.2` tarato sul corpus; la versione `.1` è descritta in `docs/phase-3-results.md`, tappa 3.6) · **Fonti lette il:** 7 dicembre 2026 · Blueprint: `specs/phase-3-blueprint.md` §6–§9.
 
 Ogni regola ha un identificatore stabile, una versione, un effetto e una fonte. Se una regola cambia, cambia la versione dell'insieme. Gli esiti calcolati con la versione precedente restano leggibili e vengono segnati «da rifare» (P3-06). Ogni regola ha nelle prove un esempio che passa e uno che fallisce (P3-01).
 
@@ -90,6 +90,7 @@ Un blocco di codice dentro il corpo di una skill o di un agent conta come docume
 **Taratura sul corpus (P3-11, regole `2026-12-07.2`).** Sui 4.360 componenti del corpus la prima versione bloccava 25 componenti, tutti per errore (revisione a mano in `docs/phase-3-results.md`). Da questa versione:
 
 - i file di prova (`test/`, `tests/`, `__tests__/`, `spec/`, `fixtures/`, `testdata/`, `*.test.*`, `*.spec.*`, `test_*.py`, `*_test.py`, `*_test.go`) contano come documentazione: Claude Code non li esegue (non sono fra i componenti di un plugin in PLUGINS);
+- dalle regole `2026-12-08.1` anche i file sotto una cartella `.github/` (automazioni del repository su GitHub, per esempio script di pubblicazione) contano come documentazione: Claude Code non li usa e l'installatore non li copia nel pacchetto (caso ffmpeg-skill, D-47, 8 dicembre 2026);
 - nei file eseguiti, le righe di commento (`#`, `//`, `/*`, `*`, `"""`, `REM`, `--`) e la parte di riga dopo un commento contano come documentazione;
 - S-01 e S-04 in una parte eseguita, se la frase è citata come esempio (fra virgolette dopo «such as», «e.g.», «like», «including», «per esempio», in un elenco fra parentesi, o come voce di elenco fra virgolette), diventano `condition` «da rileggere» invece di `block`;
 - S-02 nel codice è un indizio di parole vicine (Fase 2): `condition`, non più `block`;

@@ -98,6 +98,8 @@ fn model_getter() -> Getter {
 fn open_core(runtime: Option<PathBuf>, mcp_exe: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
     let dir = data_dir()?;
     let mut app = App::open(&dir)?;
+    // Operazioni su Claude Code rimaste a metà dall'ultima volta: si chiudono come non riuscite.
+    let _ = plutonio_installer::recover_interrupted(app.store());
     // Rete verso GitHub: in sola lettura; con il token di sola lettura della persona se l'ha dato (D-41).
     app.set_remote(std::sync::Arc::new(plutonio_fetch::GithubFetcher::new().with_token(plutonio_ecosystem::github_read::source(&dir))));
     let exe = claude_exe();
