@@ -1,6 +1,6 @@
 # Blueprint della Fase 9 — Più computer, primo avvio guidato e base dell'ecosistema
 
-**Versione:** 0.1 · **Data:** 2026-12-07 · **Stato:** bozza, da approvare (D-33).
+**Versione:** 0.1 · **Data:** 2026-12-07 · **Stato:** approvato da Valerio il 2026-12-08 alle 00:13 UTC (D-33).
 **Ramo:** `claude/project-thread-a7h0u9`.
 **Origine:** richiesta scritta di Valerio del 2026-12-08 00:43 (ora di Roma) «Installazione multi-computer, tutorial guidato e catalogazione iniziale dei componenti». Scelta D-32: le tre funzioni entrano nella versione 1.0 come Fase 9, prima del collaudo finale.
 
