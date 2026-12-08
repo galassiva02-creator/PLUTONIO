@@ -34,6 +34,11 @@ fn main() {
     let home = std::path::PathBuf::from(std::env::var_os("PLUTONIO_SKILLS_HOME").expect("manca PLUTONIO_SKILLS_HOME (cartella utente di prova per Gemini CLI e Codex)"));
     let env = plutonio_adapter_skills::runtime::Env { home: home.clone(), path_var: Some(home.join("bin").into_os_string()), codex_home: None };
     let mut app = plutonio_ecosystem::EcoHost::new(app, Some(env));
+    // Stato reale dell'ecosistema (piano R.UI §4-bis): i fatti del PC vengono dal `claude` di prova, mai da quello vero.
+    let work = std::path::Path::new(&data_dir).join("setup").join("work");
+    let _ = std::fs::create_dir_all(&work);
+    let claude_exe = std::env::var_os("PLUTONIO_CLAUDE").map(std::path::PathBuf::from);
+    app.probe = Some(Box::new(plutonio_ecosystem::probe::SystemProbe { claude: claude_exe, data_dir: work, runtime_ok: true, webview2: None }));
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("porta occupata");
     println!("devbridge in ascolto su 127.0.0.1:{port}");
     for stream in listener.incoming().flatten() {

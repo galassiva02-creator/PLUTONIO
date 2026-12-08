@@ -1,0 +1,196 @@
+//! T-46 (piano R.UI §4-bis, D-42, D-43): stato reale dell'ecosistema. Le risposte di Claude Code e
+//! dell'installatore sono finte (scelte dalla prova), il database e il Second Brain sono veri.
+//! Si controlla che i quattro stati escano giusti e che i file presenti da soli non bastino.
+use plutonio_core::ipc::App;
+use plutonio_core::{AppError, ErrorCode, Store};
+use plutonio_ecosystem::health::Check;
+use plutonio_ecosystem::prepare::Ops;
+use plutonio_multipc::setup::{BrainFacts, ClaudeFacts, ClaudeState, ComputerFacts, OrchestratorFacts, SetupProbe};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+struct Probe(ClaudeState);
+impl SetupProbe for Probe {
+    fn computer(&self) -> ComputerFacts {
+        ComputerFacts::default()
+    }
+    fn claude(&self) -> ClaudeFacts {
+        ClaudeFacts { state: self.0.clone(), version: Some("2.1.337".into()), detail: "prova".into(), winget_available: true }
+    }
+    fn brain(&self, _: &Store) -> BrainFacts {
+        BrainFacts::default()
+    }
+    fn orchestrator(&self, _: &Store) -> OrchestratorFacts {
+        OrchestratorFacts::default()
+    }
+    fn claude_plugins(&self) -> Option<Vec<String>> {
+        None
+    }
+}
+
+/// Comandi finti: per ogni comando una risposta fissa; `brain_search` e `brain_status` passano al vero Second Brain.
+struct Fake {
+    app: App,
+    replies: HashMap<String, Value>,
+    calls: Vec<String>,
+}
+
+impl Ops for Fake {
+    fn call(&mut self, command: &str, args: Value) -> Result<Value, AppError> {
+        self.calls.push(command.to_string());
+        if command == "install_connector_check" {
+            let name = args["name"].as_str().unwrap_or("");
+            return self.replies.get(&format!("check:{name}")).cloned().ok_or_else(|| AppError::new(ErrorCode::NotFound, "nessuno"));
+        }
+        if command == "brain_search" {
+            let pid = args["project_id"].as_str().unwrap();
+            let hits = plutonio_brain::search::search_words(self.app.store().conn(), pid, args["query"].as_str().unwrap(), 10).unwrap();
+            return Ok(json!({"hits": hits}));
+        }
+        if command == "project_create" {
+            return self.app.handle(&json!({"command": command, "args": args}));
+        }
+        if command == "task_consent_set" {
+            return Ok(json!({"granted": true}));
+        }
+        self.replies.get(command).cloned().ok_or_else(|| AppError::new(ErrorCode::NotFound, format!("{command} non previsto")))
+    }
+    fn store(&self) -> &Store {
+        self.app.store()
+    }
+    fn store_mut(&mut self) -> &mut Store {
+        self.app.store_mut()
+    }
+}
+
+fn plugins_inventory(list: &[(&str, bool)]) -> Value {
+    json!({"status": "ok", "data": {"plugins": list.iter().map(|(id, en)| json!({"id": format!("{id}@plutonio-local"), "enabled": en})).collect::<Vec<_>>()}})
+}
+
+fn run(fake: &mut Fake, probe: &dyn SetupProbe, full: bool) -> Value {
+    let mut c = Check::new(full);
+    for _ in 0..200 {
+        let s = c.tick(fake, Some(probe)).unwrap();
+        if s["running"] == false {
+            return s["report"].clone();
+        }
+    }
+    panic!("il controllo non finisce");
+}
+
+fn row<'a>(r: &'a Value, id: &str) -> &'a Value {
+    r["areas"].as_array().unwrap().iter().find(|a| a["id"] == id).unwrap()
+}
+
+fn fake(dir: &std::path::Path) -> Fake {
+    let app = App::open(dir).unwrap();
+    let mut replies = HashMap::new();
+    replies.insert("brain_status".into(), json!({"semantic_active": true, "model": {"state": "ready"}}));
+    replies.insert("task_runtime".into(), json!({"available": true}));
+    replies.insert("install_connector_list".into(), json!({"connectors": []}));
+    replies.insert("install_list".into(), json!({"installed": [], "inventory": plugins_inventory(&[])}));
+    Fake { app, replies, calls: vec![] }
+}
+
+#[test]
+fn t46_four_states_and_presence_is_not_enough() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+
+    // 1) Claude Code a posto, niente installato, Second Brain vuoto, orchestratore senza prova pratica.
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    assert_eq!(r["areas"].as_array().unwrap().len(), 6);
+    let order: Vec<&str> = r["areas"].as_array().unwrap().iter().map(|a| a["id"].as_str().unwrap()).collect();
+    assert_eq!(order, ["standard_package", "claude_code", "orchestrator", "second_brain", "connectors", "skills_plugins"]);
+    assert_eq!(row(&r, "claude_code")["status"], "working");
+    assert_eq!(row(&r, "claude_code")["summary"], "Claude Code è collegato correttamente (versione 2.1.337, accesso con il tuo abbonamento).");
+    assert_eq!(row(&r, "skills_plugins")["status"], "warning");
+    assert_eq!(row(&r, "second_brain")["status"], "unchecked", "Second Brain vuoto: il recupero non si può provare");
+    assert_eq!(row(&r, "connectors")["status"], "unchecked");
+    assert_eq!(row(&r, "orchestrator")["status"], "warning", "plugin «plutonio» assente e nessuna prova pratica: non è «Funzionante»");
+    // La base vera (52 voci) non è ancora installata: pacchetto non funzionante, con riparazione automatica.
+    assert_eq!(row(&r, "standard_package")["status"], "broken");
+    assert!(row(&r, "standard_package")["problems"].as_array().unwrap().iter().any(|p| p["auto_fix"] == true));
+    assert_eq!(r["status"], "warning");
+    assert!(r["summary"].as_str().unwrap().starts_with("PLUTONIO è parzialmente operativo. Sono necessari "), "{}", r["summary"]);
+    assert!(f.calls.iter().all(|c| !c.starts_with("task_plan")), "senza «Verifica completa» niente prova pratica");
+    assert!(dir.path().join("health/last.json").is_file());
+
+    // 2) Plugin con i file a posto ma che Claude Code non vede: mai «Funzionante». Connettori: uno collegato, uno da accedere.
+    f.replies.insert(
+        "install_list".into(),
+        json!({"installed": [{"installation_id": "i1", "plugin_name": "social-kit", "state": "installed"}, {"installation_id": "i2", "plugin_name": "plutonio", "state": "installed"}],
+               "inventory": plugins_inventory(&[("plutonio", true)])}),
+    );
+    f.replies.insert("install_check".into(), json!({"installation": {"health": {"status": "ok"}}}));
+    f.replies.insert("install_connector_list".into(), json!({"connectors": [{"name": "figma", "state": "added"}, {"name": "plutonio-brain", "state": "added"}]}));
+    f.replies.insert("check:figma".into(), json!({"exists": true, "status": "needs_auth"}));
+    f.replies.insert("check:plutonio-brain".into(), json!({"exists": true, "status": "connected"}));
+    // Una voce nel Second Brain, per la prova di recupero.
+    let p = f.app.handle(&json!({"command": "project_create", "args": {"name": "Lavoro"}})).unwrap();
+    let pid = p["id"].as_str().unwrap().to_string();
+    plutonio_brain::docs::add_document(f.app.store_mut(), &pid, "note.md", "Decisione importante: backup settimanale obbligatorio prima delle installazioni.".as_bytes()).unwrap();
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    assert_eq!(sp["status"], "broken", "{sp}");
+    assert_eq!(sp["levels"]["configured"], true);
+    assert_eq!(sp["levels"]["connected"], false);
+    assert_eq!(sp["levels"]["working"], false);
+    assert!(sp["problems"][0]["what"].as_str().unwrap().contains("Claude Code non vede social-kit"));
+    let c = row(&r, "connectors");
+    assert_eq!(c["status"], "warning");
+    assert_eq!(c["summary"], "1 connettore richiede una configurazione.");
+    assert_eq!(c["problems"][0]["needs_you"], "In Claude Code scrivi /mcp, scegli il connettore e accedi.");
+    assert_eq!(c["problems"][0]["auto_fix"], false);
+    let b = row(&r, "second_brain");
+    assert_eq!(b["status"], "working", "{b}");
+    assert_eq!(b["summary"], "Il Second Brain è operativo e riesce a recuperare le informazioni.");
+    assert_eq!(b["levels"]["connected"], true);
+
+    // 3) Tutto visto da Claude Code: plugin «Funzionante»; file cambiati: «Attenzione» o peggio.
+    f.replies.insert("install_list".into(), json!({"installed": [{"installation_id": "i1", "plugin_name": "social-kit", "state": "installed"}], "inventory": plugins_inventory(&[("social-kit", true), ("plutonio", true)])}));
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    assert_eq!(row(&r, "skills_plugins")["status"], "working");
+    f.replies.insert("install_check".into(), json!({"installation": {"health": {"status": "failed"}}}));
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    assert_ne!(row(&r, "skills_plugins")["status"], "working");
+
+    // 4) Claude Code senza accesso: «Attenzione» con intervento tuo; assente: «Non funzionante» e riepilogo «non è operativo».
+    let r = run(&mut f, &Probe(ClaudeState::NotLoggedIn), false);
+    assert_eq!(row(&r, "claude_code")["status"], "warning");
+    assert_eq!(row(&r, "claude_code")["problems"][0]["needs_you"], "Apri Claude Code e accedi con il tuo account Claude.");
+    let r = run(&mut f, &Probe(ClaudeState::Missing), false);
+    assert_eq!(row(&r, "claude_code")["status"], "broken");
+    assert_eq!(r["status"], "broken");
+    assert_eq!(r["summary"].as_str().unwrap().split('.').next().unwrap(), "PLUTONIO non è operativo: Claude Code non funziona");
+}
+
+#[test]
+fn t46_full_check_runs_the_practical_test_and_never_applies() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    f.replies.insert("install_list".into(), json!({"installed": [], "inventory": plugins_inventory(&[("plutonio", true)])}));
+    f.replies.insert("task_plan".into(), json!({"started": true}));
+    f.replies.insert("task_job".into(), json!({"running": false, "action": "plan", "result": {"kind": "plan", "run_id": "r1", "plan": {"plan_hash": "h"}}}));
+    f.replies.insert("task_approve".into(), json!({"approval_id": "a"}));
+    f.replies.insert("task_start".into(), json!({"started": true}));
+    f.replies.insert("task_get".into(), json!({"state": "succeeded", "changes_state": "pending"}));
+    f.replies.insert("task_discard".into(), json!({"discarded": true}));
+    let r = run(&mut f, &Probe(ClaudeState::Ok), true);
+    let o = row(&r, "orchestrator");
+    assert_eq!(o["status"], "working", "{o}");
+    assert_eq!(o["summary"], "L'orchestratore funziona correttamente: la prova pratica con Claude Code è riuscita.");
+    assert!(f.calls.contains(&"task_discard".to_string()), "le modifiche della prova si scartano");
+    assert!(!f.calls.iter().any(|c| c == "task_apply"), "la prova pratica non applica mai");
+    assert!(dir.path().join("health/orchestrator-sample/LEGGIMI.md").is_file());
+    // La prova riuscita vale per i controlli rapidi dei giorni seguenti.
+    f.calls.clear();
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    assert_eq!(row(&r, "orchestrator")["status"], "working");
+    assert!(!f.calls.iter().any(|c| c == "task_plan"));
+    // Prova non riuscita: «Non funzionante».
+    f.replies.insert("task_get".into(), json!({"state": "failed", "changes_state": "none", "error": {"message": "Claude Code si è fermato."}}));
+    let r = run(&mut f, &Probe(ClaudeState::Ok), true);
+    assert_eq!(row(&r, "orchestrator")["status"], "broken");
+    assert_eq!(row(&r, "orchestrator")["problems"][0]["why"], "Claude Code si è fermato.");
+}

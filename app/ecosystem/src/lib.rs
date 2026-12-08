@@ -19,6 +19,7 @@ use std::sync::Arc;
 
 pub mod bridge;
 pub mod existing;
+pub mod health;
 pub mod github_read;
 pub mod prepare;
 pub mod probe;
@@ -67,6 +68,8 @@ pub struct EcoHost<B: Below> {
     prepare: Option<prepare::Prepare>,
     /// Controllo di ciò che c'era già in Claude Code (tappa 9.10).
     existing: Option<existing::Check>,
+    /// Controllo dello stato reale dell'ecosistema (piano R.UI §4-bis).
+    health: Option<health::Check>,
 }
 
 fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
@@ -79,7 +82,7 @@ fn bad(msg: &str) -> AppError {
 
 impl<B: Below> EcoHost<B> {
     pub fn new(inner: B, env: Option<Env>) -> Self {
-        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None }
+        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None, health: None }
     }
 
     pub fn inner(&self) -> &B {
@@ -222,6 +225,29 @@ impl<B: Below> EcoHost<B> {
             }
             "setup_github_token_status" => Ok(json!({"saved": github_read::saved(self.inner.store())})),
             "setup_github_token_remove" => Ok(json!({"removed": github_read::remove(self.inner.store())?})),
+            // ---- Stato reale dell'ecosistema per la dashboard (piano R.UI §4-bis, D-42, D-43) ----
+            "setup_health_check" => {
+                if self.health.as_ref().is_some_and(|h| !h.done()) {
+                    return Ok(self.health.as_ref().map(|h| h.status()).unwrap_or_default());
+                }
+                let mut h = health::Check::new(args["full"] == true);
+                let probe = self.probe.as_deref().map(|p| p as &dyn SetupProbe);
+                let r = h.tick(&mut OpsOf(&mut self.inner), probe);
+                self.health = Some(h);
+                r
+            }
+            "setup_health_tick" => {
+                let mut h = self.health.take().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non c'è un controllo in corso: premi «Verifica completa»."))?;
+                let probe = self.probe.as_deref().map(|p| p as &dyn SetupProbe);
+                let r = h.tick(&mut OpsOf(&mut self.inner), probe);
+                self.health = Some(h);
+                r
+            }
+            "setup_health_last" => Ok(json!({
+                "report": health::last(self.inner.store()),
+                "running": self.health.as_ref().is_some_and(|h| !h.done()),
+                "status": self.health.as_ref().filter(|h| !h.done()).map(|h| h.status()),
+            })),
             // ---- Fase 9, tappa 9.10: ciò che c'era già in Claude Code (D-39) ----
             "setup_existing_check" => {
                 if self.existing.as_ref().is_none_or(|c| c.done()) {

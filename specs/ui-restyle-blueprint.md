@@ -1,6 +1,6 @@
 # Piano: interfaccia più semplice — Plutonio 1.0 (tappa R.UI)
 
-> Aggiunta al blueprint della rifinitura (`specs/release-1.0-blueprint.md`, D-31). Richiesta di Valerio dell'8 dicembre 2026, 11:50 UTC («Restyling dell'interfaccia e riorganizzazione della navigazione»). Stato: **approvato da Valerio l'8 dicembre 2026, 11:58 UTC** (scheda «Sì, procedi con il piano»). Il §4-bis viene dalla sua seconda richiesta delle 11:58 UTC («Dashboard: stato reale e funzionamento dell'ecosistema»).
+> Aggiunta al blueprint della rifinitura (`specs/release-1.0-blueprint.md`, D-31). Richiesta di Valerio dell'8 dicembre 2026, 11:50 UTC («Restyling dell'interfaccia e riorganizzazione della navigazione»). Stato: **approvato da Valerio l'8 dicembre 2026, 11:58 UTC** (scheda «Sì, procedi con il piano», D-42). Prova pratica dell'orchestratore solo con «Verifica completa»: D-43 (11:59 UTC). Il §4-bis viene dalla sua seconda richiesta delle 11:58 UTC («Dashboard: stato reale e funzionamento dell'ecosistema»).
 
 ## 1. Che cosa si ottiene
 
