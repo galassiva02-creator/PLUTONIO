@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-adapter-skills"
-version = "1.0.0"
+version = "1.0.1"
 edition.workspace = true
 publish.workspace = true
 description = "Adapter «cartella di skill» di PLUTONIO (blueprint della Fase 8): regole di portabilità nel formato aperto Agent Skills, esportazione, rilevamento di Gemini CLI e Codex, installazione di skill approvate nelle loro cartelle."

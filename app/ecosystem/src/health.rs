@@ -271,7 +271,9 @@ impl Check {
         let ready = counted.iter().filter(|i| i["readiness"] == "pronto").count();
         let open: Vec<&&Value> = counted.iter().filter(|i| i["action"] != "none" && i["readiness"] != "pronto").collect();
         let stuck: Vec<&&Value> = counted.iter().filter(|i| i["action"] == "none" && i["readiness"] != "pronto").collect();
-        let auto: Vec<&&&Value> = open.iter().filter(|i| !matches!(i["action"].as_str(), Some("connector_url") | Some("manual"))).collect();
+        // Un connettore aggiunto che aspetta l'accesso non si ripara da solo: l'accesso lo fai tu in Claude
+        // (lo dice già l'area «Connettori», quindi qui non si ripete).
+        let auto: Vec<&&&Value> = open.iter().filter(|i| !matches!(i["action"].as_str(), Some("connector_url") | Some("manual") | Some("configure_connector"))).collect();
         let yours: Vec<&&&Value> = open.iter().filter(|i| matches!(i["action"].as_str(), Some("connector_url") | Some("manual"))).collect();
         levels(&mut a, Some(ready > 0), Some(open.is_empty() && stuck.is_empty()), None, Some(ready == counted.len()));
         if ready == counted.len() {
@@ -380,7 +382,7 @@ impl Check {
             set(&mut a, "unchecked", "Nessun connettore aggiunto da Plutonio a Claude Code.");
             return a;
         }
-        let (mut ok, mut auth, mut failed, mut unknown) = (vec![], vec![], vec![], vec![]);
+        let (mut ok, mut auth, mut failed, mut missing, mut unknown) = (vec![], vec![], vec![], vec![], vec![]);
         for c in &items {
             let name = c["name"].as_str().unwrap_or("?").to_string();
             let status = match ops.call("install_connector_check", json!({"name": name})) {
@@ -392,25 +394,29 @@ impl Check {
             match status.as_str() {
                 "connected" => ok.push(name),
                 "needs_auth" => auth.push(name),
-                "failed" | "missing" => failed.push(name),
+                "missing" => missing.push(name),
+                "failed" => failed.push(name),
                 _ => unknown.push(name),
             }
         }
         let n = items.len();
-        levels(&mut a, Some(failed.len() < n), Some(auth.is_empty()), Some(failed.is_empty() && unknown.is_empty()), Some(ok.len() == n));
+        levels(&mut a, Some(failed.len() + missing.len() < n), Some(auth.is_empty()), Some(failed.is_empty() && missing.is_empty() && unknown.is_empty()), Some(ok.len() == n));
         for name in &auth {
             push(&mut a, "problems", problem(format!("«{name}» aspetta il tuo accesso"), "Il connettore è aggiunto, ma serve l'accesso al tuo account del servizio.", false, Some("In Claude Code scrivi /mcp, scegli il connettore e accedi."), "installed"));
         }
+        for name in &missing {
+            push(&mut a, "problems", problem(format!("«{name}» non c'è più in Claude Code"), "Il connettore previsto è stato tolto: «Ripara» lo aggiunge di nuovo.", true, None, "installed"));
+        }
         for name in &failed {
-            push(&mut a, "problems", problem(format!("«{name}» non si collega"), "Claude Code non riesce a raggiungere il servizio, oppure il connettore non c'è più.", true, None, "installed"));
+            push(&mut a, "problems", problem(format!("«{name}» non si collega"), "Claude Code non riesce a raggiungere il servizio.", false, Some("In Claude Code scrivi /mcp, scegli il connettore e guarda l'errore; spesso basta rifare l'accesso."), "installed"));
         }
         for name in &unknown {
             push(&mut a, "problems", problem(format!("«{name}» non è verificabile"), "Claude Code non dice se il collegamento funziona (per esempio fuori da una cartella fidata).", false, Some("In Claude Code scrivi /mcp per vedere lo stato."), "installed"));
         }
         if ok.len() == n {
             set(&mut a, "working", format!("Tutti i connettori ({n}) sono collegati e rispondono."));
-        } else if !failed.is_empty() {
-            set(&mut a, "broken", format!("{} non funziona su {n}.", plural(failed.len(), "connettore", "connettori")));
+        } else if !failed.is_empty() || !missing.is_empty() {
+            set(&mut a, "broken", format!("{} non funziona su {n}.", plural(failed.len() + missing.len(), "connettore", "connettori")));
         } else if !auth.is_empty() {
             set(&mut a, "warning", format!("{} {} una configurazione.", plural(auth.len(), "connettore", "connettori"), if auth.len() == 1 { "richiede" } else { "richiedono" }));
         } else {
@@ -461,7 +467,18 @@ impl Check {
         let model_ok = semantic || st["model"]["state"] == "ready";
         levels(&mut a, Some(true), Some(model_ok), brain_conn, retrieval.flatten());
         if !model_ok {
-            push(&mut a, "problems", problem("Ricerca per significato spenta", st["semantic_problem"].as_str().unwrap_or("Il modello locale non è ancora pronto."), st["can_download"] == true, None, "brain"));
+            let can = st["can_download"] == true;
+            let mut p = problem(
+                "Ricerca per significato spenta",
+                format!("{}{}", st["semantic_problem"].as_str().unwrap_or("Il modello locale non è ancora pronto."), if can { " «Ripara» scarica il modello locale (circa 490 MB, una volta sola)." } else { "" }),
+                can,
+                if can { None } else { Some("Apri «Second Brain» e guarda che cosa manca per la ricerca per significato.") },
+                "brain",
+            );
+            if can {
+                p["fix"] = json!("brain_model");
+            }
+            push(&mut a, "problems", p);
         }
         if brain_conn == Some(false) {
             push(&mut a, "problems", problem("Claude Code non raggiunge il Second Brain", "Il connettore «plutonio-brain» non risulta collegato.", false, Some("In Claude Code scrivi /mcp e controlla «plutonio-brain»."), "installed"));
