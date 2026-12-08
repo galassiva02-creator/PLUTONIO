@@ -149,6 +149,7 @@ export function Setup({ shell }: { shell: Shell }) {
       )}
 
       <h2>Configurazione standard</h2>
+      <GithubTokenPanel shell={shell} />
       <div className="actions">
         <button type="button" data-testid="setup-prepare-all" onClick={prepareAll} disabled={running}>Prepara tutto</button>
         {consent?.active && <button type="button" className="quiet" data-testid="setup-stop" onClick={stop}>Ferma la configurazione automatica</button>}
@@ -351,6 +352,55 @@ function ProgramsPanel({ shell, plan, reload }: { shell: Shell; plan: Plan | nul
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** Token GitHub di sola lettura (D-41): senza, GitHub concede 60 richieste l'ora e la base non si prende in un colpo solo. */
+function GithubTokenPanel({ shell }: { shell: Shell }) {
+  const { fail, say } = shell;
+  const [saved, setSaved] = useState<boolean | null>(null);
+  const [token, setToken] = useState("");
+  const load = useCallback(() => {
+    call<{ saved: boolean }>("setup_github_token_status").then((r) => setSaved(r.saved)).catch(fail);
+  }, [fail]);
+  useEffect(load, [load]);
+  async function save() {
+    try {
+      await call("setup_github_token_save", { token: token.trim() });
+      setToken("");
+      say("Token salvato e protetto su questo computer.");
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+  async function remove() {
+    try {
+      await call("setup_github_token_remove");
+      say("Token tolto: Plutonio torna a usare GitHub senza account.");
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+  if (saved === null) return null;
+  return (
+    <div data-testid="github-token">
+      {saved ? (
+        <p className="small">Accesso a GitHub in sola lettura: attivo.{" "}
+          <button type="button" className="quiet" onClick={remove}>Togli il token</button></p>
+      ) : (
+        <>
+          <p className="small">Senza account GitHub concede 60 richieste l'ora: la base ne chiede di più. Crea un token di sola lettura su
+            github.com (Impostazioni → Developer settings → Fine-grained tokens → Generate new token; in «Repository access» scegli
+            «Public repositories», senza altri permessi) e incollalo qui. Resta protetto su questo computer e serve solo a leggere.</p>
+          <div className="actions">
+            <label>Token GitHub <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" /></label>
+            <button type="button" className="quiet" onClick={save} disabled={!token.trim().startsWith("github_pat_")}>Salva il token</button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -26,6 +26,25 @@ GENERATED_AT = "2026-12-08T02:10:00Z"
 E = []
 
 
+# Commit interi dei commit abbreviati del CSV: risolti il 2026-12-08 con `git fetch --filter=blob:none` dal repository
+# pubblico (ogni intero inizia con le cifre abbreviate). Servono perché Plutonio scarica senza chiedere a GitHub di risolverli.
+FULL_COMMITS = {
+    "10228aa": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+    "22f0b46": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "3744ea9": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+    "4adeee6": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+    "57d90c8": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+    "6690391": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+    "6c9ffa5": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+    "952435f": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+    "c1c8a8c": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+    "c82f95b": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+    "d94baf8": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+    "da1245e": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
+    "ebd8654": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+    "fc1cc73": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
+}
+
 def add(id, name, desc, url, ttype, role, cat, req, cc, mode, ready, reason, ref, repo=None, notes="", license=None, kind=None, commit=None, warning=None):
     E.append(dict(id=id, name=name, description=desc, url=url, technical_type=ttype, functional_role=role,
                   category=cat, requirements=req, claude_code=cc, install_mode=mode, readiness=ready,
@@ -279,6 +298,7 @@ def main() -> int:
     for e in E:
         row = rows.get((e["repo"] or "").lower())
         commit = e["commit"] or (row or {}).get("commit_ispezionato") or "unknown"
+        commit = FULL_COMMITS.get(commit, commit)
         if not __import__("re").fullmatch(r"[0-9a-f]{7,40}", commit):
             commit = "unknown"
         checked = ((row or {}).get("snapshot_utc") or "")[:10] or ("2026-12-08" if e["notes"] else "unknown")

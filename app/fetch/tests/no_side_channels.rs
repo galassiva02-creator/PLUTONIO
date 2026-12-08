@@ -30,6 +30,11 @@ fn fetch_only_reads_and_never_spawns_processes() {
             if exempt && matches!(word, ".put(" | "Authorization") {
                 continue;
             }
+            // D-41: il token di sola lettura della persona, solo in `get` (lettura) e solo verso l'API.
+            if name.ends_with("lib.rs") && word == "Authorization" {
+                assert_eq!(text.matches("Authorization").count(), 1, "una sola intestazione di accesso, nel solo `get`");
+                continue;
+            }
             assert!(!text.contains(word), "{name} contiene `{word}`");
         }
     }

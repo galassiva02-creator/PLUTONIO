@@ -304,3 +304,10 @@ nel catalogo come componenti normali.
   abbreviata (7 cifre) e il modulo di rete accettava solo commit interi, rami o tag. Verificato il 2026-12-08 che l'API `commits/{ref}`
   accetta anche il commit abbreviato e restituisce quello intero; corretto: si prova prima il commit abbreviato e si rifiuta una risposta
   che non inizia con quelle cifre (prova in `fetch/tests/local_server.rs`). Le prove in cloud non lo vedevano perché il GitHub finto ignora il riferimento.
+- «Prepara tutto» sul PC, secondo tentativo (11:53 UTC): commit riconosciuti, ma GitHub ha fermato le richieste anonime (60 l'ora).
+  Correzioni: **D-41** token di sola lettura della persona (protetto con DPAPI, mandato solo all'API, prova
+  `d41_token_only_to_the_api_and_archive_straight_from_codeload`; il controllo `no_side_channels` ammette una sola intestazione di accesso
+  in lettura); archivi presi direttamente da `codeload.github.com/<repo>/legacy.zip/<commit>` (stesso host del reindirizzamento dell'API;
+  che non consumi il limite dell'API è **dedotto**, da confermare sul PC) con ritorno all'API se non va; commit interi nella base
+  (14 commit abbreviati risolti il 2026-12-08 con `git fetch --filter=blob:none`), così non serve chiedere a GitHub di risolverli.
+  Comandi `setup_github_token_save/status/remove` (IPC 155), riquadro nel «Primo avvio». `cargo test` 317/317, e2e 52/52, schemi 247/247.

@@ -19,6 +19,7 @@ use std::sync::Arc;
 
 pub mod bridge;
 pub mod existing;
+pub mod github_read;
 pub mod prepare;
 pub mod probe;
 use plutonio_multipc::setup::SetupProbe;
@@ -214,6 +215,13 @@ impl<B: Below> EcoHost<B> {
                 self.prepare = Some(p);
                 r
             }
+            // ---- D-41: token GitHub di sola lettura per prendere i componenti ----
+            "setup_github_token_save" => {
+                github_read::save(self.inner.store_mut(), arg(args, "token"))?;
+                Ok(json!({"saved": true}))
+            }
+            "setup_github_token_status" => Ok(json!({"saved": github_read::saved(self.inner.store())})),
+            "setup_github_token_remove" => Ok(json!({"removed": github_read::remove(self.inner.store())?})),
             // ---- Fase 9, tappa 9.10: ciò che c'era già in Claude Code (D-39) ----
             "setup_existing_check" => {
                 if self.existing.as_ref().is_none_or(|c| c.done()) {

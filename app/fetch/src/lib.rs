@@ -44,7 +44,14 @@ pub struct GithubFetcher {
     allow_http_loopback: bool,
     requests: AtomicU64,
     hosts: std::sync::Mutex<Vec<String>>,
+    /// Archivi direttamente da codeload (solo il modulo vero; le prove locali passano dall'API finta).
+    codeload_base: Option<String>,
+    /// Token GitHub di sola lettura della persona (D-41), letto quando serve; mandato **solo** all'API.
+    token: Option<TokenSource>,
 }
+
+/// Fornisce il token di sola lettura (es. leggendo il file protetto con DPAPI); `None` se non c'è.
+pub type TokenSource = std::sync::Arc<dyn Fn() -> Option<String> + Send + Sync>;
 
 impl Default for GithubFetcher {
     fn default() -> Self {
@@ -113,7 +120,7 @@ impl GithubFetcher {
             .user_agent(USER_AGENT)
             .build()
             .into();
-        GithubFetcher { agent, api_base: API.into(), allowed_hosts: ALLOWED_HOSTS.iter().map(|h| h.to_string()).collect(), allow_http_loopback: false, requests: AtomicU64::new(0), hosts: Default::default() }
+        GithubFetcher { agent, api_base: API.into(), allowed_hosts: ALLOWED_HOSTS.iter().map(|h| h.to_string()).collect(), allow_http_loopback: false, requests: AtomicU64::new(0), hosts: Default::default(), codeload_base: Some("https://codeload.github.com".into()), token: None }
     }
 
     /// Solo per le prove: un server locale su 127.0.0.1 al posto di GitHub, in chiaro.
@@ -130,7 +137,7 @@ impl GithubFetcher {
             .into();
         let mut allowed: Vec<String> = vec!["127.0.0.1".into()];
         allowed.extend(extra_allowed.iter().map(|h| h.to_string()));
-        GithubFetcher { agent, api_base: api_base.trim_end_matches('/').into(), allowed_hosts: allowed, allow_http_loopback: true, requests: AtomicU64::new(0), hosts: Default::default() }
+        GithubFetcher { agent, api_base: api_base.trim_end_matches('/').into(), allowed_hosts: allowed, allow_http_loopback: true, requests: AtomicU64::new(0), hosts: Default::default(), codeload_base: None, token: None }
     }
 
     /// Controlla che un indirizzo sia ammesso: schema, host, nessuna credenziale.
@@ -163,12 +170,48 @@ impl GithubFetcher {
                 seen.push(host.to_string());
             }
         }
-        self.agent
-            .get(url)
-            .header("Accept", accept)
-            .header("X-GitHub-Api-Version", "2022-11-28")
-            .call()
-            .map_err(network)
+        let mut req = self.agent.get(url).header("Accept", accept).header("X-GitHub-Api-Version", "2022-11-28");
+        // Il token va solo all'API di GitHub, mai a codeload né a una destinazione di reindirizzamento.
+        let to_api = url.starts_with(&format!("{}/repos/", self.api_base));
+        let token = if to_api { self.token.as_ref().and_then(|t| t()) } else { None };
+        if let Some(t) = token.as_deref().filter(|t| t.starts_with("github_pat_")) {
+            req = req.header("Authorization", &format!("Bearer {t}"));
+        }
+        req.call().map_err(network)
+    }
+
+    /// Archivi direttamente da codeload.github.com (oltre all'API). Solo per il modulo vero.
+    pub fn with_codeload(mut self, base: &str) -> Self {
+        self.codeload_base = Some(base.trim_end_matches('/').to_string());
+        self
+    }
+
+    /// Token di sola lettura della persona (D-41): alza il limite dell'API da 60 a 5.000 richieste l'ora.
+    pub fn with_token(mut self, token: TokenSource) -> Self {
+        self.token = Some(token);
+        self
+    }
+
+    /// GET che segue i reindirizzamenti, controllando ogni destinazione.
+    fn follow(&self, start: &str) -> Result<ureq::http::Response<ureq::Body>, AppError> {
+        let mut url = start.to_string();
+        let mut hops = 0;
+        Ok(loop {
+            let resp = self.get(&url, "application/vnd.github+json")?;
+            let status = resp.status().as_u16();
+            if matches!(status, 301 | 302 | 303 | 307 | 308) {
+                hops += 1;
+                if hops > MAX_REDIRECTS {
+                    return Err(network("troppi reindirizzamenti"));
+                }
+                let location = resp.headers().get("location").and_then(|v| v.to_str().ok()).ok_or_else(|| network("reindirizzamento senza destinazione"))?;
+                // Ogni destinazione è controllata prima di essere seguita (dentro `get`).
+                url = location.to_string();
+                continue;
+            }
+            self.check_status(&resp, "Archivio")?;
+            break resp;
+        })
     }
 
     /// Traduce le risposte di errore di GitHub in errori comprensibili.
@@ -232,9 +275,11 @@ impl RemoteSource for GithubFetcher {
         // (verificato il 2026-12-08); il commit restituito deve iniziare con quelle cifre.
         let hex = reference.bytes().all(|b| b.is_ascii_hexdigit());
         let short = hex && (7..40).contains(&reference.len());
-        let candidates: Vec<String> = if reference.len() == 40 && hex {
-            vec![reference.to_ascii_lowercase()]
-        } else if short {
+        if reference.len() == 40 && hex {
+            // Commit intero (come nella base): non serve chiedere a GitHub; se non esiste, lo dice il download.
+            return Ok(reference.to_ascii_lowercase());
+        }
+        let candidates: Vec<String> = if short {
             vec![reference.to_ascii_lowercase(), format!("heads/{reference}"), format!("tags/{reference}")]
         } else if reference.starts_with("heads/") || reference.starts_with("tags/") {
             vec![reference.to_string()]
@@ -267,24 +312,14 @@ impl RemoteSource for GithubFetcher {
         if !valid_repo(repo) || !(commit_sha.len() == 40 && commit_sha.bytes().all(|b| b.is_ascii_hexdigit())) {
             return Err(AppError::new(ErrorCode::ValidationFailed, "Repository o versione non validi."));
         }
-        let mut url = format!("{}/repos/{repo}/zipball/{commit_sha}", self.api_base);
-        let mut hops = 0;
-        let mut resp = loop {
-            let resp = self.get(&url, "application/vnd.github+json")?;
-            let status = resp.status().as_u16();
-            if matches!(status, 301 | 302 | 303 | 307 | 308) {
-                hops += 1;
-                if hops > MAX_REDIRECTS {
-                    return Err(network("troppi reindirizzamenti"));
-                }
-                let location = resp.headers().get("location").and_then(|v| v.to_str().ok()).ok_or_else(|| network("reindirizzamento senza destinazione"))?;
-                // Ogni destinazione è controllata prima di essere seguita (dentro `get`).
-                url = location.to_string();
-                continue;
-            }
-            self.check_status(&resp, "Archivio")?;
-            break resp;
+        // Prima l'archivio direttamente da codeload.github.com (lo stesso host verso cui rimanda l'API): non consuma
+        // il limite di 60 richieste l'ora dell'API (dedotto, da confermare sul PC). Se non va, si passa dall'API.
+        let direct = self.codeload_base.as_ref().map(|b| format!("{b}/{repo}/legacy.zip/{commit_sha}"));
+        let mut resp = match direct.and_then(|u| self.follow(&u).ok()) {
+            Some(r) => r,
+            None => self.follow(&format!("{}/repos/{repo}/zipball/{commit_sha}", self.api_base))?,
         };
+
         let mut reader = resp.body_mut().with_config().limit(max_bytes.saturating_add(1)).reader();
         let mut file = std::fs::File::create(dest).map_err(|e| AppError::io(e))?;
         let mut buf = vec![0u8; 64 * 1024];
