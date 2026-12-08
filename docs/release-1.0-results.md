@@ -89,3 +89,12 @@ Conseguenze per il primo avvio (passo 2): il controllo si fa con `claude --versi
 ## Decisione D-38 — il ponte verso Claude Code (2026-12-08 00:30 UTC)
 
 Valerio lavora sempre in Claude Code. Aggiunti al blueprint il §5-ter, la tappa 9.9 e le prove T-39 e T-40: plugin `plutonio` (orchestratore e agenti, senza codice eseguibile) e connettore locale stdio `plutonio-brain` verso il Second Brain, entrambi in ambito utente. Comandi verificati alla fonte (https://code.claude.com/docs/en/mcp e https://code.claude.com/docs/en/plugins-reference, lette il 2026-12-08).
+
+## Tappa 9.3 — piano di allineamento (2026-12-08, in cloud)
+
+- `app/multipc/src/align.rs`: la base (44 schede) entra tra i componenti previsti (`seed_base`, ripetibile); esclusione e reinclusione reversibili, diventano cambi firmati se il PC è in un ecosistema; i cambi degli altri PC (voci volute, escluse, approvate con impronta) si applicano in ordine.
+- `plan`: per ogni voce, stato calcolato **su questo PC**, motivo in parole semplici e azione (prendere da GitHub, copiare, verificare, installare, connettore, programma, nulla). «Pronto» solo se c'è un'installazione in Claude Code con controllo di salute «ok»; connettori e programmi non sono mai «pronti» finché le tappe 9.6 e 9.7 non danno il controllo vero.
+- Prove (`cargo test -p plutonio-multipc`, **6/6** in tutto):
+  - **T-35**: con le sole schede nessuna voce è pronta; importato → da verificare; approvato → da installare; installato senza salute → da configurare; installazione fallita → non pronto; salute ok → pronto; esclusione reversibile;
+  - **T-31**: due PC. Sul secondo: parte uguale e installata, parte con **impronta diversa → «da verificare», non installata**, parte assente → da prendere da GitHub, plugin del Builder → da copiare, esclusione fatta sul primo PC → esclusa anche qui.
+- Limite: il piano non installa nulla; il collegamento con l'installatore arriva con il primo avvio (9.4) e le schermate (9.5).

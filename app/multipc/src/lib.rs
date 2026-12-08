@@ -1,6 +1,7 @@
 //! PLUTONIO — Fase 9, più computer (blueprint §3). Identità del PC, ecosistema condiviso
 //! (repository GitHub privato o cartella), file firmati, membri accettati da Valerio.
 //! Niente processi esterni; la rete passa solo da `plutonio-fetch::ecosystem_repo`.
+pub mod align;
 pub mod ecosystem;
 pub mod remote;
 pub mod signed;
