@@ -10,7 +10,8 @@ type Status = { phase: string; done: boolean; ok?: number; skipped?: number; wai
 type PlanItem = { id: string; name: string; readiness: string; reason: string; action: string; install_mode: string; warning?: string };
 type Plan = { items: PlanItem[] };
 type Consent = { active: { id: string; granted_at: string } | null };
-type Step = { step: string; outcome: string; reason: string };
+type Step = { step: string; outcome: string; reason: string; actions?: { action: string }[] };
+const STEP_ACTION: Record<string, string> = { claude_login: "Accedi a Claude", install_claude_winget: "Installa Claude Code" };
 type Report = { steps: Step[] };
 
 const STEP: Record<string, string> = {
@@ -96,6 +97,16 @@ export function Setup({ shell }: { shell: Shell }) {
     }
   }
 
+  async function stepAction(action: string) {
+    try {
+      const r = await call<{ started: boolean; message: string }>("setup_action", { action });
+      if (r.started) say(r.message);
+      else fail(new Error(r.message));
+    } catch (e) {
+      fail(e);
+    }
+  }
+
   async function stop() {
     try {
       stopTimer();
@@ -159,7 +170,10 @@ export function Setup({ shell }: { shell: Shell }) {
           <thead><tr><th>Passo</th><th>Stato</th><th>Che cosa vuol dire</th></tr></thead>
           <tbody>
             {report.steps.map((st) => (
-              <tr key={st.step}><td>{STEP[st.step] ?? st.step}</td><td>{STEP_OUTCOME[st.outcome] ?? st.outcome}</td><td className="small">{st.reason}</td></tr>
+              <tr key={st.step}><td>{STEP[st.step] ?? st.step}</td><td>{STEP_OUTCOME[st.outcome] ?? st.outcome}</td><td className="small">{st.reason}
+                {st.outcome !== "ok" && (st.actions ?? []).filter((a) => STEP_ACTION[a.action]).map((a) => (
+                  <div key={a.action}><button type="button" className="quiet" data-testid={`setup-action-${a.action}`} onClick={() => stepAction(a.action)}>{STEP_ACTION[a.action]}</button></div>
+                ))}</td></tr>
             ))}
           </tbody>
         </table>

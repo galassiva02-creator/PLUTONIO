@@ -60,6 +60,14 @@ pub trait SetupProbe {
     fn orchestrator(&self, store: &Store) -> OrchestratorFacts;
     /// Plugin che Claude Code dice di avere (`claude plugin list --json`), `None` se non letto.
     fn claude_plugins(&self) -> Option<Vec<String>>;
+    /// Avvia un'azione del passo «Claude Code» in una finestra che la persona vede: `claude_login`
+    /// (`claude auth login --claudeai`: l'accesso lo fa la persona nel browser) o `install_claude_winget`
+    /// (`winget install --exact --id Anthropic.ClaudeCode`). Non aspetta la fine: dopo si ricontrolla.
+    /// Restituisce che cosa dire alla persona, o perché non si può.
+    fn start_action(&self, action: &str) -> std::result::Result<String, String> {
+        let _ = action;
+        Err("Questa azione non è disponibile in questa versione.".into())
+    }
 }
 
 fn step(name: &str, outcome: &str, reason: impl Into<String>, actions: Value) -> Value {
@@ -126,7 +134,7 @@ fn claude_step(f: &ClaudeFacts) -> Value {
         ClaudeState::Missing if f.winget_available => step(
             "claude_code",
             "todo",
-            "Claude Code non è installato. Plutonio può installarlo con l'installatore ufficiale (WinGet), in automatico con la configurazione standard (Windows potrebbe chiederti un permesso).",
+            "Claude Code non è installato. Premi «Installa Claude Code»: si apre l'installatore ufficiale (WinGet; Windows potrebbe chiederti un permesso). Poi chiudi e riapri Plutonio.",
             json!([{"action": "install_claude_winget", "command": "winget install Anthropic.ClaudeCode", "needs_yes": false, "auto": true}]),
         ),
         ClaudeState::Missing => step(
@@ -139,7 +147,7 @@ fn claude_step(f: &ClaudeFacts) -> Value {
         ClaudeState::NotLoggedIn => step(
             "claude_code",
             "todo",
-            "Claude Code non ha un accesso attivo. Plutonio apre l'accesso: entri tu nel browser col tuo account Claude (Plutonio non vede la password).",
+            "Claude Code non ha un accesso attivo su questo computer. Premi «Accedi a Claude»: si apre la pagina d'accesso e entri tu nel browser con il tuo account Claude, anche diverso da quello di un altro computer (Plutonio non vede la password).",
             json!([{"action": "claude_login", "command": "claude auth login", "needs_yes": false, "by_user": "login"}]),
         ),
         ClaudeState::OtherAuth => step("claude_code", "todo", "Claude Code usa un accesso diverso dall'abbonamento (per esempio una chiave a consumo): Plutonio lo usa solo con l'abbonamento.", json!([{"action": "claude_login", "command": "claude auth login", "needs_yes": false, "by_user": "login"}])),

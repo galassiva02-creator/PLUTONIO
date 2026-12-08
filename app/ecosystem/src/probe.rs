@@ -87,4 +87,38 @@ impl SetupProbe for SystemProbe {
                 .collect(),
         )
     }
+
+    fn start_action(&self, action: &str) -> std::result::Result<String, String> {
+        match action {
+            // Accesso a Claude Code con l'abbonamento (claude.ai): lo fa la persona nel browser; Plutonio non vede la password.
+            "claude_login" => {
+                let exe = self.claude.as_ref().ok_or("Claude Code non è installato: prima installalo, poi riavvia Plutonio.")?;
+                visible(exe.as_os_str(), &["auth", "login", "--claudeai"])?;
+                Ok("Si è aperta una finestra di Claude Code e, nel browser, la pagina d'accesso: entra con il tuo account Claude. Quando hai finito, premi «Controlla il computer».".into())
+            }
+            // Installazione di Claude Code con l'installatore ufficiale (blueprint della Fase 9, D-33; D-40 la rende automatica).
+            "install_claude_winget" => {
+                if !winget_available() {
+                    return Err("WinGet non c'è su questo computer: installa Claude Code dal sito ufficiale.".into());
+                }
+                visible("winget".as_ref(), &["install", "--exact", "--id", "Anthropic.ClaudeCode"])?;
+                Ok("Si è aperta la finestra dell'installatore ufficiale: segui le domande (Windows potrebbe chiederti un permesso). Quando ha finito, chiudi e riapri Plutonio.".into())
+            }
+            _ => Err("Azione sconosciuta.".into()),
+        }
+    }
 }
+
+/// Avvia un programma in una finestra nuova, visibile, senza aspettarlo.
+fn visible(exe: &std::ffi::OsStr, args: &[&str]) -> std::result::Result<(), String> {
+    let mut c = std::process::Command::new(exe);
+    c.args(args);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+        c.creation_flags(CREATE_NEW_CONSOLE);
+    }
+    c.spawn().map(|_| ()).map_err(|e| format!("Non sono riuscito ad avviarlo: {e}"))
+}
+

@@ -105,6 +105,9 @@ pub struct PlanError {
     pub message: String,
 }
 
+/// Messaggio di un'installazione chiesta per un plugin che c'è già con lo stesso nome e nello stesso posto.
+pub const ALREADY_INSTALLED: &str = "Il plugin è già installato in questo posto.";
+
 fn err(code: &'static str, message: impl Into<String>) -> PlanError {
     PlanError { code, message: message.into() }
 }
@@ -148,7 +151,7 @@ pub fn build(input: &PlanInput) -> Result<(Value, Value), PlanError> {
     let id = format!("{}@{MARKETPLACE}", input.plugin_name);
     let installed = input.installed_enabled.is_some();
     match input.action {
-        Action::Install if installed => return Err(err("VALIDATION_FAILED", "Il plugin è già installato in questo posto.")),
+        Action::Install if installed => return Err(err("VALIDATION_FAILED", ALREADY_INSTALLED)),
         Action::Update | Action::Enable | Action::Disable | Action::Remove | Action::RollbackVersion if !installed => {
             return Err(err("VALIDATION_FAILED", "Il plugin non risulta installato in questo posto."))
         }

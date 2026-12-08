@@ -190,6 +190,17 @@ impl<B: Below> EcoHost<B> {
                 let probe = self.probe.as_deref().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Il controllo del computer non è disponibile in questa versione."))?;
                 plutonio_multipc::setup::run(self.inner.store(), probe)
             }
+            "setup_action" => {
+                let probe = self.probe.as_deref().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Il controllo del computer non è disponibile in questa versione."))?;
+                let action = arg(args, "action");
+                if !matches!(action, "claude_login" | "install_claude_winget") {
+                    return Err(AppError::new(ErrorCode::ValidationFailed, "Questa azione non esiste."));
+                }
+                match probe.start_action(action) {
+                    Ok(message) => Ok(json!({"started": true, "message": message})),
+                    Err(why) => Ok(json!({"started": false, "message": why})),
+                }
+            }
             "setup_report" => Ok(json!({"report": plutonio_multipc::setup::last_report(self.inner.store())?, "new_pc": plutonio_multipc::setup::is_new_pc(self.inner.store())?})),
             "align_plan" => {
                 plutonio_multipc::align::seed_base(self.inner.store())?;

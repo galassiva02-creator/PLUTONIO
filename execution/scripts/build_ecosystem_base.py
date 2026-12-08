@@ -81,6 +81,25 @@ add("anthropics/claude-plugins-official", "Claude Plugins Official", "Marketplac
 add("anthropics/claude-plugins-official/plugins/plugin-dev", "plugin-dev", "Toolkit ufficiale per progettare plugin, skill, agenti, hook, comandi e MCP.",
     "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev", "plugin", "environment", "Claude Code", [], "declared", "claude_plugin", "da_importare",
     IMPORT, "§5.1", "anthropics/claude-plugins-official", kind="github_subpath")
+# Plugin ufficiali scelti da Valerio il 2026-12-08 (scheda «Tieni i 7 utili, togli il resto»), dopo che «Prepara tutto»
+# li aveva installati per errore insieme all'intero marketplace.
+KEPT = "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale."
+for _n, _d, _req in [
+    ("frontend-design", "Interfacce web curate, lontane dall'aspetto generico.", []),
+    ("feature-dev", "Percorso guidato per una funzione nuova: esplorazione del codice, progetto, controllo di qualità.", []),
+    ("code-review", "Revisione automatica del codice con più agenti specializzati.", []),
+    ("code-simplifier", "Agente che semplifica il codice appena cambiato senza cambiarne il comportamento.", []),
+    ("pr-review-toolkit", "Agenti di revisione: commenti, test, gestione degli errori, tipi, qualità.", []),
+    ("security-guidance", "Avvisi di sicurezza sul codice scritto da Claude (iniezioni, XSS, segreti scritti nel codice…).", ["Hook su modifiche e fine sessione"]),
+    ("typescript-lsp", "Analisi del codice TypeScript e JavaScript per Claude Code.", ["Programma typescript-language-server (installato da Plutonio)"]),
+]:
+    add(f"anthropics/claude-plugins-official/plugins/{_n}", _n, _d, f"https://github.com/anthropics/claude-plugins-official/tree/main/plugins/{_n}",
+        "plugin", "cross_cutting", "Engineering", _req, "declared", "claude_plugin", "da_importare", IMPORT, "§5.1", "anthropics/claude-plugins-official",
+        kind="github_subpath", notes=KEPT)
+add("typescript-language-server", "TypeScript Language Server", "Programma che serve al plugin typescript-lsp per capire il codice TypeScript e JavaScript.",
+    "https://github.com/typescript-language-server/typescript-language-server", "tool", "environment", "Engineering", ["Node.js", "TypeScript nel progetto"],
+    "not_applicable", "external_program", "da_verificare", "Dipendenza", "§5.1", license="Apache-2.0", kind="github",
+    notes="Dipendenza di typescript-lsp aggiunta il 2026-12-08; usa il TypeScript del progetto (verificato su npm il 2026-12-08: 6.1.0, Apache-2.0).")
 add("vercel-labs/skills", "Vercel Skills CLI", "Programma per trovare e installare skill in più programmi, con lockfile e impronte.",
     "https://github.com/vercel-labs/skills", "tool", "environment", "Distribuzione", ["Node.js"], "not_applicable", "reference_only", "solo_riferimento",
     "Riferimento per importazione ed esportazione; la sicurezza resta a Plutonio", "§5.1", "vercel-labs/skills")
@@ -264,6 +283,8 @@ PROGRAM = {
     "rtk-ai/rtk": dict(channel="winget", package="rtk-ai.rtk", version="1.3.0", command="rtk", source_doc="https://github.com/rtk-ai/rtk (README, «winget install rtk-ai.rtk»)"),
     "wisprflow": dict(channel="winget", package="WisprFlow.WisprFlow", version="1.6.1710", command="Wispr Flow", source_doc=WG + "w/WisprFlow/WisprFlow/1.6.1710"),
     "google-antigravity": dict(channel="winget", package="Google.Antigravity", version="2.38.0", command="Antigravity", source_doc=WG + "g/Google/Antigravity/2.38.0"),
+    "typescript-language-server": dict(channel="npm_global", package="typescript-language-server", version="6.1.0", command="typescript-language-server",
+                                       source_doc="https://github.com/typescript-language-server/typescript-language-server (README, «npm install -g typescript-language-server typescript»; registro npm 2026-12-08)"),
     "vercel-labs/skills": dict(channel="npm_global", package="skills", version="1.10.1", command="skills", source_doc="https://github.com/vercel-labs/skills (README, «npx skills»)"),
     "microsoft/playwright": dict(channel="npm_global", package="@playwright/cli", version="0.1.25", command="playwright-cli",
                                  source_doc="https://github.com/microsoft/playwright-cli (README, «npm install -g @playwright/cli»)"),

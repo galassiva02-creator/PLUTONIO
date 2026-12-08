@@ -258,6 +258,221 @@
       "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
     },
     {
+      "id": "anthropics/claude-plugins-official/plugins/frontend-design",
+      "name": "frontend-design",
+      "description": "Interfacce web curate, lontane dall'aspetto generico.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/feature-dev",
+      "name": "feature-dev",
+      "description": "Percorso guidato per una funzione nuova: esplorazione del codice, progetto, controllo di qualità.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/code-review",
+      "name": "code-review",
+      "description": "Revisione automatica del codice con più agenti specializzati.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/code-simplifier",
+      "name": "code-simplifier",
+      "description": "Agente che semplifica il codice appena cambiato senza cambiarne il comportamento.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/pr-review-toolkit",
+      "name": "pr-review-toolkit",
+      "description": "Agenti di revisione: commenti, test, gestione degli errori, tipi, qualità.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/security-guidance",
+      "name": "security-guidance",
+      "description": "Avvisi di sicurezza sul codice scritto da Claude (iniezioni, XSS, segreti scritti nel codice…).",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [
+        "Hook su modifiche e fine sessione"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "anthropics/claude-plugins-official/plugins/typescript-lsp",
+      "name": "typescript-lsp",
+      "description": "Analisi del codice TypeScript e JavaScript per Claude Code.",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
+        "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+        "checked_at": "2026-12-07"
+      },
+      "technical_type": "plugin",
+      "functional_role": "cross_cutting",
+      "category": "Engineering",
+      "requirements": [
+        "Programma typescript-language-server (installato da Plutonio)"
+      ],
+      "compatibility": {
+        "claude_code": "declared",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+      "manual_ref": "§5.1",
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+    },
+    {
+      "id": "typescript-language-server",
+      "name": "TypeScript Language Server",
+      "description": "Programma che serve al plugin typescript-lsp per capire il codice TypeScript e JavaScript.",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/typescript-language-server/typescript-language-server",
+        "commit": "unknown",
+        "checked_at": "2026-12-08"
+      },
+      "technical_type": "tool",
+      "functional_role": "environment",
+      "category": "Engineering",
+      "requirements": [
+        "Node.js",
+        "TypeScript nel progetto"
+      ],
+      "compatibility": {
+        "claude_code": "not_applicable",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "external_program",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Programma esterno: Plutonio lo installa in automatico con npm, versione 6.1.0 fissata",
+      "manual_ref": "§5.1",
+      "program": {
+        "channel": "npm_global",
+        "package": "typescript-language-server",
+        "version": "6.1.0",
+        "command": "typescript-language-server",
+        "source_doc": "https://github.com/typescript-language-server/typescript-language-server (README, «npm install -g typescript-language-server typescript»; registro npm 2026-12-08)",
+        "checked_at": "2026-12-08"
+      },
+      "notes": "Dipendenza di typescript-lsp aggiunta il 2026-12-08; usa il TypeScript del progetto (verificato su npm il 2026-12-08: 6.1.0, Apache-2.0)."
+    },
+    {
       "id": "vercel-labs/skills",
       "name": "Vercel Skills CLI",
       "description": "Programma per trovare e installare skill in più programmi, con lockfile e impronte.",

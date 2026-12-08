@@ -54,7 +54,9 @@ fn base_repository_shapes_install_with_standing_consent() {
         ("LICENSE", MIT),
         (".claude-plugin/marketplace.json", r#"{"name": "skill-di-prova", "owner": {"name": "Autore"}, "plugins": [
             {"name": "document-skills", "source": "./", "strict": false, "description": "Documenti", "skills": ["./skills/pdf", "./skills/xlsx"]},
-            {"name": "example-skills", "source": "./", "strict": false, "description": "Esempi", "skills": ["./skills/arte"]}]}"#),
+            {"name": "example-skills", "source": "./", "strict": false, "description": "Esempi", "skills": ["./skills/arte"]},
+            {"name": "claude-api", "source": "./", "strict": false, "description": "API", "skills": ["./skills/claude-api"]}]}"#),
+        ("skills/claude-api/SKILL.md", "---\nname: claude-api\ndescription: Usa l'API\n---\nAPI.\n"),
         ("skills/pdf/SKILL.md", "---\nname: pdf\ndescription: Lavora con i PDF\n---\nUsa i PDF.\n"),
         ("skills/xlsx/SKILL.md", "---\nname: xlsx\ndescription: Lavora con i fogli di calcolo\n---\nUsa i fogli.\n"),
         ("skills/arte/SKILL.md", "---\nname: arte\ndescription: Disegni generativi\n---\nDisegna.\n"),
@@ -76,18 +78,33 @@ fn base_repository_shapes_install_with_standing_consent() {
         ("plugins/plugin-dev/.claude-plugin/plugin.json", "{\"name\": \"plugin-dev\", \"version\": \"1.0.0\", \"description\": \"Kit\", \"author\": {\"name\": \"A\"}}\n"),
         ("plugins/plugin-dev/skills/kit/SKILL.md", "---\nname: kit\ndescription: Kit per plugin\n---\nKit.\n"),
     ]);
+    // Come HyperFrames: plugin.json nella radice e una seconda voce, più vecchia, sulla stessa cartella.
+    let frames = tempfile::tempdir().unwrap();
+    write(frames.path(), &[
+        ("LICENSE", MIT),
+        (".claude-plugin/plugin.json", "{\"name\": \"frames\", \"version\": \"1.0.0\", \"description\": \"Video\"}\n"),
+        (".claude-plugin/marketplace.json", r#"{"name": "frames", "owner": {"name": "A"}, "plugins": [
+            {"name": "frames", "source": "./", "description": "Tutto"},
+            {"name": "core-frames", "source": "./", "description": "Vecchia", "skills": ["./skills/video"]}]}"#),
+        ("skills/video/SKILL.md", "---\nname: video\ndescription: Video da HTML\n---\nVideo.\n"),
+    ]);
     let mut app = App::open(data.path()).unwrap();
+    import(&mut app, frames.path(), "https://github.com/prova/frames");
     import(&mut app, skills.path(), "https://github.com/prova/skills");
     import(&mut app, loose.path(), "https://github.com/prova/emil");
     import(&mut app, market.path(), "https://github.com/prova/official");
     let run = call(&mut app, "audit_start", json!({"scope": {"kind": "all"}}));
     wait(&mut app, "audit_status", "run_id", run["id"].as_str().unwrap());
     expect(&app, "prova/skills", "https://github.com/prova/skills", "skill_pack");
+    expect(&app, "prova/frames", "https://github.com/prova/frames", "plugin");
     expect(&app, "prova/emil", "https://github.com/prova/emil", "plugin");
     expect(&app, "prova/official", "https://github.com/prova/official", "marketplace");
     expect(&app, "prova/official/plugins/plugin-dev", "https://github.com/prova/official/tree/main/plugins/plugin-dev", "plugin");
 
     let docs = versions(&mut app, "document-skills", "plugin");
+    let api = versions(&mut app, "claude-api", "plugin");
+    let frames_v = versions(&mut app, "frames", "plugin");
+    let core = versions(&mut app, "core-frames", "plugin");
     let emil = versions(&mut app, "emil", "plugin");
     let lsp = versions(&mut app, "lsp-di-prova", "plugin");
     let dev = versions(&mut app, "plugin-dev", "plugin");
@@ -100,7 +117,7 @@ fn base_repository_shapes_install_with_standing_consent() {
     assert_eq!(consent::expected_for(conn, &docs[0]).unwrap().as_deref(), Some("prova/skills"));
 
     consent::grant(app.store_mut()).unwrap();
-    for v in [&docs[0], &emil[0], &dev[0]] {
+    for v in [&docs[0], &emil[0], &dev[0], &api[0], &frames_v[0], &core[0]] {
         assert_eq!(consent::auto_approve(app.store_mut(), v).unwrap()["approved"], true);
     }
     assert_eq!(consent::auto_approve(app.store_mut(), &lsp[0]).unwrap()["reason"], "not_expected");
@@ -110,7 +127,7 @@ fn base_repository_shapes_install_with_standing_consent() {
         return;
     };
     let e = env(&cc, profile.path());
-    for v in [&docs[0], &emil[0]] {
+    for v in [&docs[0], &emil[0], &api[0], &frames_v[0]] {
         let p = prepare(app.store_mut(), &e, Request::InstallComponent { version_id: v, scope: Scope::User, project_id: None }).unwrap_or_else(|x| panic!("{x}: {}", x.details));
         let r: Value = run_if_allowed(app.store_mut(), &e, &p.installation_id).unwrap_or_else(|x| panic!("{x}: {:?}", x.details));
         assert_eq!(r["state"], "installed", "{r:#}");
@@ -123,6 +140,13 @@ fn base_repository_shapes_install_with_standing_consent() {
     let manifest: Value = serde_json::from_slice(&std::fs::read(mk.join("emil/.claude-plugin/plugin.json")).unwrap()).unwrap();
     assert_eq!(manifest["version"], "0.0.0");
     assert!(!mk.join("emil/CLAUDE.md").exists(), "i collegamenti non si copiano");
+
+    // Nome riservato ad Anthropic: prende il prefisso «plutonio-».
+    assert!(mk.join("plutonio-claude-api/skills/claude-api/SKILL.md").exists());
+    // La voce vecchia sulla stessa cartella è un doppione: si salta, con il motivo.
+    let e2 = prepare(app.store_mut(), &e, Request::InstallComponent { version_id: &core[0], scope: Scope::User, project_id: None }).unwrap_err();
+    assert_eq!(e2.details["duplicate"], true, "{e2}");
+    assert!(e2.message.contains("«frames»"), "{e2}");
 
     // Fuori dalla base: niente finché la base copre tutto quello che è installato.
     assert!(outside_base(app.store()).unwrap().is_empty());
