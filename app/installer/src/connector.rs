@@ -40,14 +40,16 @@ pub struct GetInfo {
     pub status: &'static str,
     pub url: Option<String>,
     pub scope: Option<String>,
+    /// Per i connettori locali (stdio): il programma registrato.
+    pub command: Option<String>,
 }
 
 /// Legge l'uscita di `claude mcp get` (testo, senza `--json`). Righe «Status:», «URL:», «Scope:».
 pub fn parse_get(out: &CliOutput) -> GetInfo {
     if out.code != Some(0) {
-        return GetInfo { exists: false, status: "unknown", url: None, scope: None };
+        return GetInfo { exists: false, status: "unknown", url: None, scope: None, command: None };
     }
-    let mut info = GetInfo { exists: true, status: "unknown", url: None, scope: None };
+    let mut info = GetInfo { exists: true, status: "unknown", url: None, scope: None, command: None };
     for line in out.stdout.lines().map(str::trim) {
         if let Some(v) = line.strip_prefix("Status:") {
             let v = v.to_lowercase();
@@ -62,6 +64,8 @@ pub fn parse_get(out: &CliOutput) -> GetInfo {
             };
         } else if let Some(v) = line.strip_prefix("URL:") {
             info.url = Some(v.trim().to_string());
+        } else if let Some(v) = line.strip_prefix("Command:") {
+            info.command = Some(v.trim().to_string());
         } else if let Some(v) = line.strip_prefix("Scope:") {
             info.scope = Some(v.trim().to_string());
         }
@@ -189,6 +193,74 @@ pub fn add(store: &Store, cli: &dyn PluginCli, target: &CliTarget, expected_id: 
     audit(store, Actor::Plutonio, "connector.added", &name, AuditOutcome::Ok,
         json!({"rule": "D-40", "expected_id": expected_id, "url": url, "scope": "user", "status": after.status}))?;
     Ok(json!({"name": name, "state": "added", "status": after.status}))
+}
+
+/// Nome del connettore locale verso il Second Brain (D-38).
+pub const BRAIN_CONNECTOR: &str = "plutonio-brain";
+
+/// Registra in Claude Code il connettore locale `plutonio-brain` (D-38, blueprint §5-ter; automatico per D-40).
+/// `exe` è il programma `plutonio-mcp` installato con Plutonio; `data_dir` la cartella dei dati; `runtime`
+/// la libreria del modello locale (facoltativa: senza, la ricerca resta per parole).
+/// Non sovrascrive mai un connettore con lo stesso nome che punta a un altro programma.
+pub fn add_brain(store: &Store, cli: &dyn PluginCli, target: &CliTarget, exe: &std::path::Path, runtime: Option<&std::path::Path>) -> Result<Value> {
+    let id = consent::BRAIN_ID;
+    let excluded: Option<i64> = store
+        .conn()
+        .query_row("SELECT excluded FROM expected_component WHERE id = ?1", [id], |r| r.get(0))
+        .optional()
+        .map_err(st)?;
+    match excluded {
+        None => return Err(AppError::new(ErrorCode::NotFound, "Il connettore del Second Brain non è tra i componenti previsti.")),
+        Some(1) => return Ok(json!({"name": BRAIN_CONNECTOR, "state": "skipped", "reason": "excluded"})),
+        _ => {}
+    }
+    if consent::active(store.conn())?.is_none() {
+        return Err(AppError::new(ErrorCode::ApprovalRequired, "Per aggiungere i connettori in automatico serve prima «Prepara tutto»."));
+    }
+    if !exe.is_absolute() || !exe.is_file() {
+        return Ok(json!({"name": BRAIN_CONNECTOR, "state": "failed", "detail": "Il programma del connettore non è nella cartella di Plutonio: reinstalla Plutonio."}));
+    }
+    let data = store.data_dir().to_path_buf();
+    let mut args: Vec<std::ffi::OsString> = vec!["--data".into(), data.into_os_string()];
+    if let Some(rt) = runtime.filter(|r| r.is_file()) {
+        args.extend(["--runtime".into(), rt.as_os_str().to_owned()]);
+    }
+    let shown = exe.to_string_lossy().to_string();
+
+    let before = get(cli, target, BRAIN_CONNECTOR)?;
+    if before.exists {
+        let same = before.command.as_deref() == Some(shown.as_str());
+        let owned_before: bool = store
+            .conn()
+            .query_row("SELECT owned FROM connector_installation WHERE name = ?1 AND state = 'added'", [BRAIN_CONNECTOR], |r| r.get::<_, i64>(0))
+            .optional()
+            .map_err(st)?
+            .map(|o| o == 1)
+            .unwrap_or(false);
+        let state = match (same, owned_before) {
+            (true, true) => "added",
+            (true, false) => "present",
+            _ => "conflict",
+        };
+        upsert(store, BRAIN_CONNECTOR, Some(id), before.command.as_deref().unwrap_or(&shown), owned_before && same, state, before.status, before.scope.as_deref())?;
+        audit(store, Actor::Plutonio, "connector.already_present", BRAIN_CONNECTOR, AuditOutcome::Ok,
+            json!({"rule": "D-40", "expected_id": id, "same_command": same, "status": before.status}))?;
+        return Ok(json!({"name": BRAIN_CONNECTOR, "state": state, "status": before.status, "already": true}));
+    }
+    let out = cli
+        .plugin_at(&PluginCommand::McpAddStdio { name: BRAIN_CONNECTOR.into(), command: exe.to_path_buf(), args }, target, Duration::from_secs(60))
+        .map_err(|e| AppError::new(ErrorCode::ModelUnavailable, e.message))?;
+    if out.code != Some(0) {
+        let detail = format!("{} {}", out.stdout.trim(), out.stderr.trim());
+        upsert(store, BRAIN_CONNECTOR, Some(id), &shown, false, "failed", "unknown", Some(detail.trim()))?;
+        audit(store, Actor::Plutonio, "connector.added", BRAIN_CONNECTOR, AuditOutcome::Failed, json!({"rule": "D-40", "expected_id": id, "detail": detail.trim()}))?;
+        return Ok(json!({"name": BRAIN_CONNECTOR, "state": "failed", "detail": detail.trim()}));
+    }
+    let after = get(cli, target, BRAIN_CONNECTOR)?;
+    upsert(store, BRAIN_CONNECTOR, Some(id), &shown, true, "added", after.status, None)?;
+    audit(store, Actor::Plutonio, "connector.added", BRAIN_CONNECTOR, AuditOutcome::Ok,
+        json!({"rule": "D-40", "expected_id": id, "transport": "stdio", "scope": "user", "status": after.status}))?;
+    Ok(json!({"name": BRAIN_CONNECTOR, "state": "added", "status": after.status}))
 }
 
 /// Controlla lo stato di un connettore registrato.

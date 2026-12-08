@@ -212,3 +212,40 @@ Fatto:
 Prove: `installer/tests/programs.rs` (T-38, esecutore finto) 2/2; `programs_real.rs` con **npm e uv veri** in cartelle temporanee
 (installazione di `skills` 1.10.1 e `graphifyy` 0.9.128, controllo, disinstallazione) 1/1; `programs_host.rs` (sottofondo) 1/1;
 `cargo test` 312/312; e2e 51/51; testi 0 problemi. Limite: WinGet esiste solo su Windows, si prova sul PC alla 9.8.
+
+## Tappa 9.9 — ponte con Claude Code (2026-12-08, in cloud)
+
+Comandi verificati il 2026-12-08 con Claude Code 2.1.339 in un profilo separato: `claude mcp add --scope user <nome> -- <programma> <argomenti…>`
+registra un connettore stdio; `claude mcp get` mostra `Type: stdio`, `Command:` e `Args:`; fuori da una cartella fidata lo stato è
+«Not checked (folder not trusted…)», quindi il collegamento vero si vede solo dentro Claude Code (prova sul PC alla 9.8).
+Protocollo MCP dalla specifica 2025-11-25 e dalla 2026-07-28 (https://modelcontextprotocol.io/specification): il server risponde a
+`initialize` e rifiuta `server/discover` con -32601, così un client nuovo torna al modo classico.
+
+Fatto:
+- crate nuovo `app/mcp-brain` (programma `plutonio-mcp`): connettore stdio con 6 strumenti in italiano (`progetti`, `cerca`, `leggi`,
+  `lezioni`, `componenti`, `proponi_nota`); vede solo l'area Generale e i progetti col consenso; ogni testo passa dal mascheramento;
+  apre il database senza migrazioni (`Store::open_existing`); `proponi_nota` scrive solo in `brain_proposal` (al massimo 50 in attesa).
+- plugin `plutonio` (`ecosystem/src/bridge.rs`): skill `orchestratore` e agenti `pianificatore` e `controllore`, solo testo, con l'elenco
+  dei componenti **pronti** e dei connettori; versione 1.0.N che cresce solo se il contenuto cambia; «Prepara tutto» lo genera per ultimo,
+  lo importa dalla cartella dei dati, lo verifica, lo approva col consenso permanente e lo installa o aggiorna in ambito utente.
+- connettore `plutonio-brain` registrato da «Prepara tutto» (`installer/src/connector.rs::add_brain`, comando `install_connector_brain`,
+  nuovo `PluginCommand::McpAddStdio` con percorso assoluto e argomenti controllati); mai sovrascritto se c'è già con un altro programma;
+  due voci previste nuove: `plutonio/ponte` e `plutonio/second-brain`, ognuna escludibile.
+- note proposte: `brain/src/proposals.rs`, comandi `brain_proposal_list` e `brain_proposal_decide` (IPC 145); «Salva» le aggiunge al
+  progetto come documento in `note-da-claude-code/`, «Scarta» no; riquadro «Note proposte da Claude Code» nella schermata Second Brain.
+- Windows: `build_windows.ps1` compila `plutonio-mcp.exe` e lo mette nell'installatore accanto a `onnxruntime.dll`; l'app lo registra
+  con `--data <cartella dei dati>` e `--runtime <onnxruntime.dll>`.
+
+Prove:
+- **T-40** (`mcp-brain/tests/t40.rs`, 2/2): protocollo, consenso (il progetto senza consenso non compare e non si legge), segreto
+  mascherato, proposta solo in coda, «Salva» e «Scarta», la nota salvata si trova con `cerca`; poi il programma vero registrato in
+  Claude Code vero, `mcp get` lo vede stdio, e una sessione stdio col programma avviato risponde a 4 richieste; infine tolto.
+- **T-39** (`ecosystem/tests/prepare_all.rs`, con Claude Code vero): «Prepara tutto» installa i componenti, registra `plutonio-brain`
+  (programma e cartella dei dati giusti) e installa il plugin `plutonio` in ambito utente; la skill elenca solo i pronti e nomina il
+  connettore; nessuno script né hook nel plugin; al secondo giro nulla si reinstalla (versione 1.0.1); con un componente nuovo pronto
+  il plugin passa a 1.0.2 e la vecchia versione sparisce.
+- `cargo test --no-fail-fast` **314/314**; e2e **51/51**; schemi 247/247; testi 0 problemi.
+
+Limiti: lo stato «collegato» del connettore e l'uso dentro Claude Code (orchestratore che chiama gli agenti, `cerca` da Claude) si provano
+sul PC (9.8). Se Plutonio si aggiorna mentre Claude Code tiene aperto `plutonio-mcp.exe`, Windows può bloccare la sostituzione del file:
+da controllare alla 9.8 (**dedotto**, non provato). Il riquadro delle note proposte non ha una prova nel browser (la logica è provata in Rust).

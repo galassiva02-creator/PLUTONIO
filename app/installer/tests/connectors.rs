@@ -55,6 +55,13 @@ fn mcp_commands_refuse_unsafe_names_and_urls() {
     let a: Vec<String> = PluginCommand::McpAddHttp { name: "figma".into(), url: "https://mcp.figma.com/mcp".into() }
         .args().unwrap().iter().map(|s| s.to_string_lossy().into_owned()).collect();
     assert_eq!(a, ["mcp", "add", "--transport", "http", "--scope", "user", "figma", "https://mcp.figma.com/mcp"]);
+    // Connettore locale (tappa 9.9): percorso assoluto, argomenti senza caratteri di controllo.
+    let stdio = |cmd: &str, args: &[&str]| PluginCommand::McpAddStdio { name: "plutonio-brain".into(), command: cmd.into(), args: args.iter().map(Into::into).collect() }.args();
+    assert!(stdio("plutonio-mcp", &["--data", "/d"]).is_err());
+    assert!(stdio("/opt/p/plutonio-mcp", &["--data", "/d\n--x"]).is_err());
+    assert!(stdio("/opt/p/plutonio-mcp", &["--data", ""]).is_err());
+    let a: Vec<String> = stdio("/opt/p q/plutonio-mcp", &["--data", "/d d"]).unwrap().iter().map(|s| s.to_string_lossy().into_owned()).collect();
+    assert_eq!(a, ["mcp", "add", "--scope", "user", "plutonio-brain", "--", "/opt/p q/plutonio-mcp", "--data", "/d d"]);
 }
 
 #[test]

@@ -31,3 +31,4 @@ Thumbs.db
 
 # Libreria ONNX Runtime copiata da build_windows.ps1 (impronta controllata), non nel repository
 /app/desktop/resources/onnxruntime.dll
+/app/desktop/resources/plutonio-mcp.exe

@@ -68,7 +68,7 @@ fn model_getter() -> Getter {
     })
 }
 
-fn open_core(runtime: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
+fn open_core(runtime: Option<PathBuf>, mcp_exe: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
     let dir = data_dir()?;
     let mut app = App::open(&dir)?;
     // Rete verso GitHub: in sola lettura, senza credenziali.
@@ -84,6 +84,8 @@ fn open_core(runtime: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, A
         extra_dirs: plutonio_model::programs::SystemPrograms::default_extra_dirs(),
         work_dir: dir.join("programs").join("work"),
     }));
+    // Fase 9 (tappa 9.9, D-38): connettore locale `plutonio-brain`, registrato in Claude Code da «Prepara tutto».
+    install.brain_server = mcp_exe.map(|exe| (exe, runtime.clone()));
     let tasks = TaskHost::new(install, tasks);
     let model = tasks.model();
     let runtime_ok = runtime.is_some();
@@ -107,7 +109,8 @@ fn main() {
                 .map(PathBuf::from)
                 .or_else(|| app.path().resolve(plutonio_embed::runtime_library_name(), BaseDirectory::Resource).ok())
                 .filter(|p| p.is_file());
-            app.manage(Core(Mutex::new(open_core(runtime))));
+            let mcp_exe = app.path().resolve("plutonio-mcp.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
+            app.manage(Core(Mutex::new(open_core(runtime, mcp_exe))));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![ipc])

@@ -1,6 +1,6 @@
 # Dipendenze dell'app — PLUTONIO
 
-**Rilevate il 2026-12-07** con `python3 execution/scripts/list_dependencies.py` (usa `cargo metadata` su `app/`). Licenze come dichiarate dai pacchetti su crates.io; non verificate file per file. Versioni fissate in `app/Cargo.lock`.
+**Rilevate il 2026-12-08** con `python3 execution/scripts/list_dependencies.py` (usa `cargo metadata` su `app/`). Licenze come dichiarate dai pacchetti su crates.io; non verificate file per file. Versioni fissate in `app/Cargo.lock`.
 
 ## Dirette
 

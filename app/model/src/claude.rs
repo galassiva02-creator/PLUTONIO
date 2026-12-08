@@ -321,6 +321,10 @@ pub enum PluginCommand {
     McpRemove { name: String },
     /// `claude mcp get <nome>` (stato del collegamento, in testo)
     McpGet { name: String },
+    /// `claude mcp add --scope user <nome> -- <programma> <argomenti…>` (connettore locale stdio, tappa 9.9:
+    /// solo il connettore `plutonio-brain` di Plutonio stesso). Programma con percorso assoluto, argomenti senza
+    /// caratteri di controllo; nessuna variabile d'ambiente, nessuna intestazione.
+    McpAddStdio { name: String, command: PathBuf, args: Vec<OsString> },
 }
 
 /// Indirizzo di un connettore remoto: solo https, senza credenziali, spazi o caratteri di controllo.
@@ -394,11 +398,24 @@ impl PluginCommand {
                 }
                 return Ok(["mcp", "get", name].iter().map(OsString::from).collect());
             }
+            PluginCommand::McpAddStdio { name, command, args } => {
+                let clean = |s: &std::ffi::OsStr| {
+                    let t = s.to_string_lossy();
+                    !t.is_empty() && t.len() <= 1024 && !t.chars().any(char::is_control) && !t.contains('\u{fffd}')
+                };
+                if !is_kebab(name) || !command.is_absolute() || !clean(command.as_os_str()) || args.len() > 8 || !args.iter().all(|a| clean(a)) {
+                    return Err(bad_mcp(name));
+                }
+                let mut a: Vec<OsString> = ["mcp", "add", "--scope", "user", name.as_str(), "--"].iter().map(OsString::from).collect();
+                a.push(command.as_os_str().to_owned());
+                a.extend(args.iter().cloned());
+                return Ok(a);
+            }
             _ => {}
         }
         let mut a: Vec<OsString> = vec!["plugin".into()];
         match self {
-            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } => unreachable!(),
+            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } => unreachable!(),
             PluginCommand::Validate(dir) => {
                 a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
             }

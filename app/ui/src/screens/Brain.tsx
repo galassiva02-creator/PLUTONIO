@@ -213,6 +213,7 @@ export function Brain({ shell }: { shell: Shell }) {
       </div>
       <p className="lead">Qui c'è ciò che sai su un progetto: documenti, decisioni, problemi capitati e lezioni imparate. Ogni risultato dice da dove viene. Un progetto non vede quello degli altri, a meno che non sia tu a condividerlo.</p>
       {!projects.length && <p className="empty">Crea prima un progetto nella sezione «Progetti».</p>}
+      <ProposalsPanel shell={shell} />
       {job?.running && (
         <p className="working" data-testid="brain-working">
           {job.action === "ask" ? "Claude sta scrivendo la risposta…" : job.action === "download" ? `Sto scaricando il modello: ${mb(job.progress_bytes)} di ${mb(status?.model.download_bytes ?? 0)}…` : "Sto preparando i documenti per la ricerca…"}{" "}
@@ -511,5 +512,45 @@ export function Brain({ shell }: { shell: Shell }) {
         </div>
       )}
     </section>
+  );
+}
+
+interface Proposal { id: string; project_id: string; project_name: string; title: string; body: string; created_at: string }
+
+/** Note proposte da Claude Code con il connettore «plutonio-brain» (tappa 9.9): entrano solo col tuo sì. */
+function ProposalsPanel({ shell }: { shell: Shell }) {
+  const { fail, say } = shell;
+  const [list, setList] = useState<Proposal[]>([]);
+  const load = useCallback(() => {
+    call<{ proposals: Proposal[] }>("brain_proposal_list", { state: "pending" }).then((r) => setList(r.proposals)).catch(fail);
+  }, [fail]);
+  useEffect(load, [load]);
+  async function decide(p: Proposal, decision: "approve" | "reject") {
+    try {
+      await call("brain_proposal_decide", { id: p.id, decision });
+      say(decision === "approve" ? `Nota «${p.title}» salvata nel Second Brain di «${p.project_name}».` : `Nota «${p.title}» scartata.`);
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+  if (!list.length) return null;
+  return (
+    <div data-testid="brain-proposals">
+      <h2>Note proposte da Claude Code</h2>
+      <p className="small">Mentre lavori in Claude Code, Claude può proporre una nota. Entra nel Second Brain solo se scegli «Salva».</p>
+      <ul className="findings">
+        {list.map((p) => (
+          <li key={p.id} className="finding">
+            <div className="finding-head"><strong>{p.title}</strong> <span className="small muted">{p.project_name} · {when(p.created_at)}</span></div>
+            <p className="excerpt">{p.body}</p>
+            <p>
+              <button type="button" onClick={() => decide(p, "approve")}>Salva</button>{" "}
+              <button type="button" className="quiet" onClick={() => decide(p, "reject")}>Scarta</button>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

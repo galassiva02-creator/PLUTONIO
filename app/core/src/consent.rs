@@ -90,6 +90,17 @@ pub fn revoke(store: &mut Store) -> Result<bool> {
     Ok(true)
 }
 
+/// Voce prevista del ponte con Claude Code (D-38): il plugin `plutonio` che Plutonio genera da sé.
+pub const BRIDGE_ID: &str = "plutonio/ponte";
+
+/// Voce prevista del connettore locale `plutonio-brain` verso il Second Brain (D-38).
+pub const BRAIN_ID: &str = "plutonio/second-brain";
+
+/// Cartella in cui Plutonio genera il plugin del ponte, dentro i propri dati.
+pub fn bridge_dir(data_dir: &std::path::Path) -> std::path::PathBuf {
+    data_dir.join("bridge").join("plutonio")
+}
+
 /// La scheda prevista (non esclusa) a cui appartiene questa versione, se c'è.
 pub fn expected_for(conn: &Connection, version_id: &str) -> Result<Option<String>> {
     let row: Option<(Option<String>, String)> = conn
@@ -101,6 +112,19 @@ pub fn expected_for(conn: &Connection, version_id: &str) -> Result<Option<String
         )
         .optional()?;
     let Some((Some(url), path)) = row else { return Ok(None) };
+    // Il plugin del ponte: viene solo dalla cartella dei dati di Plutonio (scritta da Plutonio stesso).
+    if let Some(db) = conn.path().filter(|p| !p.is_empty()) {
+        if let Some(data) = std::path::Path::new(db).parent() {
+            let same = |a: &std::path::Path, b: &std::path::Path| match (a.canonicalize(), b.canonicalize()) {
+                (Ok(x), Ok(y)) => x == y,
+                _ => false,
+            };
+            if same(std::path::Path::new(&url), &bridge_dir(data)) {
+                let ok: bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM expected_component WHERE id = ?1 AND excluded = 0)", [BRIDGE_ID], |r| r.get(0))?;
+                return Ok(ok.then(|| BRIDGE_ID.to_string()));
+            }
+        }
+    }
     let Some(key) = repo_key(&url) else { return Ok(None) };
     let mut stmt = conn.prepare("SELECT id, entry_json FROM expected_component WHERE excluded = 0 ORDER BY id")?;
     let rows: Vec<(String, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;

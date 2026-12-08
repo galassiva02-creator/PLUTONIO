@@ -1944,6 +1944,25 @@
       ],
       "properties": {
         "command": {
+          "const": "install_connector_brain"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
           "const": "install_program_list"
         },
         "args": {
@@ -2161,11 +2180,6 @@
                       "required": [
                         "project_id"
                       ]
-                    },
-                    {
-                      "required": [
-                        "version_id"
-                      ]
                     }
                   ]
                 }
@@ -2180,8 +2194,17 @@
                 }
               },
               "then": {
-                "required": [
-                  "package_id"
+                "oneOf": [
+                  {
+                    "required": [
+                      "package_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "version_id"
+                    ]
+                  }
                 ]
               }
             },
@@ -2226,6 +2249,27 @@
                 "not": {
                   "required": [
                     "project_id"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "enable",
+                      "disable",
+                      "remove",
+                      "rollback_version"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "version_id"
                   ]
                 }
               }
@@ -3401,6 +3445,67 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_proposal_list"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "pending",
+                "approved",
+                "rejected",
+                "all"
+              ]
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "brain_proposal_decide"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "decision": {
+              "enum": [
+                "approve",
+                "reject"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "decision"
+          ]
         }
       }
     },

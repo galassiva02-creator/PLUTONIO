@@ -159,3 +159,19 @@ CREATE TABLE program_installation (
   checked_at   TEXT,
   removed_at   TEXT
 ) STRICT;
+
+-- ---------- Ponte con Claude Code (D-38, tappa 9.9) ----------
+-- Note proposte da Claude con il connettore `plutonio-brain`: non entrano nel Second Brain finché la
+-- persona non le approva in Plutonio. È l'unica tabella in cui scrive il connettore.
+CREATE TABLE brain_proposal (
+  id          TEXT PRIMARY KEY,
+  project_id  TEXT NOT NULL REFERENCES project(id),
+  title       TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
+  body        TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 20000),
+  source      TEXT NOT NULL CHECK (source IN ('claude_code')),
+  created_at  TEXT NOT NULL,
+  decision    TEXT CHECK (decision IN ('approved','rejected')),
+  decided_at  TEXT,
+  item_id     TEXT REFERENCES knowledge_item(id),
+  CHECK ((decision IS NULL) = (decided_at IS NULL))
+) STRICT;

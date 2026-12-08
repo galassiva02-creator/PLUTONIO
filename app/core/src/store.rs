@@ -287,6 +287,30 @@ impl Store {
         Ok(Store { conn: self.open_worker_connection()?, data_dir: self.data_dir.clone(), masker: self.masker.clone(), migrations: self.migrations })
     }
 
+    /// Apre un archivio che esiste già, senza migrazioni né copie di sicurezza: serve ai programmi di
+    /// Plutonio che girano accanto all'app (il connettore `plutonio-brain`, Fase 9). Accetta solo un
+    /// archivio alla stessa versione di questo programma: se l'app deve ancora aggiornarlo, o è più nuova,
+    /// lo dice e non tocca nulla.
+    pub fn open_existing(data_dir: &Path) -> Result<Store> {
+        let db_path = data_dir.join(DB_FILE);
+        if !db_path.is_file() {
+            return Err(AppError::new(ErrorCode::NotFound, "Plutonio non ha ancora dati su questo computer: apri Plutonio una volta."));
+        }
+        let conn = Connection::open_with_flags(&db_path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        conn.busy_timeout(std::time::Duration::from_secs(10))?;
+        conn.pragma_update(None, "foreign_keys", "ON")?;
+        let found = current_version(&conn)?;
+        let known = MIGRATIONS.iter().map(|m| m.version).max().unwrap_or(0);
+        if found != known {
+            return Err(AppError::new(
+                ErrorCode::SchemaTooNew,
+                if found < known { "Apri Plutonio una volta: deve aggiornare i suoi dati." } else { "Plutonio è più nuovo di questo programma: aggiornalo." },
+            )
+            .with_details(json!({ "found": found, "supported": known })));
+        }
+        Ok(Store { conn, data_dir: data_dir.to_path_buf(), masker: Masker::default(), migrations: MIGRATIONS })
+    }
+
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
     }

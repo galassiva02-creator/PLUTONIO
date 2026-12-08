@@ -26,6 +26,9 @@ pub struct InstallHost {
     pub programs: Option<Arc<dyn plutonio_model::programs::ProgramRunner + Send + Sync>>,
     /// Installazione di programma in corso, in sottofondo (una alla volta): voce prevista e, a fine lavoro, l'esito.
     program_job: Arc<std::sync::Mutex<Option<(String, Option<Value>)>>>,
+    /// Connettore locale del Second Brain (tappa 9.9): programma `plutonio-mcp` e, se c'è, la libreria del modello locale.
+    /// None = non disponibile (ponte di sviluppo).
+    pub brain_server: Option<(PathBuf, Option<PathBuf>)>,
 }
 
 fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
@@ -38,7 +41,7 @@ fn opt<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
 
 impl InstallHost {
     pub fn new(inner: Host) -> InstallHost {
-        InstallHost { inner, profile_override: None, timeout: Duration::from_secs(120), programs: None, program_job: Default::default() }
+        InstallHost { inner, profile_override: None, timeout: Duration::from_secs(120), programs: None, program_job: Default::default(), brain_server: None }
     }
 
     pub fn inner(&self) -> &Host {
@@ -73,7 +76,7 @@ impl InstallHost {
         let (target, config, managed) = self.config();
         let cli_ref: Option<&dyn PluginCli> = cli.as_deref().map(|c| c as &dyn PluginCli);
         let env = Env { cli: cli_ref, target, config, managed, timeout: self.timeout, fail_at: None };
-        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_remove") && self.inner.busy() {
+        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove") && self.inner.busy() {
             return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         match command {
@@ -101,13 +104,18 @@ impl InstallHost {
             "install_prepare" => {
                 let scope = if arg(args, "scope") == "local" { Scope::Local } else { Scope::User };
                 let current = arg(args, "installation_id");
+                // Aggiornamento a una versione importata (per esempio il plugin del ponte, Fase 9): si prepara come le altre.
+                let wrapped = match (arg(args, "action"), opt(args, "package_id"), opt(args, "version_id")) {
+                    ("update", None, Some(v)) => format!("w:{}", crate::wrap_component(self.inner.app().store(), v)?),
+                    _ => String::new(),
+                };
                 let request = match arg(args, "action") {
                     "install" => match (opt(args, "package_id"), opt(args, "version_id")) {
                         (Some(package_id), _) => Request::Install { package_id, scope, project_id: opt(args, "project_id") },
                         (None, Some(version_id)) => Request::InstallComponent { version_id, scope, project_id: opt(args, "project_id") },
                         _ => return Err(AppError::new(ErrorCode::ValidationFailed, "Non hai scelto che cosa installare.")),
                     },
-                    "update" => Request::Update { current, package_id: arg(args, "package_id") },
+                    "update" => Request::Update { current, package_id: opt(args, "package_id").unwrap_or(&wrapped) },
                     "rollback_version" => Request::RollbackVersion { current },
                     "enable" => Request::Enable { current },
                     "disable" => Request::Disable { current },
@@ -161,6 +169,12 @@ impl InstallHost {
                 Ok(json!({"saved": true}))
             }
             "install_connector_add" => crate::connector::add(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "expected_id")),
+            "install_connector_brain" => {
+                let Some((exe, runtime)) = self.brain_server.clone() else {
+                    return Err(AppError::new(ErrorCode::ModelUnavailable, "Il connettore del Second Brain si registra solo dall'app installata."));
+                };
+                crate::connector::add_brain(self.inner.app().store(), claude(&env)?, &env.target, &exe, runtime.as_deref())
+            }
             "install_connector_check" => crate::connector::check(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name")),
             "install_connector_remove" => crate::connector::remove(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name"), args["confirmed"] == true),
             _ => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")),

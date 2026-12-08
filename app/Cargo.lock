@@ -3301,6 +3301,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-mcp"
+version = "0.8.0"
+dependencies = [
+ "plutonio-brain",
+ "plutonio-core",
+ "plutonio-embed",
+ "rusqlite",
+ "serde_json",
+ "tempfile",
+ "ulid",
+]
+
+[[package]]
 name = "plutonio-model"
 version = "0.8.0"
 dependencies = [

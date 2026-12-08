@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::Arc;
 
+pub mod bridge;
 pub mod prepare;
 pub mod probe;
 use plutonio_multipc::setup::SetupProbe;

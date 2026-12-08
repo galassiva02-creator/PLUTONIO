@@ -6,6 +6,7 @@
 //! approvarle col consenso (solo se la verifica non le blocca), installarle in Claude Code.
 //! Niente servizi in sottofondo: se l'app si chiude, si riprende dal piano alla prossima volta.
 //! Connettori e programmi esterni arrivano con le tappe 9.6 e 9.7: per ora sono elencati come «in attesa».
+use crate::bridge;
 use plutonio_core::consent;
 use plutonio_core::store::Store;
 use plutonio_core::{AppError, ErrorCode};
@@ -23,6 +24,7 @@ pub struct Prepare {
     queue: Vec<(String, String, String)>, // (scheda prevista, versione, nome)
     connectors: Vec<(String, String)>,     // (scheda prevista, nome)
     programs: Vec<(String, String)>,       // (scheda prevista, nome), dipendenze prima
+    bridge: Bridge,
     pub log: Vec<Value>,
 }
 
@@ -34,6 +36,16 @@ enum Phase {
     Auditing,
     Approving,
     Installing,
+    Done,
+}
+
+/// Il plugin `plutonio` (tappa 9.9): si genera per ultimo, così elenca tutto ciò che è pronto.
+#[derive(Debug, Clone, Default, PartialEq)]
+enum Bridge {
+    #[default]
+    Pending,
+    Importing(String),
+    Auditing(String),
     Done,
 }
 
@@ -101,6 +113,7 @@ impl Prepare {
 
     fn start(&mut self, ops: &mut dyn Ops) -> Result<()> {
         align::seed_base(ops.store())?;
+        bridge::ensure_expected(ops.store())?;
         let plan = align::plan(ops.store())?;
         for it in plan["items"].as_array().cloned().unwrap_or_default() {
             let id = it["id"].as_str().unwrap_or_default().to_string();
@@ -133,7 +146,7 @@ impl Prepare {
                         Err(e) => item(&mut self.log, &id, &name, "import", "failed", e.message),
                     }
                 }
-                "add_connector" | "configure_connector" => self.connectors.push((id.clone(), name.clone())),
+                "add_connector" | "configure_connector" | "brain_connector" => self.connectors.push((id.clone(), name.clone())),
                 "connector_url" => item(&mut self.log, &id, &name, "connector", "waiting", it["reason"].as_str().unwrap_or("Serve l'indirizzo del servizio.")),
                 "install_program" => self.programs.push((id.clone(), name.clone())),
                 "manual" => item(&mut self.log, &id, &name, "manual", "waiting", it["reason"].as_str().unwrap_or("Da controllare a mano.")),
@@ -212,7 +225,8 @@ impl Prepare {
         };
         let mut by_expected: std::collections::BTreeMap<String, Vec<(String, String, String)>> = Default::default();
         for (vid, name, kind) in rows {
-            if let Some(exp) = consent::expected_for(ops.store().conn(), &vid)? {
+            if let Some(exp) = consent::expected_for(ops.store().conn(), &vid)?.filter(|e| e != consent::BRIDGE_ID) {
+                // Il plugin del ponte ha il suo giro, alla fine (bridge_step).
                 by_expected.entry(exp).or_default().push((vid, name, kind));
             }
         }
@@ -247,10 +261,16 @@ impl Prepare {
             // Dopo i plugin e le skill, i connettori: uno per passo (D-40, tappa 9.6).
             if let Some((exp, name)) = self.connectors.first().cloned() {
                 self.connectors.remove(0);
-                match ops.call("install_connector_add", json!({"expected_id": exp})) {
+                let call = if exp == consent::BRAIN_ID {
+                    ops.call("install_connector_brain", json!({}))
+                } else {
+                    ops.call("install_connector_add", json!({"expected_id": exp}))
+                };
+                match call {
                     Ok(v) => {
                         let (outcome, why) = match v["state"].as_str().unwrap_or("") {
                             "added" if v["already"] == true => ("skipped", "Già presente in Claude Code: non si aggiunge di nuovo.".to_string()),
+                            "added" if exp == consent::BRAIN_ID => ("ok", "Registrato in Claude Code: Claude può leggere il Second Brain dei progetti a cui hai dato il consenso.".to_string()),
                             "added" => ("ok", connector_note(&v)),
                             "present" => ("skipped", "In Claude Code c'era già lo stesso connettore: lasciato com'è.".to_string()),
                             "conflict" => ("blocked", "In Claude Code c'è già un connettore con questo nome e un altro indirizzo: Plutonio non lo sovrascrive.".to_string()),
@@ -260,6 +280,7 @@ impl Prepare {
                         };
                         item(&mut self.log, &exp, &name, "connector", outcome, why);
                     }
+                    Err(e) if exp == consent::BRAIN_ID => item(&mut self.log, &exp, &name, "connector", "waiting", e.message),
                     Err(e) => item(&mut self.log, &exp, &name, "connector", "failed", e.message),
                 }
             }
@@ -287,7 +308,10 @@ impl Prepare {
                     }
                 }
             }
-            if self.connectors.is_empty() && self.programs.is_empty() {
+            else if self.bridge != Bridge::Done {
+                self.bridge_step(ops)?;
+            }
+            if self.connectors.is_empty() && self.programs.is_empty() && self.bridge == Bridge::Done {
                 self.phase = Phase::Done;
             }
             return Ok(());
@@ -301,8 +325,85 @@ impl Prepare {
             Ok(v) => item(&mut self.log, &exp, &name, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
             Err(e) => item(&mut self.log, &exp, &name, "install", "failed", e.message),
         }
-        if self.queue.is_empty() && self.connectors.is_empty() && self.programs.is_empty() {
-            self.phase = Phase::Done;
+        // Finiti plugin e skill, il turno successivo passa a connettori, programmi e ponte.
+        Ok(())
+    }
+}
+
+impl Prepare {
+    /// Ponte (D-38): genera il plugin `plutonio`, lo importa dalla cartella dei dati, lo verifica, lo approva
+    /// con il consenso permanente e lo installa o lo aggiorna. Se nulla è cambiato, non fa nulla.
+    fn bridge_step(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        const NAME: &str = "Plutonio in Claude Code";
+        let id = plutonio_core::consent::BRIDGE_ID;
+        match self.bridge.clone() {
+            Bridge::Pending => {
+                let excluded: bool = ops.store().conn().query_row("SELECT excluded FROM expected_component WHERE id = ?1", [id], |r| r.get::<_, i64>(0)).map(|e| e == 1).unwrap_or(false);
+                if excluded {
+                    item(&mut self.log, id, NAME, "install", "skipped", "Tolto da te dai componenti previsti.");
+                    self.bridge = Bridge::Done;
+                    return Ok(());
+                }
+                let (version, _) = bridge::generate(ops.store())?;
+                if bridge::installed(ops.store())?.is_some_and(|(_, v)| v == version) {
+                    item(&mut self.log, id, NAME, "install", "skipped", "Già installato e aggiornato.");
+                    self.bridge = Bridge::Done;
+                    return Ok(());
+                }
+                let path = plutonio_core::consent::bridge_dir(ops.store().data_dir()).to_string_lossy().to_string();
+                let started = ops.call("import_preview", json!({"source": {"kind": "local_dir", "path": path}})).and_then(|p| {
+                    let job = p["job_id"].as_str().unwrap_or_default().to_string();
+                    ops.call("import_start", json!({"job_id": job})).map(|_| job)
+                });
+                match started {
+                    Ok(job) => self.bridge = Bridge::Importing(job),
+                    Err(e) => {
+                        item(&mut self.log, id, NAME, "import", "failed", e.message);
+                        self.bridge = Bridge::Done;
+                    }
+                }
+            }
+            Bridge::Importing(job) => {
+                let s = ops.call("import_status", json!({"job_id": job}))?;
+                match s["status"].as_str() {
+                    Some("running" | "pending" | "queued") => {}
+                    Some("completed") => {
+                        let r = ops.call("audit_start", json!({"scope": {"kind": "unverified"}}))?;
+                        self.bridge = Bridge::Auditing(r["id"].as_str().unwrap_or_default().to_string());
+                    }
+                    _ => {
+                        item(&mut self.log, id, NAME, "import", "failed", s["error"]["message"].as_str().unwrap_or("Il plugin non si è importato."));
+                        self.bridge = Bridge::Done;
+                    }
+                }
+            }
+            Bridge::Auditing(run) => {
+                let s = ops.call("audit_status", json!({"run_id": run}))?;
+                if s["status"] == "running" {
+                    return Ok(());
+                }
+                self.bridge = Bridge::Done;
+                let Some(vid) = bridge::latest_version_id(ops.store())? else {
+                    item(&mut self.log, id, NAME, "import", "failed", "Il plugin generato non è nel catalogo.");
+                    return Ok(());
+                };
+                let a = consent::auto_approve(ops.store_mut(), &vid)?;
+                if a["approved"] != true {
+                    let why = a["message"].as_str().or(a["reason"].as_str()).unwrap_or("non approvato").to_string();
+                    item(&mut self.log, id, NAME, "approve", "blocked", why);
+                    return Ok(());
+                }
+                let prep = match bridge::installed(ops.store())? {
+                    Some((current, _)) => ops.call("install_prepare", json!({"action": "update", "installation_id": current, "version_id": vid})),
+                    None => ops.call("install_prepare", json!({"action": "install", "version_id": vid, "scope": "user"})),
+                };
+                match prep.and_then(|p| ops.call("install_run", json!({"installation_id": p["installation_id"]}))) {
+                    Ok(v) if v["installation"]["state"] == "installed" => item(&mut self.log, id, NAME, "install", "ok", "Installato in Claude Code: orchestratore e agenti con l'elenco dei componenti pronti."),
+                    Ok(v) => item(&mut self.log, id, NAME, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
+                    Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
+                }
+            }
+            Bridge::Done => {}
         }
         Ok(())
     }

@@ -54,6 +54,16 @@ $ok = (Step 'ort-runtime' {
     Copy-Item $dll.FullName (Join-Path $res 'onnxruntime.dll') -Force
     Write-Output "onnxruntime.dll $ortVer copiata, sha256 $dllSha"
 }) -and $ok
+# Fase 9 (tappa 9.9, D-38): il programma del connettore `plutonio-brain`, che Claude Code avvia per leggere il Second Brain.
+$ok = (Step 'mcp-brain' {
+    Set-Location $app
+    cargo build --release --locked -p plutonio-mcp
+    if ($LASTEXITCODE -ne 0) { return }
+    $res = Join-Path $app 'desktop\resources'
+    New-Item -ItemType Directory -Force -Path $res | Out-Null
+    Copy-Item (Join-Path $app 'target\release\plutonio-mcp.exe') (Join-Path $res 'plutonio-mcp.exe') -Force
+    Write-Output "plutonio-mcp.exe copiato, sha256 $((Get-FileHash (Join-Path $res 'plutonio-mcp.exe') -Algorithm SHA256).Hash.ToLower())"
+}) -and $ok
 $ok = (Step 'desktop-install' { Set-Location (Join-Path $app 'desktop'); npm ci }) -and $ok
 $ok = (Step 'tauri-build' { Set-Location (Join-Path $app 'desktop'); npx tauri build }) -and $ok
 

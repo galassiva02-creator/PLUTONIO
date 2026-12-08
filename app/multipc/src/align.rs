@@ -226,6 +226,35 @@ pub fn plan(store: &Store) -> Result<Value> {
             (r, why, if r == "pronto" { "none" } else { "configure_connector" })
         } else if mode == "claude_mcp" && entry["connector"]["url"] == "user_supplied" && !has_url(store, &id)? {
             ("da_configurare", format!("Serve l'indirizzo del tuo servizio ({}): poi il connettore si aggiunge in automatico.", entry["connector"]["url_hint"].as_str().unwrap_or("https://…")), "connector_url")
+        } else if mode == "plutonio_brain_connector" {
+            // Il connettore locale `plutonio-brain` (D-38): Claude Code non lo controlla fuori da una cartella fidata,
+            // quindi «pronto» vuol dire registrato; il collegamento vero si vede in Claude con /mcp.
+            let state: Option<String> = store
+                .conn()
+                .query_row("SELECT state FROM connector_installation WHERE expected_id = ?1 AND state IN ('added','present','conflict')", [&id], |r| r.get(0))
+                .optional()
+                .map_err(st)?;
+            match state.as_deref() {
+                Some("conflict") => ("da_verificare", "In Claude Code c'è già un connettore «plutonio-brain» che avvia un altro programma: Plutonio non lo sovrascrive.".into(), "none"),
+                Some(_) => ("pronto", "Registrato in Claude Code: in Claude lo trovi con /mcp come «plutonio-brain».".into(), "none"),
+                None => ("da_configurare", "Plutonio lo registra in Claude Code con «Prepara tutto».".into(), "brain_connector"),
+            }
+        } else if mode == "plutonio_bridge" {
+            // Il plugin `plutonio` (D-38): pronto se installato con controllo superato; lo rigenera «Prepara tutto».
+            let ok: bool = store
+                .conn()
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM installation i JOIN install_plan p ON p.id = i.plan_id WHERE p.plugin_name = 'plutonio' AND i.state = 'installed' AND i.health_status = 'ok'
+                       AND NOT EXISTS (SELECT 1 FROM installation j WHERE j.previous_installation_id = i.id AND j.state IN ('installed','disabled','removed')))",
+                    [],
+                    |r| r.get(0),
+                )
+                .map_err(st)?;
+            if ok {
+                ("pronto", "Installato in Claude Code: l'elenco dei componenti pronti si aggiorna con «Prepara tutto».".into(), "none")
+            } else {
+                ("da_installare", "Plutonio lo genera e lo installa in Claude Code con «Prepara tutto».".into(), "bridge")
+            }
         } else if mode == "external_program" && entry["program"]["channel"] == "none" {
             ("da_verificare", entry["program"]["why_none"].as_str().unwrap_or("Nessun canale ufficiale: Plutonio non lo installa.").to_string(), "none")
         } else if mode == "external_program" && program_state(store, &id)?.is_some() {

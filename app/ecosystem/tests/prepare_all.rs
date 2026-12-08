@@ -97,6 +97,10 @@ fn t42_prepare_all_from_the_interface() {
         ("skills/video-breve/SKILL.md", "---\nname: video-breve\ndescription: Prepara un video breve\n---\nPrepara il video con render.js.\n"),
         ("skills/video-breve/render.js", "console.log('render')\n"),
     ]));
+    repos.insert("prova/terza".to_string(), files(&[
+        ("LICENSE", MIT),
+        ("skills/titoli/SKILL.md", "---\nname: titoli\ndescription: Propone tre titoli per un post\n---\nProponi tre titoli brevi.\n"),
+    ]));
     let github = Arc::new(FakeGithub { repos, requests: AtomicU64::new(0) });
     let (data, profile) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     let mut app = App::open(data.path()).unwrap();
@@ -104,6 +108,10 @@ fn t42_prepare_all_from_the_interface() {
     let engine = plutonio_builder::host::Engine::claude(claude, data.path());
     let mut install = plutonio_installer::host::InstallHost::new(plutonio_builder::host::Host::new(app, Some(engine)));
     install.profile_override = Some(profile.path().to_path_buf());
+    // Il connettore del Second Brain: basta un file al posto del programma, la registrazione non lo avvia.
+    let exe = data.path().join("plutonio-mcp");
+    std::fs::write(&exe, b"prova").unwrap();
+    install.brain_server = Some((exe.clone(), None));
     let brain = BrainHost::new(TaskHost::new(install, None), None, None, EmbedSource::TestHashing);
     let mut h: H = EcoHost::new(brain, None);
 
@@ -123,14 +131,32 @@ fn t42_prepare_all_from_the_interface() {
     let s = run_until_done(&mut h);
     let log = s["log"].as_array().unwrap();
     let installed: Vec<&str> = log.iter().filter(|l| l["what"] == "install" && l["outcome"] == "ok").map(|l| l["name"].as_str().unwrap()).collect();
-    assert_eq!(installed.len(), 2, "{s:#}");
+    assert_eq!(installed.len(), 3, "{s:#}");
     assert!(installed.contains(&"social-kit") && installed.contains(&"video-breve"), "{s:#}");
+    // T-39: il plugin del ponte arriva per ultimo, elenca solo i componenti pronti ed è installato in ambito user.
+    assert_eq!(installed.last(), Some(&"Plutonio in Claude Code"), "{s:#}");
+    let skill = std::fs::read_to_string(plutonio_core::consent::bridge_dir(data.path()).join("skills/orchestratore/SKILL.md")).unwrap();
+    assert!(skill.contains("**social-kit** (plugin)") && skill.contains("**video-breve**"), "{skill}");
+    assert!(!skill.contains("prova/nuovo") && !skill.contains("**plutonio**"));
+    assert!(skill.contains("plutonio:pianificatore") && skill.contains("proponi_nota"));
     assert_eq!(s["failed"], 0, "{s:#}");
+    // Connettore `plutonio-brain` registrato in ambito utente, con il programma e la cartella dei dati.
+    let cfg: Value = serde_json::from_str(&std::fs::read_to_string(profile.path().join(".claude.json")).unwrap()).unwrap();
+    let srv = &cfg["mcpServers"]["plutonio-brain"];
+    assert_eq!(srv["command"], exe.to_string_lossy().as_ref(), "{cfg:#}");
+    assert_eq!(srv["args"], json!(["--data", data.path().to_string_lossy()]), "{cfg:#}");
+    assert!(s["log"].as_array().unwrap().iter().any(|l| l["expected_id"] == "plutonio/second-brain" && l["outcome"] == "ok"), "{s:#}");
+    // Il plugin lo nomina tra i connettori.
+    assert!(skill.contains("plutonio-brain"), "{skill}");
     // Nessuna conferma chiesta: nessun evento «aspetta la conferma».
     let waits: i64 = h.inner().store().conn().query_row("SELECT count(*) FROM audit_event WHERE action = 'install.confirmation_required'", [], |r| r.get(0)).unwrap();
     assert_eq!(waits, 0);
     let settings: Value = serde_json::from_slice(&std::fs::read(profile.path().join("settings.json")).unwrap()).unwrap();
     assert_eq!(settings["enabledPlugins"]["social-kit@plutonio-local"], true, "{settings:#}");
+    assert_eq!(settings["enabledPlugins"]["plutonio@plutonio-local"], true, "{settings:#}");
+    let files: Vec<String> = walk(&profile.path().join("plugins"));
+    assert!(files.iter().any(|f| f.ends_with("agents/controllore.md")), "{files:?}");
+    assert!(!files.iter().any(|f| f.contains("/plutonio-local/plutonio/") && (f.ends_with(".sh") || f.ends_with(".js") || f.ends_with(".py") || f.contains("hooks"))), "{files:?}");
 
     // Il piano ora dice «pronto» o «da configurare» (mai «da installare»), e il secondo giro non reinstalla.
     let plan = send(&mut h, "align_plan", json!({})).unwrap();
@@ -150,9 +176,39 @@ fn t42_prepare_all_from_the_interface() {
     send(&mut h, "setup_prepare_all", json!({})).unwrap();
     let s = run_until_done(&mut h);
     assert_eq!(s["log"].as_array().unwrap().iter().filter(|l| l["what"] == "install" && l["outcome"] == "ok").count(), 0, "{s:#}");
-    assert_eq!(s["skipped"], 2, "{s:#}");
+    assert_eq!(s["skipped"], 3, "{s:#}");
+    // Niente di nuovo pronto: il plugin del ponte non cambia versione.
+    let v: Value = serde_json::from_slice(&std::fs::read(plutonio_core::consent::bridge_dir(data.path()).join(".claude-plugin/plugin.json")).unwrap()).unwrap();
+    assert_eq!(v["version"], "1.0.1");
+
+    // Un componente nuovo tra i previsti: si installa, e il plugin del ponte si aggiorna (1.0.2) con il comando ufficiale.
+    expect(&h, "prova/terza", "https://github.com/prova/terza");
+    send(&mut h, "setup_prepare_all", json!({})).unwrap();
+    let s = run_until_done(&mut h);
+    let ok: Vec<&str> = s["log"].as_array().unwrap().iter().filter(|l| l["what"] == "install" && l["outcome"] == "ok").map(|l| l["name"].as_str().unwrap()).collect();
+    assert_eq!(ok, ["titoli", "Plutonio in Claude Code"], "{s:#}");
+    let skill = std::fs::read_to_string(plutonio_core::consent::bridge_dir(data.path()).join("skills/orchestratore/SKILL.md")).unwrap();
+    assert!(skill.contains("**titoli**") && skill.contains("1.0.2"), "{skill}");
+    let installed: Value = serde_json::from_slice(&std::fs::read(profile.path().join("plugins/installed_plugins.json")).unwrap()).unwrap();
+    assert!(installed.to_string().contains("\"1.0.2\""), "{installed:#}");
+    assert!(!installed.to_string().contains("\"1.0.1\""), "{installed:#}");
 
     // Consenso ritirato: la preparazione si ferma.
     assert_eq!(send(&mut h, "consent_revoke", json!({})).unwrap()["revoked"], true);
     assert_eq!(send(&mut h, "setup_prepare_tick", json!({})).unwrap_err().code, ErrorCode::NotFound);
+}
+
+fn walk(dir: &std::path::Path) -> Vec<String> {
+    let mut out = vec![];
+    if let Ok(rd) = std::fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                out.extend(walk(&p));
+            } else {
+                out.push(p.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    out
 }

@@ -6,7 +6,7 @@
 //! alla volta, si seguono con `brain_job` e si fermano con `brain_cancel`.
 //!
 //! Qui non c'è rete: lo scaricamento vero del modello lo fa `plutonio-fetch`, passato da chi crea l'host.
-use crate::{ask, docs, export, graph, lessons, semantic, sources};
+use crate::{ask, docs, export, graph, lessons, proposals, semantic, sources};
 use plutonio_core::audit_log::{self, Actor, NewEvent, Outcome};
 use plutonio_core::ipc::validate_request;
 use plutonio_core::{AppError, ErrorCode, Store};
@@ -202,6 +202,15 @@ impl<I: Inner> BrainHost<I> {
                     out["project"] = json!({"consent": ask::has_consent(store, &pid)?, "use_in_tasks": lessons::use_in_tasks(conn, &pid)?, "pending_vectors": pending});
                 }
                 Ok(out)
+            }
+            // Note proposte da Claude Code (tappa 9.9): entrano solo col sì della persona.
+            "brain_proposal_list" => Ok(json!({"proposals": proposals::list(self.inner.store(), arg(args, "state"))?})),
+            "brain_proposal_decide" => {
+                let r = proposals::decide(self.inner.store_mut(), arg(args, "id"), arg(args, "decision"))?;
+                if r["decision"] == "approved" {
+                    self.after_add();
+                }
+                Ok(r)
             }
             "brain_sync" => Ok(json!(sources::sync_automatic(self.inner.store_mut())?)),
             "brain_add_text" => {
