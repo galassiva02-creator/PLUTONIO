@@ -48,7 +48,7 @@ impl<I: plutonio_brain::host::Inner> Below for plutonio_brain::host::BrainHost<I
 
 pub type Clock = Arc<dyn Fn(&Store) -> Result<String> + Send + Sync>;
 
-pub const PREFIXES: [&str; 7] = ["runtime_", "skill_", "collection_", "automation_", "setup_", "consent_", "align_"];
+pub const PREFIXES: [&str; 8] = ["runtime_", "skill_", "collection_", "automation_", "setup_", "consent_", "align_", "ecosystem_"];
 /// Sorgenti GitHub controllate per esecuzione (GitHub concede 60 richieste l'ora senza credenziali).
 pub const MAX_SOURCES_PER_CHECK: usize = 20;
 
@@ -95,6 +95,21 @@ impl<B: Below> EcoHost<B> {
             self.inner.log("WARN", &format!("{command}: {e} {}", e.details));
         }
         result
+    }
+
+    /// Dove sta l'ecosistema: repository GitHub privato (con il token salvato) oppure cartella condivisa.
+    fn remote_for(&mut self, transport: &str, location: &str) -> Result<Box<dyn plutonio_multipc::EcoRemote>> {
+        match transport {
+            "github" => {
+                if plutonio_multipc::align::repo_key(location).as_deref() != Some(location.to_ascii_lowercase().as_str()) {
+                    return Err(bad("Scrivi il repository come «proprietario/nome»."));
+                }
+                let token = plutonio_multipc::token::load(self.inner.store_mut())?;
+                Ok(Box::new(plutonio_fetch::ecosystem_repo::EcosystemRepo::new(location, &token)?))
+            }
+            "folder" => Ok(Box::new(plutonio_multipc::FolderRemote::new(location))),
+            _ => Err(bad("Scegli GitHub oppure una cartella condivisa.")),
+        }
     }
 
     fn env(&self) -> Result<&Env> {
@@ -194,6 +209,51 @@ impl<B: Below> EcoHost<B> {
                 let r = p.tick(&mut OpsOf(&mut self.inner));
                 self.prepare = Some(p);
                 r
+            }
+            // ---- Fase 9: più computer nello stesso ecosistema (§3) ----
+            "ecosystem_status" => {
+                let store = self.inner.store();
+                let saved = store.data_dir().join("keys/ecosystem-token").is_file();
+                Ok(json!({
+                    "device": plutonio_multipc::device(store)?, "ecosystem": plutonio_multipc::current(store)?,
+                    "members": plutonio_multipc::members(store)?, "outbox": plutonio_multipc::outbox_count(store)?,
+                    "problems": plutonio_multipc::problems(store)?, "token_saved": saved,
+                }))
+            }
+            "ecosystem_device_create" => plutonio_multipc::ensure_device(self.inner.store(), arg(args, "name"), true),
+            "ecosystem_token_save" => {
+                let rel = plutonio_multipc::token::save(self.inner.store_mut(), arg(args, "token"))?;
+                if plutonio_multipc::current(self.inner.store())?.is_some() {
+                    plutonio_multipc::token::attach(self.inner.store(), &rel)?;
+                }
+                Ok(json!({"saved": true}))
+            }
+            "ecosystem_inspect" => {
+                let remote = self.remote_for(arg(args, "transport"), arg(args, "location"))?;
+                plutonio_multipc::inspect(remote.as_ref())
+            }
+            "ecosystem_create" => {
+                let (t, l) = (arg(args, "transport").to_string(), arg(args, "location").to_string());
+                let remote = self.remote_for(&t, &l)?;
+                let r = plutonio_multipc::create(self.inner.store(), remote.as_ref(), &t, &l, arg(args, "name"))?;
+                if t == "github" {
+                    plutonio_multipc::token::attach(self.inner.store(), "keys/ecosystem-token")?;
+                }
+                Ok(r)
+            }
+            "ecosystem_join" => {
+                let (t, l) = (arg(args, "transport").to_string(), arg(args, "location").to_string());
+                let remote = self.remote_for(&t, &l)?;
+                let r = plutonio_multipc::join(self.inner.store(), remote.as_ref(), &t, &l, arg(args, "confirmed_founder"))?;
+                if t == "github" {
+                    plutonio_multipc::token::attach(self.inner.store(), "keys/ecosystem-token")?;
+                }
+                Ok(r)
+            }
+            "ecosystem_member_decide" => plutonio_multipc::decide_member(self.inner.store(), arg(args, "fingerprint"), args["accept"].as_bool().unwrap_or(false), args["confirmed"] == true),
+            "ecosystem_sync" => {
+                let remote = plutonio_multipc::token::open_remote(self.inner.store_mut())?;
+                plutonio_multipc::sync(self.inner.store(), remote.as_ref())
             }
             "setup_prepare_status" => Ok(self.prepare.as_ref().map(|p| p.status()).unwrap_or(json!({"phase": "none", "done": false, "log": []}))),
             _ => Err(bad("Plutonio non conosce questo comando.")),

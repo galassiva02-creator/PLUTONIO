@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { when } from "../it";
 import type { Shell } from "../App";
+import { EcosystemPanel } from "./EcosystemPanel";
 
 type LogItem = { expected_id: string; name: string; what: string; outcome: string; detail: string };
 type Status = { phase: string; done: boolean; ok?: number; skipped?: number; waiting?: number; failed?: number; blocked?: number; log: LogItem[] };
@@ -169,6 +170,8 @@ export function Setup({ shell }: { shell: Shell }) {
           )}
         </div>
       )}
+
+      <EcosystemPanel shell={shell} />
 
       <h2>Componenti previsti</h2>
       {plan && (

@@ -23,16 +23,16 @@ fn every_command_in_the_contract_is_implemented() {
     let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/ipc-request.schema.json")).unwrap();
     let commands: Vec<String> = schema["oneOf"].as_array().unwrap().iter()
         .map(|c| c["properties"]["command"]["const"].as_str().unwrap().to_string()).collect();
-    assert_eq!(commands.len(), 125);
+    assert_eq!(commands.len(), 133);
     // I comandi del Builder (Fase 4), dell'installatore (Fase 5), dei compiti (Fase 6) e del Second Brain (Fase 7) stanno in crate propri, sopra il core.
     let of = |prefix: &str| commands.iter().filter(|c| c.starts_with(prefix)).collect::<Vec<_>>();
     // Fase 8: altri programmi, raccolte e automazioni stanno in plutonio-ecosystem.
     // Fase 9: primo avvio, piano dei componenti previsti e regola D-40, nello stesso crate.
-    const ECO: [&str; 7] = ["runtime_", "skill_", "collection_", "automation_", "setup_", "consent_", "align_"];
+    const ECO: [&str; 8] = ["runtime_", "skill_", "collection_", "automation_", "setup_", "consent_", "align_", "ecosystem_"];
     let (builder, install, task, brain) = (of("builder_"), of("install_"), of("task_"), of("brain_"));
     let eco: Vec<&String> = commands.iter().filter(|c| ECO.iter().any(|p| c.starts_with(p))).collect();
     let core: Vec<&String> = commands.iter().filter(|c| !c.starts_with("builder_") && !c.starts_with("install_") && !c.starts_with("task_") && !c.starts_with("brain_") && !ECO.iter().any(|p| c.starts_with(p))).collect();
-    assert_eq!((core.len(), builder.len(), install.len(), task.len(), brain.len(), eco.len()), (39, 15, 7, 16, 22, 26));
+    assert_eq!((core.len(), builder.len(), install.len(), task.len(), brain.len(), eco.len()), (39, 15, 7, 16, 22, 34));
     for (source, list) in [
         (include_str!("../src/ipc.rs"), &core),
         (include_str!("../../builder/src/host.rs"), &builder),

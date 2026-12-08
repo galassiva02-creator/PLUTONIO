@@ -1317,6 +1317,14 @@ try {
     // Nella prova del browser i fatti del computer non ci sono: lo dice senza errori.
     await page.getByTestId("setup-check").click();
     await page.getByTestId("setup-check-missing").getByText("non è disponibile").waitFor();
+    // Più computer: prima l'identità del PC, poi la chiave (mai mostrata di nuovo).
+    const eco = page.getByTestId("ecosystem-panel");
+    await eco.getByLabel("Nome di questo computer").fill("PC di prova");
+    await eco.getByRole("button", { name: "Crea l'identità di questo computer" }).click();
+    await eco.getByText("PC di prova").waitFor();
+    await eco.getByLabel("Chiave di accesso (token a grana fine, solo per quel repository)").fill("github_pat_" + "A1b2C3d4".repeat(8));
+    await eco.getByRole("button", { name: "Salva la chiave" }).click();
+    await eco.getByText("Chiave di accesso salvata e protetta su questo computer.").waitFor();
     const row = page.getByTestId("setup-item-heygen-com/hyperframes");
     await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();

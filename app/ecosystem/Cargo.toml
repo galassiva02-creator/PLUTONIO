@@ -13,11 +13,11 @@ plutonio-orchestrator = { path = "../orchestrator" }
 plutonio-brain = { path = "../brain" }
 plutonio-multipc = { path = "../multipc" }
 plutonio-model = { path = "../model" }
+plutonio-fetch = { path = "../fetch" }
 rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 serde_json = "1.0.157"
 
 [dev-dependencies]
-plutonio-fetch = { path = "../fetch" }
 plutonio-builder = { path = "../builder" }
 plutonio-installer = { path = "../installer" }
 jsonschema = { version = "0.64.1", default-features = false }
