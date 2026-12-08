@@ -78,6 +78,7 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-39 | Plugin `plutonio` | Catalogo con componenti pronti e solo catalogati | Genero e installo il plugin in un profilo separato | `validate --strict` passa; l'elenco contiene solo i pronti; installato in ambito utente e poi tolto senza tracce | Rapporto + registro |
 | T-40 | Connettore `plutonio-brain` | Second Brain con un progetto col consenso e uno senza, un testo con segreto | Claude chiama gli strumenti | Risposte corrette al protocollo; il progetto senza consenso non compare; segreto mascherato; `proponi_nota` crea solo una proposta, salvata dopo il sì | Rapporto + registro |
 | T-41 | Già presenti in Claude Code | Profilo separato con un plugin, una skill e un connettore messi a mano, più uno in ambito managed | Apro il controllo | Trovati e verificati; senza sì nulla cambia; col sì tolti con copia; «Rimetti com'era» li riporta; managed non toccato | Rapporto + registro |
+| T-42 | Regola delle autorizzazioni (D-40) | Profilo Claude separato, base ridotta di prova con una voce già installata, una bloccata dalla verifica e una con programmi | Avvio «Prepara tutto» una volta; poi propongo un componente nuovo e una rimozione | Installate tutte le voci previste senza altre conferme, quella già presente saltata, quella bloccata non installata e spiegata; componente nuovo e rimozione in attesa del sì con spiegazione; ogni passo nel registro | Rapporto + registro |
 
 ## F. Criteri di rilascio dell'MVP
 

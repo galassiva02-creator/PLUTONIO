@@ -129,7 +129,7 @@ Alla creazione dell'ecosistema la base diventa l'elenco dei "componenti previsti
 
 ## 5-bis. Connettori e programmi esterni (D-35, D-36)
 
-Valerio ha deciso (2026-12-08) che il pacchetto iniziale comprende **tutte** le voci della base, non solo skill e plugin. Due modi d'installazione nuovi, sempre con un sì per ogni voce, anteprima, registrazione e disinstallazione:
+Valerio ha deciso (2026-12-08) che il pacchetto iniziale comprende **tutte** le voci della base, non solo skill e plugin. Due modi d'installazione nuovi (dal D-40 senza un sì per voce: vedi §5-quinquies), anteprima, registrazione e disinstallazione:
 
 **Connettori (MCP).** Plutonio li aggiunge a Claude Code con il comando ufficiale `claude mcp add` in ambito `user`, e li toglie con `claude mcp remove` (fonte: https://code.claude.com/docs/en/mcp, letta il 2026-12-08). Server remoti (per esempio Figma: `claude mcp add --transport http figma https://mcp.figma.com/mcp`, fonte https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/, letta il 2026-12-08): nessun codice gira sul PC. L'accesso all'account (Figma, ElevenLabs, Hostinger, n8n) lo fa **la persona dentro Claude Code** con `/mcp`: Plutonio non chiede, non vede e non salva password o chiavi. Server locali (che fanno girare un programma sul PC, per esempio quelli di FFmpeg Skill, n8n o UI UX Pro Max): trattati come programmi esterni (sotto), con versione fissata. Il comando e l'indirizzo esatti di ogni connettore si verificano alla fonte prima di scriverli nella base.
 
@@ -172,6 +172,26 @@ Valerio ha deciso (2026-12-08, 00:46 UTC) che Plutonio controlli anche plugin, s
 - **Limiti:** Plutonio non tocca i plugin gestiti dall'organizzazione (ambito `managed`) né i file dei progetti (ambito `project`): li mostra e basta. I connettori aggiunti dentro Claude Desktop o claude.ai e non visibili da `claude mcp list` restano «non verificabili».
 
 Prova aggiunta: T-41 (profilo Claude separato con un plugin, una skill e un connettore messi a mano: Plutonio li trova, li verifica, propone; senza sì non toglie nulla; col sì toglie e salva la copia; «Rimetti com'era» riporta tutto come prima; ambito managed non toccato).
+
+## 5-quinquies. Regola generale delle autorizzazioni (D-40)
+
+Valerio ha deciso (2026-12-08, 00:59 UTC, confermato con la scheda delle 01:08 UTC) che questa è una **regola generale di Plutonio**, non un'opzione del primo avvio.
+
+**Si fa in automatico, senza chiedere a ogni passo:** tutto ciò che appartiene alla configurazione standard già decisa. Cioè: le voci della base dell'ecosistema (skill, plugin, connettori e programmi esterni, anche quelli che contengono programmi), il Second Brain, l'orchestratore, il ponte verso Claude Code (plugin `plutonio` e connettore `plutonio-brain`), le dipendenze necessarie, cartelle e file di Plutonio, i controlli di compatibilità e di salute, gli aggiornamenti e le configurazioni dei componenti già approvati, purché non cancellino né sostituiscano in modo distruttivo qualcosa che c'era.
+- La persona avvia il lavoro una volta (per esempio «Prepara tutto» nel primo avvio); poi Plutonio procede da solo, mostra l'avanzamento e alla fine un riepilogo.
+- Ogni voce passa prima la verifica della Fase 3: una voce **bloccata** non si installa mai e compare nel riepilogo con il motivo; una voce con avviso si installa e l'avviso resta visibile.
+- Ciò che è già installato e in salute non si reinstalla; le dipendenze si risolvono in ordine (per esempio FFmpeg o Node.js prima di chi li usa); lo stato dell'ecosistema e il registro si aggiornano a ogni passo.
+- Le versioni restano fissate e i canali restano quelli ufficiali del §5-bis; il comando di ogni passo si vede nel registro, non in una conferma.
+
+**Si chiede il permesso solo in due casi:**
+- **(A) Un componente nuovo**, cioè un plugin, una skill o un connettore che **non** è nella base o non è già stato approvato (per esempio uno nuovo da «Crea», da una fonte nuova o proposto dall'orchestratore). Prima del sì Plutonio spiega in parole semplici che cos'è, a che cosa serve e quali capacità aggiunge a Claude Code. Dopo il sì entra nella base e da lì segue la regola automatica.
+- **(B) Una rimozione** da Claude Code di un plugin, una skill o un connettore (anche quelli trovati con il §5-quater). Prima del sì Plutonio dice quale, perché e che cosa cambia; la rimozione resta reversibile («Rimetti com'era»).
+
+**Restano sempre alla persona:** gli accessi agli account (Claude, Figma, ElevenLabs, Hostinger, n8n, MaxFusion…) fatti dentro Claude Code, le richieste di Windows (UAC) che alcuni installatori mostrano, i costi (abbonamenti o servizi a pagamento: Plutonio non ne attiva).
+
+**Che cosa cambia rispetto alle regole precedenti:** il «sì per ogni voce» del §5-bis (D-36), il sì per il ponte del §5-ter (D-38) e la conferma della prima installazione della Fase 5 non valgono più per le voci della base e per gli aggiornamenti non distruttivi: li sostituisce l'avvio unico. Restano valide la conferma di D-39 per le rimozioni (caso B) e tutte le conferme dell'app che non riguardano componenti (per esempio «Applica» dei compiti, mandare file a Claude, ripristinare una copia di sicurezza, cancellare dati).
+
+Prova aggiunta: T-42 (profilo Claude separato e base ridotta di prova: un solo avvio installa tutte le voci senza altre conferme e salta quelle già presenti; una voce bloccata non si installa ed è spiegata; un componente nuovo e una rimozione si fermano in attesa del sì con la spiegazione; il registro contiene ogni passo).
 
 ## 6. Dati (migrazione 0009, da progettare in dettaglio alla tappa 9.0)
 

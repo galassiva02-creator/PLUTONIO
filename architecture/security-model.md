@@ -152,3 +152,17 @@ Trovate ispezionando in sola lettura 14 repository, senza eseguire nulla. Non so
 | `obra/superpowers`, `garrytan/gstack`, `pbakaus/impeccable` | Hook `SessionStart` (e per Impeccable anche `PostToolUse` e `Stop`) che eseguono script del plugin | Elencare evento, comando e file richiamato |
 | `anthropics/skills` | Nessuna licenza a livello di repository; un `LICENSE.txt` per skill | Rilevare la licenza al livello più vicino al componente |
 | Nessuno dei 14 | Nessuno script `preinstall`/`postinstall` nei `package.json` ispezionati | — |
+
+## Aggiornamento D-40 (2026-12-08): regola generale delle autorizzazioni
+
+Valerio ha deciso che la configurazione standard già decisa si installa e si aggiorna **in automatico** dopo un solo avvio (base dell'ecosistema anche con programmi, Second Brain, orchestratore, ponte verso Claude Code, dipendenze, controlli, aggiornamenti non distruttivi). Il permesso si chiede solo per un componente **nuovo** fuori dalla base (con spiegazione di che cosa aggiunge) e per ogni **rimozione** da Claude Code (con motivo e conseguenze). Fonte: `specs/phase-9-blueprint.md` §5-quinquies.
+
+Difese che restano e compensano la conferma tolta:
+- la verifica della Fase 3 prima di ogni installazione: un componente bloccato non si installa mai, anche in automatico;
+- versioni e commit fissati, canali ufficiali, impronta controllata: una voce cambiata alla fonte torna «da verificare» e non si aggiorna da sola;
+- un componente nuovo non può entrare in automatico (caso A), nemmeno se lo propone l'orchestratore;
+- niente cancellazioni o sostituzioni distruttive senza il sì (caso B); copia delle impostazioni di Claude Code prima di ogni cambio;
+- registro di ogni passo con il comando eseguito; accessi agli account, UAC e costi restano alla persona.
+
+Rischio residuo: un aggiornamento automatico di una voce già approvata può cambiare il comportamento di Claude Code. Mitigazione: si aggiorna solo a una versione fissata nella base e verificata; «Rimetti com'era» resta disponibile.
+
