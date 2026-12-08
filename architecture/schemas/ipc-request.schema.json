@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plutonio.local/schemas/ipc-request/0.7.0",
   "title": "Plutonio IPC Request",
-  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova. Fase 5 (specs/phase-5-blueprint.md §5): comandi install_*; l'ambito è solo user o local (project e managed non esistono); install_run senza confirmed_plan_hash parte solo se il piano non chiede conferme, altrimenti serve l'impronta dell'anteprima vista. Fase 6 (specs/phase-6-blueprint.md §5–§7): comandi task_*; pianificazione ed esecuzione partono in un lavoro in sottofondo e si seguono con task_job; task_apply vuole sempre confirmed: true (conferma esplicita, mai dal profilo); le esclusioni della copia di lavoro sono nomi, non percorsi. Fase 7 (specs/phase-7-blueprint.md §6–§7): comandi brain_*; scaricamento del modello, calcolo dei vettori e domande partono in un lavoro in sottofondo e si seguono con brain_job; scaricare il modello, condividere, approvare o pubblicare una lezione, usare le procedure nei compiti e ripristinare vogliono sempre confirmed: true; i documenti si aggiungono come testo o con i percorsi scelti con la finestra di sistema. Fase 8 (specs/phase-8-blueprint.md §6–§7): comandi runtime_*, skill_*, collection_*, automation_*; le cartelle degli altri programmi le decide Plutonio (programma e cartella sono nomi, non percorsi); collection_import riceve la cartella scelta con la finestra di sistema; automation_tick la chiama l'app aperta, nessun servizio in sottofondo.",
+  "description": "Richieste dall'interfaccia al core (Fase 1). Vedi specs/phase-1-blueprint.md §6. Il caricamento di un file passa il testo, non un percorso: il core non legge percorsi scelti dall'interfaccia. Fase 2 (specs/phase-2-blueprint.md §12): per cartelle e archivi si passa il percorso scelto dall'utente con la finestra di sistema; per GitHub solo owner/repo e un riferimento facoltativo. Fase 4 (specs/phase-4-blueprint.md §5): comandi builder_*; le azioni lunghe partono in un lavoro in sottofondo e si seguono con builder_job; l'esportazione riceve la cartella scelta con la finestra di sistema e crea dentro una cartella nuova. Fase 5 (specs/phase-5-blueprint.md §5): comandi install_*; l'ambito è solo user o local (project e managed non esistono); install_run senza confirmed_plan_hash parte solo se il piano non chiede conferme, altrimenti serve l'impronta dell'anteprima vista. Fase 6 (specs/phase-6-blueprint.md §5–§7): comandi task_*; pianificazione ed esecuzione partono in un lavoro in sottofondo e si seguono con task_job; task_apply vuole sempre confirmed: true (conferma esplicita, mai dal profilo); le esclusioni della copia di lavoro sono nomi, non percorsi. Fase 7 (specs/phase-7-blueprint.md §6–§7): comandi brain_*; scaricamento del modello, calcolo dei vettori e domande partono in un lavoro in sottofondo e si seguono con brain_job; scaricare il modello, condividere, approvare o pubblicare una lezione, usare le procedure nei compiti e ripristinare vogliono sempre confirmed: true; i documenti si aggiungono come testo o con i percorsi scelti con la finestra di sistema. Fase 8 (specs/phase-8-blueprint.md §6–§7): comandi runtime_*, skill_*, collection_*, automation_*; le cartelle degli altri programmi le decide Plutonio (programma e cartella sono nomi, non percorsi); collection_import riceve la cartella scelta con la finestra di sistema; automation_tick la chiama l'app aperta, nessun servizio in sottofondo. Fase 9 (specs/phase-9-blueprint.md §4, §5, §5-quinquies): comandi setup_*, align_*, consent_*; setup_prepare_all è il gesto unico della persona che registra il consenso permanente (D-40), poi l'app aperta chiama setup_prepare_tick finché il lavoro non è finito; consent_revoke lo ferma.",
   "oneOf": [
     {
       "type": "object",
@@ -3678,6 +3678,181 @@
       "properties": {
         "command": {
           "const": "automation_tick"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "setup_run"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "setup_report"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "align_plan"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "align_exclude"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "excluded": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "excluded"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "consent_status"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "consent_revoke"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "setup_prepare_all"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "setup_prepare_tick"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "args"
+      ],
+      "properties": {
+        "command": {
+          "const": "setup_prepare_status"
         },
         "args": {
           "type": "object",

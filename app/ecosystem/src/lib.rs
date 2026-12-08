@@ -17,6 +17,9 @@ use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::Arc;
 
+pub mod prepare;
+use plutonio_multipc::setup::SetupProbe;
+
 type Result<T> = std::result::Result<T, AppError>;
 
 /// Ciò che sta sotto: l'host del Second Brain (o, nelle prove, un altro con gli stessi comandi).
@@ -44,7 +47,7 @@ impl<I: plutonio_brain::host::Inner> Below for plutonio_brain::host::BrainHost<I
 
 pub type Clock = Arc<dyn Fn(&Store) -> Result<String> + Send + Sync>;
 
-pub const PREFIXES: [&str; 4] = ["runtime_", "skill_", "collection_", "automation_"];
+pub const PREFIXES: [&str; 7] = ["runtime_", "skill_", "collection_", "automation_", "setup_", "consent_", "align_"];
 /// Sorgenti GitHub controllate per esecuzione (GitHub concede 60 richieste l'ora senza credenziali).
 pub const MAX_SOURCES_PER_CHECK: usize = 20;
 
@@ -54,6 +57,10 @@ pub struct EcoHost<B: Below> {
     pub env: Option<Env>,
     /// Ora per le automazioni; nelle prove un orologio finto.
     pub clock: Clock,
+    /// Fatti del PC per il primo avvio (Fase 9); `None` dove non servono (prove dell'interfaccia).
+    pub probe: Option<Box<dyn SetupProbe + Send>>,
+    /// «Prepara tutto» in corso (D-40).
+    prepare: Option<prepare::Prepare>,
 }
 
 fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
@@ -66,7 +73,7 @@ fn bad(msg: &str) -> AppError {
 
 impl<B: Below> EcoHost<B> {
     pub fn new(inner: B, env: Option<Env>) -> Self {
-        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())) }
+        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None }
     }
 
     pub fn inner(&self) -> &B {
@@ -154,6 +161,40 @@ impl<B: Below> EcoHost<B> {
             }
             "automation_update" => automation::update(self.inner.store(), arg(args, "automation_id"), &args["changes"], args["confirmed"] == true),
             "automation_tick" => self.tick(),
+            // ---- Fase 9: primo avvio, piano dei componenti previsti, regola D-40 ----
+            "setup_run" => {
+                let probe = self.probe.as_deref().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Il controllo del computer non è disponibile in questa versione."))?;
+                plutonio_multipc::setup::run(self.inner.store(), probe)
+            }
+            "setup_report" => Ok(json!({"report": plutonio_multipc::setup::last_report(self.inner.store())?, "new_pc": plutonio_multipc::setup::is_new_pc(self.inner.store())?})),
+            "align_plan" => {
+                plutonio_multipc::align::seed_base(self.inner.store())?;
+                plutonio_multipc::align::plan(self.inner.store())
+            }
+            "align_exclude" => plutonio_multipc::align::set_excluded(self.inner.store(), arg(args, "id"), args["excluded"].as_bool().unwrap_or(true)),
+            "consent_status" => Ok(json!({"active": plutonio_core::consent::active(self.inner.store().conn())?})),
+            "consent_revoke" => {
+                let revoked = plutonio_core::consent::revoke(self.inner.store_mut())?;
+                self.prepare = None;
+                Ok(json!({"revoked": revoked}))
+            }
+            "setup_prepare_all" => {
+                // Il gesto della persona: vale come consenso permanente (D-40), poi il lavoro avanza con i tick.
+                let consent = plutonio_core::consent::grant(self.inner.store_mut())?;
+                if self.prepare.as_ref().is_none_or(|p| p.done()) {
+                    self.prepare = Some(prepare::Prepare::default());
+                }
+                let mut status = self.prepare.as_ref().map(|p| p.status()).unwrap_or_default();
+                status["consent"] = consent;
+                Ok(status)
+            }
+            "setup_prepare_tick" => {
+                let mut p = self.prepare.take().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non c'è una preparazione in corso: premi «Prepara tutto»."))?;
+                let r = p.tick(&mut OpsOf(&mut self.inner));
+                self.prepare = Some(p);
+                r
+            }
+            "setup_prepare_status" => Ok(self.prepare.as_ref().map(|p| p.status()).unwrap_or(json!({"phase": "none", "done": false, "log": []}))),
             _ => Err(bad("Plutonio non conosce questo comando.")),
         }
     }
@@ -239,5 +280,20 @@ impl<B: Below> EcoHost<B> {
         }
         let run = self.call("audit_start", json!({"scope": {"kind": "all"}}))?;
         Ok((true, json!({"stale": stale, "started": true, "audit_run_id": run["id"]})))
+    }
+}
+
+/// Le operazioni di «Prepara tutto» passano dai comandi già esistenti dell'host sottostante.
+struct OpsOf<'a, B: Below>(&'a mut B);
+
+impl<B: Below> prepare::Ops for OpsOf<'_, B> {
+    fn call(&mut self, command: &str, args: Value) -> Result<Value> {
+        self.0.handle(&json!({"command": command, "args": args}))
+    }
+    fn store(&self) -> &Store {
+        self.0.store()
+    }
+    fn store_mut(&mut self) -> &mut Store {
+        self.0.store_mut()
     }
 }

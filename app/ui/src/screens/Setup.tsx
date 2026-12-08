@@ -1,0 +1,158 @@
+// Schermata «Prepara tutto» (Fase 9, regola D-40): la configurazione standard in un solo gesto.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { call } from "../api";
+import { when } from "../it";
+import type { Shell } from "../App";
+
+type LogItem = { expected_id: string; name: string; what: string; outcome: string; detail: string };
+type Status = { phase: string; done: boolean; ok?: number; skipped?: number; waiting?: number; failed?: number; blocked?: number; log: LogItem[] };
+type PlanItem = { id: string; name: string; readiness: string; reason: string; action: string; install_mode: string; warning?: string };
+type Plan = { items: PlanItem[] };
+type Consent = { active: { id: string; granted_at: string } | null };
+
+const PHASE: Record<string, string> = {
+  none: "Non è ancora partita.",
+  start: "Preparo l'elenco di che cosa serve…",
+  importing: "Prendo i componenti da GitHub, in sola lettura…",
+  auditing: "Controllo i componenti (sicurezza, licenze, doppioni)…",
+  approving: "Approvo i componenti previsti che hanno passato i controlli…",
+  installing: "Installo in Claude Code…",
+  done: "Finito.",
+};
+
+const READY: Record<string, string> = {
+  pronto: "Pronto", da_importare: "Da prendere da GitHub", da_verificare: "Da controllare", da_installare: "Da installare",
+  da_configurare: "Da controllare dopo l'installazione", solo_riferimento: "Solo da consultare", escluso: "Escluso da te",
+};
+
+const OUTCOME: Record<string, string> = { ok: "Fatto", skipped: "Già a posto", waiting: "In attesa", failed: "Non riuscito", blocked: "Bloccato dai controlli" };
+const WHAT: Record<string, string> = { import: "Presa da GitHub", audit: "Controllo", approve: "Approvazione", install: "Installazione", connector: "Connettore", program: "Programma", manual: "A mano" };
+
+export function Setup({ shell }: { shell: Shell }) {
+  const { fail, say } = shell;
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [consent, setConsent] = useState<Consent | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
+  const timer = useRef<number | null>(null);
+
+  const load = useCallback(() => {
+    call<Plan>("align_plan").then(setPlan).catch(fail);
+    call<Consent>("consent_status").then(setConsent).catch(fail);
+    call<Status>("setup_prepare_status").then((s) => setStatus(s.phase === "none" ? null : s)).catch(fail);
+  }, [fail]);
+  useEffect(load, [load]);
+
+  const stopTimer = () => {
+    if (timer.current !== null) window.clearInterval(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => stopTimer, []);
+
+  const tick = useCallback(async () => {
+    try {
+      const s = await call<Status>("setup_prepare_tick");
+      setStatus(s);
+      if (s.done) {
+        stopTimer();
+        say(`Configurazione finita: ${s.ok ?? 0} fatti, ${s.skipped ?? 0} già a posto, ${s.failed ?? 0} non riusciti.`);
+        load();
+      }
+    } catch (e) {
+      stopTimer();
+      fail(e);
+    }
+  }, [fail, say, load]);
+
+  async function prepareAll() {
+    try {
+      const s = await call<Status>("setup_prepare_all");
+      setStatus(s);
+      stopTimer();
+      timer.current = window.setInterval(tick, 700);
+      setConsent(await call<Consent>("consent_status"));
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function stop() {
+    try {
+      stopTimer();
+      await call("consent_revoke");
+      say("Configurazione automatica fermata. Quello che è già installato resta com'è.");
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function exclude(item: PlanItem, excluded: boolean) {
+    try {
+      await call("align_exclude", { id: item.id, excluded });
+      say(excluded ? `«${item.name}» non verrà installato. Se c'è già in Claude Code, resta: per toglierlo serve la tua conferma.` : `«${item.name}» torna tra i componenti previsti.`);
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  const running = timer.current !== null || (status !== null && !status.done && status.phase !== "none");
+
+  return (
+    <section aria-labelledby="setup-title">
+      <h1 id="setup-title">Prepara tutto</h1>
+      <p className="lead">
+        Con un solo clic Plutonio prepara la configurazione standard: prende da GitHub i componenti previsti, li controlla, installa in
+        Claude Code quelli che passano i controlli e salta quelli che ci sono già. Non ti chiede conferma a ogni passo.
+      </p>
+      <ul className="small" data-testid="setup-rule">
+        <li>Ti chiede il permesso solo per aggiungere un componente <strong>nuovo</strong>, che non è tra quelli previsti, oppure per <strong>togliere</strong> qualcosa da Claude Code.</li>
+        <li>Un componente bloccato dai controlli non si installa mai.</li>
+        <li>Gli accessi ai tuoi account (per esempio Figma o ElevenLabs) li fai tu in Claude Code. Windows potrebbe chiederti un permesso per alcuni programmi.</li>
+      </ul>
+
+      <div className="actions">
+        <button type="button" data-testid="setup-prepare-all" onClick={prepareAll} disabled={running}>Prepara tutto</button>
+        {consent?.active && <button type="button" className="quiet" data-testid="setup-stop" onClick={stop}>Ferma la configurazione automatica</button>}
+      </div>
+      {consent?.active && <p className="small muted" data-testid="setup-consent">Configurazione automatica attiva dal {when(consent.active.granted_at)}.</p>}
+
+      {status && (
+        <div data-testid="setup-progress">
+          <p aria-live="polite"><strong>{PHASE[status.phase] ?? status.phase}</strong></p>
+          {status.log.length > 0 && (
+            <table className="grid">
+              <thead><tr><th>Componente</th><th>Passo</th><th>Risultato</th><th>Dettagli</th></tr></thead>
+              <tbody>
+                {status.log.map((l, i) => (
+                  <tr key={i}><td>{l.name}</td><td>{WHAT[l.what] ?? l.what}</td><td>{OUTCOME[l.outcome] ?? l.outcome}</td><td className="small">{l.detail}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
+      <h2>Componenti previsti</h2>
+      {plan && (
+        <table className="grid" data-testid="setup-plan">
+          <thead><tr><th>Nome</th><th>Su questo computer</th><th>Perché</th><th></th></tr></thead>
+          <tbody>
+            {plan.items.map((it) => (
+              <tr key={it.id} data-testid={`setup-item-${it.id}`}>
+                <td>{it.name}{it.warning && <span className="row-sub">Attenzione: {it.warning}</span>}</td>
+                <td>{READY[it.readiness] ?? it.readiness}</td>
+                <td className="small">{it.reason}</td>
+                <td>
+                  {it.readiness === "escluso"
+                    ? <button type="button" className="quiet" onClick={() => exclude(it, false)}>Rimetti tra i previsti</button>
+                    : it.readiness !== "solo_riferimento" && <button type="button" className="quiet" onClick={() => exclude(it, true)}>Non installarlo</button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}

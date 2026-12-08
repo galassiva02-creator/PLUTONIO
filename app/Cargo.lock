@@ -3228,10 +3228,12 @@ dependencies = [
  "plutonio-fetch",
  "plutonio-installer",
  "plutonio-model",
+ "plutonio-multipc",
  "plutonio-orchestrator",
  "rusqlite",
  "serde_json",
  "tempfile",
+ "zip",
 ]
 
 [[package]]

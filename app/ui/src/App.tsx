@@ -16,10 +16,11 @@ import { Brain } from "./screens/Brain";
 import { Programs } from "./screens/Programs";
 import { Collections } from "./screens/Collections";
 import { Automations } from "./screens/Automations";
+import { Setup } from "./screens/Setup";
 import { call } from "./api";
 import type { TickResult } from "./types";
 
-export type Screen = "home" | "builder" | "import" | "sources" | "catalog" | "installed" | "programs" | "collections" | "checks" | "projects" | "tasks" | "automations" | "brain" | "data" | "audit";
+export type Screen = "home" | "setup" | "builder" | "import" | "sources" | "catalog" | "installed" | "programs" | "collections" | "checks" | "projects" | "tasks" | "automations" | "brain" | "data" | "audit";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -33,7 +34,7 @@ const TICK_OUTCOME: Record<string, string> = {
   stopped_offline: "fermata: manca la connessione a Internet", running: "partita",
 };
 
-const SCREENS: Screen[] = ["home", "builder", "import", "sources", "catalog", "installed", "programs", "collections", "checks", "projects", "tasks", "automations", "brain", "data", "audit"];
+const SCREENS: Screen[] = ["home", "setup", "builder", "import", "sources", "catalog", "installed", "programs", "collections", "checks", "projects", "tasks", "automations", "brain", "data", "audit"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -101,7 +102,7 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-foot">I tuoi dati restano su questo computer. Plutonio usa Internet solo per leggere da GitHub e, una volta sola e con la tua conferma, per scaricare il modello del Second Brain. «Crea» usa il tuo Claude Code solo con il tuo consenso. In Claude Code Plutonio installa solo ciò che hai approvato, e prima ti mostra che cosa cambia.</p>
+        <p className="rail-foot">I tuoi dati restano su questo computer. Plutonio usa Internet solo per leggere da GitHub e, una volta sola e con la tua conferma, per scaricare il modello del Second Brain. «Crea» usa il tuo Claude Code solo con il tuo consenso. In Claude Code Plutonio installa da solo i componenti previsti che passano i controlli; ti chiede il permesso per aggiungere qualcosa di nuovo o per togliere qualcosa.</p>
       </nav>
       <main className="stage">
         {notice && (
@@ -111,6 +112,7 @@ export function App() {
           </div>
         )}
         {screen === "home" && <Home shell={shell} />}
+        {screen === "setup" && <Setup shell={shell} />}
         {screen === "builder" && <Builder shell={shell} />}
         {screen === "import" && <ImportScreen shell={shell} onOpenSource={showSource} onOpenCatalog={showCatalog} />}
         {screen === "sources" && <Sources shell={shell} openId={openSource} onOpen={setOpenSource} onOpenCatalog={showCatalog} />}

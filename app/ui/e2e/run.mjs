@@ -504,6 +504,9 @@ try {
   await check("Navigazione da tastiera e finestra stretta", async () => {
     await page.keyboard.press("Tab"); // dal pulsante «Inizio» appena usato si passa al successivo
     let focused = await page.evaluate(() => document.activeElement?.textContent);
+    expect(focused === "Prepara tutto", `elemento a fuoco: ${focused}`);
+    await page.keyboard.press("Tab");
+    focused = await page.evaluate(() => document.activeElement?.textContent);
     expect(focused === "Crea", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Tab");
     focused = await page.evaluate(() => document.activeElement?.textContent);
@@ -1305,6 +1308,27 @@ try {
     await rec.getByText("0,00 $ su 2,00 $").waitFor();
     await rec.getByRole("button", { name: "Storico" }).click();
     await shot("45-automazioni");
+  });
+
+  await check("T-42 Prepara tutto: regola chiara, piano dei previsti, esclusione, un solo gesto", async () => {
+    await nav("Prepara tutto");
+    await page.getByRole("heading", { name: "Prepara tutto" }).waitFor();
+    await page.getByTestId("setup-rule").getByText("nuovo").waitFor();
+    const row = page.getByTestId("setup-item-heygen-com/hyperframes");
+    await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
+    await row.getByRole("button", { name: "Non installarlo" }).click();
+    await row.getByRole("cell", { name: "Escluso da te", exact: true }).waitFor();
+    await row.getByRole("button", { name: "Rimetti tra i previsti" }).click();
+    await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
+    await page.getByTestId("setup-prepare-all").click();
+    await page.getByTestId("setup-consent").waitFor();
+    await page.getByTestId("setup-progress").getByText("Finito.").waitFor({ timeout: 60000 });
+    await page.getByText(/Configurazione finita: \d+ fatti/).waitFor();
+    // Il GitHub finto non conosce i repository della base: la presa non riesce, e niente viene installato.
+    await page.getByTestId("setup-progress").getByText("Non riuscito").first().waitFor();
+    await shot("46-prepara-tutto");
+    await page.getByTestId("setup-stop").click();
+    await page.getByText("Configurazione automatica fermata.").waitFor();
   });
 
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {
