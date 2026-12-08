@@ -12,7 +12,7 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $app = Join-Path $root 'app'
 $version = (Get-Content (Join-Path $app 'desktop\tauri.conf.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
 $installer = Get-ChildItem (Join-Path $app 'target\release\bundle\nsis') -Filter "*_$($version)_*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $installer) { Write-Host "FAIL  manca l'installatore della versione $version: lancia prima build_windows.ps1"; exit 1 }
+if (-not $installer) { Write-Host "FAIL  manca l'installatore della versione ${version}: lancia prima build_windows.ps1"; exit 1 }
 
 $desktop = [Environment]::GetFolderPath('Desktop')
 $name = "Plutonio-$version-installazione"
