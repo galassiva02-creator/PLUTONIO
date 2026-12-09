@@ -116,7 +116,18 @@ async function follow(shell: Shell) {
 }
 
 async function startCheck(shell: Shell, full: boolean) {
-  if (following || hs.repairing) return;
+  if (hs.repairing) return;
+  if (following) {
+    // Controllo rapido in corso: «Verifica completa» lo fa diventare completo, senza ricominciare.
+    if (full && hs.run && !hs.run.full) {
+      try {
+        setHs({ run: await call<HealthRun>("setup_health_check", { full: true }) });
+      } catch (e) {
+        shell.fail(e);
+      }
+    }
+    return;
+  }
   try {
     const s = await call<HealthRun>("setup_health_check", { full });
     setHs({ run: s });
@@ -234,7 +245,7 @@ export function HealthSummary({ h, compact = false }: { h: ReturnType<typeof use
         {repairing && <p className="small" aria-live="polite" data-testid="health-repairing">{repairing}</p>}
       </div>
       <div className="hero-actions">
-        <button type="button" onClick={() => start(true)} disabled={!!run || !!repairing} data-testid="health-full">
+        <button type="button" onClick={() => start(true)} disabled={(!!run && run.full) || !!repairing} data-testid="health-full">
           <Icon name="refresh" size={16} /> Verifica completa
         </button>
         {report && report.auto_fixable > 0 && (

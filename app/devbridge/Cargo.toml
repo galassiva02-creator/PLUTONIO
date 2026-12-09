@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-devbridge"
-version = "1.0.3"
+version = "1.0.4"
 edition.workspace = true
 publish.workspace = true
 description = "Solo sviluppo: espone il core su 127.0.0.1 per provare l'interfaccia senza Tauri. Non fa parte dell'app distribuita."

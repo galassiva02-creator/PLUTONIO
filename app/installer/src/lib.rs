@@ -1445,6 +1445,50 @@ pub fn list_current(store: &Store) -> Result<Vec<Value>> {
 /// Controllo di salute in qualunque momento su un'installazione attiva. Non cambia lo stato:
 /// aggiorna solo l'esito dell'ultimo controllo.
 pub fn check(store: &Store, env: &Env, installation_id: &str) -> Result<Value> {
+    check_with(store, env, env.cli, installation_id)
+}
+
+/// Claude Code letto una volta sola per un controllo di molti plugin: versione ed elenco dei plugin
+/// restano gli stessi per tutto il giro (prima ogni plugin rilanciava `claude -v` e `claude plugin list`:
+/// su Windows circa 11 secondi a plugin, 13 minuti per 60 plugin). I dettagli restano per plugin.
+struct Memo<'a> {
+    inner: &'a dyn PluginCli,
+    version: std::cell::OnceCell<Option<String>>,
+    lists: std::cell::RefCell<Vec<(CliTarget, CliOutput)>>,
+}
+
+impl PluginCli for Memo<'_> {
+    fn version(&self) -> Option<String> {
+        self.version.get_or_init(|| self.inner.version()).clone()
+    }
+    fn plugin(&self, cmd: &PluginCommand, config_dir: &Path, timeout: Duration) -> std::result::Result<CliOutput, plutonio_model::ModelError> {
+        self.inner.plugin(cmd, config_dir, timeout)
+    }
+    fn plugin_at(&self, cmd: &PluginCommand, target: &CliTarget, timeout: Duration) -> std::result::Result<CliOutput, plutonio_model::ModelError> {
+        if !matches!(cmd, PluginCommand::List) {
+            return self.inner.plugin_at(cmd, target, timeout);
+        }
+        if let Some((_, out)) = self.lists.borrow().iter().find(|(t, _)| t == target) {
+            return Ok(out.clone());
+        }
+        let out = self.inner.plugin_at(cmd, target, timeout)?;
+        if out.code == Some(0) {
+            self.lists.borrow_mut().push((target.clone(), out.clone()));
+        }
+        Ok(out)
+    }
+}
+
+/// Controllo di salute di tutte le installazioni attive in un solo giro (per «Verifica completa» e il
+/// controllo rapido della Panoramica). Un'installazione che non si può controllare (per esempio tolta nel
+/// frattempo) porta il suo errore nel risultato e non ferma le altre.
+pub fn check_all(store: &Store, env: &Env, ids: &[String]) -> Vec<(String, Result<Value>)> {
+    let memo = env.cli.map(|inner| Memo { inner, version: Default::default(), lists: Default::default() });
+    let cli = memo.as_ref().map(|m| m as &dyn PluginCli);
+    ids.iter().map(|id| (id.clone(), check_with(store, env, cli, id))).collect()
+}
+
+fn check_with(store: &Store, env: &Env, cli: Option<&dyn PluginCli>, installation_id: &str) -> Result<Value> {
     let l = live(store, installation_id)?;
     let (state, ..) = row_of(store, installation_id)?;
     let pkg = load_package(store, &l.package_id)?;
@@ -1464,7 +1508,7 @@ pub fn check(store: &Store, env: &Env, installation_id: &str) -> Result<Value> {
         plugin_dir: &plugin_dir,
         files: &l.owned,
     };
-    let h = environment::health_check(env.cli, &target_for(env, l.scope, project_path.as_deref()), &want, env.timeout);
+    let h = environment::health_check(cli, &target_for(env, l.scope, project_path.as_deref()), &want, env.timeout);
     let health = json!({"status": h["status"], "checks": h["data"]["checks"].as_array().cloned().unwrap_or_default(), "checked_at": now_utc(store.conn())?});
     store
         .conn()
