@@ -238,8 +238,13 @@ impl<B: Below> EcoHost<B> {
             "setup_github_token_remove" => Ok(json!({"removed": github_read::remove(self.inner.store())?})),
             // ---- Stato reale dell'ecosistema per la dashboard (piano R.UI §4-bis, D-42, D-43) ----
             "setup_health_check" => {
-                if self.health.as_ref().is_some_and(|h| !h.done()) {
-                    return Ok(self.health.as_ref().map(|h| h.status()).unwrap_or_default());
+                if let Some(h) = self.health.as_mut().filter(|h| !h.done()) {
+                    // «Verifica completa» premuta mentre gira il controllo rapido: lo stesso giro diventa completo
+                    // e fa anche la prova pratica (prima la richiesta si perdeva).
+                    if args["full"] == true {
+                        h.upgrade_to_full();
+                    }
+                    return Ok(h.status());
                 }
                 let mut h = health::Check::new(args["full"] == true);
                 let probe = self.probe.as_deref().map(|p| p as &dyn SetupProbe);

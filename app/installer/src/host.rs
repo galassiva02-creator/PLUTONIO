@@ -88,6 +88,7 @@ impl InstallHost {
                 Ok(v)
             }
             "install_list" => {
+                let busy = self.inner.busy();
                 let store = self.inner.app().store();
                 let mine = list_current(store)?;
                 let mut dirs = vec![];
@@ -99,6 +100,17 @@ impl InstallHost {
                     }
                 }
                 let inventory = environment::list_installed(env.cli, &env.target, env.config.as_ref(), &dirs, env.timeout);
+                let mut mine = mine;
+                // `check: true`: controllo di salute di tutte le voci nello stesso giro (Claude Code letto una volta).
+                if args["check"] == true && !busy {
+                    let ids: Vec<String> = mine.iter().filter_map(|m| m["installation_id"].as_str().map(str::to_string)).collect();
+                    for (m, (_, r)) in mine.iter_mut().zip(crate::check_all(store, &env, &ids)) {
+                        m["check"] = match r {
+                            Ok(h) => h,
+                            Err(e) => json!({"status": "error", "code": e.code, "message": e.message}),
+                        };
+                    }
+                }
                 Ok(json!({"installed": mine, "inventory": inventory}))
             }
             "install_prepare" => {

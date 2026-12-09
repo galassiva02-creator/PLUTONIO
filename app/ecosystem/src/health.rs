@@ -112,6 +112,13 @@ impl Check {
         Check { full, ..Default::default() }
     }
 
+    /// Il controllo rapido in corso diventa completo, se non è già arrivato alla fine.
+    pub fn upgrade_to_full(&mut self) {
+        if !self.done() {
+            self.full = true;
+        }
+    }
+
     pub fn done(&self) -> bool {
         self.phase == Phase::Done
     }
@@ -307,7 +314,8 @@ impl Check {
     // ------------------------------------------------------------------ Skill e plugin
     fn plugins(&mut self, ops: &mut dyn Ops) -> Value {
         let mut a = area("skills_plugins", "Skill e plugin");
-        let list = match ops.call("install_list", json!({})) {
+        // Un solo giro: Claude Code letto una volta per tutte le voci (prima 11 secondi a voce su Windows).
+        let list = match ops.call("install_list", json!({"check": true})) {
             Ok(l) => l,
             Err(e) => {
                 set(&mut a, "unchecked", format!("Plutonio non riesce a leggere che cosa è installato: {}", e.message));
@@ -315,7 +323,7 @@ impl Check {
             }
         };
         self.inventory = Some(list["inventory"].clone());
-        let installed = list["installed"].as_array().cloned().unwrap_or_default();
+        let mut installed = list["installed"].as_array().cloned().unwrap_or_default();
         let inv_ok = list["inventory"]["status"] == "ok";
         let seen: Vec<(String, bool)> = list["inventory"]["data"]["plugins"]
             .as_array()
@@ -332,9 +340,21 @@ impl Check {
         let mut files_bad = vec![];
         let mut not_seen = vec![];
         let mut disabled = vec![];
+        let mut gone = vec![];
         for it in &installed {
             let name = it["plugin_name"].as_str().unwrap_or("?").to_string();
-            let health = ops.call("install_check", json!({"installation_id": it["installation_id"]})).ok();
+            let health = if it["check"].is_object() {
+                if it["check"]["status"] == "error" { Err(it["check"]["code"].clone()) } else { Ok(it["check"].clone()) }
+            } else {
+                ops.call("install_check", json!({"installation_id": it["installation_id"]})).map_err(|e| json!(e.code))
+            };
+            // Tolta (o cambiata) mentre il controllo era in corso: non è più una voce attiva, non si conta.
+            if let Err(code) = &health {
+                if code == "conflict" || code == "not_found" {
+                    gone.push(it["installation_id"].clone());
+                    continue;
+                }
+            }
             let ok = health.as_ref().map(|h| h["installation"]["health"]["status"] == "ok" || h["health"]["status"] == "ok" || h["status"] == "ok").unwrap_or(false);
             if !ok {
                 files_bad.push(name.clone());
@@ -347,6 +367,7 @@ impl Check {
                 }
             }
         }
+        installed.retain(|it| !gone.contains(&it["installation_id"]));
         let n = installed.len();
         let connected = if inv_ok { Some(not_seen.is_empty() && disabled.is_empty()) } else { None };
         levels(&mut a, Some(true), Some(files_bad.is_empty()), connected, Some(files_bad.is_empty() && connected == Some(true)));

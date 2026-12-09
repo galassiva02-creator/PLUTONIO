@@ -57,6 +57,10 @@ fn p5_14_ipc_install_commands_with_real_claude_code() {
     assert_eq!(list["installed"][0]["plugin_name"], PLUGIN);
     assert!(list["inventory"]["data"]["plugins"].as_array().unwrap().iter().any(|p| p["managed_by_plutonio"] == true), "{list:#}");
     assert_eq!(ok(&mut h, "install_check", json!({"installation_id": id}))["status"], "ok");
+    // Tutte le voci in un solo giro (Claude Code letto una volta): stesso esito del controllo singolo.
+    let all = ok(&mut h, "install_list", json!({"check": true}));
+    assert_eq!(all["installed"][0]["check"]["status"], "ok", "{all:#}");
+    assert!(list["installed"][0].get("check").is_none(), "senza `check` nessun controllo");
     let g = ok(&mut h, "install_get", json!({"installation_id": id}));
     assert_eq!(g["preview"]["plan_hash"], hash.as_str());
     assert!(!ok(&mut h, "install_backups", json!({}))["backups"].as_array().unwrap().is_empty());

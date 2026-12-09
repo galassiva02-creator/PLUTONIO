@@ -155,6 +155,22 @@ fn t46_four_states_and_presence_is_not_enough() {
     let r = run(&mut f, &Probe(ClaudeState::Ok), false);
     assert_ne!(row(&r, "skills_plugins")["status"], "working");
 
+    // 3-bis) Esiti in un solo giro (`install_list` con `check`): una voce tolta mentre il controllo girava
+    // (errore «conflict») non si conta e non diventa «file cambiati»; niente `install_check` uno per uno.
+    f.replies.insert(
+        "install_list".into(),
+        json!({"installed": [
+            {"installation_id": "i1", "plugin_name": "social-kit", "state": "installed", "check": {"status": "ok"}},
+            {"installation_id": "i3", "plugin_name": "frontend-design", "state": "installed", "check": {"status": "error", "code": "conflict", "message": "C'è un'operazione più recente"}}],
+               "inventory": plugins_inventory(&[("social-kit", true), ("plutonio", true)])}),
+    );
+    f.calls.clear();
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    assert_eq!(sp["status"], "working", "{sp}");
+    assert_eq!(sp["facts"][0], "1 plugin installati da Plutonio", "{sp}");
+    assert!(!f.calls.iter().any(|c| c == "install_check"), "{:?}", f.calls);
+
     // 4) Claude Code senza accesso: «Attenzione» con intervento tuo; assente: «Non funzionante» e riepilogo «non è operativo».
     let r = run(&mut f, &Probe(ClaudeState::NotLoggedIn), false);
     assert_eq!(row(&r, "claude_code")["status"], "warning");
@@ -193,4 +209,20 @@ fn t46_full_check_runs_the_practical_test_and_never_applies() {
     let r = run(&mut f, &Probe(ClaudeState::Ok), true);
     assert_eq!(row(&r, "orchestrator")["status"], "broken");
     assert_eq!(row(&r, "orchestrator")["problems"][0]["why"], "Claude Code si è fermato.");
+
+    // «Verifica completa» premuta mentre gira il controllo rapido: lo stesso giro fa anche la prova pratica.
+    f.calls.clear();
+    let mut c = Check::new(false);
+    let first = c.tick(&mut f, Some(&Probe(ClaudeState::Ok))).unwrap();
+    assert_eq!(first["full"], false);
+    c.upgrade_to_full();
+    let mut last = Value::Null;
+    for _ in 0..200 {
+        last = c.tick(&mut f, Some(&Probe(ClaudeState::Ok))).unwrap();
+        if last["running"] == false {
+            break;
+        }
+    }
+    assert_eq!(last["report"]["full"], true, "{last}");
+    assert!(f.calls.iter().any(|c| c == "task_plan"), "la prova pratica parte anche dopo il passaggio a completa");
 }
