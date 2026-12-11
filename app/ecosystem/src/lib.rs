@@ -22,6 +22,7 @@ pub mod existing;
 pub mod health;
 pub mod github_read;
 pub mod prepare;
+pub mod routes;
 pub mod probe;
 use plutonio_multipc::setup::SetupProbe;
 
