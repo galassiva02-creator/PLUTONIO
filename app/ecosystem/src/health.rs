@@ -544,11 +544,29 @@ impl Check {
             push(&mut a, "problems", problem("Orchestratore fermo", "L'orchestratore fa svolgere i compiti a Claude Code, che ora non è disponibile.", false, Some("Sistema prima Claude Code."), "checks"));
             return a;
         }
+        // Regola sempre attiva (D-51): senza, Claude Code apre l'orchestratore solo se la richiesta lo richiama.
+        let rule = crate::bridge::claude_config_dir(ops).map(|d| crate::bridge::rule_state(&d, crate::bridge::brain_connected(ops.store())));
+        match rule {
+            Some("ok") => push(&mut a, "facts", json!("Regola «Lavorare con Plutonio» attiva in Claude Code")),
+            Some("foreign") => push(&mut a, "problems", problem(
+                "Regola di Plutonio non scritta",
+                format!("In Claude Code c'è già un file {} che non è di Plutonio, quindi Plutonio non lo tocca.", crate::bridge::RULE_FILE),
+                false, Some("Rinomina quel file, poi premi «Ripara»."), "setup",
+            )),
+            Some(_) => push(&mut a, "problems", problem(
+                "Claude Code non usa Plutonio da solo",
+                "Manca (o è vecchia) la regola che fa aprire a Claude Code l'orchestratore e il Second Brain in ogni sessione.",
+                true, None, "setup",
+            )),
+            None => {}
+        }
+        let rule_ok = rule.is_none_or(|r| r == "ok");
         if plugin == Some(false) {
             push(&mut a, "problems", problem("Plugin «plutonio» non attivo in Claude Code", "Senza questo plugin, in Claude Code l'orchestratore non è disponibile.", true, None, "setup"));
         }
         match practical_ok {
-            Some(true) if plugin != Some(false) => set(&mut a, "working", "L'orchestratore funziona correttamente: la prova pratica con Claude Code è riuscita."),
+            Some(true) if plugin != Some(false) && rule_ok => set(&mut a, "working", "L'orchestratore funziona correttamente: la prova pratica con Claude Code è riuscita."),
+            Some(true) if plugin != Some(false) => set(&mut a, "warning", "L'orchestratore funziona, ma Claude Code non lo usa da solo: manca la regola «Lavorare con Plutonio»."),
             Some(true) => set(&mut a, "warning", "L'orchestratore funziona in Plutonio, ma in Claude Code manca il suo plugin."),
             Some(false) => {
                 set(&mut a, "broken", "L'orchestratore non è riuscito a svolgere il compito di prova.");

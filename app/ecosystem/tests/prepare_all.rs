@@ -131,7 +131,11 @@ fn t42_prepare_all_from_the_interface() {
     let s = run_until_done(&mut h);
     let log = s["log"].as_array().unwrap();
     let installed: Vec<&str> = log.iter().filter(|l| l["what"] == "install" && l["outcome"] == "ok").map(|l| l["name"].as_str().unwrap()).collect();
-    assert_eq!(installed.len(), 3, "{s:#}");
+    // 2 componenti, la regola «Lavorare con Plutonio» (D-51) e il ponte.
+    assert_eq!(installed.len(), 4, "{s:#}");
+    assert!(installed.contains(&"Regola «Lavorare con Plutonio» in Claude Code"), "{s:#}");
+    let rule = std::fs::read_to_string(profile.path().join("rules/plutonio.md")).unwrap();
+    assert!(rule.contains("plutonio:orchestratore"), "{rule}");
     assert!(installed.contains(&"social-kit") && installed.contains(&"video-breve"), "{s:#}");
     // T-39: il plugin del ponte arriva per ultimo, elenca solo i componenti pronti ed è installato in ambito user.
     assert_eq!(installed.last(), Some(&"Plutonio in Claude Code"), "{s:#}");
@@ -176,7 +180,7 @@ fn t42_prepare_all_from_the_interface() {
     send(&mut h, "setup_prepare_all", json!({})).unwrap();
     let s = run_until_done(&mut h);
     assert_eq!(s["log"].as_array().unwrap().iter().filter(|l| l["what"] == "install" && l["outcome"] == "ok").count(), 0, "{s:#}");
-    assert_eq!(s["skipped"], 3, "{s:#}");
+    assert_eq!(s["skipped"], 4, "{s:#}");
     // Niente di nuovo pronto: il plugin del ponte non cambia versione.
     let v: Value = serde_json::from_slice(&std::fs::read(plutonio_core::consent::bridge_dir(data.path()).join(".claude-plugin/plugin.json")).unwrap()).unwrap();
     assert_eq!(v["version"], "1.0.1");
