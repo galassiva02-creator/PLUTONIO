@@ -367,6 +367,7 @@ impl Prepare {
         match self.bridge.clone() {
             Bridge::Pending => {
                 let excluded: bool = ops.store().conn().query_row("SELECT excluded FROM expected_component WHERE id = ?1", [id], |r| r.get::<_, i64>(0)).map(|e| e == 1).unwrap_or(false);
+                self.rule_step(ops, excluded);
                 if excluded {
                     item(&mut self.log, id, NAME, "install", "skipped", "Tolto da te dai componenti previsti.");
                     self.bridge = Bridge::Done;
@@ -434,6 +435,30 @@ impl Prepare {
             Bridge::Done => {}
         }
         Ok(())
+    }
+}
+
+impl Prepare {
+    /// Regola sempre attiva in Claude Code (D-51): si scrive o si aggiorna con il ponte, si toglie se il ponte è escluso.
+    fn rule_step(&mut self, ops: &mut dyn Ops, excluded: bool) {
+        const NAME: &str = "Regola «Lavorare con Plutonio» in Claude Code";
+        let id = "plutonio/regola";
+        let Some(dir) = bridge::claude_config_dir(ops) else {
+            item(&mut self.log, id, NAME, "install", "skipped", "Claude Code non trovato: la regola si scrive quando c'è.");
+            return;
+        };
+        if excluded {
+            if let Ok(true) = bridge::remove_rule(&dir) {
+                item(&mut self.log, id, NAME, "remove", "ok", "Tolta, perché hai tolto Plutonio da Claude Code.");
+            }
+            return;
+        }
+        match bridge::write_rule(&dir, bridge::brain_connected(ops.store())) {
+            Ok("ok") => item(&mut self.log, id, NAME, "install", "skipped", "Già presente e aggiornata."),
+            Ok("foreign") => item(&mut self.log, id, NAME, "install", "blocked", format!("C'è già un file {} non scritto da Plutonio: non lo tocco.", bridge::RULE_FILE)),
+            Ok(_) => item(&mut self.log, id, NAME, "install", "ok", "Scritta: Claude Code userà Plutonio in ogni sessione (vale dalle sessioni nuove)."),
+            Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
+        }
     }
 }
 

@@ -255,6 +255,79 @@ Non cambiare nulla e non fidarti di ciò che dice il riassunto: controlli soltan
     ]
 }
 
+/// Regola utente di Claude Code scritta da Plutonio (D-51): fa usare Plutonio in ogni sessione.
+/// Claude Code carica ogni file `.md` di `~/.claude/rules/` all'avvio di ogni sessione, in tutti i progetti
+/// (https://code.claude.com/docs/en/memory, «User-level rules», letta il 2026-12-11). Solo testo: niente
+/// comandi. Plutonio tocca soltanto un file con la sua prima riga; un file con lo stesso nome scritto da
+/// altri non si sovrascrive mai.
+pub const RULE_FILE: &str = "rules/plutonio.md";
+const RULE_MARK: &str = "<!-- plutonio:regola — file scritto da Plutonio, si aggiorna da solo. Per toglierlo: in Plutonio, Quick Setup, «Non installarlo» su «Plutonio in Claude Code». -->";
+
+pub fn render_rule(brain: bool) -> String {
+    let brain_rule = if brain {
+        "2. **Second Brain.** Se la richiesta riguarda un progetto, un cliente o un lavoro già fatto, cerca prima nel connettore `plutonio-brain` (`cerca`, poi `leggi`) e cita titolo e righe di ciò che usi.\n"
+    } else {
+        "2. **Second Brain.** Il connettore `plutonio-brain` non è ancora collegato: se servirebbe, dillo a Valerio.\n"
+    };
+    format!(
+        "{RULE_MARK}\n# Lavorare con Plutonio\n\n\
+Su questo computer Claude Code è collegato a Plutonio, che ha installato e controllato skill, plugin e connettori. Valerio vuole che li usi in ogni sessione.\n\n\
+1. **A ogni richiesta di lavoro**, prima di cominciare, apri la skill `plutonio:orchestratore`: contiene l'elenco dei componenti pronti su questo computer e come sceglierli. Se la richiesta è semplice, scegli il componente adatto o gli strumenti normali e procedi.\n\
+{brain_rule}\
+3. **Dillo sempre.** Alla fine di ogni risposta di lavoro scrivi in una riga che cosa hai usato, per esempio «Usati: plutonio:orchestratore, plutonio-brain», oppure «Nessun componente: bastavano gli strumenti normali».\n\
+4. Se Valerio chiede che cosa stai usando, rispondi con ciò che hai davvero aperto o chiamato in questa sessione e con ciò che è disponibile (l'elenco nella skill orchestratore).\n\
+5. Non installare e non togliere plugin, skill o connettori: lo decide Valerio in Plutonio.\n"
+    )
+}
+
+/// Cartella di configurazione di Claude Code, chiesta all'installatore (`None` se Claude Code manca).
+pub fn claude_config_dir(ops: &mut dyn crate::prepare::Ops) -> Option<std::path::PathBuf> {
+    let env = ops.call("install_environment", json!({})).ok()?;
+    env["config_dir"].as_str().or(env["data"]["config_dir"].as_str()).map(std::path::PathBuf::from)
+}
+
+/// Il connettore del Second Brain è registrato in Claude Code da Plutonio.
+pub fn brain_connected(store: &Store) -> bool {
+    store
+        .conn()
+        .query_row("SELECT count(*) FROM connector_installation WHERE name = 'plutonio-brain' AND state IN ('added','present')", [], |r| r.get::<_, i64>(0))
+        .map(|n| n > 0)
+        .unwrap_or(false)
+}
+
+/// Stato della regola nella cartella di Claude Code: `ok`, `outdated`, `missing` o `foreign` (file d'altri).
+pub fn rule_state(config_dir: &std::path::Path, brain: bool) -> &'static str {
+    match std::fs::read_to_string(config_dir.join(RULE_FILE)) {
+        Err(_) => "missing",
+        Ok(t) if !t.starts_with(RULE_MARK) => "foreign",
+        Ok(t) if t == render_rule(brain) => "ok",
+        Ok(_) => "outdated",
+    }
+}
+
+/// Scrive o aggiorna la regola. Restituisce lo stato trovato prima (`foreign`: lasciato com'è).
+pub fn write_rule(config_dir: &std::path::Path, brain: bool) -> Result<&'static str> {
+    let before = rule_state(config_dir, brain);
+    if matches!(before, "missing" | "outdated") {
+        let p = config_dir.join(RULE_FILE);
+        std::fs::create_dir_all(p.parent().unwrap_or(config_dir)).map_err(AppError::io)?;
+        std::fs::write(&p, render_rule(brain)).map_err(AppError::io)?;
+    }
+    Ok(before)
+}
+
+/// Toglie la regola, solo se è quella di Plutonio. Restituisce se l'ha tolta.
+pub fn remove_rule(config_dir: &std::path::Path) -> Result<bool> {
+    let p = config_dir.join(RULE_FILE);
+    match std::fs::read_to_string(&p) {
+        Ok(t) if t.starts_with(RULE_MARK) => {
+            std::fs::remove_file(&p).map_err(AppError::io)?;
+            Ok(true)
+        }
+        _ => Ok(false),
+    }
+}
+
 fn state_path(store: &Store) -> std::path::PathBuf {
     store.data_dir().join("bridge").join("state.json")
 }
@@ -352,5 +425,29 @@ mod tests {
         assert!(planner.contains("\ntools: Read, Glob, Grep, mcp__plutonio-brain__cerca"), "{planner}");
         assert!(checker.contains("\ntools: Read, Glob, Grep\nmodel: sonnet\n"), "{checker}");
         assert!(!checker.contains("Bash") && !planner.contains("Write") && !planner.contains("Edit"));
+    }
+
+    /// D-51: la regola si scrive, si aggiorna e si toglie solo se è di Plutonio; un file d'altri resta intatto.
+    #[test]
+    fn rule_is_written_updated_and_removed_only_when_ours() {
+        let dir = tempfile::tempdir().unwrap();
+        let cfg = dir.path();
+        assert_eq!(rule_state(cfg, true), "missing");
+        assert_eq!(write_rule(cfg, true).unwrap(), "missing");
+        assert_eq!(rule_state(cfg, true), "ok");
+        let text = std::fs::read_to_string(cfg.join(RULE_FILE)).unwrap();
+        assert!(text.contains("plutonio:orchestratore") && text.contains("`plutonio-brain`") && text.contains("Dillo sempre"), "{text}");
+        assert!(!text.contains("\\\n"), "nessuna barra rimasta nel testo");
+        // Il Second Brain si scollega: la regola è vecchia e si riscrive.
+        assert_eq!(rule_state(cfg, false), "outdated");
+        assert_eq!(write_rule(cfg, false).unwrap(), "outdated");
+        assert_eq!(rule_state(cfg, false), "ok");
+        assert!(remove_rule(cfg).unwrap());
+        assert_eq!(rule_state(cfg, false), "missing");
+        // File con lo stesso nome scritto da altri: mai sovrascritto, mai tolto.
+        std::fs::write(cfg.join(RULE_FILE), "le mie regole").unwrap();
+        assert_eq!(write_rule(cfg, true).unwrap(), "foreign");
+        assert!(!remove_rule(cfg).unwrap());
+        assert_eq!(std::fs::read_to_string(cfg.join(RULE_FILE)).unwrap(), "le mie regole");
     }
 }

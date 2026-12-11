@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-fetch"
-version = "1.0.4"
+version = "1.0.5"
 edition.workspace = true
 publish.workspace = true
 description = "L'unico modulo di PLUTONIO con accesso di rete: sola lettura, solo HTTPS, solo verso gli host di GitHub elencati."
