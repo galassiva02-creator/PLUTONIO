@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-dist"
-version = "1.0.5"
+version = "1.0.6"
 edition.workspace = true
 publish.workspace = true
 description = "Raccolte firmate di PLUTONIO (blueprint della Fase 8, FR-025): chiave Ed25519 creata sul PC e protetta da Windows, manifesto con impronte, firma e controllo all'importazione. Nessuna rete, nessuna pubblicazione."
