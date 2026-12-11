@@ -228,6 +228,7 @@ pub fn render(ready: &[Ready], connectors: &[String], programs: &[Program], vers
     });
     let list = grouped_list(ready);
     let routes = crate::routes::render(&|id| route_label(id, ready, connectors, programs));
+    let always = crate::routes::render_always(&|id| route_label(id, ready, connectors, programs));
     let progs = if programs.is_empty() {
         String::new()
     } else {
@@ -253,7 +254,7 @@ pub fn render(ready: &[Ready], connectors: &[String], programs: &[Program], vers
 Lavori per Valerio, che non è uno sviluppatore: spiega in italiano semplice.\n\n\
 ## Regole\n\n\
 1. **Prima capisci l'obiettivo.** Se mancano informazioni che cambiano il risultato, fai le domande all'inizio, tutte insieme (al massimo 3). Se il lavoro riguarda un progetto e c'è il connettore `plutonio-brain`, cerca prima lì il contesto (`cerca`, poi `leggi`).\n\
-2. **Scegli con la tabella «Quando usare cosa».** Per ogni situazione della richiesta usa il componente della colonna «Usa» e, se serve, quelli della colonna «Se serve, anche». Se la richiesta tocca più situazioni (per esempio un sito con un video), combina i componenti di ciascuna. Non usare insieme due componenti che fanno la stessa cosa. Se nessuna riga va bene, guarda l'elenco per uso più sotto, poi gli strumenti normali.\n\
+2. **Sempre attivi, poi la tabella.** Usa sempre i componenti della sezione «Sempre attivi» quando il loro ambito vale. Poi, per ogni situazione della richiesta usa il componente della colonna «Usa» e, se serve, quelli della colonna «Se serve, anche». Se la richiesta tocca più situazioni (per esempio un sito con un video), combina i componenti di ciascuna. Non usare insieme due componenti che fanno la stessa cosa. Se nessuna riga va bene, guarda l'elenco per uso più sotto, poi gli strumenti normali.\n\
 3. **Un piano quando serve.** Se il lavoro usa più di un componente o ha più passi, chiedi all'agente `plutonio:pianificatore` un piano breve: nella richiesta scrivi l'obiettivo, i vincoli e ciò che hai già trovato. Per una domanda o una modifica piccola lavora direttamente.\n\
 4. **In parallelo ciò che è indipendente.** Passi che non dipendono l'uno dall'altro affidali a sottoagenti nello stesso momento; quelli che dipendono, uno dopo l'altro.\n\
 5. **Controlla con prove vere.** Prima di dire «fatto», fai girare ciò che dimostra il risultato: le prove, la build, l'apertura del file o della pagina. Poi passa all'agente `plutonio:controllore` la richiesta, ciò che hai fatto e l'esito delle prove. Se risponde «non ancora», correggi e ricontrolla: al massimo 3 giri, poi spiega a Valerio che cosa resta.\n\
@@ -267,7 +268,7 @@ Lavori per Valerio, che non è uno sviluppatore: spiega in italiano semplice.\n\
 | Fine lavoro sul codice | semplificare, poi revisione (righe «Fine lavoro sul codice» qui sotto) |\n\
 | Prima di dire «fatto» | prove vere, poi agente `plutonio:controllore` |\n\
 | Dopo | `proponi_nota` se c'è una lezione da ricordare |\n\n\
-## Quando usare cosa\n\n{routes}\n\n\
+{always}## Quando usare cosa\n\n{routes}\n\n\
 ## Componenti pronti su questo computer, per uso\n\n{list}{progs}\n\n\
 ## Connettori\n\n{conns}.\n\n\
 Elenco generato da Plutonio (versione del plugin {version}): se non corrisponde a quello che vedi, apri Plutonio e premi «Prepara tutto».\n"
@@ -277,12 +278,12 @@ Elenco generato da Plutonio (versione del plugin {version}): se non corrisponde 
 Prepara un piano di al massimo 7 passi per la richiesta che ricevi. Puoi leggere i file del progetto e il Second Brain, ma non cambi nulla.\n\n\
 Per ogni passo scrivi:\n\
 - che cosa si fa;\n\
-- con quali componenti: quello della colonna «Usa» della tabella e, se servono, quelli di «Se serve, anche»; oppure «strumenti normali»;\n\
+- con quali componenti: quelli «Sempre attivi» del suo ambito, più quello della colonna «Usa» della tabella e, se servono, quelli di «Se serve, anche»; oppure «strumenti normali»;\n\
 - se può andare in parallelo con altri passi;\n\
 - come si dimostra che è fatto (una prova concreta: un comando, un file, una pagina da aprire).\n\n\
 Non scegliere due componenti che fanno la stessa cosa. Se un passo ha bisogno di un componente che non è pronto qui, scrivilo come «manca: …» senza inventarlo.\n\
 Se la richiesta non è chiara, restituisci soltanto le domande da fare a Valerio (al massimo 3).\n\n\
-## Quando usare cosa\n\n{routes}\n\n\
+{always}## Quando usare cosa\n\n{routes}\n\n\
 ## Componenti pronti su questo computer, per uso\n\n{list}{progs}\n\n\
 ## Connettori\n\n{conns}.\n"
     );
@@ -317,7 +318,7 @@ pub fn render_rule(brain: bool) -> String {
     format!(
         "{RULE_MARK}\n# Lavorare con Plutonio\n\n\
 Su questo computer Claude Code è collegato a Plutonio, che ha installato e controllato skill, plugin e connettori. Valerio vuole che li usi in ogni sessione.\n\n\
-1. **A ogni richiesta di lavoro**, prima di cominciare, apri la skill `plutonio:orchestratore`: contiene l'elenco dei componenti pronti su questo computer e come sceglierli. Se la richiesta è semplice, scegli il componente adatto o gli strumenti normali e procedi.\n\
+1. **A ogni richiesta di lavoro**, prima di cominciare, apri la skill `plutonio:orchestratore`: contiene i componenti «Sempre attivi», da usare in ogni lavoro del loro ambito, e la tabella «Quando usare cosa» per il resto. Se la richiesta è semplice, usa i «Sempre attivi» che valgono e il componente adatto, o gli strumenti normali, e procedi.\n\
 {brain_rule}\
 3. **Dillo sempre.** Alla fine di ogni risposta di lavoro scrivi in una riga che cosa hai usato, per esempio «Usati: plutonio:orchestratore, plutonio-brain», oppure «Nessun componente: bastavano gli strumenti normali».\n\
 4. Se Valerio chiede che cosa stai usando, rispondi con ciò che hai davvero aperto o chiamato in questa sessione e con ciò che è disponibile (l'elenco nella skill orchestratore).\n\
@@ -489,7 +490,7 @@ mod tests {
         let mut ux = r("ui-ux-pro-max", "skill", "ui-ux-pro-max", "Design");
         ux.base_id = "nextlevelbuilder/ui-ux-pro-max-skill".into();
         let ready = vec![fd, ux, r("remotion", "skill", "plutonio-remotion", "Video"), r("x", "plugin", "x", "Sconosciuto")];
-        let programs = vec![Program { base_id: "openai/whisper".into(), command: "whisper".into() }];
+        let programs = vec![Program { base_id: "openai/whisper".into(), command: "whisper".into() }, Program { base_id: "graphify-labs/graphify".into(), command: "graphify".into() }];
         let files = render(&ready, &["figma".into(), "plutonio-brain".into()], &programs, "1.0.9");
         let get = |p: &str| files.iter().find(|(f, _)| f == p).unwrap().1.clone();
         let (skill, planner, checker) = (get("skills/orchestratore/SKILL.md"), get("agents/pianificatore.md"), get("agents/controllore.md"));
@@ -501,6 +502,9 @@ mod tests {
             assert!(doc.contains("| Partire da un file Figma | connettore `figma` | plugin `frontend-design` |"), "{doc}");
             assert!(doc.contains("| Trascrivere audio | programma `whisper` | — |"), "{doc}");
             assert!(!doc.contains("Video con React") && !doc.contains("Correggere un errore"), "{doc}");
+            // D-53: «Sempre attivi» con le sole voci pronte (Graphify sì, Superpowers no).
+            assert!(doc.contains("## Sempre attivi") && doc.contains("| Ogni lavoro sul codice | programma `graphify` | se nel progetto c'è la cartella `graphify-out/`"), "{doc}");
+            assert!(!doc.contains("brainstorming prima di creare"), "{doc}");
         }
         assert!(skill.contains("description: Apri questa skill all'inizio di ogni richiesta"), "{skill}");
         assert!(skill.contains("al massimo 3 giri") && skill.contains("In parallelo") && skill.contains("combina i componenti") && skill.contains("Usati:"));

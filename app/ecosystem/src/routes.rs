@@ -8,8 +8,7 @@ pub const ROUTES: &[(&str, &str, &str, &[&str])] = &[
     ("Codice", "Nuova funzione in un progetto", "anthropics/claude-plugins-official/plugins/feature-dev", &["obra/superpowers"]),
     ("Codice", "Correggere un errore", "obra/superpowers", &[]),
     ("Codice", "Specifiche, ticket, domande sul dominio", "mattpocock/skills", &[]),
-    ("Codice", "Codice TypeScript o JavaScript (sempre attivo)", "anthropics/claude-plugins-official/plugins/typescript-lsp", &[]),
-    ("Codice", "Login, dati personali, segreti, input dall'esterno (sempre attivo)", "anthropics/claude-plugins-official/plugins/security-guidance", &["cloudflare/security-audit-skill"]),
+    ("Codice", "Controllo di sicurezza completo (login, dati personali, segreti)", "cloudflare/security-audit-skill", &[]),
     ("Codice", "Database PostgreSQL o Supabase", "supabase/agent-skills", &[]),
     ("Codice", "Capire un progetto grande o sconosciuto", "graphify-labs/graphify", &[]),
     ("Codice", "Creare o sistemare plugin, skill, agenti", "anthropics/claude-plugins-official/plugins/plugin-dev", &[]),
@@ -42,6 +41,39 @@ pub const ROUTES: &[(&str, &str, &str, &[&str])] = &[
     ("Documenti e marketing", "Prezzi", "mohitagw15856/pm-claude-skills/pricing-strategy", &[]),
 ];
 
+/// Componenti «sempre attivi» (D-53): non servono a un compito preciso, migliorano ogni lavoro del loro ambito e
+/// si usano insieme agli altri. Verificati alla fonte il 2026-12-11 (README ai commit della base):
+/// Superpowers «The agent checks for relevant skills before any task» (hook SessionStart); Ponytail «Active every
+/// session»; Graphify «Make your assistant always use the graph» (`graphify query` prima di grep e letture);
+/// RTK riscrive i comandi del terminale con un hook, oppure «asks the model to prefer `rtk` commands»;
+/// security-guidance e Impeccable controllano con un hook ciò che l'agente scrive. Plutonio non installa hook né
+/// programmi d'avvio (G-03), quindi la regola chiede a Claude di fare ciò che l'hook avrebbe fatto.
+/// (ambito, voce della base, come usarlo)
+pub const ALWAYS: &[(&str, &str, &str)] = &[
+    ("Ogni lavoro", "obra/superpowers", "prima di ogni compito guarda quali sue skill servono: brainstorming prima di creare qualcosa di nuovo, piano per i lavori lunghi, verifica prima di dire «fatto»"),
+    ("Ogni lavoro sul codice", "dietrichgebert/ponytail", "segui le sue regole: il minimo codice che funziona, riusa ciò che c'è già, niente parti superflue"),
+    ("Ogni lavoro sul codice", "graphify-labs/graphify", "se nel progetto c'è la cartella `graphify-out/`, prima di cercare o leggere i file chiedi al grafo con `graphify query \"domanda\"`; se manca e il progetto è grande, proponi a Valerio di crearla"),
+    ("Ogni lavoro sul codice", "anthropics/claude-plugins-official/plugins/security-guidance", "tieni conto dei suoi avvisi di sicurezza mentre scrivi"),
+    ("Codice TypeScript o JavaScript", "anthropics/claude-plugins-official/plugins/typescript-lsp", "usa la sua analisi per tipi, riferimenti ed errori invece di indovinare"),
+    ("Ogni comando nel terminale", "rtk-ai/rtk", "metti `rtk` davanti ai comandi che stampano molto (prove, build, `git log`) per risparmiare spazio; `rtk bypass` quando serve l'uscita completa"),
+    ("Ogni lavoro su interfacce e siti", "pbakaus/impeccable", "prima di dire «fatto» fai il suo controllo della qualità visiva"),
+];
+
+/// La sezione «Sempre attivi» con le sole voci pronte (vuota se nessuna).
+pub fn render_always(label: &dyn Fn(&str) -> Option<String>) -> String {
+    let rows: Vec<String> = ALWAYS
+        .iter()
+        .filter_map(|(scope, id, how)| label(id).map(|l| format!("| {scope} | {l} | {how} |")))
+        .collect();
+    if rows.is_empty() {
+        return String::new();
+    }
+    format!(
+        "## Sempre attivi\n\nQuesti componenti non servono a un compito preciso: migliorano ogni lavoro del loro ambito. Usali **sempre** quando l'ambito vale, **insieme** ai componenti scelti con la tabella «Quando usare cosa».\n\n| Quando | Componente | Come |\n| --- | --- | --- |\n{}\n\n",
+        rows.join("\n")
+    )
+}
+
 /// La tabella in Markdown con le sole voci disponibili. `label` dà come si chiama una voce in Claude Code,
 /// o `None` se su questo computer non è pronta. Una riga senza il componente principale pronto non compare.
 pub fn render(label: &dyn Fn(&str) -> Option<String>) -> String {
@@ -70,6 +102,9 @@ mod tests {
     fn every_route_points_to_an_installable_base_entry() {
         let base: serde_json::Value = serde_json::from_str(include_str!("../../core/seed/ecosystem-base.json")).unwrap();
         let ok = |id: &str| base["entries"].as_array().unwrap().iter().any(|e| e["id"] == id && e["install_mode"] != "reference_only");
+        for (_, id, _) in super::ALWAYS {
+            assert!(ok(id), "sempre attivo: {id}");
+        }
         for (_, situation, main, extra) in super::ROUTES {
             assert!(ok(main), "{situation}: {main}");
             for e in *extra {
