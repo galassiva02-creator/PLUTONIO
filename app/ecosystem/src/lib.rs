@@ -59,6 +59,25 @@ pub const PREFIXES: [&str; 8] = ["runtime_", "skill_", "collection_", "automatio
 /// Sorgenti GitHub controllate per esecuzione (GitHub concede 60 richieste l'ora senza credenziali).
 pub const MAX_SOURCES_PER_CHECK: usize = 20;
 
+/// Comandi che leggono o cambiano il lavoro in corso («Prepara tutto», «Ripara», controllo della panoramica).
+/// L'app desktop tiene due istanze del core (`ui` e `work`): questi vanno sempre sull'istanza `work`, dove vive
+/// lo stato del lavoro. `setup_health_last` è a parte (legge `work` se libera). 1.1.1: «Ripara» mancava
+/// dall'elenco, partiva sull'istanza `ui` e il primo passo non trovava niente (PC di Valerio, 2026-12-12).
+pub const WORKER_COMMANDS: [&str; 7] = [
+    "setup_prepare_all",
+    "setup_repair",
+    "setup_prepare_tick",
+    "setup_prepare_status",
+    "consent_revoke",
+    "setup_health_check",
+    "setup_health_tick",
+];
+
+/// Vero se il comando va sull'istanza `work` del core.
+pub fn on_worker(command: &str) -> bool {
+    WORKER_COMMANDS.contains(&command)
+}
+
 pub struct EcoHost<B: Below> {
     inner: B,
     /// Dove stanno le cartelle degli altri programmi; `None` se la cartella dell'utente non si trova.
@@ -486,5 +505,38 @@ impl<B: Below> prepare::Ops for OpsOf<'_, B> {
     }
     fn store_mut(&mut self) -> &mut Store {
         self.0.store_mut()
+    }
+}
+
+#[cfg(test)]
+mod worker_routing {
+    /// Ogni comando che tocca `self.prepare` o `self.health` deve stare in `WORKER_COMMANDS`
+    /// (o essere `setup_health_last`, che l'app gestisce a parte).
+    #[test]
+    fn commands_with_job_state_run_on_worker() {
+        let src = include_str!("lib.rs");
+        let mut current: Option<String> = None;
+        let mut missing = vec![];
+        for line in src.lines() {
+            let t = line.trim_start();
+            if let Some(rest) = t.strip_prefix('"') {
+                if let Some(end) = rest.find("\" =>") {
+                    let name = &rest[..end];
+                    // Solo i comandi (con i prefissi dell'host), non i rami interni come i tipi di automazione.
+                    if super::PREFIXES.iter().any(|p| name.starts_with(p)) {
+                        current = Some(name.to_string());
+                    }
+                }
+            }
+            if t.contains("self.prepare") || t.contains("self.health") {
+                if let Some(c) = &current {
+                    if c != "setup_health_last" && !super::on_worker(c) && !missing.contains(c) {
+                        missing.push(c.clone());
+                    }
+                }
+            }
+        }
+        assert!(missing.is_empty(), "comandi con stato del lavoro fuori dall'istanza work: {missing:?}");
+        assert!(super::on_worker("setup_repair"));
     }
 }

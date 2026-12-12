@@ -137,6 +137,8 @@ fn t46_four_states_and_presence_is_not_enough() {
     assert_eq!(sp["levels"]["connected"], false);
     assert_eq!(sp["levels"]["working"], false);
     assert!(sp["problems"][0]["what"].as_str().unwrap().contains("Claude Code non vede social-kit"));
+    // 1.1.1: «Ripara» non reinstalla plugin (D-55), quindi non si conta tra le cose che sistema da solo.
+    assert_eq!(sp["problems"][0]["auto_fix"], false, "{sp}");
     let c = row(&r, "connectors");
     assert_eq!(c["status"], "warning");
     assert_eq!(c["summary"], "1 connettore richiede una configurazione.");

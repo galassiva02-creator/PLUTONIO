@@ -376,7 +376,7 @@ impl Check {
             push(&mut a, "problems", problem(format!("File cambiati in {}", files_bad.join(", ")), "I file installati non sono più quelli controllati da Plutonio.", false, Some("Apri «Installati» e reinstalla la voce, oppure riportala alla versione precedente."), "installed"));
         }
         if !not_seen.is_empty() {
-            push(&mut a, "problems", problem(format!("Claude Code non vede {}", not_seen.join(", ")), "Plutonio li ha installati, ma Claude Code non li elenca: non sono utilizzabili.", true, None, "installed"));
+            push(&mut a, "problems", problem(format!("Claude Code non vede {}", not_seen.join(", ")), "Plutonio li ha installati, ma Claude Code non li elenca: non sono utilizzabili.", false, Some("Se li hai tolti tu, apri la Pulizia: Plutonio li segna come tolti. «Ripara» non reinstalla plugin (D-55)."), "installed"));
         }
         if !disabled.is_empty() {
             push(&mut a, "problems", problem(format!("Disattivati in Claude Code: {}", disabled.join(", ")), "Sono installati ma spenti, quindi Claude Code non li usa.", false, Some("Riattivali in «Installati» se ti servono."), "installed"));
