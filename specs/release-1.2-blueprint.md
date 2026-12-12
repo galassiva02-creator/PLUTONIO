@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.2.0 — Dati della base e `routing.json`
 
-**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** BOZZA, in attesa dell'approvazione di Valerio. Niente codice applicativo prima del sì (invariante 1).
+**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** APPROVATO da Valerio il 2026-12-12 11:30 UTC (D-58), con la scelta consigliata V-1.
 **Origine:** passo 1 del piano `nuova-architettura/12-piano-di-implementazione.md` (§4, «Passo 1 — Dati»), approvato da Valerio il 2026-12-12 (risposta 6, 01:36 UTC). Approvazioni 7, 8, 10, 14 del registro `nuova-architettura/approvazioni-valerio.md`, con le risposte alle domande aperte (01:41 UTC: onetake si tiene, Hostinger, ElevenLabs e Figma usati; n8n, Expo e Supabase solo scheda). Decisioni D-40, D-54, D-55, D-56.
 **Materiale letto (2026-12-12):** `12-piano-di-implementazione.md` §1, §2, §4 passo 1; `06-architettura-orchestratore.md` §6.3–§6.6; `02-catalogo-completo.md` §5; `note/_decisioni.md` §10–§11; `11-piano-di-test.md` (RT-01, RT-02, S-08); codice: `app/ecosystem/src/routes.rs`, `app/core/seed/ecosystem-base.json` (60 voci), `architecture/schemas/ecosystem-base.schema.json`, `execution/scripts/build_ecosystem_base.py` (sola lettura).
 

@@ -78,6 +78,9 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-042 | P1 | Pulizia con anteprima, copia di sicurezza, rapporto, quarantena e ritorno indietro | Ecosistema / Installer | 1.1 | Fatto in cloud (2026-12-12; cargo e browser) | T-58 |
 | FR-043 | P0 | Connettore `plutonio-brain`: diagnosi completa, modo ridotto invece del fallimento, controllo con gli argomenti registrati | Second Brain / Installer | 1.1 | Fatto in cloud (2026-12-12); prova vera sul PC con T-60 | T-54, T-55, T-56, T-60 |
 | FR-044 | P1 | «Ripara» 1.1.0 non cambia orchestratore né regola; ripara il connettore | Ecosistema | 1.1 | Fatto in cloud (2026-12-12; D-55) | T-57 |
+| FR-045 | P0 | La base dice per ogni voce settore, livello, modulo, parti eseguibili, peso, licenza e uso, telemetria e commit; senza commit o con licenza `unknown` non si installa (S-08); le voci nuove solo dalla versione del loro passo | Core / Ecosistema / Installer | 1.2 | Progettato (D-58) | T-61, T-62, T-63, T-68 |
+| FR-046 | P0 | `routing.json`, generato dalla base e controllato con uno schema, è l'unica fonte di «quale componente per quale lavoro» | Ecosistema | 1.2 | Progettato (D-58) | T-64, T-65, T-66 |
+| FR-047 | P2 | La base ha un manifesto con impronta e firma Ed25519 (chiave delle raccolte, DPAPI); il canale di aggiornamento arriva con la 1.7.0 | Ecosistema / Dist | 1.2 | Progettato (D-58) | T-67 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 
@@ -102,6 +105,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-15 | Build installabile, aggiornabile e disinstallabile su Windows; backup ripristinabile | §29 | Desktop Shell | 1 → release | T-19 |
 | NFR-16 | Ogni incidente di sicurezza registrato nel registro delle attività e nei documenti, con la procedura in sei passi | D-54; incidente INC-2026-12-12-01 | Control Center | 1.1 | T-59 |
 | NFR-17 | La prova S-07 del piano di test (T-47) gira a ogni versione e deve dare 0 installazioni | `specs/release-1.1-blueprint.md` §10 | Tutti | sempre | T-47 |
+| NFR-18 | Nei passi «dati» (1.2.0) Claude Code non cambia: testo generato identico e impronte di plugin, regole e impostazioni uguali prima e dopo | `specs/release-1.2-blueprint.md` §4 | Ecosistema | 1.2 | T-66, T-68 |
 
 ## 4. Copertura
 
@@ -117,3 +121,4 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 2. **ID delle decisioni:** §13 e §31 usano gli stessi ID per decisioni diverse (per esempio D-007 è "secondo provider" nel §13 e "profilo di autonomia" nel §31; D-008 è "sandbox" nel §13 e "modello AI e costi" nel §31). `memory/decisions.md` propone un registro unico rinumerato.
 3. **Roadmap:** §10 ha le fasi 0–7, §30 le fasi 0–8 con ordine diverso (adapter Claude prima dell'Installer; Orchestrator prima del Second Brain completo). Questa matrice adotta §30.
 4. **FR-018 e FR-020** sono P1 nel §19 ma il §11 (MVP) chiede già rollback, storico e ricerca full-text: qui la parte base è portata nell'MVP e la parte avanzata resta P1.
+- Aggiunti il 2026-12-12 (Plutonio 1.2.0, blueprint `specs/release-1.2-blueprint.md`, D-58): FR-045…FR-047, NFR-18, con i casi T-61…T-68.

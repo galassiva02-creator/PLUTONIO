@@ -110,6 +110,19 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-59 | Incidente registrato | Prima apertura della 1.1.0, poi altre | Apertura dell'app | Un solo evento `security.incident` INC-2026-12-12-01; catena intatta; nessun segreto né percorso personale nei dettagli | Prova Rust (`prepare_all.rs`) |
 | T-60 | Sul PC | NZXT con la 1.0.6 | `r11_windows.ps1 -Step check`, `build_windows.ps1`, `-Step update`, «Ripara» e Pulizia, `-Step after` | `plutonio-brain` «Connected», 10 avvii su 10 (MC-01); guasto simulato con frase chiara (ER-04); base senza `howardhsieh`; incidente presente; resti attesi | Script sul PC, col sì di Valerio |
 
+## J. Dati della base e `routing.json` (1.2.0, da `specs/release-1.2-blueprint.md` §7, D-58)
+
+| ID | Scenario | Dato | Quando | Allora | Prova |
+|---|---|---|---|---|---|
+| T-61 | Schema della base 2.0 | esempi validi e non validi; base vera | `validate_schemas.py` | validi e base passano; il non valido fallisce per livello assente, `AVANZATO` senza modulo, commit corto, licenza vuota, `personal_only` senza nota, `executes` mancante | cloud |
+| T-62 | S-08 | voce installabile senza commit o con licenza `unknown` | «Prepara tutto», installazione a mano, aggiornamento | rifiutati con motivo; voce già installata non toccata | cloud |
+| T-63 | `rollout` | voce nuova con `rollout` 1.4.0 | app 1.2.0 / app 1.4.0 | mostrata ma mai in coda / in coda | cloud |
+| T-64 | RT-01 | `routing.json` generato; esempio non valido di `06-architettura-orchestratore.md` §6.6 | schema | valido; il non valido fallisce con i 14 controlli | cloud |
+| T-65 | RT-02 | skill solo a comando o voce non installata citata | generatore | errore con il nome; nessun nome orfano | cloud |
+| T-66 | Confronto | stesso PC finto prima e dopo il passaggio da `routes.rs` | testo del ponte e delle regole | identico byte per byte | cloud |
+| T-67 | Manifesto firmato | base con manifesto | firma buona / cambiata / file cambiato | letta / rifiutata / rifiutata | cloud |
+| T-68 | Sul PC | commit letti (`-Step pin`), copia dei dati, aggiornamento alla 1.2.0 | Panoramica e `-Step after` | livello, commit e licenza visibili; impronte di Claude Code invariate | PC, col sì |
+
 ## F. Criteri di rilascio dell'MVP
 
 L'MVP è accettabile quando:
