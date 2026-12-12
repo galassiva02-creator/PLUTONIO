@@ -727,8 +727,10 @@ impl Check {
             s["proposals"] = crate::space::proposals(&s, &crate::space::base_levels(), crate::space::usage(config.as_deref(), 30).as_ref());
             s
         };
+        // Scheda «Hook» (blueprint 1.5.0 §5): sola lettura, a parte dalle aree.
+        let hooks = crate::hooks::panel(&plugins, config.as_deref(), ops.store().data_dir());
         let report = json!({
-            "space": space, "version": env!("CARGO_PKG_VERSION"),
+            "space": space, "hooks": hooks, "version": env!("CARGO_PKG_VERSION"),
             "status": status, "summary": summary, "checked_at": checked_at, "started_at": self.started_at, "full": self.full,
             "problems": problems, "auto_fixable": fixable, "needs_you": yours, "areas": areas,
         });

@@ -1555,6 +1555,40 @@ try {
     expect(log.includes("plugin.disabled") && log.includes("plugin.enabled"), "registro senza spegnimento o riaccensione");
   });
 
+  await check("T-89 Scheda Hook: hook di Plutonio, hook di un altro plugin da accettare, regole di permesso", async () => {
+    const dir = join(installProfile, "altro", "conhook");
+    mkdirSync(join(dir, ".claude-plugin"), { recursive: true });
+    mkdirSync(join(dir, "hooks"), { recursive: true });
+    writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "conhook" }));
+    writeFileSync(join(dir, "hooks", "hooks.json"), JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "node avvio.js" }] }] } }));
+    const sp = join(installProfile, "fake-state.json");
+    const st = JSON.parse(readFileSync(sp, "utf8"));
+    st.installed["conhook@altro|user|"] = { id: "conhook@altro", version: "1.0.0", scope: "user", enabled: true, installPath: dir };
+    writeFileSync(sp, JSON.stringify(st));
+    await ipc("setup_health_check", {});
+    for (let i = 0; i < 200 && (await ipc("setup_health_last")).running; i++) await ipc("setup_health_tick", {}).catch(() => {});
+    await page.reload();
+    const card = page.getByTestId("hooks-card");
+    await card.waitFor({ timeout: 30000 });
+    await card.getByTestId("hooks-status").getByText("1 da decidere").waitFor();
+    const row = card.getByTestId("hooks-third-row").filter({ hasText: "conhook@altro" });
+    await row.getByText("Da decidere").waitFor();
+    await shot("64-hook");
+    await row.getByTestId("hooks-accept").click();
+    await row.getByText("Accettato").waitFor({ timeout: 30000 });
+    await card.getByTestId("hooks-status").getByText("In ordine").waitFor();
+    await card.getByTestId("hook-toggle-H5").uncheck();
+    await page.getByText("Hook H5 spento", { exact: false }).first().waitFor();
+    expect(JSON.parse(readFileSync(join(data, "hooks-state.json"), "utf8")).H5 === false, "H5 non spento nel file di stato");
+    await card.getByTestId("hook-toggle-H5").check();
+    const allowBefore = JSON.stringify(profileSettings().permissions?.allow ?? []);
+    await card.getByTestId("hooks-rules").click();
+    await card.getByTestId("hooks-permissions").getByText("Presenti", { exact: false }).waitFor({ timeout: 30000 });
+    const perm = profileSettings().permissions ?? {};
+    expect((perm.deny ?? []).includes("Read(~/.ssh/**)") && (perm.ask ?? []).includes("Bash(git push *)"), "regole mancanti: " + JSON.stringify(perm));
+    expect(JSON.stringify(perm.allow ?? []) === allowBefore, "regole allow cambiate");
+  });
+
   await check("T-74 Dopo un aggiornamento la Panoramica rifà subito il controllo", async () => {
     const last = join(data, "health", "last.json");
     const r = JSON.parse(readFileSync(last, "utf8"));

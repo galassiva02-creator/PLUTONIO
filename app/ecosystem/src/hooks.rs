@@ -221,6 +221,149 @@ pub fn generated_version(data: &Path) -> Option<String> {
     st["n"].as_u64().map(|n| format!("1.5.{n}"))
 }
 
+// ---- 1.5.0 §5: inventario degli hook di terzi e accettazione per plugin (fine del D-56) ----
+
+const ACCEPTED_FILE: &str = "hooks-accepted.json";
+
+/// Che cosa esegue un hook, in breve: programma e argomenti come scritti (variabili non espanse), al più 160 caratteri.
+fn describe(h: &Value) -> String {
+    let t = h["type"].as_str().unwrap_or("command");
+    let s = match t {
+        "command" => {
+            let mut c = h["command"].as_str().unwrap_or("").to_string();
+            for a in h["args"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+                c.push(' ');
+                c.push_str(a);
+            }
+            c
+        }
+        "http" => format!("chiamata web a {}", h["url"].as_str().unwrap_or("?").split('/').take(3).collect::<Vec<_>>().join("/")),
+        "prompt" | "agent" => "domanda al modello".into(),
+        other => other.to_string(),
+    };
+    let short: String = s.chars().take(160).collect();
+    if short.len() < s.len() { format!("{short}…") } else { short }
+}
+
+/// Le voci di un oggetto `{"hooks": {..}}`: evento, filtro, tipo e che cosa esegue.
+pub fn entries(v: &Value) -> Vec<Value> {
+    let mut out = vec![];
+    for (event, groups) in v["hooks"].as_object().into_iter().flatten() {
+        for g in groups.as_array().into_iter().flatten() {
+            for h in g["hooks"].as_array().into_iter().flatten() {
+                out.push(json!({
+                    "event": event, "matcher": g["matcher"].as_str().unwrap_or(""), "type": h["type"].as_str().unwrap_or("command"),
+                    "run": describe(h), "async": h["async"] == true,
+                }));
+            }
+        }
+    }
+    out
+}
+
+fn accepted(data: &Path) -> serde_json::Map<String, Value> {
+    std::fs::read_to_string(data.join(ACCEPTED_FILE)).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["plugins"].as_object().cloned()).unwrap_or_default()
+}
+
+/// Impronta degli hook di un plugin: cambia se cambia un evento, un filtro o un comando.
+pub fn fingerprint(v: &Value) -> String {
+    sha256_hex(v["hooks"].to_string().as_bytes()).trim_start_matches("sha256:").to_string()
+}
+
+/// Inventario: per ogni plugin (e per `settings.json` personale) gli hook, l'impronta e lo stato
+/// `plutonio`, `accettato`, `cambiato`, `da_decidere` o `spento`; più i conti per la Panoramica.
+pub fn inventory(plugins: &[Value], config_dir: Option<&Path>, data: &Path) -> Value {
+    let acc = accepted(data);
+    let mut sources: Vec<(String, String, bool, Value)> = vec![];
+    for p in plugins {
+        let Some(id) = p["id"].as_str() else { continue };
+        let Some(root) = p["install_path"].as_str().or(p["installPath"].as_str()).map(PathBuf::from).filter(|r| r.is_dir()) else { continue };
+        let v = crate::space::plugin_hooks_value(&root);
+        sources.push((id.to_string(), crate::space::origin(id, p["scope"].as_str().unwrap_or("")).to_string(), p["enabled"] == true, v));
+    }
+    if let Some(c) = config_dir {
+        let v = std::fs::read_to_string(c.join("settings.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
+        sources.push(("settings.json personale".into(), "personal".into(), true, json!({"hooks": v["hooks"]})));
+    }
+    let (mut at_start, mut ours, mut to_decide) = (0usize, 0usize, 0usize);
+    let mut rows = vec![];
+    for (id, origin, enabled, v) in sources {
+        let list = entries(&v);
+        if list.is_empty() {
+            continue;
+        }
+        let fp = fingerprint(&v);
+        let mine = id.split('@').next() == Some(PLUGIN) && origin == "plutonio";
+        let status = if mine {
+            "plutonio"
+        } else if !enabled {
+            "spento"
+        } else {
+            match acc.get(&id).and_then(|a| a["fingerprint"].as_str()) {
+                Some(f) if f == fp => "accettato",
+                Some(_) => "cambiato",
+                None => "da_decidere",
+            }
+        };
+        if enabled {
+            at_start += list.len();
+            if mine {
+                ours += list.len();
+            }
+        }
+        if matches!(status, "cambiato" | "da_decidere") {
+            to_decide += 1;
+        }
+        rows.push(json!({"id": id, "origin": origin, "enabled": enabled, "status": status, "fingerprint": fp, "count": list.len(), "hooks": list}));
+    }
+    json!({"at_start": at_start, "plutonio": ours, "to_decide": to_decide, "plugins": rows})
+}
+
+/// «Accetta»: vale solo per gli hook visti (stessa impronta); se poi cambiano, il plugin torna «cambiato».
+pub fn accept(data: &Path, id: &str, fp: &str, at: &str) -> Result<Value> {
+    if id.trim().is_empty() || fp.len() != 64 {
+        return Err(AppError::new(plutonio_core::error::ErrorCode::ValidationFailed, "Manca il plugin o l'impronta dei suoi hook."));
+    }
+    let mut acc = accepted(data);
+    acc.insert(id.to_string(), json!({"fingerprint": fp, "at": at}));
+    write_atomic(&data.join(ACCEPTED_FILE), &json!({"plugins": acc}).to_string())?;
+    Ok(json!({"plugin": id, "accepted": true}))
+}
+
+/// L'ultimo esito di ogni hook di Plutonio (dagli ultimi due giorni di registro).
+pub fn last_outcomes(data: &Path) -> serde_json::Map<String, Value> {
+    let dir = data.join(plutonio_hook::LOG_DIR);
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "jsonl")).collect();
+    files.sort();
+    let mut out = serde_json::Map::new();
+    for f in files.iter().rev().take(2).rev() {
+        for line in std::fs::read_to_string(f).unwrap_or_default().lines() {
+            if let Ok(v) = serde_json::from_str::<Value>(line) {
+                if let Some(h) = v["hook_id"].as_str() {
+                    out.insert(h.to_string(), json!({"ts": v["ts"], "outcome": v["outcome"], "ms": v["ms"]}));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// La scheda «Hook» della Panoramica: hook di Plutonio (interruttore, ultimo esito) e inventario dei terzi.
+pub fn panel(plugins: &[Value], config_dir: Option<&Path>, data: &Path) -> Value {
+    let st = state(data);
+    let last = last_outcomes(data);
+    let own: Vec<Value> = registry()["hooks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|h| {
+            let id = h["id"].as_str().unwrap_or("");
+            json!({"id": id, "name": h["name"], "description": h["description"], "enabled": st.get(id).cloned().unwrap_or(json!(true)), "last": last.get(id).cloned().unwrap_or(Value::Null)})
+        })
+        .collect();
+    json!({"own": own, "generated": generated_version(data), "inventory": inventory(plugins, config_dir, data), "permissions": crate::permissions::status(config_dir, data)})
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

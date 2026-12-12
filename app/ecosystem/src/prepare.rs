@@ -449,6 +449,18 @@ impl Prepare {
             item(&mut self.log, id, NAME, "install", "skipped", "Gli hook si installano solo dall'app installata.");
             return;
         };
+        // Regole di permesso approvate (risposta 11, D-61): solo quelle che mancano, dopo una copia del file.
+        if let Some(c) = config.as_deref() {
+            const PNAME: &str = "Regole di permesso in Claude Code";
+            let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+            match crate::permissions::apply(c, ops.store().data_dir(), ms) {
+                Ok(v) if v["changed"] == true => item(&mut self.log, "plutonio/permessi", PNAME, "install", "ok", format!(
+                    "Aggiunte {} regole: niente lettura o modifica di ~/.ssh e ~/.aws, conferma prima di git push. Copia del file salvata.", v["added"].as_array().map_or(0, Vec::len)
+                )),
+                Ok(_) => item(&mut self.log, "plutonio/permessi", PNAME, "install", "skipped", "Già presenti."),
+                Err(e) => item(&mut self.log, "plutonio/permessi", PNAME, "install", "failed", e.message),
+            }
+        }
         if excluded {
             if let Ok(v) = ops.call("install_hooks_remove", json!({"confirmed": true})) {
                 if v["was_installed"] == true {
