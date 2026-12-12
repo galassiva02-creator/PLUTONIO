@@ -1589,6 +1589,24 @@ try {
     expect(JSON.stringify(perm.allow ?? []) === allowBefore, "regole allow cambiate");
   });
 
+  await check("T-98 Scheda Moduli: peso, moduli in arrivo, accensione per tutto Claude Code", async () => {
+    await page.reload();
+    const card = page.getByTestId("modules-card");
+    await card.waitFor({ timeout: 30000 });
+    const dw = card.getByTestId("module-design-web");
+    await dw.getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
+    await card.getByTestId("module-sviluppo").getByText("Arriva con la versione 1.6.1", { exact: false }).waitFor();
+    await shot("65-moduli");
+    await dw.getByTestId("module-user").check();
+    await page.getByText("acceso per tutto Claude Code: vale dalla prossima sessione", { exact: false }).first().waitFor({ timeout: 60000 });
+    const st = JSON.parse(readFileSync(join(installProfile, "fake-state.json"), "utf8"));
+    const row = Object.values(st.installed).find((x) => x.id === "plutonio-mod-design-web@plutonio-local");
+    expect(row && row.enabled === true, "modulo non acceso: " + JSON.stringify(Object.keys(st.installed)));
+    expect(JSON.parse(readFileSync(join(data, "modules-state.json"), "utf8"))["design-web"].user === true, "stato del modulo non salvato");
+    await dw.getByTestId("module-user").uncheck();
+    await page.getByText("«Design e Web» spento per tutto Claude Code", { exact: false }).first().waitFor({ timeout: 60000 });
+  });
+
   await check("T-74 Dopo un aggiornamento la Panoramica rifà subito il controllo", async () => {
     const last = join(data, "health", "last.json");
     const r = JSON.parse(readFileSync(last, "utf8"));

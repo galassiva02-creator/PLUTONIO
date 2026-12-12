@@ -290,6 +290,15 @@ impl<B: Below> EcoHost<B> {
                 space::disable(&mut OpsOf(&mut self.inner), &plugins, args["confirmed"] == true)
             }
             "setup_space_enable" => space::enable(&mut OpsOf(&mut self.inner), arg(args, "plugin")),
+            // ---- 1.6.0 (D-62): moduli Avanzati, accesi per tutto Claude Code o per un progetto ----
+            "setup_modules_status" => {
+                let chars = health::last(self.inner.store()).and_then(|r| r["space"]["rows"]["descriptions"]["raw"].as_u64());
+                modules::status(self.inner.store(), chars)
+            }
+            "setup_modules_set" => {
+                let project = args["project_id"].as_str().filter(|s| !s.is_empty()).map(str::to_string);
+                modules::set(&mut OpsOf(&mut self.inner), arg(args, "module"), args["enabled"] == true, project.as_deref())
+            }
             // ---- 1.5.0 (D-61): scheda «Hook», accettazione per plugin, regole di permesso ----
             "setup_hooks_status" => {
                 let mut ops = OpsOf(&mut self.inner);

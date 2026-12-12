@@ -306,3 +306,130 @@ pub fn generate(store: &Store, id: &str) -> Result<Generated> {
     std::fs::write(state_path(&data, id), json!({"n": n, "hash": hash, "files": files, "refused": out.refused, "missing": missing, "listing_chars": out.listing_chars}).to_string()).map_err(AppError::io)?;
     Ok(Generated { version, changed: true, refused: out.refused, missing, listing_chars: out.listing_chars })
 }
+
+// ---- 1.6.4: accensione per tutto Claude Code o per un progetto, stato e peso (blueprint §3.3, T-96…T-98) ----
+
+pub const STATE_FILE: &str = "modules-state.json";
+
+/// Dove sono accesi i moduli, come li ha accesi Plutonio: `{ "<id>": {"user": bool, "projects": {"<cartella>": true}} }`.
+pub fn state(data: &Path) -> Value {
+    std::fs::read_to_string(data.join(STATE_FILE)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}))
+}
+
+fn save_state(data: &Path, v: &Value) -> Result<()> {
+    let p = data.join(STATE_FILE);
+    let tmp = p.with_extension("tmp");
+    std::fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default()).map_err(AppError::io)?;
+    std::fs::rename(&tmp, &p).map_err(AppError::io)
+}
+
+/// Moduli accesi per tutto Claude Code (righe di H1).
+pub fn on_globally(data: &Path) -> Vec<String> {
+    let st = state(data);
+    st.as_object().into_iter().flatten().filter(|(_, v)| v["user"] == true).map(|(k, _)| k.clone()).collect()
+}
+
+fn project_root(store: &Store, project_id: &str) -> Result<PathBuf> {
+    let root: Option<String> = store
+        .conn()
+        .query_row("SELECT root_path FROM project WHERE id = ?1 AND archived_at IS NULL", [project_id], |r| r.get(0))
+        .map_err(|_| AppError::new(ErrorCode::NotFound, "Progetto non trovato."))?;
+    let root = root.filter(|r| !r.trim().is_empty()).ok_or_else(|| AppError::new(ErrorCode::ValidationFailed, "Il progetto non ha una cartella: aggiungila in Progetti."))?;
+    Ok(PathBuf::from(root))
+}
+
+/// Peso di un plugin intero della base (caratteri delle descrizioni misurati al commit fissato).
+fn base_weight(base_id: &str) -> Option<u64> {
+    let base: Value = serde_json::from_str(crate::space::BASE).ok()?;
+    let e = base["entries"].as_array()?.iter().find(|e| e["id"] == base_id)?;
+    e["weight"]["description_chars"].as_u64().filter(|_| e["weight"]["measured"] == true)
+}
+
+/// Stato dei sette moduli per la scheda Moduli: che cosa contengono, quanto pesano, dove sono accesi.
+/// `space_chars`: caratteri attuali dell'elenco (dal contatore), per l'avviso «elenco rosso».
+pub fn status(store: &Store, space_chars: Option<u64>) -> Result<Value> {
+    let data = store.data_dir();
+    let st = state(data);
+    let projects: Vec<Value> = {
+        let mut q = store.conn().prepare("SELECT id, name, root_path FROM project WHERE archived_at IS NULL ORDER BY name").map_err(AppError::storage)?;
+        let rows = q
+            .query_map([], |r| Ok(json!({"id": r.get::<_, String>(0)?, "name": r.get::<_, String>(1)?, "root": r.get::<_, Option<String>>(2)?})))
+            .map_err(AppError::storage)?
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(AppError::storage)?;
+        rows
+    };
+    let mut out = vec![];
+    for m in seed()["modules"].as_array().into_iter().flatten() {
+        let id = m["id"].as_str().unwrap_or("");
+        let gen: Value = std::fs::read_to_string(state_path(data, id)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+        let listing = gen["listing_chars"].as_u64().or_else(|| {
+            m["plugin"].is_string().then(|| render(m, &[], "0.0.0").map(|r| r.listing_chars as u64).ok()).flatten()
+        });
+        let whole: Vec<Value> = m["whole"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|b| json!({"id": b, "chars": base_weight(b)})).collect();
+        let per_project: Vec<Value> = m["per_project"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|b| json!({"id": b, "chars": base_weight(b)})).collect();
+        let on_projects: Vec<Value> = st[id]["projects"].as_object().into_iter().flatten().filter(|(_, v)| **v == true).map(|(root, _)| {
+            let name = projects.iter().find(|p| p["root"] == root.as_str()).and_then(|p| p["name"].as_str()).unwrap_or(root);
+            json!({"root": root, "name": name})
+        }).collect();
+        out.push(json!({
+            "id": id, "label": m["label"], "summary": m["summary"], "release": m["release"],
+            "available": m["plugin"].is_string(), "plugin": m["plugin"],
+            "listing_chars": listing, "whole": whole, "per_project": per_project,
+            "on_user": st[id]["user"] == true, "on_projects": on_projects,
+            "generated": gen["n"].as_u64().map(|n| format!("1.6.{n}")),
+            "refused": gen["refused"], "missing": gen["missing"],
+        }));
+    }
+    // Su 200.000 token l'elenco ha circa 8.000 caratteri (documento 05 §1.4): oltre, il consiglio è «per progetto».
+    let red = space_chars.is_some_and(|c| c > 8000);
+    Ok(json!({
+        "modules": out,
+        "projects": projects.into_iter().filter(|p| p["root"].as_str().is_some_and(|r| !r.is_empty())).collect::<Vec<_>>(),
+        "space_chars": space_chars, "space_red": red,
+        "advice": if red { "L'elenco delle skill è già oltre il limite: accendi i moduli solo nei progetti che li usano." } else { "Su 200.000 token conviene un modulo per progetto." },
+    }))
+}
+
+/// Accende o spegne un modulo: genera e installa (spento) il suo plugin se serve, poi lo accende o lo spegne per
+/// tutto Claude Code (`project_id = None`) o per un progetto. Non tocca lo Standard (T-97).
+pub fn set(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool, project_id: Option<&str>) -> Result<Value> {
+    let m = module(id).ok_or_else(|| AppError::new(ErrorCode::NotFound, "Modulo sconosciuto."))?;
+    let plugin = m["plugin"].as_str().map(str::to_string).ok_or_else(|| {
+        AppError::new(ErrorCode::ValidationFailed, format!("Il modulo «{}» arriva con la versione {}.", m["label"].as_str().unwrap_or(id), m["release"].as_str().unwrap_or("successiva")))
+    })?;
+    let root = match project_id {
+        Some(p) => Some(project_root(ops.store(), p)?),
+        None => None,
+    };
+    let mut deployed = Value::Null;
+    if enable {
+        let g = generate(ops.store(), id)?;
+        let st = ops.call("install_module_status", json!({"plugin": plugin}))?;
+        if g.changed || st["installed"].is_null() {
+            deployed = ops.call("install_module_deploy", json!({"plugin": plugin}))?;
+            if deployed["state"] != "installed" {
+                return Err(AppError::new(ErrorCode::ModelFailed, deployed["message"].as_str().unwrap_or("Installazione del modulo non riuscita.").to_string()).with_details(deployed));
+            }
+        }
+    }
+    let r = ops.call("install_module_toggle", json!({"plugin": plugin, "enable": enable, "project_root": root.as_ref().map(|p| p.to_string_lossy().to_string())}))?;
+    let data = ops.store().data_dir().to_path_buf();
+    let mut st = state(&data);
+    if !st[id].is_object() {
+        st[id] = json!({"user": false, "projects": {}});
+    }
+    match &root {
+        None => st[id]["user"] = json!(enable),
+        Some(p) => {
+            let key = p.to_string_lossy().to_string();
+            if enable {
+                st[id]["projects"][key] = json!(true);
+            } else if let Some(o) = st[id]["projects"].as_object_mut() {
+                o.remove(&key);
+            }
+        }
+    }
+    save_state(&data, &st)?;
+    Ok(json!({"module": id, "plugin": plugin, "enabled": enable, "scope": if root.is_some() { "project" } else { "user" }, "toggle": r, "deployed": deployed}))
+}

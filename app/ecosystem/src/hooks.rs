@@ -200,7 +200,15 @@ pub fn protected_paths(data: &Path, config_dir: Option<&Path>) -> Vec<PathBuf> {
 /// `1.5.N` (cresce solo quando cambia il contenuto).
 pub fn generate(store: &Store, exe: &Path, config_dir: Option<&Path>) -> Result<Generated> {
     let data = store.data_dir().to_path_buf();
-    let (doc, _) = crate::routing::current(store)?;
+    let (mut doc, _) = crate::routing::current(store)?;
+    // Moduli Avanzati accesi per tutto Claude Code (1.6.0): li dice H1.
+    for m in crate::modules::on_globally(&data) {
+        if let Some(a) = doc["modules_on"].as_array_mut() {
+            if !a.iter().any(|x| x == m.as_str()) {
+                a.push(json!(m));
+            }
+        }
+    }
     let label = crate::bridge::route_labeler(store)?;
     let plutonio_ok = crate::bridge::installed(store)?.is_some();
     let brain = crate::bridge::brain_connected(store);

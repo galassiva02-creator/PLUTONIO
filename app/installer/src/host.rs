@@ -204,6 +204,20 @@ impl InstallHost {
                 crate::hooks_plugin::deploy(self.inner.app().store(), &env, &source, &exe)
             }
             "install_hooks_remove" => crate::hooks_plugin::remove(self.inner.app().store(), &env),
+            // 1.6.0 (D-62): plugin di modulo generati, installati spenti e accesi per tutto Claude Code o per un progetto.
+            "install_module_deploy" => {
+                let plugin = arg(args, "plugin");
+                let source = self.inner.app().store().data_dir().join("modules").join(plugin);
+                crate::modules_plugin::deploy(self.inner.app().store(), &env, &source, plugin)
+            }
+            "install_module_status" => {
+                let installed = crate::modules_plugin::installed(&env, arg(args, "plugin"))?;
+                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled_user": installed.as_ref().map(|(_, e)| *e)}))
+            }
+            "install_module_toggle" => {
+                let project = args["project_root"].as_str().filter(|s| !s.is_empty()).map(std::path::PathBuf::from);
+                crate::modules_plugin::set_enabled(self.inner.app().store(), &env, arg(args, "plugin"), args["enable"] == true, project.as_deref())
+            }
             // Ciò che c'era già in Claude Code (Fase 9, tappa 9.10, D-39, D-40 B).
             "install_existing_scan" => crate::existing::scan_with(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), args["plugins_only"] == true),
             "install_existing_list" => Ok(json!({"items": crate::existing::list(self.inner.app().store())?})),
