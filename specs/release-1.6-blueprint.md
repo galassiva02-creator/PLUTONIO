@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.6.0 — Moduli Avanzati (primo gruppo: Design e Web)
 
-**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** BOZZA, aspetta il sì di Valerio.
+**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** APPROVATO da Valerio il 2026-12-12 23:21 UTC (D-62), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 6 del piano `nuova-architettura/12-piano-di-implementazione.md` («Moduli Avanzati e hook H6–H11: 1.6.0, poi 1.6.x per modulo»), approvato il 2026-12-12 (risposta 6). Valgono la risposta 14 del registro `nuova-architettura/approvazioni-valerio.md` (moduli come plugin generati da Plutonio con riconfezionamento; prova a tre per il browser; Impeccable e security-guidance con hook solo per progetto e dopo una prova su Windows), le risposte sui servizi (Hostinger free, ElevenLabs a pagamento, Figma free; n8n, Expo e Supabase solo scheda), la scelta del 2026-12-12 16:34 UTC (Misura dopo la 1.7.0; H6–H11 scritti ma **spenti**), D-54, D-40 (caso A e caso B), D-61.
 **Materiale letto (2026-12-12):** `05-pacchetto-avanzato.md` §1, §2, §7, §8, §9; `12-piano-di-implementazione.md` passo 6; `07-sistema-hook.md` §5.2; la base `app/core/seed/ecosystem-base.json` (37 voci AVANZATO con il campo `module`); gli esiti della 1.5.0 (`docs/release-1.5-results.md`).
 

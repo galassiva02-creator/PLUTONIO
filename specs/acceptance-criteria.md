@@ -146,6 +146,15 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-90 | Regole di permesso | `settings.json` di prova | scrittura e ripristino | solo le tre regole approvate; copia; ripristino identico | cloud |
 | T-91 | `grilling` | `routing.json` e nucleo generati, con e senza la skill | campo `lanes.full.grilling`, testo | nei tetti; ripiego a 3 domande | cloud |
 | T-92 | PF-01 sul PC | aggiornamento, «Ripara», `r15 -Step after` | `plutonio-hooks`, H1 con `--init-only`, H2 su file di prova, impostazioni | H1 < 100 ms; scrittura protetta negata; Claude Code cambiato solo dove previsto | PC, col sì |
+| T-93 | Hook H6–H11 | ingressi finti per ogni evento | risposta, tetti, silenzio, stato spento | risposta giusta; spenti = uscita immediata senza testo; zero rete e processi | cloud |
+| T-94 | SK-01 plugin di modulo | plugin `plutonio-mod-design-web` generato | `claude plugin validate`, peso | valido; peso dichiarato = misurato; ≤ 1.500 caratteri | cloud con `claude` vero |
+| T-95 | Riconfezionamento | skill di prova con e senza licenza, con e senza script | kit generato | solo testi con licenza ammessa; provenienza in testa; `LICENSES.md`; rifiuti motivati | cloud |
+| T-96 | Accensione per progetto | profilo separato, cartella di progetto | `enable --scope local`, copia, ripristino | acceso nel progetto, spento fuori; copia di `settings.local.json`; ripristino identico | cloud con `claude` vero |
+| T-97 | Standard invariato | accendi e spegni un modulo | plugin `plutonio`, `plutonio-hooks`, regola, `routing.json` | impronte uguali prima e dopo | cloud |
+| T-98 | Sezione Moduli | interfaccia con core finto | peso, avviso elenco rosso, doppioni | testi e numeri giusti | e2e |
+| T-99 | Prova a tre del browser | Playwright MCP, Chrome DevTools MCP, agent-browser a versione fissata | avvio, strumenti, peso, isolamento | rapporto completo; titolare scelto con la regola del blueprint §6 | PC, col sì |
+| T-100 | Hook di terzi per progetto | Impeccable e security-guidance in un progetto di prova | `claude --init-only` | hook partiti, tempi misurati, niente fuori dal progetto | PC, col sì |
+| T-101 | PF-01 sul PC | aggiornamento, «Ripara», `r16 -Step after` | modulo acceso in un progetto, H6–H11 | acceso solo nel progetto; Standard invariato; H6–H11 presenti e spenti | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
 
