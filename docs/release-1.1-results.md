@@ -104,3 +104,16 @@ Procedura in sei passi (`architecture/security-model.md`), compilata:
 3. `powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\r11_windows.ps1 -Step update` — aggiornamento alla 1.1.0.
 4. Nell'app: «Ripara» nella Panoramica, poi la Pulizia negli Installati (i dati con un sì, le cartelle voce per voce).
 5. `powershell -NoProfile -ExecutionPolicy Bypass -File execution\scripts\r11_windows.ps1 -Step after` — MC-01, ER-04, impronte.
+
+## Sul PC (NZXT), 2026-12-12
+
+- `r11_windows.ps1 -Step check` (commit 0576eb9): 16/17. **H1 esclusa** (`--data` registrato = cartella vera). **H2 confermata**: l'app Claude (pacchetto `Claude_pzs8sxrjxfjjc`) ha una sua copia privata di `dev.plutonio.app\data` in `LocalCache` (plutonio.db da 421.888 byte, ferma al 2026-12-11 20:46 UTC): il connettore avviato dall'app Claude legge quella copia vecchia. Con Claude Code a riga di comando `plutonio-brain` risulta «Connected» e risponde (6 strumenti, progetti visibili). La copia privata si sposta solo col sì di Valerio (D-57, non ancora fatto).
+- `build_windows.ps1` e `-Step update`: 15/15. Plutonio 1.1.0 installato, schema 9, 9.925 componenti e 3 progetti conservati, registro 2457 → 2464 con catena intatta, evento INC-2026-12-12-01 una volta, consensi automatici dei 5 plugin dell'incidente ritirati (`standing_grants` 1 → 0), `plutonio-mcp --diagnose`: trovata 9, supportata 9, non in pacchetto.
+- Pulizia nell'app (computer use, sì di Valerio per le cartelle): 77 + 1 voci di dati (voci ritirate, consensi orfani, 4 fonti finte `example-org/fixture-repo-*`, fonte `howardhsieh/agent-security-skills` archiviata, 5 installazioni fantasma dell'incidente) e 32 cartelle in quarantena (`claude-marketplace\plugins` e cache `plutonio-local` di Claude Code). Tre resoconti con «Rimetti com'era».
+- **Difetto trovato: «Ripara» non partiva** («Non c'è una preparazione in corso»). L'app desktop ha due istanze del core (`ui` e `work`); `setup_repair` non era nell'elenco dei comandi dell'istanza `work`, quindi preparava il lavoro su `ui` mentre i passi andavano su `work`. Le prove e2e usano una sola istanza e non potevano vederlo.
+
+### 1.1.1 — correzione
+
+- L'elenco dei comandi dell'istanza `work` sta ora nel core (`plutonio_ecosystem::WORKER_COMMANDS`, con `setup_repair` e `consent_revoke`); l'app desktop lo usa. Prova nuova `worker_routing::commands_with_job_state_run_on_worker`: ogni comando che tocca il lavoro in corso deve stare nell'elenco.
+- Panoramica: «Claude Code non vede …» non conta più tra le cose che «Ripara» sistema da solo (D-55: non reinstalla plugin); dice di aprire la Pulizia se li si è tolti a mano. Prova in `ecosystem/tests/health.rs`.
+- Versione 1.1.1. `cargo test --workspace --exclude plutonio-desktop` 334/334 (Linux). App desktop da compilare sul PC.

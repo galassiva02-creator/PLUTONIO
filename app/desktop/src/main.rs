@@ -33,10 +33,9 @@ struct Core {
     work: FairMutex<Eco>,
 }
 
-/// I comandi lunghi che girano sull'istanza `work` (lo stato del lavoro in corso vive lì).
-fn on_worker(command: &str) -> bool {
-    matches!(command, "setup_prepare_all" | "setup_prepare_tick" | "setup_prepare_status" | "setup_health_check" | "setup_health_tick")
-}
+// I comandi lunghi che girano sull'istanza `work` (lo stato del lavoro in corso vive lì): l'elenco sta nel
+// core, con la sua prova (`plutonio_ecosystem::WORKER_COMMANDS`).
+use plutonio_ecosystem::on_worker;
 
 /// Cartella dei dati: `%LOCALAPPDATA%\dev.plutonio.app\data`, separata dalla cartella in cui Windows
 /// installa il programma. `PLUTONIO_DATA_DIR` la sostituisce (serve alle prove).
