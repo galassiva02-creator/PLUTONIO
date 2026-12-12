@@ -1,0 +1,454 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T00:00:00Z",
+  "generated_from": {
+    "base_file": "app/core/seed/ecosystem-base.json",
+    "base_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "modules_on": [
+    "standard"
+  ],
+  "lanes": {
+    "quick": {
+      "planner": false,
+      "max_agents": 1,
+      "max_questions": 1
+    },
+    "full": {
+      "max_questions": 3,
+      "max_parallel_readers": 3,
+      "max_review_rounds": 2,
+      "planner_if": [
+        "specialisti>=2",
+        "settori>=2",
+        "passi>5",
+        "dipendenze"
+      ]
+    }
+  },
+  "risk_rules": [
+    {
+      "id": "cancellazione",
+      "hint_terms": [
+        "cancella",
+        "elimina",
+        "svuota"
+      ],
+      "stop_condition": "distruttiva",
+      "effect": "full+conferma"
+    },
+    {
+      "id": "pubblicazione",
+      "hint_terms": [
+        "pubblica",
+        "metti online",
+        "invia al cliente"
+      ],
+      "stop_condition": "esterna",
+      "effect": "full+conferma"
+    },
+    {
+      "id": "sicurezza",
+      "hint_terms": [
+        "password",
+        "token",
+        "dati personali"
+      ],
+      "stop_condition": "sicurezza",
+      "effect": "full+conferma"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "codice",
+      "label": "Codice",
+      "module": "standard",
+      "reference": "references/codice.md",
+      "hint_terms": [
+        "codice",
+        "programma",
+        "errore",
+        "bug",
+        "funzione",
+        "progetto",
+        "test"
+      ],
+      "default_lane": "full",
+      "specialists": [],
+      "skills": [
+        {
+          "name": "anthropics/claude-plugins-official/plugins/feature-dev",
+          "source": "anthropics/claude-plugins-official/plugins/feature-dev",
+          "when": "Nuova funzione in un progetto",
+          "not_when": "",
+          "with": [
+            "obra/superpowers"
+          ]
+        },
+        {
+          "name": "obra/superpowers",
+          "source": "obra/superpowers",
+          "when": "Correggere un errore",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "mattpocock/skills",
+          "source": "mattpocock/skills",
+          "when": "Specifiche, ticket, domande sul dominio",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "cloudflare/security-audit-skill",
+          "source": "cloudflare/security-audit-skill",
+          "when": "Controllo di sicurezza completo (login, dati personali, segreti)",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "supabase/agent-skills",
+          "source": "supabase/agent-skills",
+          "when": "Database PostgreSQL o Supabase",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "graphify-labs/graphify",
+          "source": "graphify-labs/graphify",
+          "when": "Capire un progetto grande o sconosciuto",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "anthropics/claude-plugins-official/plugins/plugin-dev",
+          "source": "anthropics/claude-plugins-official/plugins/plugin-dev",
+          "when": "Creare o sistemare plugin, skill, agenti",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "anthropics/claude-plugins-official/plugins/code-simplifier",
+          "source": "anthropics/claude-plugins-official/plugins/code-simplifier",
+          "when": "Fine lavoro sul codice: semplificare",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "anthropics/claude-plugins-official/plugins/code-review",
+          "source": "anthropics/claude-plugins-official/plugins/code-review",
+          "when": "Fine lavoro sul codice: revisione",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "anthropics/claude-plugins-official/plugins/pr-review-toolkit",
+          "source": "anthropics/claude-plugins-official/plugins/pr-review-toolkit",
+          "when": "Prima di una PR",
+          "not_when": "",
+          "with": []
+        }
+      ],
+      "mcp": [],
+      "checks": [
+        "build",
+        "prove del progetto",
+        "revisione del codice"
+      ],
+      "never": []
+    },
+    {
+      "id": "design-siti",
+      "label": "Design e siti",
+      "module": "standard",
+      "reference": "references/design-siti.md",
+      "hint_terms": [
+        "sito",
+        "pagina",
+        "interfaccia",
+        "grafica",
+        "figma",
+        "animazione"
+      ],
+      "default_lane": "full",
+      "specialists": [],
+      "skills": [
+        {
+          "name": "anthropics/claude-plugins-official/plugins/frontend-design",
+          "source": "anthropics/claude-plugins-official/plugins/frontend-design",
+          "when": "Pagina, sito o interfaccia nuova",
+          "not_when": "",
+          "with": [
+            "nextlevelbuilder/ui-ux-pro-max-skill"
+          ]
+        },
+        {
+          "name": "pbakaus/impeccable",
+          "source": "pbakaus/impeccable",
+          "when": "Rivedere la qualità visiva",
+          "not_when": "",
+          "with": [
+            "nutlope/hallmark",
+            "leonxlnx/taste-skill"
+          ]
+        },
+        {
+          "name": "emilkowalski/skills",
+          "source": "emilkowalski/skills",
+          "when": "Animazioni e micro-interazioni",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "figma-mcp",
+          "source": "figma-mcp",
+          "when": "Partire da un file Figma",
+          "not_when": "",
+          "with": [
+            "anthropics/claude-plugins-official/plugins/frontend-design"
+          ]
+        },
+        {
+          "name": "anthropics/skills/canvas-design",
+          "source": "anthropics/skills/canvas-design",
+          "when": "Poster, diagrammi, materiali visivi",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "wheresryan22/anatomy",
+          "source": "wheresryan22/anatomy",
+          "when": "Illustrazioni isometriche",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "microsoft/playwright",
+          "source": "microsoft/playwright",
+          "when": "Provare un sito come un utente",
+          "not_when": "",
+          "with": [
+            "browser-use/browser-use"
+          ]
+        },
+        {
+          "name": "hostinger",
+          "source": "hostinger",
+          "when": "Pubblicare su hosting e domini",
+          "not_when": "",
+          "with": []
+        }
+      ],
+      "mcp": [],
+      "checks": [
+        "schermate desktop e telefono",
+        "link e moduli provati"
+      ],
+      "never": []
+    },
+    {
+      "id": "video-audio-social",
+      "label": "Video, audio e social",
+      "module": "standard",
+      "reference": "references/video-audio-social.md",
+      "hint_terms": [
+        "video",
+        "audio",
+        "montaggio",
+        "sottotitoli",
+        "reel",
+        "instagram",
+        "voce"
+      ],
+      "default_lane": "full",
+      "specialists": [],
+      "skills": [
+        {
+          "name": "browser-use/video-use",
+          "source": "browser-use/video-use",
+          "when": "Montare un video partendo dalla conversazione",
+          "not_when": "",
+          "with": [
+            "kajisho5/ffmpeg-skill"
+          ]
+        },
+        {
+          "name": "kajisho5/ffmpeg-skill",
+          "source": "kajisho5/ffmpeg-skill",
+          "when": "Tagliare, convertire, unire file video",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "remotion-dev/skills",
+          "source": "remotion-dev/skills",
+          "when": "Video con React",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "heygen-com/hyperframes",
+          "source": "heygen-com/hyperframes",
+          "when": "Video in HTML con sottotitoli e voce",
+          "not_when": "",
+          "with": [
+            "elevenlabs"
+          ]
+        },
+        {
+          "name": "artemnovitckii/claude-animation-skills",
+          "source": "artemnovitckii/claude-animation-skills",
+          "when": "Reel animati senza girare",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "megatroll222/vox-collage-broll",
+          "source": "megatroll222/vox-collage-broll",
+          "when": "Animazione collage da una frase",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "feitangyuan/onetake",
+          "source": "feitangyuan/onetake",
+          "when": "Video breve su un prodotto",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "lemomo-ai/lemo-opuscar",
+          "source": "lemomo-ai/lemo-opuscar",
+          "when": "Brevi film in uno stile grafico",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "kar2phi/video-lens",
+          "source": "kar2phi/video-lens",
+          "when": "Riassumere o analizzare un video",
+          "not_when": "",
+          "with": [
+            "openai/whisper"
+          ]
+        },
+        {
+          "name": "openai/whisper",
+          "source": "openai/whisper",
+          "when": "Trascrivere audio",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "elevenlabs",
+          "source": "elevenlabs",
+          "when": "Voce generata",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "jakeschincariol/instagram-agent-skill",
+          "source": "jakeschincariol/instagram-agent-skill",
+          "when": "Gestire l'account Instagram",
+          "not_when": "",
+          "with": []
+        }
+      ],
+      "mcp": [],
+      "checks": [
+        "file aperto e riprodotto",
+        "durata e formato controllati"
+      ],
+      "never": []
+    },
+    {
+      "id": "documenti-marketing",
+      "label": "Documenti e marketing",
+      "module": "standard",
+      "reference": "references/documenti-marketing.md",
+      "hint_terms": [
+        "documento",
+        "pdf",
+        "excel",
+        "presentazione",
+        "seo",
+        "marketing",
+        "prezzi"
+      ],
+      "default_lane": "full",
+      "specialists": [],
+      "skills": [
+        {
+          "name": "anthropics/skills",
+          "source": "anthropics/skills",
+          "when": "Word, PDF, Excel, PowerPoint",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "coreyhaines31/marketingskills",
+          "source": "coreyhaines31/marketingskills",
+          "when": "Testi, SEO, pubblicità, funnel",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "coreyhaines31/marketingskills/content-strategy",
+          "source": "coreyhaines31/marketingskills/content-strategy",
+          "when": "Piano dei contenuti",
+          "not_when": "",
+          "with": []
+        },
+        {
+          "name": "mohitagw15856/pm-claude-skills/pricing-strategy",
+          "source": "mohitagw15856/pm-claude-skills/pricing-strategy",
+          "when": "Prezzi",
+          "not_when": "",
+          "with": []
+        }
+      ],
+      "mcp": [],
+      "checks": [
+        "file aperto e controllato"
+      ],
+      "never": []
+    }
+  ],
+  "always": [
+    {
+      "scope": "Ogni lavoro",
+      "source": "obra/superpowers",
+      "how": "prima di ogni compito guarda quali sue skill servono: brainstorming prima di creare qualcosa di nuovo, piano per i lavori lunghi, verifica prima di dire «fatto»"
+    },
+    {
+      "scope": "Ogni lavoro sul codice",
+      "source": "dietrichgebert/ponytail",
+      "how": "segui le sue regole: il minimo codice che funziona, riusa ciò che c'è già, niente parti superflue"
+    },
+    {
+      "scope": "Ogni lavoro sul codice",
+      "source": "graphify-labs/graphify",
+      "how": "se nel progetto c'è la cartella `graphify-out/`, prima di cercare o leggere i file chiedi al grafo con `graphify query \"domanda\"`; se manca e il progetto è grande, proponi a Valerio di crearla"
+    },
+    {
+      "scope": "Ogni lavoro sul codice",
+      "source": "anthropics/claude-plugins-official/plugins/security-guidance",
+      "how": "tieni conto dei suoi avvisi di sicurezza mentre scrivi"
+    },
+    {
+      "scope": "Codice TypeScript o JavaScript",
+      "source": "anthropics/claude-plugins-official/plugins/typescript-lsp",
+      "how": "usa la sua analisi per tipi, riferimenti ed errori invece di indovinare"
+    },
+    {
+      "scope": "Ogni comando nel terminale",
+      "source": "rtk-ai/rtk",
+      "how": "metti `rtk` davanti ai comandi che stampano molto (prove, build, `git log`) per risparmiare spazio; `rtk bypass` quando serve l'uscita completa"
+    },
+    {
+      "scope": "Ogni lavoro su interfacce e siti",
+      "source": "pbakaus/impeccable",
+      "how": "prima di dire «fatto» fai il suo controllo della qualità visiva"
+    }
+  ]
+}
