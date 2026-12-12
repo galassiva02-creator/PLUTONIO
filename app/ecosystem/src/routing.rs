@@ -275,6 +275,17 @@ pub fn write(store: &Store) -> Result<Value> {
         "always": doc["always"].as_array().map_or(0, |a| a.len()), "omitted": omitted.len(), "base_sha256": doc["generated_from"]["base_sha256"]}))
 }
 
+/// Stato di `routing.json` nella cartella dei dati: "ok" se c'è, è valido e viene dalla base di questa
+/// versione; "missing" se manca; "stale" se è illeggibile, non valido o fatto da un'altra base.
+/// Serve al controllo della Panoramica: in quei casi «Ripara» lo rifà (Claude Code non cambia).
+pub fn state(store: &Store) -> &'static str {
+    let Ok(text) = std::fs::read_to_string(store.data_dir().join(FILE)) else { return "missing" };
+    let Ok(doc) = serde_json::from_str::<Value>(&text) else { return "stale" };
+    let current = sha256_hex(BASE.as_bytes());
+    let current = current.trim_start_matches("sha256:");
+    if validate(&doc).is_empty() && doc["generated_from"]["base_sha256"].as_str() == Some(current) { "ok" } else { "stale" }
+}
+
 /// Righe della tabella come le usa `routes::render`: (sezione, situazione, principale, in aggiunta).
 pub fn rows(doc: &Value) -> Vec<(String, String, String, Vec<String>)> {
     let mut out = vec![];

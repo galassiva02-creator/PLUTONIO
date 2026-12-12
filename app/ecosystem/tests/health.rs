@@ -241,3 +241,37 @@ fn t46_full_check_runs_the_practical_test_and_never_applies() {
     let r = run(&mut f, &Probe(ClaudeState::Ok), false);
     assert_eq!(row(&r, "orchestrator")["status"], "working", "{}", row(&r, "orchestrator"));
 }
+
+/// 1.2.1 (blueprint 1.2.0 §5, T-68): dopo l'aggiornamento `routing.json` manca o viene dalla base vecchia.
+/// La Panoramica lo dice e lo conta tra le cose che «Ripara» sistema da sola; rifatto, il problema sparisce.
+#[test]
+fn t68_routing_missing_or_stale_is_fixed_by_repair() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    let routing = |r: &Value| -> Option<Value> {
+        row(r, "orchestrator")["problems"].as_array().unwrap().iter().find(|p| p["what"] == "Tabella «quando usare cosa» da aggiornare").cloned()
+    };
+
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let p = routing(&r).expect("routing.json mancante: deve comparire tra i problemi");
+    assert_eq!(p["auto_fix"], true, "{p}");
+    assert!(p["why"].as_str().unwrap().starts_with("Manca"), "{p}");
+    assert_eq!(plutonio_ecosystem::routing::state(f.store()), "missing");
+
+    plutonio_ecosystem::routing::write(f.store()).unwrap();
+    assert_eq!(plutonio_ecosystem::routing::state(f.store()), "ok");
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    assert!(routing(&r).is_none(), "{}", row(&r, "orchestrator"));
+    assert!(row(&r, "orchestrator")["facts"].as_array().unwrap().iter().any(|x| x == "Tabella «quando usare cosa» (routing.json) aggiornata"));
+
+    // Tabella fatta da un'altra base (come dopo un aggiornamento di Plutonio): da rifare.
+    let path = dir.path().join("routing.json");
+    let mut doc: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    doc["generated_from"]["base_sha256"] = json!("0".repeat(64));
+    std::fs::write(&path, serde_json::to_string(&doc).unwrap()).unwrap();
+    assert_eq!(plutonio_ecosystem::routing::state(f.store()), "stale");
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let p = routing(&r).expect("tabella vecchia: da rifare");
+    assert!(p["why"].as_str().unwrap().contains("versione precedente"), "{p}");
+    assert!(r["auto_fixable"].as_u64().unwrap() >= 1);
+}

@@ -31,3 +31,9 @@ Blueprint: `specs/release-1.2-blueprint.md`, approvato da Valerio il 2026-12-12 
 - **Livelli fuori dallo standard (1.2.4):** il blueprint dice che le voci diventate Specialistiche o Escluse e già installate restano. Per coerenza, quelle **non** installate non entrano più con «Prepara tutto» (stato «Solo da consultare», motivo scritto). Non cambia nulla su NZXT, dove le voci sono già installate.
 - **Pesi:** misurati sull'intero repository al commit; per le schede che nominano solo alcuni componenti il numero è un massimo. Il conto vero di ciò che Claude Code carica arriva con la 1.3.0.
 - **Archivio di prova:** `base_pin` usa un archivio nuovo invece di una copia dei dati: è più prudente (i dati veri non si aprono) e la verifica è la stessa.
+
+## 1.2.10 — Sul PC (2026-12-12) e correzione 1.2.1
+
+- PR 10 unita in main (f2deddf, sì di Valerio sulla scheda, 12:39 UTC).
+- NZXT: `build_windows.ps1` e `r12_windows.ps1 -Step update` **11/11** (12:46 UTC): Plutonio 1.2.0 installato, schema 9, 9.829 componenti e 3 progetti conservati, registro intatto (2.662 eventi), Claude Code invariato, installatore 1.1.1 in `.tmp\r12\rollback`.
+- **Scostamento:** la Panoramica dopo l'aggiornamento non mostrava «Ripara» (nessun problema «sistemabile da solo»), quindi `routing.json` non veniva scritto: «Ripara» lo scrive, ma il controllo non sapeva che mancava. Correzione **1.2.1**: `routing::state` (manca / da un'altra base / valido) e problema «Tabella «quando usare cosa» da aggiornare» con `auto_fix` nell'area Orchestratore; prova `t68_routing_missing_or_stale_is_fixed_by_repair`. `r12 -Step update` conserva ora qualsiasi installatore precedente. Prove: cargo 345/345, e2e 57/57.

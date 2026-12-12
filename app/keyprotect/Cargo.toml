@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-keyprotect"
-version = "1.2.0"
+version = "1.2.1"
 edition.workspace = true
 publish.workspace = true
 description = "Protezione della chiave di firma di PLUTONIO (blueprint della Fase 8): su Windows con la protezione dati dell'utente (DPAPI, CryptProtectData). Nessun'altra dipendenza."
