@@ -2,7 +2,10 @@
 
 Applicazione desktop per costruire, organizzare, verificare e orchestrare ecosistemi di strumenti per agenti AI. Primo runtime supportato: Claude Code.
 
-## Stato (8 dicembre 2026)
+## Stato (12 dicembre 2026)
+**Plutonio 1.1.0 «Messa in sicurezza»: codice fatto in cloud** dopo l'incidente INC-2026-12-12-01 (consenso solo per componenti nominati, file di prova mai installabili, parti eseguibili «in attesa», connettore del Second Brain con diagnosi e modo ridotto, «Ripara» senza installazioni, Pulizia con ritorno indietro). Prove e passi per il PC in [`docs/release-1.1-results.md`](docs/release-1.1-results.md). Resta l'aggiornamento sul PC con `execution/scripts/r11_windows.ps1`, col sì di Valerio.
+
+### Stato precedente (8 dicembre 2026)
 **Plutonio 1.0.0 installato sul PC di Valerio (R.5, 8 dicembre 2026).** Fasi 1–9 fatte; collaudo unico sul PC superato con i limiti scritti (`docs/release-1.0-results.md`). Guida d'uso: [`docs/guida-utente.md`](docs/guida-utente.md). Restano la pulizia dei dati di prova (R.3) e l'unione in `main` (R.6), ognuna col sì di Valerio.
 
 ### Stato precedente (7 dicembre 2026)
