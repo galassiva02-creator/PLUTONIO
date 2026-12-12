@@ -703,6 +703,7 @@ impl Check {
         } else {
             let src = crate::space::sources(&plugins, config.as_deref());
             let mut s = crate::space::count(&src, crate::space::always_loaded(config.as_deref()), plutonio_core::settings::space_reference(ops.store().conn()));
+            s["modules"] = crate::space::modules();
             s["proposals"] = crate::space::proposals(&s, &crate::space::base_levels(), crate::space::usage(config.as_deref(), 30).as_ref());
             s
         };

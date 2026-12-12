@@ -6,6 +6,7 @@ import { t, when } from "../it";
 import type { AppStatus, AuditPage, AuditSummary, InstallList, Automation } from "../types";
 import type { Shell } from "../App";
 import { HealthRows, HealthSummary, Icon, useHealth } from "./ui";
+import { SpaceCard } from "./SpaceCard";
 
 type SetupReport = { report: { all_ok: boolean } | null; new_pc: boolean };
 type Eco = { device: { name: string } | null; ecosystem: { name: string; last_pull_at: string | null } | null; members: { state: string; is_self: boolean }[]; outbox: number; problems: unknown[] };
@@ -98,6 +99,7 @@ export function Dashboard({ shell }: { shell: Shell }) {
 
       <HealthSummary h={h} />
       <HealthRows h={h} shell={shell} />
+      <SpaceCard h={h} shell={shell} />
 
       <h2>Monitoraggio</h2>
       <div className="cards">

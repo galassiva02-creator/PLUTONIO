@@ -326,6 +326,8 @@ impl<B: Below> EcoHost<B> {
             }
             "setup_health_last" => Ok(json!({
                 "report": health::last(self.inner.store()),
+                // 1.3.0 (FR-050): se il rapporto è di un'altra versione, la Panoramica rifà subito il controllo.
+                "version": env!("CARGO_PKG_VERSION"),
                 "running": self.health.as_ref().is_some_and(|h| !h.done()),
                 "status": self.health.as_ref().filter(|h| !h.done()).map(|h| h.status()),
             })),

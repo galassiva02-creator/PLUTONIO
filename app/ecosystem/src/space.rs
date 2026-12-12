@@ -386,6 +386,9 @@ fn plugin_name(id: &str) -> &str {
     id.split('@').next().unwrap_or(id)
 }
 
+/// Un plugin è «pesante» solo se pesa davvero: almeno il 10% delle descrizioni **e** almeno 1.000 caratteri.
+pub const HEAVY_MIN_CHARS: usize = 1_000;
+
 /// Proposte di spegnimento, nell'ordine fisso del blueprint: pesanti non usati, doppioni, voci Specialistiche o
 /// Escluse. Mai le voci Standard, il plugin `plutonio`, i plugin integrati e le skill personali. I plugin di
 /// claude.ai compaiono con `who: "you"`: li spegne Valerio (approvazione 9).
@@ -433,8 +436,8 @@ pub fn proposals(space: &Value, levels: &BTreeMap<String, String>, used: Option<
             "skills": b["skills"], "chars": b["chars"], "share": b["share"], "level": level(b), "used_30d": uses(b), "lose": lose,
         }));
     };
-    // 1. Pesanti (almeno il 10% delle descrizioni) e non usati negli ultimi 30 giorni (o uso non misurabile).
-    let mut heavy: Vec<&Value> = rows.iter().copied().filter(|b| eligible(b) && b["share"].as_f64().unwrap_or(0.0) >= 10.0 && uses(b).unwrap_or(0) == 0).collect();
+    // 1. Pesanti (almeno il 10% delle descrizioni e 1.000 caratteri) e non usati negli ultimi 30 giorni (o uso non misurabile).
+    let mut heavy: Vec<&Value> = rows.iter().copied().filter(|b| eligible(b) && b["share"].as_f64().unwrap_or(0.0) >= 10.0 && b["chars"].as_u64().unwrap_or(0) >= HEAVY_MIN_CHARS as u64 && uses(b).unwrap_or(0) == 0).collect();
     heavy.sort_by(|a, b| b["chars"].as_u64().cmp(&a["chars"].as_u64()));
     for b in heavy {
         let u = if used.is_some() { "mai usato negli ultimi 30 giorni" } else { "uso non misurabile [INF]" };
@@ -520,4 +523,21 @@ pub fn disable(ops: &mut dyn crate::prepare::Ops, plugins: &[String], confirmed:
 /// «Riaccendi».
 pub fn enable(ops: &mut dyn crate::prepare::Ops, plugin: &str) -> plutonio_core::error::Result<Value> {
     one(ops, plugin, true)
+}
+
+/// Quanto aggiunge ogni modulo Avanzato se acceso (blueprint 1.3.0 §5): voci e caratteri delle descrizioni misurati
+/// al commit fissato (`weight` della base; `null` dove non misurato).
+pub fn modules() -> Value {
+    let base: Value = serde_json::from_str(BASE).unwrap_or(Value::Null);
+    let mut m: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
+    for e in base["entries"].as_array().into_iter().flatten().filter(|e| e["level"] == "AVANZATO") {
+        let Some(module) = e["module"].as_str() else { continue };
+        let x = m.entry(module.to_string()).or_default();
+        x.0 += 1;
+        match e["weight"]["description_chars"].as_u64().filter(|_| e["weight"]["measured"] == true) {
+            Some(c) => x.1 += c as usize,
+            None => x.2 += 1,
+        }
+    }
+    Value::Array(m.into_iter().map(|(k, (n, c, unknown))| json!({"module": k, "entries": n, "chars": c, "unmeasured": unknown})).collect())
 }

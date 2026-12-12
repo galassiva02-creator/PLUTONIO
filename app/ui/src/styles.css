@@ -329,3 +329,13 @@ progress { width: 100%; height: 10px; accent-color: var(--oxide); }
 .stepper li::before { content: counter(step); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font: 600 13px var(--display); }
 @media (max-width: 900px) { .card-wide { grid-column: auto; } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+
+/* Contatore dello spazio in Claude Code (1.3.0, FR-048) */
+.space-card { margin-top: 14px; }
+.space-rows { width: 100%; border-collapse: collapse; font-size: 14px; }
+.space-rows td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.space-rows td + td { text-align: right; color: var(--slate); }
+.dot-green { background: var(--oxide); }
+.dot-yellow { background: var(--amber); }
+.dot-red { background: var(--rust); }
+ul.plain { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
