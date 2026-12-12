@@ -590,6 +590,17 @@ impl Check {
             None if plugin == Some(false) => set(&mut a, "warning", "L'orchestratore è pronto in Plutonio, ma in Claude Code manca il suo plugin."),
             None => set(&mut a, "unchecked", "L'orchestratore è pronto; la prova pratica si fa con «Verifica completa»."),
         }
+        // `routing.json` (blueprint 1.2.0 §5): dopo un aggiornamento di Plutonio la tabella va rifatta con la base
+        // nuova. Lo fa «Ripara», nei soli dati di Plutonio.
+        match crate::routing::state(ops.store()) {
+            "ok" => push(&mut a, "facts", json!("Tabella «quando usare cosa» (routing.json) aggiornata")),
+            st => push(&mut a, "problems", problem(
+                "Tabella «quando usare cosa» da aggiornare",
+                if st == "missing" { "Manca la tabella che dice quale skill usare in ogni situazione: «Ripara» la crea nei dati di Plutonio. Claude Code non cambia." }
+                else { "La tabella che dice quale skill usare in ogni situazione viene da una versione precedente di Plutonio: «Ripara» la rifà nei dati di Plutonio. Claude Code non cambia." },
+                true, None, "setup",
+            )),
+        }
         a
     }
 

@@ -147,14 +147,18 @@ if ($Step -eq 'update') {
     if (-not $installer) { Check "installatore $ver presente" $false 'eseguire prima build_windows.ps1'; Finish }
     $report.installer = [ordered]@{ file = $installer.Name; sha256 = (FileHash $installer.FullName) }
     Check "installatore $ver presente" $true "$($installer.Name)"
-    $old = Get-ChildItem $nsis -Filter '*_1.1.1_*-setup.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($old) {
-        $rb = Join-Path $out 'rollback'
+    # Installatori delle versioni precedenti (1.1.1, poi 1.2.0 per la 1.2.1): restano in .tmp\r12\rollback.
+    $rb = Join-Path $out 'rollback'
+    $olds = @(Get-ChildItem $nsis -Filter '*-setup.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike "*_${ver}_*" })
+    if ($olds.Count -gt 0) {
         New-Item -ItemType Directory -Force -Path $rb | Out-Null
-        Copy-Item -LiteralPath $old.FullName -Destination $rb -Force
-        Check 'installatore 1.1.1 conservato per tornare indietro' (Test-Path (Join-Path $rb $old.Name)) "$rb\$($old.Name)"
+        foreach ($o in $olds) { Copy-Item -LiteralPath $o.FullName -Destination $rb -Force }
+    }
+    $kept = @(Get-ChildItem $rb -Filter '*-setup.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike "*_${ver}_*" } | ForEach-Object { $_.Name })
+    if ($kept.Count -gt 0) {
+        Check 'installatore precedente conservato per tornare indietro' $true "$rb : $($kept -join ', ')"
     } else {
-        Check 'installatore 1.1.1 conservato per tornare indietro' $true 'non più presente: si ricompila dal commit aa48cca se serve'
+        Check 'installatore precedente conservato per tornare indietro' $true 'non più presente: si ricompila dal commit precedente se serve'
     }
     if (@(Get-Process -Name 'plutonio-desktop' -ErrorAction SilentlyContinue).Count -gt 0) { Check 'Plutonio chiuso prima dell''aggiornamento' $false 'chiudere Plutonio e rilanciare'; Finish }
     Check 'Plutonio chiuso prima dell''aggiornamento' $true
@@ -173,7 +177,7 @@ if ($Step -eq 'update') {
     Check 'avvio della nuova versione: finestra aperta' (RunApp $inst.exe.FullName 6) "$($inst.exe.FullName)"
     $after = InspectCopy 'dopo'
     $report.after = $after
-    Check 'schema ancora 9 (nessuna migrazione nella 1.2.0)' ($after -and $after.schema_version -eq 9) "versione $($after.schema_version)"
+    Check "schema ancora 9 (nessuna migrazione nella $ver)" ($after -and $after.schema_version -eq 9) "versione $($after.schema_version)"
     Check 'componenti e progetti conservati' ($after -and $after.components -eq $before.components -and $after.projects -eq $before.projects) "$($after.components) componenti, $($after.projects) progetti"
     Check 'registro conservato e catena intatta' ($after -and $after.audit_intact -eq $true -and $after.audit_events -ge $before.audit_events) "$($before.audit_events) -> $($after.audit_events) eventi"
     $now = ClaudeFingerprints
