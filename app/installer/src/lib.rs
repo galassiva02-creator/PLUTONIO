@@ -145,9 +145,17 @@ fn check_installable(store: &Store, version_id: &str, subject: &str) -> Result<(
     let Some((state, exe, license, _record)) = row else {
         return Err(err(ErrorCode::NotFound, "Componente non trovato nel catalogo."));
     };
-    if exe == 1 && !plutonio_core::consent::granted(store.conn(), version_id)? {
-        audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "UNSUPPORTED_COMPONENT_TYPE", "version_id": version_id}))?;
-        return Err(err(ErrorCode::DecisionBlocked, "Questo componente contiene parti che eseguono programmi: in questa versione di Plutonio non si installa.")
+    // Blueprint 1.1.0 §5.1: un file di prova del suo repository non si installa mai, con o senza consenso,
+    // con o senza approvazione a mano.
+    if plutonio_core::consent::is_fixture_version(store.conn(), version_id).map_err(|e| err(ErrorCode::StorageError, e.message))? {
+        audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "FIXTURE_COMPONENT", "version_id": version_id}))?;
+        return Err(err(ErrorCode::DecisionBlocked, "Questo plugin è un file di prova del suo repository: Plutonio non lo installa mai.")
+            .with_details(json!({"adapter_code": "FIXTURE_COMPONENT"})));
+    }
+    // D-56: con o senza consenso, le parti che eseguono programmi non si installano fino al registro degli hook.
+    if exe == 1 {
+        audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "UNSUPPORTED_COMPONENT_TYPE", "version_id": version_id, "rule": "D-56"}))?;
+        return Err(err(ErrorCode::DecisionBlocked, "Questo componente contiene parti che eseguono programmi: resta in attesa del registro degli hook (Plutonio 1.5.0).")
             .with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"})));
     }
     if !matches!(state.as_str(), "approved" | "restricted") {
@@ -431,16 +439,22 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
         // o copia di plugin senza `.claude-plugin/plugin.json` (voci strict:false prima del 2026-12-08).
         let current = !is_reserved_name(&plugin_name)
             && (kind != "plugin_copy" || files.iter().any(|f| f["path"].as_str().map(|p| p.replace('\\', "/")) == Some(".claude-plugin/plugin.json".into())));
-        if intact && current && !files.is_empty() {
+        // Una copia di plugin fatta con le regole vecchie si ricontrolla con quelle in vigore (D-56).
+        let still_ok = kind != "plugin_copy" || {
+            let staged: Vec<(String, Vec<u8>)> = files.iter().filter_map(|f| f["path"].as_str().map(|p| (p.replace('\\', "/"), std::fs::read(root.join(p)).unwrap_or_default()))).collect();
+            builder_pkg::check_copied_plugin(&staged).is_ok()
+                || (plutonio_core::consent::granted(conn, version_id).unwrap_or(false) && builder_pkg::check_copied_granted(&staged).is_ok())
+        };
+        if intact && current && still_ok && !files.is_empty() {
             return Ok(id);
         }
     }
-    let (kind, name, description, license, import_id, root_path, record): (String, String, String, String, Option<String>, Option<String>, String) = conn
+    let (kind, name, description, license, import_id, root_path, record, verified_hash): (String, String, String, String, Option<String>, Option<String>, String, String) = conn
         .query_row(
-            "SELECT c.component_type, c.name, v.description, v.license_value, v.import_id, c.path_in_source, v.record_json
+            "SELECT c.component_type, c.name, v.description, v.license_value, v.import_id, c.path_in_source, v.record_json, v.content_hash
              FROM component_version v JOIN component c ON c.id = v.component_id WHERE v.id = ?1",
             [version_id],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)),
         )
         .map_err(st)?;
     let unsupported = |why: &str| err(ErrorCode::DecisionBlocked, why.to_string()).with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"}));
@@ -469,6 +483,26 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                 .collect::<std::result::Result<_, _>>()
                 .map_err(st)?;
             let blobs = plutonio_import::blobs::BlobStore::new(&store.data_dir().join("blobs"));
+            // Blueprint 1.1.0 §5.3: i file da copiare devono essere quelli della versione verificata. L'impronta
+            // della cartella del plugin si ricalcola dall'elenco dei file e si confronta con quella registrata.
+            // Le voci che condividono la cartella con altre (strict: false) hanno un'impronta che include la loro
+            // voce di marketplace: per loro vale il controllo file per file qui sotto.
+            let shared_dir = record["version"]["host_extras"]["shared_directory"] == true;
+            if !shared_dir {
+                let mut acc = String::new();
+                for (path, _, hash) in rows.iter() {
+                    if let (Some(rel), Some(h)) = (path.strip_prefix(&prefix), hash) {
+                        acc.push_str(rel);
+                        acc.push('\0');
+                        acc.push_str(h);
+                        acc.push('\n');
+                    }
+                }
+                if plutonio_import::sha256_tagged(acc.as_bytes()) != verified_hash {
+                    audit(store, Actor::Plutonio, "install.refused", version_id, AuditOutcome::Denied, json!({"reason": "CONTENT_CHANGED", "version_id": version_id}))?;
+                    return Err(err(ErrorCode::DecisionBlocked, "I file del plugin non sono quelli della versione verificata: non si copia.").with_details(json!({"adapter_code": "CONTENT_CHANGED"})));
+                }
+            }
             // D-40: per un plugin previsto, approvato col consenso permanente, Plutonio adatta la copia ai casi
             // comuni dei repository (collegamenti, voce di marketplace senza plugin.json, versione mancante).
             let granted = plutonio_core::consent::granted(conn, version_id)?;
@@ -488,6 +522,11 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                     return Err(unsupported(&format!("Il plugin contiene un elemento che Plutonio non ha importato ({rel}): non si può copiare com'è.")));
                 };
                 let bytes = blobs.read(&hash, 8 * 1024 * 1024).map_err(|_| err(ErrorCode::StorageError, "Un file del plugin non è più nell'archivio di Plutonio."))?;
+                // Ogni file deve avere la stessa impronta registrata all'importazione e alla verifica.
+                if plutonio_import::sha256_tagged(&bytes) != hash && sha256_hex(&bytes) != hash.trim_start_matches("sha256:") {
+                    audit(store, Actor::Plutonio, "install.refused", version_id, AuditOutcome::Denied, json!({"reason": "CONTENT_CHANGED", "version_id": version_id, "path": rel}))?;
+                    return Err(err(ErrorCode::DecisionBlocked, format!("Il file {rel} è cambiato dopo la verifica: il plugin non si copia.")).with_details(json!({"adapter_code": "CONTENT_CHANGED"})));
+                }
                 files.push((rel.to_string(), bytes));
             }
             if granted {
@@ -495,7 +534,7 @@ pub fn wrap_component(store: &Store, version_id: &str) -> Result<String> {
                     let dup = e.starts_with(DUPLICATE_PREFIX);
                     err(ErrorCode::DecisionBlocked, e).with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE", "duplicate": dup}))
                 })?;
-                builder_pkg::check_copied_paths(&files).map_err(|e| unsupported(&e.message))?;
+                builder_pkg::check_copied_granted(&files).map_err(|e| unsupported(&e.message))?;
             } else {
                 builder_pkg::check_copied_plugin(&files).map_err(|e| unsupported(&e.message))?;
             }

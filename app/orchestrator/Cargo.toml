@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-orchestrator"
-version = "1.0.6"
+version = "1.1.0"
 edition.workspace = true
 publish.workspace = true
 description = "Orchestratore di PLUTONIO (blueprint della Fase 6): profili di capacità, scelta dei componenti, piano a grafo, esecuzione controllata dei passi con Claude Code, guardiano, verifica indipendente. Avvia i processi solo attraverso plutonio-model."

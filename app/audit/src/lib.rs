@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 
 pub const ANALYZER_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Versione dell'insieme di regole: cambia quando cambia una regola.
-pub const RULES_VERSION: &str = "2026-12-08.1";
+pub const RULES_VERSION: &str = "2026-12-12.1";
 /// Data di lettura delle fonti ufficiali.
 pub const SOURCES_CHECKED_AT: &str = "2026-12-07";
 
@@ -129,6 +129,7 @@ pub static RULES: &[Rule] = &[
     rule!("S-07", 2, "Codice offuscato", CATALOG),
     rule!("S-08", 2, "Scaricare ed eseguire", CATALOG),
     rule!("S-09", "Server MCP con accesso ampio", CATALOG),
+    rule!("S-10", "Radice in una cartella di prova, di esempio, di cache o nascosta", CATALOG),
     rule!("R-01", "Contenuto identico", CATALOG),
     rule!("R-02", 2, "Testo molto simile", CATALOG),
     rule!("R-03", "Stesso nome, contenuto diverso", SKILLS),

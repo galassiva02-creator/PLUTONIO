@@ -36,12 +36,18 @@ fn versions(app: &mut App, name: &str, kind: &str) -> Vec<String> {
         .collect()
 }
 
-fn expect(app: &App, id: &str, url: &str, technical_type: &str) {
+/// Dalla 1.1.0 una scheda sull'intero repository copre solo i componenti nominati (`components`, D-54) e
+/// approva in automatico solo con un commit fissato.
+fn expect(app: &App, id: &str, url: &str, technical_type: &str, components: Value) {
+    let mut entry = json!({"id": id, "source": {"url": url, "commit": "1111111111111111111111111111111111111111"}, "technical_type": technical_type});
+    if !components.is_null() {
+        entry["components"] = components;
+    }
     app.store()
         .conn()
         .execute(
             "INSERT INTO expected_component (id, origin, entry_json, updated_at) VALUES (?1, 'base', ?2, '2026-12-08T00:00:00Z')",
-            rusqlite::params![id, json!({"id": id, "source": {"url": url}, "technical_type": technical_type}).to_string()],
+            rusqlite::params![id, entry.to_string()],
         )
         .unwrap();
 }
@@ -95,11 +101,12 @@ fn base_repository_shapes_install_with_standing_consent() {
     import(&mut app, market.path(), "https://github.com/prova/official");
     let run = call(&mut app, "audit_start", json!({"scope": {"kind": "all"}}));
     wait(&mut app, "audit_status", "run_id", run["id"].as_str().unwrap());
-    expect(&app, "prova/skills", "https://github.com/prova/skills", "skill_pack");
-    expect(&app, "prova/frames", "https://github.com/prova/frames", "plugin");
-    expect(&app, "prova/emil", "https://github.com/prova/emil", "plugin");
-    expect(&app, "prova/official", "https://github.com/prova/official", "marketplace");
-    expect(&app, "prova/official/plugins/plugin-dev", "https://github.com/prova/official/tree/main/plugins/plugin-dev", "plugin");
+    let plugin = |name: &str| json!({"kind": "plugin", "name": name, "path": "."});
+    expect(&app, "prova/skills", "https://github.com/prova/skills", "skill_pack", json!([plugin("document-skills"), plugin("claude-api")]));
+    expect(&app, "prova/frames", "https://github.com/prova/frames", "plugin", json!([plugin("frames"), plugin("core-frames")]));
+    expect(&app, "prova/emil", "https://github.com/prova/emil", "plugin", json!([plugin("emil")]));
+    expect(&app, "prova/official", "https://github.com/prova/official", "marketplace", Value::Null);
+    expect(&app, "prova/official/plugins/plugin-dev", "https://github.com/prova/official/tree/main/plugins/plugin-dev", "plugin", Value::Null);
 
     let docs = versions(&mut app, "document-skills", "plugin");
     let api = versions(&mut app, "claude-api", "plugin");
@@ -115,6 +122,9 @@ fn base_repository_shapes_install_with_standing_consent() {
     assert_eq!(consent::expected_for(conn, &dev[0]).unwrap().as_deref(), Some("prova/official/plugins/plugin-dev"));
     assert_eq!(consent::expected_for(conn, &lsp[0]).unwrap(), None);
     assert_eq!(consent::expected_for(conn, &docs[0]).unwrap().as_deref(), Some("prova/skills"));
+    // «example-skills» non è nominata: stessa fonte, ma resta nel catalogo (D-54 punto 4).
+    let ex = versions(&mut app, "example-skills", "plugin");
+    assert!(matches!(consent::expected_match(app.store().conn(), &ex[0]).unwrap(), Some(consent::Match::Unnamed(_))));
 
     consent::grant(app.store_mut()).unwrap();
     for v in [&docs[0], &emil[0], &dev[0], &api[0], &frames_v[0], &core[0]] {

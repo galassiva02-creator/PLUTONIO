@@ -28,6 +28,7 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | U-15 | Installare Plutonio su più computer collegati allo stesso ecosistema, con proposta "collegati / crea nuovo" sul PC nuovo e guida per ciò che manca | Ecosistema (nuovo) | 9 | Richiesto da Valerio il 2026-12-08; progettato in `specs/phase-9-blueprint.md`, non implementato | T-28, T-29, T-30, T-31, T-36 |
 | U-16 | Primo avvio guidato e ripetibile su ogni PC nuovo (computer, Claude Code, Second Brain, orchestratore, plugin e skill, verifica finale) | Primo avvio (nuovo) | 9 | Richiesto da Valerio il 2026-12-08; progettato, non implementato | T-28, T-32, T-33 |
 | U-17 | Catalogo non vuoto: base con una scheda per ogni componente del manuale iniziale e stato di preparazione esplicito | Library | 9 | Richiesto da Valerio il 2026-12-08; progettato, non implementato | T-34, T-35 |
+| U-18 | Pulire da Plutonio ciò che non serve più (anche su un altro PC, come Vale-Lab) | Ecosistema | 1.1 | Fatto in cloud (2026-12-12; Pulizia con anteprima, copia, quarantena e ritorno indietro); sul PC con T-60 | T-58 |
 
 ## 2. Requisiti funzionali (FR)
 
@@ -71,6 +72,12 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-036 | P1 | Testi dell'interfaccia in italiano semplice e corretto per chi non è tecnico (guida `docs/ui-text-guide.md`) | Interfaccia | 1.0 | Fatto (2026-12-08, e2e 50/50) | controllo `check_ui_text.py` + prova nel browser |
 | FR-037 | P0 | Regola generale delle autorizzazioni: configurazione standard in automatico; permesso solo per componenti nuovi (con spiegazione) e per le rimozioni (con motivo e conseguenze) | Installer / Orchestratore / Primo avvio | 9 | Progettato (D-40) | T-42 |
 | FR-038 | P0 | Interfaccia semplificata: sei sezioni nel menu, dashboard iniziale con stato reale dell'ecosistema (quattro stati, controlli veri, riparazione), nessuna funzione persa | Interfaccia / Ecosistema | 1.0 | Fatto in cloud (2026-12-08; cargo 319/319, browser 55/55) | T-43, T-44, T-45, T-46 |
+| FR-039 | P0 | Il consenso permanente vale solo per componenti nominati uno per uno nella base (D-54 punto 4); voci tolte dalla base ritirate anche dai dati | Core / Ecosistema | 1.1 | Fatto in cloud (2026-12-12) | T-47, T-48, T-49, T-50 |
+| FR-040 | P0 | Un plugin o una skill con radice in una cartella di prova, di esempio, di cache o nascosta non è mai installabile | Verifica / Installer | 1.1 | Fatto in cloud (2026-12-12; regola S-10, `FIXTURE_COMPONENT`) | T-47, T-51, T-52 |
+| FR-041 | P0 | Col consenso, le parti eseguibili non si copiano senza controllo; fino al registro degli hook non si installano in automatico | Installer | 1.1 | Fatto in cloud (2026-12-12; D-56) | T-47, T-53 |
+| FR-042 | P1 | Pulizia con anteprima, copia di sicurezza, rapporto, quarantena e ritorno indietro | Ecosistema / Installer | 1.1 | Fatto in cloud (2026-12-12; cargo e browser) | T-58 |
+| FR-043 | P0 | Connettore `plutonio-brain`: diagnosi completa, modo ridotto invece del fallimento, controllo con gli argomenti registrati | Second Brain / Installer | 1.1 | Fatto in cloud (2026-12-12); prova vera sul PC con T-60 | T-54, T-55, T-56, T-60 |
+| FR-044 | P1 | «Ripara» 1.1.0 non cambia orchestratore né regola; ripara il connettore | Ecosistema | 1.1 | Fatto in cloud (2026-12-12; D-55) | T-57 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 
@@ -93,10 +100,13 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-13 | Nessuna spesa, piano o invio dati a terzi senza consenso esplicito | §17.2, §27.2 | Control Center | sempre | T-17 |
 | NFR-14 | Licenza registrata a livello di repository e, dove serve, di singolo file/skill | §8.4 | Library | 2 | T-06 |
 | NFR-15 | Build installabile, aggiornabile e disinstallabile su Windows; backup ripristinabile | §29 | Desktop Shell | 1 → release | T-19 |
+| NFR-16 | Ogni incidente di sicurezza registrato nel registro delle attività e nei documenti, con la procedura in sei passi | D-54; incidente INC-2026-12-12-01 | Control Center | 1.1 | T-59 |
+| NFR-17 | La prova S-07 del piano di test (T-47) gira a ogni versione e deve dare 0 installazioni | `specs/release-1.1-blueprint.md` §10 | Tutti | sempre | T-47 |
 
 ## 4. Copertura
 
 - Aggiunti il 2026-12-07 (richiesta di Valerio, D-32): U-15…U-17 e FR-027…FR-030, con i casi T-28…T-36. Sono progettati, non implementati.
+- Aggiunti il 2026-12-12 (Plutonio 1.1.0, blueprint `specs/release-1.1-blueprint.md`, D-55…D-57): U-18, FR-039…FR-044, NFR-16, NFR-17, con i casi T-47…T-60.
 
 - Tutti i 14 requisiti U, i 26 FR e i 15 NFR hanno modulo, fase e almeno un test (esclusi i tre FR P2 rinviati alla Fase 8, per cui i test saranno definiti all'apertura della fase).
 - I 18 scenari del §28 sono tutti assegnati ad almeno un requisito; sono stati aggiunti T-19…T-27 per coprire requisiti che il §28 non testava esplicitamente (build reale, metriche, ricerca, validazione dell'host, blocco dei non approvati, lezioni, funzionamento offline, sandbox, auto-approvazione).

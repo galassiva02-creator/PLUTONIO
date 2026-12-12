@@ -106,7 +106,29 @@ pub fn restore_plan(store: &Store, backup_id: &str) -> Result<Value> {
 pub fn restore(store: &mut Store, backup_id: &str, approval_id: Option<&str>) -> Result<Snapshot> {
     let plan = restore_plan(store, backup_id)?;
     let approval = policy::require(store, "backup.restore", "backup", backup_id, approval_id, &plan)?;
+    restore_checked(store, backup_id, Some(approval))
+}
+
+/// Copia di sicurezza fatta prima della Pulizia (blueprint 1.1.0 §8), con la sua etichetta.
+pub fn create_labeled(store: &mut Store, label: &str) -> Result<Snapshot> {
+    create_kind(store, "pre-cleanup", label)
+}
+
+/// «Rimetti com'era» della Pulizia (blueprint 1.1.0 §8): ripristina la copia di sicurezza fatta dalla
+/// Pulizia stessa. Il sì della persona è il gesto nell'app (`confirmed: true` del comando); valgono tutti
+/// i controlli del ripristino (impronta, integrità, stesso archivio, registro conservato).
+pub fn restore_cleanup(store: &mut Store, backup_id: &str) -> Result<Snapshot> {
     let snap = find(store, backup_id)?;
+    if snap.kind != "pre-cleanup" {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Questa non è una copia fatta dalla Pulizia."));
+    }
+    restore_checked(store, backup_id, None)
+}
+
+fn restore_checked(store: &mut Store, backup_id: &str, approval: Option<policy::Approval>) -> Result<Snapshot> {
+    let snap = find(store, backup_id)?;
+    let approval_id = approval.as_ref().map(|a| a.id.clone());
+    let plan_hash = approval.as_ref().map(|a| a.plan_hash.clone());
 
     let fail = |store: &Store, e: AppError| -> AppError {
         let _ = audit_log::append(store.conn(), store.masker(), NewEvent {
@@ -115,7 +137,7 @@ pub fn restore(store: &mut Store, backup_id: &str, approval_id: Option<&str>) ->
             subject_type: Some("backup"),
             subject_id: Some(backup_id),
             outcome: Outcome::Failed,
-            details: json!({ "code": e.code, "approval_id": approval.id }),
+            details: json!({ "code": e.code, "approval_id": approval_id }),
         });
         e
     };
@@ -145,7 +167,9 @@ pub fn restore(store: &mut Store, backup_id: &str, approval_id: Option<&str>) ->
     }
 
     // Prima di sostituire qualcosa: copia verificata dello stato attuale.
-    policy::consume(store.conn(), &approval.id)?;
+    if let Some(a) = &approval {
+        policy::consume(store.conn(), &a.id)?;
+    }
     let safety = match store.snapshot("auto", "pre-restore") {
         Ok(s) => s,
         Err(e) => return Err(fail(store, e)),
@@ -187,7 +211,7 @@ pub fn restore(store: &mut Store, backup_id: &str, approval_id: Option<&str>) ->
         subject_id: Some(backup_id),
         outcome: Outcome::Ok,
         details: json!({
-            "approval_id": approval.id, "plan_hash": approval.plan_hash,
+            "approval_id": approval_id, "plan_hash": plan_hash, "cleanup": approval.is_none(),
             "safety_backup": safety.id, "restored_fingerprint": snap.content_fingerprint,
             "audit_events_kept": tail.len()
         }),

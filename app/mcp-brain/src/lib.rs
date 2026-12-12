@@ -25,10 +25,49 @@ pub const SUPPORTED: [&str; 3] = ["2025-11-25", "2025-06-18", "2025-03-26"];
 pub const MAX_PENDING: i64 = 50;
 
 pub struct Server {
-    store: Store,
+    /// I dati di Plutonio; `None` nel modo ridotto (blueprint 1.1.0 §6.4 punto 2).
+    store: Option<Store>,
     runtime: Option<PathBuf>,
     embedder: Option<Box<dyn EmbeddingProvider>>,
     embed_tried: bool,
+    /// Cartella dei dati, per riprovare ad aprirli nel modo ridotto.
+    data_dir: Option<PathBuf>,
+    /// Perché i dati non si aprono (diagnosi completa), nel modo ridotto.
+    unavailable: Option<Value>,
+    last_try: Option<std::time::Instant>,
+    /// Intervallo minimo fra due tentativi di riapertura.
+    pub retry_every: std::time::Duration,
+}
+
+/// Tempo massimo di attesa all'avvio se i dati sono a una versione minore (l'app li sta aggiornando).
+pub const STARTUP_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Frase per la persona e per Claude quando il Second Brain non si apre (blueprint 1.1.0 §6.4, ER-04).
+pub fn unavailable_text(d: &Value) -> String {
+    let found = &d["found"];
+    let supported = &d["supported"];
+    let path = d["path"].as_str().unwrap_or("?");
+    let what = match (found.as_u64(), supported.as_u64()) {
+        (Some(f), Some(s)) if f < s => format!("i dati sono alla versione {f}, questo programma vuole la {s}: aspetta che Plutonio aggiorni i dati (apri Plutonio)"),
+        (Some(f), Some(s)) if f > s => format!("i dati sono alla versione {f}, questo programma conosce fino alla {s}: aggiorna Plutonio"),
+        _ if d["files"]["db"]["exists"] == false => "Plutonio non ha ancora dati in questa cartella".to_string(),
+        _ => d["message"].as_str().unwrap_or("i dati non si aprono").to_string(),
+    };
+    format!("Il Second Brain non è disponibile: {what} (versione trovata {}, attesa {}, file {path}). Apri Plutonio e premi «Ripara».",
+        if found.is_null() { "nessuna".to_string() } else { found.to_string() }, supported)
+}
+
+/// Apre i dati (aspettando fino a `wait` se l'app li sta aggiornando) oppure parte nel modo ridotto.
+/// Restituisce il server e, se ridotto, la diagnosi (da scrivere su stderr).
+pub fn open_or_reduced(data_dir: &std::path::Path, runtime: Option<PathBuf>, wait: std::time::Duration) -> (Server, Option<Value>) {
+    match Store::open_existing_wait(data_dir, wait) {
+        Ok(store) => (Server::new(store, runtime), None),
+        Err(e) => {
+            let mut d = if e.details.is_object() { e.details.clone() } else { plutonio_core::store::diagnose(data_dir) };
+            d["message"] = json!(e.message);
+            (Server::reduced(data_dir.to_path_buf(), runtime, d.clone()), Some(d))
+        }
+    }
 }
 
 fn tool_error(msg: &str) -> Value {
@@ -60,7 +99,46 @@ pub fn tools() -> Value {
 
 impl Server {
     pub fn new(store: Store, runtime: Option<PathBuf>) -> Server {
-        Server { store, runtime, embedder: None, embed_tried: false }
+        let data_dir = Some(store.data_dir().to_path_buf());
+        Server { store: Some(store), runtime, embedder: None, embed_tried: false, data_dir, unavailable: None, last_try: None, retry_every: std::time::Duration::from_secs(5) }
+    }
+
+    /// Modo ridotto: risponde a `initialize` e `tools/list`; ogni strumento dà un errore chiaro e riprova ad
+    /// aprire i dati (al massimo una volta ogni `retry_every`), così torna a funzionare senza riavviare Claude.
+    pub fn reduced(data_dir: PathBuf, runtime: Option<PathBuf>, why: Value) -> Server {
+        Server { store: None, runtime, embedder: None, embed_tried: false, data_dir: Some(data_dir), unavailable: Some(why), last_try: Some(std::time::Instant::now()), retry_every: std::time::Duration::from_secs(5) }
+    }
+
+    /// Vero se il server lavora sui dati (non nel modo ridotto).
+    pub fn is_ready(&self) -> bool {
+        self.store.is_some()
+    }
+
+    /// Nel modo ridotto riprova ad aprire i dati; mai scritture finché la versione non è quella giusta.
+    fn ensure_open(&mut self) -> Result<(), String> {
+        if self.store.is_some() {
+            return Ok(());
+        }
+        let due = self.last_try.is_none_or(|t| t.elapsed() >= self.retry_every);
+        if due {
+            self.last_try = Some(std::time::Instant::now());
+            if let Some(dir) = self.data_dir.clone() {
+                match Store::open_existing(&dir) {
+                    Ok(st) => {
+                        self.store = Some(st);
+                        self.unavailable = None;
+                        self.embed_tried = false;
+                        return Ok(());
+                    }
+                    Err(e) => {
+                        let mut d = if e.details.is_object() { e.details.clone() } else { plutonio_core::store::diagnose(&dir) };
+                        d["message"] = json!(e.message);
+                        self.unavailable = Some(d);
+                    }
+                }
+            }
+        }
+        Err(unavailable_text(self.unavailable.as_ref().unwrap_or(&Value::Null)))
     }
 
     /// Solo per le prove: un calcolatore di vettori già pronto.
@@ -71,7 +149,10 @@ impl Server {
     }
 
     fn mask(&self, s: &str) -> String {
-        self.store.masker().mask_text(s)
+        match &self.store {
+            Some(st) => st.masker().mask_text(s),
+            None => plutonio_core::mask::Masker::default().mask_text(s),
+        }
     }
 
     /// Una riga in ingresso, al massimo una riga in uscita (le notifiche non hanno risposta).
@@ -118,7 +199,7 @@ impl Server {
 
     /// Progetti visibili: «Generale» più quelli con consenso attivo (Fase 7).
     fn allowed(&self) -> rusqlite::Result<Vec<(String, String)>> {
-        let mut q = self.store.conn().prepare(
+        let mut q = self.store.as_ref().expect("dati aperti").conn().prepare(
             "SELECT p.id, p.name FROM project p
              WHERE p.archived_at IS NULL AND (p.id = ?1 OR EXISTS (SELECT 1 FROM project_consent c WHERE c.project_id = p.id AND c.revoked_at IS NULL))
              ORDER BY p.id = ?1 DESC, p.name",
@@ -146,16 +227,22 @@ impl Server {
         }
         self.embed_tried = true;
         let Some(lib) = &self.runtime else { return };
-        let ready = semantic::status(self.store.conn()).map(|s| s.state == "ready").unwrap_or(false);
+        let ready = semantic::status(self.store.as_ref().expect("dati aperti").conn()).map(|s| s.state == "ready").unwrap_or(false);
         if !ready || plutonio_embed::init_runtime(lib).is_err() {
             return;
         }
-        if let Ok(m) = plutonio_embed::OnnxE5::load(&semantic::model_dir(&self.store, &plutonio_embed::E5_SMALL), plutonio_embed::E5_SMALL, plutonio_embed::E5_SMALL.revision) {
+        if let Ok(m) = plutonio_embed::OnnxE5::load(&semantic::model_dir(self.store.as_ref().expect("dati aperti"), &plutonio_embed::E5_SMALL), plutonio_embed::E5_SMALL, plutonio_embed::E5_SMALL.revision) {
             self.embedder = Some(Box::new(m));
         }
     }
 
     fn call(&mut self, name: &str, args: &Value) -> Option<Value> {
+        if !tools().as_array().is_some_and(|t| t.iter().any(|x| x["name"] == name)) {
+            return None;
+        }
+        if let Err(m) = self.ensure_open() {
+            return Some(tool_error(&self.mask(&m)));
+        }
         let r = match name {
             "progetti" => self.allowed().map(|v| json!({"progetti": v.into_iter().map(|(id, name)| json!({"id": id, "nome": name})).collect::<Vec<_>>()})).map_err(|e| e.to_string()),
             "cerca" => self.cerca(args),
@@ -183,7 +270,7 @@ impl Server {
         }
         let limit = args["quanti"].as_u64().unwrap_or(8).clamp(1, 30) as usize;
         self.ensure_embedder();
-        let conn = self.store.conn();
+        let conn = self.store.as_ref().expect("dati aperti").conn();
         let p: Option<&mut dyn EmbeddingProvider> = match self.embedder.as_mut() {
             Some(b) => Some(b.as_mut()),
             None => None,
@@ -204,6 +291,8 @@ impl Server {
         let visible = format!("SELECT id FROM ({})", plutonio_brain::search::VISIBLE_CHUNKS);
         let mut q = self
             .store
+            .as_ref()
+            .expect("dati aperti")
             .conn()
             .prepare(&format!("SELECT c.line_start, c.line_end, c.section, c.text FROM chunk c WHERE c.version_id = ?2 AND c.id IN ({visible}) ORDER BY c.ordinal"))
             .map_err(|e| e.to_string())?;
@@ -221,6 +310,8 @@ impl Server {
         }
         let title: Option<String> = self
             .store
+            .as_ref()
+            .expect("dati aperti")
             .conn()
             .query_row("SELECT ki.title FROM knowledge_version kv JOIN knowledge_item ki ON ki.id = kv.item_id WHERE kv.id = ?1", [vid], |r| r.get(0))
             .optional()
@@ -232,6 +323,8 @@ impl Server {
         let pid = self.project(args)?;
         let mut q = self
             .store
+            .as_ref()
+            .expect("dati aperti")
             .conn()
             .prepare(
                 "SELECT ki.title, (SELECT group_concat(c.text, char(10)) FROM chunk c WHERE c.version_id = kv.id) FROM knowledge_item ki
@@ -249,7 +342,7 @@ impl Server {
     }
 
     fn componenti(&self) -> rusqlite::Result<Value> {
-        let conn = self.store.conn();
+        let conn = self.store.as_ref().expect("dati aperti").conn();
         let mut q = conn.prepare(
             "SELECT DISTINCT c.name, c.component_type FROM installation i JOIN install_plan p ON p.id = i.plan_id
              JOIN component_version v ON v.id = p.version_id JOIN component c ON c.id = v.component_id
@@ -278,7 +371,7 @@ impl Server {
         if title.is_empty() || body.is_empty() || title.chars().count() > 200 || body.chars().count() > 20000 {
             return Err("Servono un titolo (fino a 200 caratteri) e un testo (fino a 20.000).".into());
         }
-        let conn = self.store.conn();
+        let conn = self.store.as_ref().expect("dati aperti").conn();
         let pending: i64 = conn
             .query_row("SELECT count(*) FROM brain_proposal WHERE project_id = ?1 AND decision IS NULL", [&pid], |r| r.get(0))
             .map_err(|e| e.to_string())?;

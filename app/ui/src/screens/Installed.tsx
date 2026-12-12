@@ -5,6 +5,7 @@ import { t, when } from "../it";
 import type { InstallEnvironment, InstallHealth, InstallList, InstalledItem } from "../types";
 import type { Shell } from "../App";
 import { InstallFlow, type InstallRequest } from "./InstallFlow";
+import { CleanupPanel } from "./Cleanup";
 
 export function Installed({ shell }: { shell: Shell }) {
   const [list, setList] = useState<InstallList | null>(null);
@@ -93,6 +94,8 @@ export function Installed({ shell }: { shell: Shell }) {
           {loose.map((s) => <li key={`${s.where}:${s.name}`}><strong>Skill</strong> {s.name}<span className="row-sub">{s.where === "user" ? "nella cartella di Claude Code, per tutti i progetti" : s.where}</span></li>)}
         </ul>
       )}
+
+      <CleanupPanel shell={shell} />
 
       {flow && <InstallFlow shell={shell} request={flow} onClose={(changed) => { setFlow(null); if (changed) load(); }} />}
     </section>

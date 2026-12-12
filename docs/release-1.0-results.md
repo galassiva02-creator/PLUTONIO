@@ -452,3 +452,8 @@ Con il controllo dello schermo concesso da Valerio: le schermate rispondono dura
 - **Pacchetto per altri computer:** `execution/scripts/package_windows.ps1` (dopo `build_windows.ps1`): cartella e zip sul Desktop con installatore, impronta SHA-256, `LEGGIMI.txt` e la guida.
 - **Guida illustrata:** `docs/guida/guida.html` → `docs/guida/Guida-Plutonio.pdf` (10 pagine, immagini dalle prove e2e).
 - Prove in cloud: cargo 322/322.
+
+## Nota del 2026-12-12 (tappa 1.1.12 della 1.1.0)
+
+- **Versioni 1.0.4, 1.0.5 e 1.0.6 sul PC:** questo documento non riporta un loro collaudo sul PC con rapporto consultabile; per quanto scritto qui sono **non provate** sul PC. La 1.0.6 è quella in uso su NZXT al momento dell'incidente INC-2026-12-12-01 (`docs/release-1.1-results.md`).
+- **Numero D-50:** in `memory/decisions.md` si passa da D-49 a D-51; il numero D-50 non è stato usato.

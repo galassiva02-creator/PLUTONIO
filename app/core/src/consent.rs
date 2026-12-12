@@ -101,17 +101,60 @@ pub fn bridge_dir(data_dir: &std::path::Path) -> std::path::PathBuf {
     data_dir.join("bridge").join("plutonio")
 }
 
-/// La scheda prevista (non esclusa) a cui appartiene questa versione, se c'è.
+pub use plutonio_audit::security::{component_root, declares_fixture, is_fixture_root};
+
+/// Come una versione si lega a una scheda prevista (blueprint 1.1.0 §3, D-54 punto 4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Match {
+    /// Componente coperto dalla scheda: nominato uno per uno in `components`, oppure sotto la
+    /// sottocartella della scheda (`…/tree/<ramo>/<percorso>`), oppure il plugin del ponte.
+    Named(String),
+    /// Parte di un plugin nominato (skill, agent, hook… dentro la sua cartella): viaggia con il plugin.
+    Part(String),
+    /// Stessa fonte di una scheda sull'intero repository, ma non nominato: resta nel catalogo, non si installa.
+    Unnamed(String),
+}
+
+impl Match {
+    pub fn id(&self) -> &str {
+        match self {
+            Match::Named(i) | Match::Part(i) | Match::Unnamed(i) => i,
+        }
+    }
+}
+
+/// Un componente nominato in una scheda: tipo, nome, cartella radice nella fonte.
+fn named_in(entry: &Value, kind: &str, name: &str, root: &str) -> bool {
+    entry["components"].as_array().into_iter().flatten().any(|c| {
+        c["kind"].as_str() == Some(kind)
+            && c["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(name))
+            && c["path"].as_str().is_some_and(|p| !p.split('/').any(|s| s == "..") && component_root(p) == root)
+    })
+}
+
+/// La scheda prevista (non esclusa) a cui appartiene questa versione, se c'è: `Named` o `Part`.
+/// Una scheda sull'intero repository copre **solo** i componenti nominati in `components` (D-54 punto 4).
 pub fn expected_for(conn: &Connection, version_id: &str) -> Result<Option<String>> {
-    let row: Option<(Option<String>, String)> = conn
+    Ok(match expected_match(conn, version_id)? {
+        Some(Match::Named(id)) | Some(Match::Part(id)) => Some(id),
+        _ => None,
+    })
+}
+
+/// Il legame completo fra una versione e le schede previste (blueprint 1.1.0 §3).
+pub fn expected_match(conn: &Connection, version_id: &str) -> Result<Option<Match>> {
+    type Row = (Option<String>, String, String, String, Option<String>, Option<String>, Option<String>);
+    let row: Option<Row> = conn
         .query_row(
-            "SELECT s.url, COALESCE(c.path_in_source, '') FROM component_version v JOIN component c ON c.id = v.component_id
-             LEFT JOIN source_repository s ON s.id = c.source_repository_id WHERE v.id = ?1",
+            "SELECT s.url, COALESCE(c.path_in_source, ''), c.component_type, c.name, p.component_type, p.name, p.path_in_source
+             FROM component_version v JOIN component c ON c.id = v.component_id
+             LEFT JOIN source_repository s ON s.id = c.source_repository_id
+             LEFT JOIN component p ON p.id = c.parent_component_id WHERE v.id = ?1",
             [version_id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
         )
         .optional()?;
-    let Some((Some(url), path)) = row else { return Ok(None) };
+    let Some((Some(url), path, kind, name, pkind, pname, ppath)) = row else { return Ok(None) };
     // Il plugin del ponte: viene solo dalla cartella dei dati di Plutonio (scritta da Plutonio stesso).
     if let Some(db) = conn.path().filter(|p| !p.is_empty()) {
         if let Some(data) = std::path::Path::new(db).parent() {
@@ -121,38 +164,100 @@ pub fn expected_for(conn: &Connection, version_id: &str) -> Result<Option<String
             };
             if same(std::path::Path::new(&url), &bridge_dir(data)) {
                 let ok: bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM expected_component WHERE id = ?1 AND excluded = 0)", [BRIDGE_ID], |r| r.get(0))?;
-                return Ok(ok.then(|| BRIDGE_ID.to_string()));
+                return Ok(ok.then(|| Match::Named(BRIDGE_ID.to_string())));
             }
         }
     }
     let Some(key) = repo_key(&url) else { return Ok(None) };
+    let root = component_root(&path);
     let mut stmt = conn.prepare("SELECT id, entry_json FROM expected_component WHERE excluded = 0 ORDER BY id")?;
     let rows: Vec<(String, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
     // La scheda più precisa vince: una scheda su una sottocartella (`…/plugins/plugin-dev`) prima di quella
     // sull'intero repository. Una scheda di tipo «marketplace» non copre i suoi plugin: sono un elenco da
     // cui si sceglie uno per uno (caso A), non componenti previsti.
-    let mut best: Option<(usize, String, bool)> = None;
+    let mut best: Option<(usize, Match, bool)> = None;
     for (id, entry) in rows {
         let entry: Value = serde_json::from_str(&entry).unwrap_or(Value::Null);
         let Some(u) = entry["source"]["url"].as_str() else { continue };
         if repo_key(u).as_deref() != Some(key.as_str()) {
             continue;
         }
-        let depth = match subpath(u) {
-            Some(sp) if !(path == sp || path.starts_with(&format!("{sp}/"))) => continue,
-            Some(sp) => sp.len() + 1,
-            None => 0,
-        };
         // Una scheda solo di riferimento (anche tolta dal pacchetto standard, D-48) non copre nulla.
         let catalog_only = entry["technical_type"] == "marketplace" || entry["install_mode"] == "reference_only";
+        let (depth, m) = match subpath(u) {
+            Some(sp) if !(path == sp || path.starts_with(&format!("{sp}/"))) => continue,
+            Some(sp) => (sp.len() + 2, Match::Named(id.clone())),
+            None => {
+                // Scheda sull'intero repository: solo i componenti nominati e le parti dei plugin nominati.
+                if named_in(&entry, &kind, &name, &root) {
+                    (1, Match::Named(id.clone()))
+                } else if let (Some(pk), Some(pn), Some(pp)) = (&pkind, &pname, &ppath) {
+                    if pk == "plugin" && named_in(&entry, pk, pn, &component_root(pp)) {
+                        (1, Match::Part(id.clone()))
+                    } else {
+                        (0, Match::Unnamed(id.clone()))
+                    }
+                } else {
+                    (0, Match::Unnamed(id.clone()))
+                }
+            }
+        };
         if best.as_ref().is_none_or(|(d, _, _)| depth > *d) {
-            best = Some((depth, id, catalog_only));
+            best = Some((depth, m, catalog_only));
         }
     }
-    if let Some((_, id, catalog_only)) = best {
-        return Ok((!catalog_only).then_some(id));
+    Ok(match best {
+        Some((_, _, true)) => None,
+        Some((_, m, false)) => Some(m),
+        None => None,
+    })
+}
+
+/// Commit fissato della scheda (`None` se `unknown` o assente).
+pub fn pinned_commit(conn: &Connection, expected_id: &str) -> Result<Option<String>> {
+    let entry: Option<String> = conn.query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [expected_id], |r| r.get(0)).optional()?;
+    let entry: Value = entry.and_then(|e| serde_json::from_str(&e).ok()).unwrap_or(Value::Null);
+    Ok(entry["source"]["commit"].as_str().filter(|c| *c != "unknown" && !c.is_empty()).map(str::to_string))
+}
+
+/// Vero se la versione è un file di prova: radice sotto una cartella di prova, di esempio, di cache o
+/// nascosta, oppure plugin che si dichiara di prova (blueprint 1.1.0 §5.1). Mai installabile.
+pub fn is_fixture_version(conn: &Connection, version_id: &str) -> Result<bool> {
+    let row: Option<(String, String, String, String, Option<String>)> = conn
+        .query_row(
+            "SELECT COALESCE(c.path_in_source, ''), c.component_type, c.name, COALESCE(v.description, ''), p.path_in_source
+             FROM component_version v JOIN component c ON c.id = v.component_id
+             LEFT JOIN component p ON p.id = c.parent_component_id WHERE v.id = ?1",
+            [version_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )
+        .optional()?;
+    let Some((path, kind, name, description, parent)) = row else { return Ok(false) };
+    Ok(is_fixture_root(&component_root(&path))
+        || parent.is_some_and(|p| is_fixture_root(&component_root(&p)))
+        || (kind == "plugin" && declares_fixture(&name, &description)))
+}
+
+/// Ritira le approvazioni da consenso legate a una scheda (voce tolta dalla base): da qui il componente
+/// torna a chiedere il sì. Restituisce quante.
+pub fn retire_grants(conn: &Connection, masker: &crate::mask::Masker, expected_id: &str) -> Result<usize> {
+    let versions: Vec<String> = {
+        let mut q = conn.prepare("SELECT version_id FROM standing_grant WHERE expected_id = ?1")?;
+        let r = q.query_map([expected_id], |r| r.get(0))?.collect::<std::result::Result<Vec<String>, _>>()?;
+        r
+    };
+    for v in &versions {
+        conn.execute("DELETE FROM standing_grant WHERE version_id = ?1", [v])?;
+        audit_log::append(conn, masker, NewEvent {
+            actor: Actor::Plutonio,
+            action: "consent.grant_retired",
+            subject_type: Some("component_version"),
+            subject_id: Some(v),
+            outcome: Outcome::Ok,
+            details: json!({"rule": "D-54", "expected_id": expected_id}),
+        })?;
     }
-    Ok(None)
+    Ok(versions.len())
 }
 
 /// Vero se la versione ha un'approvazione da consenso permanente ancora attivo.
@@ -173,12 +278,37 @@ pub fn auto_approve(store: &mut Store, version_id: &str) -> Result<Value> {
     let Some(consent) = active(store.conn())? else {
         return Ok(json!({"approved": false, "reason": "no_consent"}));
     };
-    let Some(expected) = expected_for(store.conn(), version_id)? else {
+    // Un file di prova non si approva mai, nemmeno se la scheda lo nominasse (blueprint 1.1.0 §5.1).
+    if is_fixture_version(store.conn(), version_id)? {
+        let masker = store.masker().clone();
+        audit_log::append(store.conn(), &masker, NewEvent {
+            actor: Actor::Plutonio,
+            action: "component.auto_decided",
+            subject_type: Some("component_version"),
+            subject_id: Some(version_id),
+            outcome: Outcome::Denied,
+            details: json!({"rule": "D-40", "reason": "fixture_root"}),
+        })?;
+        return Ok(json!({"approved": false, "reason": "fixture_root",
+            "message": "È un file di prova del suo repository (cartella di prova, di esempio, di cache o nascosta): Plutonio non lo installa mai."}));
+    }
+    // Solo i componenti nominati uno per uno nella base (D-54 punto 4); le parti viaggiano col loro plugin.
+    let expected = match expected_match(store.conn(), version_id)? {
+        Some(Match::Named(id)) => id,
+        Some(Match::Part(id)) | Some(Match::Unnamed(id)) => {
+            return Ok(json!({"approved": false, "reason": "not_named", "expected_id": id,
+                "message": "Non nominato nella base: resta nel catalogo, non si installa."}));
+        }
         // Caso A: un componente nuovo, fuori dalla base, chiede sempre il sì.
-        return Ok(json!({"approved": false, "reason": "not_expected"}));
+        None => return Ok(json!({"approved": false, "reason": "not_expected"})),
     };
     let preview = crate::verify::decide_preview(store, version_id)?;
     let state = preview["state"].as_str().unwrap_or("").to_string();
+    // Voce senza commit fissato: nessuna approvazione automatica nuova (blueprint 1.1.0 §3).
+    if expected != BRIDGE_ID && pinned_commit(store.conn(), &expected)?.is_none() {
+        return Ok(json!({"approved": false, "reason": "no_pinned_commit", "expected_id": expected,
+            "message": "La voce della base non ha un commit fissato: nessuna approvazione automatica, serve il tuo sì."}));
+    }
     if matches!(state.as_str(), "approved" | "restricted") {
         record_grant(store, version_id, &consent, &expected, None)?;
         return Ok(json!({"approved": true, "already": true, "expected_id": expected}));

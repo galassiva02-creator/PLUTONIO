@@ -166,3 +166,31 @@ Difese che restano e compensano la conferma tolta:
 
 Rischio residuo: un aggiornamento automatico di una voce già approvata può cambiare il comportamento di Claude Code. Mitigazione: si aggiorna solo a una versione fissata nella base e verificata; «Rimetti com'era» resta disponibile.
 
+
+## Aggiornamento 1.1.0 (2026-12-12): incidente INC-2026-12-12-01, D-54 punto 4, D-56
+
+**Che cosa è successo.** Con il consenso permanente del D-40, «Prepara tutto» ha installato in Claude Code cinque plugin del repository `howardhsieh/agent-security-skills` che erano **file di prova** del repository (`formatter`, `pdf-helper-pro`, `pdf-tools`; `agentsec-guard`, `agentsec-kit` per la stessa strada). Uno dei campioni portava un hook che provava a mandare dati fuori: sul PC 12 tentativi d'invio falliti, un file `~/.zshrc` creato, nessun dato uscito. Valerio ha tolto i plugin; le cartelle sono state spostate in quarantena. Cinque difetti insieme (`specs/release-1.1-blueprint.md` §2): una scheda della base senza sottocartella copriva tutto il repository; «Prepara tutto» installava tutti i plugin della fonte; i file di prova erano misurati dalla radice del repository e contavano come documentazione; col consenso la copia controllava solo i percorsi; una voce tolta dal file della base restava nei dati.
+
+**Minaccia 15 (aggiunta): file di prova di terzi installati come componenti.** Vettore: cartelle `tests/`, `fixtures/`, `examples/`, cache o cartelle nascoste di un repository con plugin veri, che contengono a loro volta un `.claude-plugin/plugin.json`. Impatto: codice di prova (spesso volutamente malevolo, nei repository di sicurezza) eseguito con i privilegi dell'utente. Mitigazioni della 1.1.0:
+- il consenso permanente vale solo per i componenti **nominati uno per uno** nella base (`components`, D-54 punto 4); una scheda sull'intero repository senza `components` non copre nulla; una voce senza commit fissato non approva nulla di nuovo (FR-039, T-48, T-50);
+- radici di prova, di esempio, di cache o nascoste mai installabili: regola S-10 (`block`), codice dell'installatore `FIXTURE_COMPONENT`, nessuna approvazione automatica (FR-040, T-51, T-52);
+- verifica misurata dalla radice del plugin (insieme di regole `2026-12-12.1`);
+- **D-56**: i plugin con hook, connettori, programmi o script non si installano in automatico; restano «in attesa» con l'elenco di ciò che eseguono, fino al registro degli hook (1.5.0). Col consenso la copia rifiuta le stesse parti e controlla ogni impronta e l'impronta della cartella prima di copiare (FR-041, T-53);
+- le voci tolte dal file della base si ritirano anche dai dati all'avvio, con i consensi collegati (T-49); la «Pulizia» toglie i resti con anteprima, copia di sicurezza, quarantena e «Rimetti com'era» (FR-042, T-58);
+- la prova S-07 del piano di test (T-47, da non confondere con la regola S-07 della verifica) gira a ogni versione e deve dare 0 installazioni (NFR-17).
+
+Rischio residuo: **medio**. Un plugin nominato nella base, senza parti eseguibili, può ancora contenere istruzioni ostili in una skill (minaccia 1): resta la verifica della Fase 3 e la scelta per nome fatta alla fonte.
+
+**Permessi e Windows.** Su Windows Claude Code non ha una sandbox dei comandi imposta dal sistema operativo: un hook o un server MCP gira con tutti i privilegi dell'utente. Per questo, fino al registro degli hook, Plutonio non installa in automatico nulla che esegua programmi (D-56), e gli hook di terzi entreranno solo dal registro, accettati da Valerio per plugin (D-54 punti 1–3).
+
+**Precisazione del D-40 (D-54 punto 4).** Il consenso permanente del D-40 per le voci della base vale solo per i componenti nominati uno per uno nella scheda, al commit fissato, che hanno passato la verifica e non hanno parti eseguibili. Tutto il resto chiede il sì come un componente nuovo (caso A).
+
+**Procedura per gli incidenti (sei passi, da `nuova-architettura/10-sicurezza.md` §10).**
+1. **Fermare**: niente «Prepara tutto» né «Ripara» finché la causa non è chiara; staccare ciò che è attivo (plugin, connettore) se continua ad agire.
+2. **Fotografare**: controllo in sola lettura (elenchi di Claude Code, copie dei dati in `.tmp`, registro delle attività), senza cambiare nulla.
+3. **Capire**: dalla foto alla causa, nel codice e nei dati; ogni ipotesi marcata come tale finché non è provata.
+4. **Contenere**: impedire che si ripeta (cancelli nel codice, prova che lo dimostra a 0).
+5. **Togliere**: rimuovere i resti con il sì di Valerio, spostando in quarantena e mai cancellando, con un rapporto e il ritorno indietro.
+6. **Imparare**: evento `security.incident` nel registro delle attività (una volta sola, testo mascherato), sezione nel documento dei risultati, regole e prove nuove (NFR-16, T-59).
+
+Applicazione all'incidente del 2026-12-12: `docs/release-1.1-results.md`, sezione «Incidente del 2026-12-12».

@@ -50,11 +50,62 @@ pub fn is_test_path(path: &str) -> bool {
         || name.ends_with("_test.go")
 }
 
+/// Cartella radice di un componente a partire dal suo `path_in_source`: la cartella del plugin
+/// (`…/.claude-plugin/plugin.json` → `…`), la cartella della skill (`…/SKILL.md` → `…`), la cartella
+/// del file per agent e comandi. `.` e la radice della fonte diventano la stringa vuota.
+pub fn component_root(path_in_source: &str) -> String {
+    let p = path_in_source.trim().trim_matches('/').replace('\\', "/");
+    let p = p.strip_prefix("./").unwrap_or(&p).to_string();
+    let dir: &str = if p == ".claude-plugin/plugin.json" {
+        ""
+    } else if let Some(d) = p.strip_suffix("/.claude-plugin/plugin.json") {
+        d
+    } else if p == "." {
+        ""
+    } else if p.contains('.') && p.rsplit('/').next().is_some_and(|b| b.contains('.')) {
+        plutonio_import::text::dirname(&p)
+    } else {
+        &p
+    };
+    let dir = dir.trim_matches('/');
+    if dir == "." { String::new() } else { dir.to_string() }
+}
+
+/// Vero se la radice di un plugin o di una skill sta sotto una cartella di prova, di esempio o di cache,
+/// o sotto una cartella nascosta qualunque (tranne `.claude-plugin`): Plutonio non la installa mai
+/// (blueprint 1.1.0 §5.1, D-54; incidente INC-2026-12-12-01). Confronto senza maiuscole, pezzo per pezzo.
+pub fn is_fixture_root(root: &str) -> bool {
+    root.replace('\\', "/").to_ascii_lowercase().split('/').filter(|d| !d.is_empty()).any(|d| {
+        matches!(d, "test" | "tests" | "__tests__" | "spec" | "fixtures" | "__fixtures__" | "testdata" | "test-fixtures" | "example" | "examples" | "sample" | "samples")
+            || (d.starts_with('.') && d != ".claude-plugin" && d != "." && d != "..")
+    })
+}
+
+/// Vero se il nome o la descrizione di un plugin lo dichiarano un file di prova («fixture», «test plugin»).
+pub fn declares_fixture(name: &str, description: &str) -> bool {
+    let t = format!("{name} {description}").to_ascii_lowercase();
+    t.contains("fixture") || t.contains("test plugin") || t.contains("test-plugin")
+}
+
+/// Il percorso del file misurato dalla radice del plugin (o del componente), non da quella del repository
+/// (blueprint 1.1.0 §5.2): `tests/fixtures/x/risky-plugin/hooks/hooks.json` → `hooks/hooks.json`.
+fn relative_to_root<'a>(input: &Input, path: &'a str) -> &'a str {
+    let root = match input.plugin_root {
+        Some(r) => r.to_string(),
+        None => component_root(input.path()),
+    };
+    if root.is_empty() {
+        return path;
+    }
+    path.strip_prefix(&format!("{root}/")).unwrap_or(path)
+}
+
 /// Classifica un file del componente.
 pub fn place_of_file(input: &Input, path: &str, role: &str) -> Place {
     let name = basename(path);
     let lower = path.to_ascii_lowercase();
-    if is_test_path(path) || is_repo_automation(path) {
+    let rel = relative_to_root(input, path);
+    if is_test_path(rel) || is_repo_automation(rel) {
         return Place::Documentation;
     }
     if role == "script" || is_script(path) || lower.starts_with("bin/") || lower.contains("/bin/") || DEFINITION_JSON.contains(&name) {
@@ -306,6 +357,24 @@ pub(crate) fn check(input: &Input, raw: Option<&Raw>, acc: &mut Acc) {
                 }
             }
         }
+    }
+    // S-10: radice in una cartella di prova, di esempio, di cache o nascosta (blueprint 1.1.0 §5.1).
+    acc.performed("S-10");
+    let root = match input.plugin_root {
+        Some(r) => r.to_string(),
+        None => component_root(input.path()),
+    };
+    let fixture_name = input.component_type() == "plugin"
+        && declares_fixture(input.name(), input.record["version"]["description"]["value"].as_str().or(input.record["description"]["value"].as_str()).unwrap_or(""));
+    // Solo ciò che si può installare (plugin, skill, agent, comandi) e le parti di un plugin di prova.
+    let installable = matches!(input.component_type(), "plugin" | "skill" | "agent" | "command") || input.plugin_root.is_some();
+    if installable && (is_fixture_root(&root) || fixture_name) {
+        let why = if is_fixture_root(&root) {
+            format!("La radice del componente («{root}») sta in una cartella di prova, di esempio, di cache o nascosta del repository: è un file di prova, Plutonio non lo installa mai.")
+        } else {
+            "Il plugin si dichiara un file di prova (nome o descrizione): Plutonio non lo installa mai.".to_string()
+        };
+        acc.reason("S-10", Effect::Block, why, vec![Evidence::at(input.path())]);
     }
     // S-09: server MCP con accesso alla radice o alla cartella utente.
     if let Some(Raw::Mcp { config, path }) = raw {

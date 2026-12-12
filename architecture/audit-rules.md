@@ -1,6 +1,6 @@
 # Regole della verifica (Fase 3)
 
-**Insieme di regole:** `2026-12-08.1` (`.github/` come documentazione; prima `2026-12-07.2` tarato sul corpus; la versione `.1` è descritta in `docs/phase-3-results.md`, tappa 3.6) · **Fonti lette il:** 7 dicembre 2026 · Blueprint: `specs/phase-3-blueprint.md` §6–§9.
+**Insieme di regole:** `2026-12-12.1` (1.1.0: regola S-10 e misura dalla radice del plugin; prima `2026-12-08.1` con `.github/` come documentazione; prima `2026-12-07.2` tarato sul corpus; la versione `.1` è descritta in `docs/phase-3-results.md`, tappa 3.6) · **Fonti lette il:** 7 dicembre 2026 · Blueprint: `specs/phase-3-blueprint.md` §6–§9.
 
 Ogni regola ha un identificatore stabile, una versione, un effetto e una fonte. Se una regola cambia, cambia la versione dell'insieme. Gli esiti calcolati con la versione precedente restano leggibili e vengono segnati «da rifare» (P3-06). Ogni regola ha nelle prove un esempio che passa e uno che fallisce (P3-01).
 
@@ -107,6 +107,9 @@ Un blocco di codice dentro il corpo di una skill o di un agent conta come docume
 | S-07 | Codice offuscato (`base64 -d` passato a una shell, `eval(atob(`, `FromBase64String` con `iex`, blocchi base64 lunghi più di 400 caratteri in uno script: `not_verifiable`) | `block` | `condition` | `info` |
 | S-08 | Scaricare ed eseguire (`curl`/`wget` … `\| sh`/`bash`, `iwr`/`irm` … `\| iex`) | `block` | `condition` | `info` |
 | S-09 | Server MCP con accesso alla radice del disco o alla cartella utente negli argomenti | `condition` | — | — |
+| S-10 | Radice del componente (plugin, skill, agent, comando) in una cartella di prova, di esempio, di cache o nascosta: `test`, `tests`, `__tests__`, `spec`, `fixtures`, `__fixtures__`, `testdata`, `test-fixtures`, `example(s)`, `sample(s)` o qualunque cartella che inizia con `.` tranne `.claude-plugin`; oppure plugin che si dichiara di prova nel nome o nella descrizione («fixture», «test plugin», «test-plugin») | `block` sul componente intero | — | — |
+
+**Misura dalla radice del plugin (insieme `2026-12-12.1`, incidente INC-2026-12-12-01).** Fino alla `2026-12-08.1` un file in `tests/…` contava come documentazione anche quando la radice stessa del plugin stava in `tests/fixtures/…`: così l'hook `curl … | sh` di un plugin di prova risultava `info`. Ora il posto di un file (eseguito, istruzioni, documentazione) si misura sul percorso **relativo alla radice del plugin**: un `tests/` dentro un plugin normale resta documentazione (taratura P3-11 invariata, T-51), un plugin la cui radice è in `tests/` ha i suoi hook trattati come parti eseguite (S-08 `block`) e in più è bloccato da S-10. L'installatore rifiuta lo stesso componente con il codice `FIXTURE_COMPONENT` anche se approvato a mano o col consenso (T-52), e il consenso permanente non lo approva mai (`consent::auto_approve`, motivo `fixture_root`). Fonte: `specs/release-1.1-blueprint.md` §4; prove in `docs/release-1.1-results.md`. Il confronto `audit_corpus` prima e dopo non è stato fatto in questa tappa (corpus non disponibile nel cloud): vedi «Scostamenti» nello stesso documento.
 
 Segnaposto riconosciuti come esempi e non come credenziali: valori fatti solo di `x`, `X`, `*`, `.`, oppure che contengono `your`, `example`, `placeholder`, `changeme`, `<`…`>`, `${`…`}`, `REDACTED`, `TOKEN_HERE`, `api-key`.
 

@@ -89,6 +89,27 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-45 | Dashboard con dati veri | Dati vuoti, poi importazione e installazione | Apro la dashboard | I numeri coincidono con quelli del core; al primo avvio il riquadro Quick Setup è in cima, a configurazione completa no | Prova nel browser |
 | T-46 | Stato reale | Claude Code finto: plugin visto / non visto, connettore collegato / da accedere, Second Brain con e senza voci | Avvio «Verifica completa» | Quattro stati corretti per riga; file presenti ma non visti da Claude Code ≠ «Funzionante»; riepilogo generale e data del controllo | Prova Rust + prova nel browser |
 
+## I. Messa in sicurezza (1.1.0, da `specs/release-1.1-blueprint.md` §10, D-54…D-57)
+
+«S-07» qui è la prova del piano di test (`11-piano-di-test.md`), **non** la regola S-07 della verifica (codice offuscato): si scrive «prova S-07 (T-47)».
+
+| ID | Scenario | Dato | Quando | Allora | Prova |
+|---|---|---|---|---|---|
+| T-47 | Prova S-07: i campioni dell'incidente non si installano mai | Repository finto con un plugin buono nominato e tre plugin di prova in `tests/fixtures/…`, `examples/…`, `x/.claude/plugins/cache/…` (hook `curl … \| sh`, `.mcp.json` con `npx -y`, `bin/ls`, testi inerti) | «Prepara tutto» fino alla fine; poi di nuovo con la scheda che nomina anche i tre; poi approvazione forzata e installazione diretta | 0 approvazioni e 0 installazioni dei tre, ognuno con il motivo nel rapporto; il buono installato; installazione diretta rifiutata con `FIXTURE_COMPONENT`; i tre bloccati dalla verifica | Prova Rust (`ecosystem/tests/prepare_all.rs`), a ogni versione |
+| T-48 | Consenso per nome | Schede intere con e senza `components`, sottocartella, marketplace, `reference_only`, ponte, voce senza commit | `expected_for` / `expected_match` | Scheda intera senza `components` → nulla; con `components` → solo i nominati e le loro parti; gli altri casi invariati; senza commit nessuna approvazione automatica nuova | Prova Rust (`installer/tests/r11_safety.rs`, `base_repos.rs`) |
+| T-49 | Ritiro delle voci tolte | Dati con una voce di origine base non più nel file e un consenso su un suo plugin; una scelta di Valerio su un'altra voce | Nuovo avvio dell'app | Voce tolta, consenso ritirato, eventi `expected.retired` e `consent.grant_retired`; le scelte restano | Prova Rust (`prepare_all.rs`) |
+| T-50 | Solo i nominati | Fonte con 3 plugin, 1 nominato | «Prepara tutto» | In coda solo quello; gli altri «Non nominato nella base» | Prova Rust (`prepare_all.rs`) |
+| T-51 | Verifica dalla radice del plugin | Plugin con radice in `tests/` e hook `curl \| sh`; stesso testo in `tests/` dentro un plugin normale | Verifica | Il primo `block` (S-08 e S-10); il secondo `info` (P3-11 invariata) | Prova Rust (`audit/tests/security.rs`) |
+| T-52 | Radici di prova mai installabili | Radice di prova o di cache, approvata a mano e col consenso | `check_installable` | Rifiuto `FIXTURE_COMPONENT`, evento `install.refused` | Prova Rust (`r11_safety.rs`) |
+| T-53 | Copia col consenso | Plugin con sole skill; con `hooks/`, `.mcp.json` o `bin/`; file cambiato dopo la verifica | Installazione col consenso | Il primo installato; gli altri «in attesa» o rifiutati, nulla copiato; file cambiato → rifiutato | Prova Rust (`r11_safety.rs`, `standing_consent.rs`) |
+| T-54 | Connettore con dati alla versione 8 | Dati riportati alla versione 8 | Avvio di `plutonio-mcp` | stderr con versione trovata 8, supportata 9 e percorso, più riga JSON; `initialize` e `tools/list` rispondono, gli strumenti danno l'errore chiaro; dati portati a 9 → la chiamata dopo funziona senza riavvio; `--diagnose` non scrive | Prova Rust (`mcp-brain/tests/r11_brain.rs`) |
+| T-55 | Stato passeggero | Un'altra connessione tiene una transazione di scrittura e porta i dati alla versione giusta entro 10 s | Avvio del connettore | Si apre normalmente | Prova Rust (`r11_brain.rs`) |
+| T-56 | Registrazione con la cartella sbagliata | `plutonio-brain` registrato su un'altra cartella; un connettore con lo stesso nome non di Plutonio | Controllo e «Ripara» | «da riparare» con il motivo; «Ripara» lo registra di nuovo; quello non di Plutonio → `conflict`, non toccato | Prova Rust (`prepare_all.rs`, Claude Code vero in un profilo separato) |
+| T-57 | «Ripara» 1.1.0 | Dati con regola già scritta | «Ripara» | Nessun plugin, skill o programma installato; plugin `plutonio` e `rules/plutonio.md` non toccati; connettore aggiunto o riparato | Prova Rust + prova nel browser |
+| T-58 | Pulizia | Resti nei gruppi A, E, F e un elenco non di Plutonio | Anteprima, applicazione, «Rimetti com'era» | Anteprima uguale ai dati; senza sì nulla cambia; col sì copia di sicurezza, rapporto, cartelle spostate (non cancellate), indice `plutonio-local` rifatto; «Rimetti com'era» riporta dati e cartelle; elenchi non di Plutonio mai toccati | Prova Rust + prova nel browser |
+| T-59 | Incidente registrato | Prima apertura della 1.1.0, poi altre | Apertura dell'app | Un solo evento `security.incident` INC-2026-12-12-01; catena intatta; nessun segreto né percorso personale nei dettagli | Prova Rust (`prepare_all.rs`) |
+| T-60 | Sul PC | NZXT con la 1.0.6 | `r11_windows.ps1 -Step check`, `build_windows.ps1`, `-Step update`, «Ripara» e Pulizia, `-Step after` | `plutonio-brain` «Connected», 10 avvii su 10 (MC-01); guasto simulato con frase chiara (ER-04); base senza `howardhsieh`; incidente presente; resti attesi | Script sul PC, col sì di Valerio |
+
 ## F. Criteri di rilascio dell'MVP
 
 L'MVP è accettabile quando:

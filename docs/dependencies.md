@@ -1,6 +1,6 @@
 # Dipendenze dell'app — PLUTONIO
 
-**Rilevate il 2026-12-08** con `python3 execution/scripts/list_dependencies.py` (usa `cargo metadata` su `app/`). Licenze come dichiarate dai pacchetti su crates.io; non verificate file per file. Versioni fissate in `app/Cargo.lock`.
+**Rilevate il 2026-12-12** con `python3 execution/scripts/list_dependencies.py` (usa `cargo metadata` su `app/`). Licenze come dichiarate dai pacchetti su crates.io; non verificate file per file. Versioni fissate in `app/Cargo.lock`.
 
 ## Dirette
 
@@ -17,6 +17,7 @@
 | getrandom | 0.4.4 | MIT OR Apache-2.0 | numeri casuali del sistema per la chiave di firma, versione 0.3.4 (solo plutonio-dist, Fase 8; le altre versioni arrivano con altri pacchetti) |
 | jsonschema | 0.64.1 | MIT | validazione dei record con gli schemi JSON (senza funzioni di rete) |
 | ort | 2.0.0-rc.15 | MIT OR Apache-2.0 | ONNX Runtime caricato a runtime dalla libreria ufficiale di Microsoft (solo plutonio-embed, Fase 7) |
+| parking_lot | 0.12.5 | MIT OR Apache-2.0 | lucchetto equo (FairMutex): le richieste dell'interfaccia aspettano in fila (solo plutonio-desktop, dalla 1.0.2) |
 | regex | 1.13.2 | MIT OR Apache-2.0 | modelli per il mascheramento dei segreti |
 | rusqlite | 0.43.0 | MIT | SQLite incluso (bundled), accesso al database |
 | saphyr | 0.4.1 | MIT OR Apache-2.0 | lettura delle intestazioni YAML (solo plutonio-import) |

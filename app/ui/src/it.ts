@@ -58,6 +58,9 @@ export const t = {
     "install.failed": "Modifica a Claude Code non riuscita", "install.rolled_back": "Modifica annullata: tutto è tornato come prima",
     "install.recovery_required": "Modifica annullata solo in parte: serve il tuo intervento", "install.health_check": "Controllato che un plugin installato funzioni",
     "install.package_prepared": "Componente preparato per l'installazione",
+    "security.incident": "Incidente di sicurezza registrato", "expected.retired": "Voce tolta dalla base: ritirata dai dati",
+    "consent.grant_retired": "Consenso automatico ritirato", "cleanup.previewed": "Guardato l'elenco della Pulizia", "cleanup.applied": "Pulizia fatta", "cleanup.restored": "Pulizia annullata: tutto com'era",
+    "connector.stale_removed": "Connettore registrato con una cartella sbagliata: tolto per rimetterlo giusto",
   } as Record<string, string>,
   outcome: { ok: "Riuscito", denied: "Non autorizzato", failed: "Non riuscito" } as Record<string, string>,
   installAction: {
