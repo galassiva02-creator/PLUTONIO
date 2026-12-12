@@ -3267,6 +3267,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "plutonio-hook"
+version = "1.4.0"
+dependencies = [
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "plutonio-import"
 version = "1.4.0"
 dependencies = [
