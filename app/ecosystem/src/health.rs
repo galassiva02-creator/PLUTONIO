@@ -404,14 +404,28 @@ impl Check {
             return a;
         }
         let (mut ok, mut auth, mut failed, mut missing, mut unknown) = (vec![], vec![], vec![], vec![], vec![]);
+        let mut explained: Vec<String> = vec![];
         for c in &items {
             let name = c["name"].as_str().unwrap_or("?").to_string();
+            let mut why: Option<(String, bool)> = None;
             let status = match ops.call("install_connector_check", json!({"name": name})) {
                 Ok(r) if r["exists"] == false => "missing".to_string(),
-                Ok(r) => r["status"].as_str().unwrap_or("unknown").to_string(),
+                Ok(r) => {
+                    if let Some(reason) = r["reason"].as_str() {
+                        why = Some((reason.to_string(), r["stale"] == true));
+                    }
+                    r["status"].as_str().unwrap_or("unknown").to_string()
+                }
                 Err(_) => "unknown".to_string(),
             };
-            self.connectors.push(json!({"name": name, "status": status}));
+            self.connectors.push(json!({"name": name, "status": status, "reason": why.as_ref().map(|w| w.0.clone())}));
+            if let Some((reason, stale)) = why.filter(|_| status == "failed") {
+                // Il motivo vero, non «collegato» (blueprint 1.1.0 §6.4 punto 5, ER-04).
+                push(&mut a, "problems", problem(format!("«{name}» da riparare"), reason, stale, if stale { None } else { Some("Apri Plutonio, poi premi «Ripara»; se resta, guarda il Registro attività.") }, "installed"));
+                explained.push(name.clone());
+                failed.push(name);
+                continue;
+            }
             match status.as_str() {
                 "connected" => ok.push(name),
                 "needs_auth" => auth.push(name),
@@ -428,7 +442,7 @@ impl Check {
         for name in &missing {
             push(&mut a, "problems", problem(format!("«{name}» non c'è più in Claude Code"), "Il connettore previsto è stato tolto: «Ripara» lo aggiunge di nuovo.", true, None, "installed"));
         }
-        for name in &failed {
+        for name in failed.iter().filter(|n| !explained.contains(n)) {
             push(&mut a, "problems", problem(format!("«{name}» non si collega"), "Claude Code non riesce a raggiungere il servizio.", false, Some("In Claude Code scrivi /mcp, scegli il connettore e guarda l'errore; spesso basta rifare l'accesso."), "installed"));
         }
         for name in &unknown {
@@ -555,14 +569,14 @@ impl Check {
             )),
             Some(_) => push(&mut a, "problems", problem(
                 "Claude Code non usa Plutonio da solo",
-                "Manca (o è vecchia) la regola che fa aprire a Claude Code l'orchestratore e il Second Brain in ogni sessione.",
-                true, None, "setup",
+                "Manca (o è vecchia) la regola che fa aprire a Claude Code l'orchestratore e il Second Brain in ogni sessione. Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non la scrive.",
+                false, Some("Niente da fare per ora: arriva con Plutonio 1.4.0."), "setup",
             )),
             None => {}
         }
         let rule_ok = rule.is_none_or(|r| r == "ok");
         if plugin == Some(false) {
-            push(&mut a, "problems", problem("Plugin «plutonio» non attivo in Claude Code", "Senza questo plugin, in Claude Code l'orchestratore non è disponibile.", true, None, "setup"));
+            push(&mut a, "problems", problem("Plugin «plutonio» non attivo in Claude Code", "Senza questo plugin, in Claude Code l'orchestratore non è disponibile. Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non cambia il plugin «plutonio».", false, Some("Niente da fare per ora: arriva con Plutonio 1.4.0."), "setup"));
         }
         match practical_ok {
             Some(true) if plugin != Some(false) && rule_ok => set(&mut a, "working", "L'orchestratore funziona correttamente: la prova pratica con Claude Code è riuscita."),

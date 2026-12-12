@@ -18,6 +18,8 @@ use std::path::Path;
 use std::sync::Arc;
 
 pub mod bridge;
+pub mod cleanup;
+pub mod incident;
 pub mod existing;
 pub mod health;
 pub mod github_read;
@@ -83,7 +85,22 @@ fn bad(msg: &str) -> AppError {
 
 impl<B: Below> EcoHost<B> {
     pub fn new(inner: B, env: Option<Env>) -> Self {
-        EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None, health: None }
+        let host = EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None, health: None };
+        host.startup();
+        host
+    }
+
+    /// All'apertura (1.1.0): ritiro delle voci tolte dal file della base (blueprint §3, difetto 5) ed evento
+    /// d'incidente una volta sola (§9). Un errore qui non ferma l'app: si annota nel log.
+    fn startup(&self) {
+        let store = self.inner.store();
+        let base: Value = serde_json::from_str(plutonio_multipc::align::BASE_JSON).unwrap_or(Value::Null);
+        if let Err(e) = plutonio_multipc::align::retire_removed(store, &base) {
+            self.inner.log("WARN", &format!("ritiro delle voci tolte dalla base: {e}"));
+        }
+        if let Err(e) = incident::ensure_recorded(store) {
+            self.inner.log("WARN", &format!("registro dell'incidente: {e}"));
+        }
     }
 
     pub fn inner(&self) -> &B {
@@ -224,6 +241,26 @@ impl<B: Below> EcoHost<B> {
                 status["consent"] = consent;
                 Ok(status)
             }
+            "setup_repair" => {
+                // «Ripara» 1.1.0 (D-55): connettori e controlli, nessuna installazione nuova; avanza con setup_prepare_tick.
+                let consent = plutonio_core::consent::grant(self.inner.store_mut())?;
+                if self.prepare.as_ref().is_none_or(|p| p.done()) {
+                    self.prepare = Some(prepare::Prepare::repair());
+                }
+                let mut status = self.prepare.as_ref().map(|p| p.status()).unwrap_or_default();
+                status["consent"] = consent;
+                Ok(status)
+            }
+            "setup_cleanup_preview" => {
+                let mut r = cleanup::preview(&mut OpsOf(&mut self.inner))?;
+                r["reports"] = json!(cleanup::reports(self.inner.store()));
+                Ok(r)
+            }
+            "setup_cleanup_apply" => {
+                let files: Vec<String> = args["files"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
+                cleanup::apply(&mut OpsOf(&mut self.inner), args["confirmed"] == true, args["data"] == true, &files)
+            }
+            "setup_cleanup_restore" => cleanup::restore(&mut OpsOf(&mut self.inner), arg(args, "report_id"), args["confirmed"] == true),
             "setup_prepare_tick" => {
                 let mut p = self.prepare.take().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non c'è una preparazione in corso: premi «Prepara tutto»."))?;
                 let r = p.tick(&mut OpsOf(&mut self.inner));

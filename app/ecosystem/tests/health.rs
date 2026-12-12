@@ -226,14 +226,15 @@ fn t46_full_check_runs_the_practical_test_and_never_applies() {
     assert_eq!(last["report"]["full"], true, "{last}");
     assert!(f.calls.iter().any(|c| c == "task_plan"), "la prova pratica parte anche dopo il passaggio a completa");
 
-    // D-51: senza la regola «Lavorare con Plutonio» l'orchestratore non è «Funzionante» e «Ripara» la scrive.
+    // D-51: senza la regola «Lavorare con Plutonio» l'orchestratore non è «Funzionante». Dalla 1.1.0 (D-55)
+    // «Ripara» non la scrive: il problema resta segnalato, senza riparazione automatica (arriva con la 1.4.0).
     f.replies.insert("task_get".into(), json!({"state": "succeeded", "changes_state": "pending"}));
     let cfg = tempfile::tempdir().unwrap();
     f.replies.insert("install_environment".into(), json!({"status": "ok", "config_dir": cfg.path().to_string_lossy()}));
     let r = run(&mut f, &Probe(ClaudeState::Ok), true);
     let o = row(&r, "orchestrator");
     assert_eq!(o["status"], "warning", "{o}");
-    assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Claude Code non usa Plutonio da solo" && p["auto_fix"] == true), "{o}");
+    assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Claude Code non usa Plutonio da solo" && p["auto_fix"] == false), "{o}");
     plutonio_ecosystem::bridge::write_rule(cfg.path(), false).unwrap();
     let r = run(&mut f, &Probe(ClaudeState::Ok), false);
     assert_eq!(row(&r, "orchestrator")["status"], "working", "{}", row(&r, "orchestrator"));

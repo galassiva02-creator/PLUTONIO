@@ -26,6 +26,7 @@ pub struct Prepare {
     connectors: Vec<(String, String)>,     // (scheda prevista, nome)
     programs: Vec<(String, String)>,       // (scheda prevista, nome), dipendenze prima
     bridge: Bridge,
+    repair: bool,
     pub log: Vec<Value>,
 }
 
@@ -88,6 +89,7 @@ impl Prepare {
         let count = |o: &str| self.log.iter().filter(|l| l["outcome"] == o).count();
         json!({
             "phase": self.phase(),
+            "mode": if self.repair { "repair" } else { "prepare" },
             "done": self.done(),
             "pending_imports": self.imports.iter().filter(|i| !i.done).count(),
             "queue": self.queue.len() + self.connectors.len() + self.programs.len(),
@@ -97,6 +99,12 @@ impl Prepare {
     }
 
     /// Un passo. Non lancia mai errori per una singola voce: li annota e prosegue.
+    /// «Ripara» 1.1.0 (D-55): connettori (anche la nuova registrazione di `plutonio-brain`), nuova verifica
+    /// del catalogo con le regole in vigore, nessuna installazione di plugin, skill o programmi.
+    pub fn repair() -> Prepare {
+        Prepare { repair: true, ..Default::default() }
+    }
+
     pub fn tick(&mut self, ops: &mut dyn Ops) -> Result<Value> {
         if consent::active(ops.store().conn())?.is_none() {
             return Err(AppError::new(ErrorCode::ApprovalRequired, "La configurazione automatica è stata fermata: premi di nuovo «Prepara tutto» per riprenderla."));
@@ -119,7 +127,11 @@ impl Prepare {
         for it in plan["items"].as_array().cloned().unwrap_or_default() {
             let id = it["id"].as_str().unwrap_or_default().to_string();
             let name = it["name"].as_str().unwrap_or(&id).to_string();
-            match it["action"].as_str().unwrap_or("none") {
+            let action = it["action"].as_str().unwrap_or("none");
+            if self.repair && !matches!(action, "add_connector" | "configure_connector" | "brain_connector" | "connector_url") {
+                continue;
+            }
+            match action {
                 "import" => {
                     let entry: Value = ops
                         .store()
@@ -152,6 +164,14 @@ impl Prepare {
                 "install_program" => self.programs.push((id.clone(), name.clone())),
                 "manual" => item(&mut self.log, &id, &name, "manual", "waiting", it["reason"].as_str().unwrap_or("Da controllare a mano.")),
                 _ => {}
+            }
+        }
+        // «Ripara»: il connettore del Second Brain si ricontrolla sempre (nuova registrazione se gli argomenti
+        // sono vecchi, blueprint 1.1.0 §6.4), anche quando il piano lo dà per pronto.
+        if self.repair && !self.connectors.iter().any(|(id, _)| id == consent::BRAIN_ID) {
+            let excluded: bool = ops.store().conn().query_row("SELECT excluded FROM expected_component WHERE id = ?1", [consent::BRAIN_ID], |r| r.get::<_, i64>(0)).map(|e| e == 1).unwrap_or(true);
+            if !excluded {
+                self.connectors.push((consent::BRAIN_ID.to_string(), "Second Brain in Claude Code (connettore plutonio-brain)".to_string()));
             }
         }
         // Prima le dipendenze (uv, FFmpeg), poi chi le usa.
@@ -214,6 +234,11 @@ impl Prepare {
     }
 
     fn approving(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        if self.repair {
+            // «Ripara» 1.1.0 (D-55): nessun plugin, skill o programma nuovo; solo connettori e controlli.
+            self.phase = Phase::Installing;
+            return Ok(());
+        }
         // Versioni più recenti dei componenti importati, raggruppate per scheda prevista.
         let rows: Vec<(String, String, String)> = {
             let mut stmt = ops.store().conn().prepare(
@@ -229,13 +254,24 @@ impl Prepare {
         let _ = ops.call("install_existing_scan", json!({"plugins_only": true}));
         let mut by_expected: std::collections::BTreeMap<String, Vec<(String, String, String)>> = Default::default();
         for (vid, name, kind) in rows {
-            if let Some(exp) = consent::expected_for(ops.store().conn(), &vid)?.filter(|e| e != consent::BRIDGE_ID) {
+            match consent::expected_match(ops.store().conn(), &vid)? {
                 // Il plugin del ponte ha il suo giro, alla fine (bridge_step).
-                by_expected.entry(exp).or_default().push((vid, name, kind));
+                Some(consent::Match::Named(exp)) if exp != consent::BRIDGE_ID => by_expected.entry(exp).or_default().push((vid, name, kind)),
+                // Solo i componenti nominati uno per uno nella base (D-54 punto 4, blueprint 1.1.0 §4).
+                Some(consent::Match::Unnamed(exp)) if matches!(kind.as_str(), "plugin" | "skill") => {
+                    item(&mut self.log, &exp, &name, "install", "skipped", "Non nominato nella base: resta nel catalogo, non si installa.");
+                }
+                _ => {}
             }
         }
         for (exp, parts) in by_expected {
-            // Se la fonte ha uno o più plugin, si installano quelli (le loro skill viaggiano dentro).
+            let named_list = ops
+                .store()
+                .conn()
+                .query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [&exp], |r| r.get::<_, String>(0))
+                .ok()
+                .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+                .is_some_and(|e| e["components"].is_array());
             let mut plugins: Vec<&(String, String, String)> = vec![];
             // Due plugin con lo stesso nome nella stessa fonte (un plugin.json nella radice e uno in una
             // sottocartella, come `impeccable` e `hallmark`): Claude Code ne tiene uno solo. Si installa
@@ -250,28 +286,43 @@ impl Prepare {
                     }
                 }
             }
-            let chosen: Vec<&(String, String, String)> = if plugins.is_empty() {
-                parts.iter().filter(|p| matches!(p.2.as_str(), "skill" | "agent" | "command")).collect()
+            // Scheda con `components`: tutti e soli i nominati. Scheda su una sottocartella: come prima,
+            // il plugin di quella cartella (le sue skill viaggiano dentro), altrimenti le skill sciolte.
+            let loose = || parts.iter().filter(|p| matches!(p.2.as_str(), "skill" | "agent" | "command"));
+            let chosen: Vec<&(String, String, String)> = if named_list {
+                plugins.into_iter().chain(loose()).collect()
+            } else if plugins.is_empty() {
+                loose().collect()
             } else {
                 plugins
             };
             for (vid, name, kind) in chosen {
-                if kind == "plugin" && !installed_ok(ops.store(), vid)? {
+                if installed_ok(ops.store(), vid)? {
+                    item(&mut self.log, &exp, name, "install", "skipped", "Già installato e in salute: non si reinstalla.");
+                    continue;
+                }
+                if kind == "plugin" {
                     if let Some(m) = elsewhere(ops.store(), name)? {
                         item(&mut self.log, &exp, name, "install", "skipped", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."));
                         continue;
                     }
                 }
+                // D-56: un componente con parti che eseguono programmi resta «in attesa» del registro degli hook.
+                let exec = executable_parts(ops.store(), vid)?;
+                if !exec.is_empty() {
+                    item(&mut self.log, &exp, name, "install", "waiting", format!(
+                        "In attesa: contiene parti che eseguono programmi ({}); si potrà accettare plugin per plugin con il registro degli hook, versione 1.5.0.",
+                        exec.join("; ")
+                    ));
+                    continue;
+                }
                 let r = consent::auto_approve(ops.store_mut(), vid)?;
                 if r["approved"] == true {
-                    if installed_ok(ops.store(), vid)? {
-                        item(&mut self.log, &exp, name, "install", "skipped", "Già installato e in salute: non si reinstalla.");
-                    } else {
-                        self.queue.push((exp.clone(), vid.clone(), name.clone()));
-                    }
+                    self.queue.push((exp.clone(), vid.clone(), name.clone()));
                 } else {
                     let why = r["message"].as_str().or(r["reason"].as_str()).unwrap_or("non approvato").to_string();
-                    item(&mut self.log, &exp, name, "approve", "blocked", why);
+                    let outcome = if r["reason"] == "no_pinned_commit" { "waiting" } else { "blocked" };
+                    item(&mut self.log, &exp, name, "approve", outcome, why);
                 }
             }
         }
@@ -292,6 +343,7 @@ impl Prepare {
                 match call {
                     Ok(v) => {
                         let (outcome, why) = match v["state"].as_str().unwrap_or("") {
+                            "added" if v["reregistered"] == true => ("ok", "Registrato di nuovo in Claude Code con la cartella dei dati giusta.".to_string()),
                             "added" if v["already"] == true => ("skipped", "Già presente in Claude Code: non si aggiunge di nuovo.".to_string()),
                             "added" if exp == consent::BRAIN_ID => ("ok", "Registrato in Claude Code: Claude può leggere il Second Brain dei progetti a cui hai dato il consenso.".to_string()),
                             "added" => ("ok", connector_note(&v)),
@@ -361,7 +413,20 @@ impl Prepare {
 impl Prepare {
     /// Ponte (D-38): genera il plugin `plutonio`, lo importa dalla cartella dei dati, lo verifica, lo approva
     /// con il consenso permanente e lo installa o lo aggiorna. Se nulla è cambiato, non fa nulla.
-    fn bridge_step(&mut self, ops: &mut dyn Ops) -> Result<()> {
+    fn bridge_step(&mut self, _ops: &mut dyn Ops) -> Result<()> {
+        // Ponte congelato nella 1.1.0 (D-55, blueprint §7): Plutonio non genera, non importa e non aggiorna il
+        // plugin `plutonio` e non scrive la regola. Il plugin già installato resta com'è (toglierlo sarebbe il caso B).
+        const NAME: &str = "Plutonio in Claude Code";
+        item(&mut self.log, consent::BRIDGE_ID, NAME, "install", "skipped",
+            "Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non cambia il plugin «plutonio» né la regola.");
+        self.bridge = Bridge::Done;
+        Ok(())
+    }
+
+    /// Il ponte delle versioni fino alla 1.0.6: genera il plugin `plutonio`, lo importa, lo verifica, lo approva
+    /// con il consenso permanente e lo installa o lo aggiorna. Fermo nella 1.1.0 (D-55); torna con la 1.4.0.
+    #[allow(dead_code)]
+    fn bridge_step_legacy(&mut self, ops: &mut dyn Ops) -> Result<()> {
         const NAME: &str = "Plutonio in Claude Code";
         let id = plutonio_core::consent::BRIDGE_ID;
         match self.bridge.clone() {
@@ -511,4 +576,69 @@ fn elsewhere(store: &Store, name: &str) -> Result<Option<String>> {
         }
     }
     Ok(None)
+}
+
+/// Le parti che eseguono programmi (blueprint 1.1.0 §5.3, D-56): superfici del componente, parti eseguibili
+/// dei plugin (hook, server MCP e LSP, monitor, `bin/`, script) e file eseguibili o di configurazione attiva,
+/// con i percorsi misurati dalla radice del componente. Vuoto se non ce ne sono.
+pub fn executable_parts(store: &Store, version_id: &str) -> Result<Vec<String>> {
+    let conn = store.conn();
+    let (exe, record, path, cid): (i64, String, String, String) = conn.query_row(
+        "SELECT v.has_executable_surface, v.record_json, COALESCE(c.path_in_source, ''), c.id FROM component_version v JOIN component c ON c.id = v.component_id WHERE v.id = ?1",
+        [version_id],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+    )?;
+    let describe = |s: &Value| -> String {
+        let kind = s["kind"].as_str().unwrap_or("parte eseguibile");
+        let what = s["command"].as_str().or(s["file_path"].as_str()).unwrap_or("");
+        let what: String = what.chars().take(160).collect();
+        if what.is_empty() { kind.to_string() } else { format!("{kind}: {what}") }
+    };
+    let mut out: Vec<String> = vec![];
+    let record: Value = serde_json::from_str(&record).unwrap_or(Value::Null);
+    for s in record["version"]["executable_surfaces"].as_array().cloned().unwrap_or_default() {
+        out.push(describe(&s));
+    }
+    if exe == 1 && out.is_empty() {
+        out.push("parte eseguibile segnata dall'importazione".into());
+    }
+    // Parti di un plugin: i componenti figli con superfici eseguibili.
+    let mut q = conn.prepare(
+        "SELECT c.component_type, c.name, v.record_json FROM component c JOIN component_version v ON v.component_id = c.id
+         WHERE c.parent_component_id = ?1 AND v.has_executable_surface = 1
+           AND v.created_at = (SELECT MAX(created_at) FROM component_version w WHERE w.component_id = c.id) ORDER BY c.name",
+    )?;
+    let kids: Vec<(String, String, String)> = q.query_map([&cid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<std::result::Result<_, _>>()?;
+    for (kind, name, rec) in kids {
+        let rec: Value = serde_json::from_str(&rec).unwrap_or(Value::Null);
+        let surf: Vec<String> = rec["version"]["executable_surfaces"].as_array().cloned().unwrap_or_default().iter().map(describe).collect();
+        out.push(if surf.is_empty() { format!("{kind} «{name}»") } else { format!("{kind} «{name}» ({})", surf.join(", ")) });
+    }
+    // File della versione, misurati dalla radice del componente.
+    let root = consent::component_root(&path);
+    let prefix = if root.is_empty() { String::new() } else { format!("{root}/") };
+    let mut q = conn.prepare("SELECT path FROM component_file WHERE version_id = ?1 ORDER BY path")?;
+    let files: Vec<String> = q.query_map([version_id], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+    for f in files {
+        let rel = f.strip_prefix(&prefix).unwrap_or(&f);
+        if rel.starts_with(".git/") || rel.split('/').any(|d| d == ".github") {
+            continue;
+        }
+        if is_executable_path(rel) && !out.iter().any(|o| o.contains(rel)) {
+            out.push(format!("file {rel}"));
+        }
+    }
+    out.dedup();
+    out.truncate(20);
+    Ok(out)
+}
+
+/// Percorso (relativo alla radice del plugin) di una parte che esegue programmi o configura Claude Code.
+pub fn is_executable_path(rel: &str) -> bool {
+    let lower = rel.to_ascii_lowercase();
+    let base = lower.rsplit('/').next().unwrap_or(&lower);
+    let first = lower.split('/').next().unwrap_or("");
+    matches!(first, "hooks" | "monitors" | "bin")
+        || ["hooks.json", ".mcp.json", ".lsp.json", "settings.json", "settings.local.json", "monitors.json"].contains(&base)
+        || [".exe", ".dll", ".so", ".dylib", ".bat", ".cmd", ".ps1", ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".jar", ".msi", ".com", ".scr", ".vbs", ".rb", ".pl"].iter().any(|e| base.ends_with(e))
 }
