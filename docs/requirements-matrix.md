@@ -84,6 +84,10 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-048 | P0 | La Panoramica mostra lo spazio occupato in Claude Code (descrizioni delle skill accese, agenti, hook, testo sempre caricato, connettori) con verde/giallo/rosso e ripartizione per plugin, contato in sola lettura | Ecosistema / UI | 1.3 | Progettato (D-59) | T-69, T-70, T-73 |
 | FR-049 | P0 | Plutonio propone che cosa spegnere (pesanti non usati, doppioni, voci Specialistiche o Escluse), spegne con `claude plugin disable` solo ciò che Valerio sceglie e riaccende con un clic; i plugin di claude.ai solo mostrati | Ecosistema / Installer / UI | 1.3 | Progettato (D-59) | T-71, T-72, T-73, T-75 |
 | FR-050 | P1 | Dopo un aggiornamento di Plutonio la Panoramica rifà subito il controllo rapido | UI / Ecosistema | 1.3 | Progettato (D-59) | T-74 |
+| FR-051 | P1 | Plugin `plutonio` corto: orchestratore ≤ 3.000 caratteri, tabelle per settore da `routing.json`, regola ≤ 1.500 caratteri | Ecosistema | 1.4 | Progettato (D-60) | T-76 |
+| FR-052 | P1 | Agenti `pianificatore`, `revisore` e quattro specialisti Standard con skill precaricate presenti sul PC | Ecosistema | 1.4 | Progettato (D-60) | T-77, T-78, T-79 |
+| FR-053 | P1 | Standard completato senza doppioni (web-design-guidelines; Context7 col sì) e prova della Panoramica a due righe (app / Claude Code) | Ecosistema / UI | 1.4 | Progettato (D-60) | T-82 |
+| FR-054 | P2 | Spegnere e togliere plugin di Plutonio senza riga d'installazione e plugin di altri marketplace; tabella «Installati» stabile | Installatore / UI | 1.4 | Progettato (D-60) | T-80 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
 
@@ -110,6 +114,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-17 | La prova S-07 del piano di test (T-47) gira a ogni versione e deve dare 0 installazioni | `specs/release-1.1-blueprint.md` §10 | Tutti | sempre | T-47 |
 | NFR-18 | Nei passi «dati» (1.2.0) Claude Code non cambia: testo generato identico e impronte di plugin, regole e impostazioni uguali prima e dopo | `specs/release-1.2-blueprint.md` §4 | Ecosistema | 1.2 | T-66, T-68 |
 | NFR-19 | Il contatore non avvia Claude, non usa l'abbonamento e non cambia nulla; nella 1.3.0 Claude Code cambia solo in `enabledPlugins` per i plugin che Valerio sceglie di spegnere | `specs/release-1.3-blueprint.md` §3–§4 | Ecosistema | 1.3 | T-69, T-72, T-75 |
+| NFR-20 | Nessun testo generato contiene nomi propri; il plugin `plutonio` passa `claude plugin validate --strict`; nessun agente ha lo strumento `Skill` | `specs/release-1.4-blueprint.md` §3 | Ecosistema | 1.4 | T-76, T-78, T-79 |
 
 ## 4. Copertura
 
@@ -126,4 +131,5 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 3. **Roadmap:** §10 ha le fasi 0–7, §30 le fasi 0–8 con ordine diverso (adapter Claude prima dell'Installer; Orchestrator prima del Second Brain completo). Questa matrice adotta §30.
 4. **FR-018 e FR-020** sono P1 nel §19 ma il §11 (MVP) chiede già rollback, storico e ricerca full-text: qui la parte base è portata nell'MVP e la parte avanzata resta P1.
 - Aggiunti il 2026-12-12 (Plutonio 1.3.0, blueprint `specs/release-1.3-blueprint.md`, D-59): FR-048…FR-050, NFR-19, con i casi T-69…T-75.
+- Aggiunti il 2026-12-12 (Plutonio 1.4.0, blueprint `specs/release-1.4-blueprint.md`, D-60): FR-051…FR-054, NFR-20, con i casi T-76…T-82.
 - Aggiunti il 2026-12-12 (Plutonio 1.2.0, blueprint `specs/release-1.2-blueprint.md`, D-58): FR-045…FR-047, NFR-18, con i casi T-61…T-68.

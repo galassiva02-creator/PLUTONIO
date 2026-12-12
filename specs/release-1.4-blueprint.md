@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.4.0 — Nuovo plugin `plutonio`
 
-**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** BOZZA, da approvare da Valerio.
+**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** APPROVATO da Valerio il 2026-12-12 16:08 UTC (D-60), con le scelte consigliate V-1…V-4.
 **Origine:** passo 3 del piano `nuova-architettura/12-piano-di-implementazione.md` («Passo 3 — Nuovo plugin `plutonio`»), approvato il 2026-12-12 (risposta 6). Valgono D-40 (caso A: un sì per ogni connettore nuovo; caso B: un sì per ogni rimozione), D-54, D-55 (fino a questa versione «Ripara» non toccava orchestratore né regola), D-56 (plugin con hook «in attesa» fino al registro degli hook della 1.5.0), D-58, D-59.
 **Materiale letto (2026-12-12):** `12-piano-di-implementazione.md` passo 3; `06-architettura-orchestratore.md` §4, §5, §7, §8; `11-piano-di-test.md` (SK-04, AG-01, TK-04, HK-05); il codice di `app/ecosystem/src/bridge.rs` (plugin 1.0.9: orchestratore di circa 17.000–20.000 caratteri, agenti `pianificatore` e `controllore`); gli esiti della 1.3.0 su NZXT (`docs/release-1.3-results.md`: 299 skill, 124.581 caratteri dopo lo snellimento).
 
