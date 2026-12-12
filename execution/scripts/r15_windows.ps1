@@ -317,8 +317,14 @@ if ($Step -eq 'after') {
     Check 'V-2: security-guidance e impeccable spenti' ($on.Count -eq 0) (($on | ForEach-Object { $_.id }) -join ', ')
     $rtk = Get-Command rtk -ErrorAction SilentlyContinue
     Check 'RTK' $true $(if ($rtk) { "installato: $((& rtk --version 2>$null) -join ' ')" } else { 'non installato' })
-    $was = SettingsRest (Join-Path $out 'settings-before-update.json')
-    if ($was) { Check 'settings.json cambiato solo in enabledPlugins, pluginConfigs, permissions e hooks' ($was -eq (SettingsRest $sj)) '' } else { Check 'copia di settings.json di -Step update presente' $false '' }
+    $wasFile = Join-Path $out 'settings-before-update.json'
+    $was = SettingsRest $wasFile
+    if ($was) {
+        # Solo i nomi delle chiavi cambiate, mai i valori.
+        $a = Get-Content $wasFile -Raw | ConvertFrom-Json; $b = Get-Content $sj -Raw | ConvertFrom-Json
+        $names = @(@($a.PSObject.Properties.Name) + @($b.PSObject.Properties.Name) | Sort-Object -Unique | Where-Object { $_ -notin @('enabledPlugins', 'pluginConfigs', 'permissions', 'hooks') -and (($a.$_ | ConvertTo-Json -Depth 20 -Compress) -ne ($b.$_ | ConvertTo-Json -Depth 20 -Compress)) })
+        Check 'settings.json cambiato solo in enabledPlugins, pluginConfigs, permissions e hooks' ($names.Count -eq 0) $(if ($names.Count) { 'altre chiavi cambiate: ' + ($names -join ', ') } else { '' })
+    } else { Check 'copia di settings.json di -Step update presente' $false '' }
     $db = InspectCopy 'finale'
     Check 'dati integri (sulla copia)' ($db -and $db.integrity_check -eq 'ok' -and $db.audit_intact -eq $true) "$($db.components) componenti, $($db.audit_events) eventi nel registro"
     Finish
