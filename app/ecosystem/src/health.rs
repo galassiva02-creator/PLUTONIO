@@ -548,7 +548,7 @@ impl Check {
         let practical_ok = practical.as_ref().map(|p| p["ok"] == true);
         levels(&mut a, Some(available), plugin, plugin, practical_ok);
         if let Some(p) = &practical {
-            push(&mut a, "facts", json!(format!("Prova pratica del {}: {}", p["at"].as_str().unwrap_or("?"), if p["ok"] == true { "riuscita" } else { "non riuscita" })));
+            push(&mut a, "facts", json!(format!("Prova nell'app del {}: {}", p["at"].as_str().unwrap_or("?"), if p["ok"] == true { "riuscita" } else { "non riuscita" })));
         }
         if let Some(t) = &last_ok {
             push(&mut a, "facts", json!(format!("Ultimo compito riuscito: {t}")));
@@ -569,17 +569,37 @@ impl Check {
             )),
             Some(_) => push(&mut a, "problems", problem(
                 "Claude Code non usa Plutonio da solo",
-                "Manca (o è vecchia) la regola che fa aprire a Claude Code l'orchestratore e il Second Brain in ogni sessione. Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non la scrive.",
-                false, Some("Niente da fare per ora: arriva con Plutonio 1.4.0."), "setup",
+                "Manca (o è vecchia) la regola che fa aprire a Claude Code l'orchestratore in ogni sessione: «Ripara» la scrive.",
+                true, None, "setup",
             )),
             None => {}
         }
         let rule_ok = rule.is_none_or(|r| r == "ok");
         if plugin == Some(false) {
-            push(&mut a, "problems", problem("Plugin «plutonio» non attivo in Claude Code", "Senza questo plugin, in Claude Code l'orchestratore non è disponibile. Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non cambia il plugin «plutonio».", false, Some("Niente da fare per ora: arriva con Plutonio 1.4.0."), "setup"));
+            push(&mut a, "problems", problem("Plugin «plutonio» non attivo in Claude Code", "Senza questo plugin, in Claude Code l'orchestratore non è disponibile: «Ripara» lo prepara e lo installa.", true, None, "setup"));
+        }
+        // Prova «in Claude Code» (blueprint 1.4.0 §5): senza avviare Claude, si guarda che il plugin installato sia
+        // quello nuovo (1.4.N) e completo. La prova «nell'app» è la prova pratica qui sopra.
+        let installed_version = self.inventory.as_ref().filter(|i| i["status"] == "ok").and_then(|i| {
+            i["data"]["plugins"].as_array().into_iter().flatten().find(|p| p["id"].as_str().unwrap_or("").split('@').next() == Some(crate::bridge::PLUGIN)).and_then(|p| p["version"].as_str().map(str::to_string))
+        });
+        let cc = crate::bridge::claude_code_check(ops.store(), installed_version.as_deref());
+        match &cc {
+            Ok(fact) => push(&mut a, "facts", json!(fact)),
+            Err(why) if plugin == Some(true) => push(&mut a, "problems", problem("Orchestratore in Claude Code da aggiornare", why.clone(), true, None, "setup")),
+            Err(_) => {}
+        }
+        let missing = crate::bridge::missing_skills(ops.store());
+        if !missing.is_empty() {
+            push(&mut a, "problems", problem(
+                "Ad alcuni agenti manca una skill",
+                format!("Su questo computer mancano: {}. Gli agenti lavorano lo stesso, ma senza quel testo.", missing.join(", ")),
+                false, Some("Se la skill arriva da claude.ai e l'hai spenta, riaccendila; se è della base, «Ripara» la installa quando è pronta."), "setup",
+            ));
         }
         match practical_ok {
-            Some(true) if plugin != Some(false) && rule_ok => set(&mut a, "working", "L'orchestratore funziona correttamente: la prova pratica con Claude Code è riuscita."),
+            Some(true) if plugin != Some(false) && rule_ok && cc.is_ok() => set(&mut a, "working", "L'orchestratore funziona correttamente: la prova nell'app e il controllo in Claude Code sono riusciti."),
+            Some(true) if plugin != Some(false) && rule_ok => set(&mut a, "warning", "L'orchestratore funziona nell'app, ma in Claude Code c'è ancora quello vecchio: «Ripara» lo aggiorna."),
             Some(true) if plugin != Some(false) => set(&mut a, "warning", "L'orchestratore funziona, ma Claude Code non lo usa da solo: manca la regola «Lavorare con Plutonio»."),
             Some(true) => set(&mut a, "warning", "L'orchestratore funziona in Plutonio, ma in Claude Code manca il suo plugin."),
             Some(false) => {

@@ -3618,11 +3618,19 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "skill_folder",
+      "components": [
+        {
+          "kind": "skill",
+          "name": "web-design-guidelines",
+          "path": "skills/web-design-guidelines"
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Arriva con Plutonio 1.4.0: fino ad allora resta una scheda.",
       "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ui-ux); scheda A §1.2",
-      "notes": "Peso e rischi dal catalogo: Solo testo, regole incluse nella skill; README dice MIT ma manca il file LICENSE",
+      "notes": "Peso e rischi dal catalogo: Solo testo, regole incluse nella skill; README dice MIT ma manca il file LICENSE Solo la skill web-design-guidelines (skills/web-design-guidelines/SKILL.md, letta nel catalogo di r12 -Step pin del 2026-12-12) è nominata: le altre skill e gli script del repository non si installano (D-54).",
       "origin_catalog": true,
       "catalog_name": "web-design-guidelines",
       "sector": "ui-ux",
@@ -4051,11 +4059,19 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_mcp",
+      "connector": {
+        "name": "context7",
+        "transport": "http",
+        "url": "https://mcp.context7.com/mcp",
+        "source_doc": "https://context7.com/docs/resources/all-clients",
+        "checked_at": "2026-12-12",
+        "command_source": "official"
+      },
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Arriva con Plutonio 1.4.0: fino ad allora resta una scheda.",
       "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (backend); scheda B §13, C §2.3, D §3.10",
-      "notes": "Peso e rischi dal catalogo: Le domande vanno a Upstash; il testo che torna è contenuto di terzi; chiave gratuita solo consigliata; MIT",
+      "notes": "Peso e rischi dal catalogo: Le domande vanno a Upstash; il testo che torna è contenuto di terzi; chiave gratuita solo consigliata; MIT Verificato il 2026-12-12 (README di upstash/context7 e context7.com/docs/resources/all-clients): connettore remoto https://mcp.context7.com/mcp, chiave facoltativa (Plutonio non ne usa: nessuna credenziale); strumenti resolve-library-id (nome della libreria e domanda) e query-docs (identificativo della libreria e domanda): a Upstash vanno solo nome della libreria e domanda. Sì di Valerio come connettore nuovo il 2026-12-12 16:08 UTC (D-60, V-1).",
       "origin_catalog": true,
       "catalog_name": "Context7",
       "sector": "backend",

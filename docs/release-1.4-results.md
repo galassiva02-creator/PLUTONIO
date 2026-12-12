@@ -6,7 +6,7 @@ Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 
 
 | Prova | Comando | Esito (2026-12-12) |
 |---|---|---|
-| Prove Rust (escluso `plutonio-desktop`) | `cd app && cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **354/354** alla tappa 1.4.2 (prima: 350/350) |
+| Prove Rust (escluso `plutonio-desktop`) | `cd app && cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **356/356** alla tappa 1.4.4 (354/354 alla 1.4.2; prima: 350/350) |
 | Schemi JSON | `python3 execution/validation/validate_schemas.py` | **262/262** |
 | T-79 con Claude Code vero | `cargo test -p plutonio-ecosystem --test t79_real_claude`, Claude Code 2.1.346 in un profilo separato | ok: `validate --strict` passa; installato e acceso; 1 skill, 6 agenti, 0 hook, 0 connettori; costo fisso stimato da Claude Code **~298 token** a sessione (orchestratore ~50, ogni agente ~40) |
 | Anteprima dei testi generati | `cd app && cargo run -p plutonio-ecosystem --example bridge_preview -- <cartella>` | nucleo 2.653 caratteri, tabelle 346–1.573, agenti 944–1.246, regola 909 |
@@ -26,9 +26,16 @@ Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 
 
 - **1.4.3 (T-79)** — percorso dedicato: `generate` salva l'impronta di ogni file scritto; `bridge::self_check` accetta il plugin importato solo se i file sono **esattamente** quelli (stessi percorsi, stesse impronte), tutti fra i percorsi ammessi (manifesto, nucleo, `references/*.md`, `agents/*.md`) e il manifesto ha solo `name`, `version`, `description`, `author`. Un file cambiato o aggiunto dopo la generazione (per esempio un hook) ferma l'installazione. Il controllo sta prima dell'approvazione automatica nel passo del ponte. Prove: `ecosystem/tests/bridge14.rs` (`self_check_accepts_only_the_generated_files`) e `ecosystem/tests/t79_real_claude.rs`.
 
+- **1.4.4** — Standard completato e Panoramica:
+  - `web-design-guidelines`: nella scheda `vercel-labs/agent-skills` è nominata la sola skill `skills/web-design-guidelines` (percorso letto nel catalogo della prova `r12 -Step pin` del 2026-12-12 sul PC); le altre 8 skill e gli script del repository restano fuori (D-54).
+  - Context7: campo `connector` nella base (remoto `https://mcp.context7.com/mcp`, senza chiave; fonti: README di upstash/context7 e context7.com/docs/resources/all-clients, lette il 2026-12-12). A Upstash vanno solo il nome della libreria e la domanda (parametri dei due strumenti `resolve-library-id` e `query-docs`). Gli agenti `sviluppatore`, `frontend` e `ricercatore` ricevono `mcp__context7__resolve-library-id, mcp__context7__query-docs` solo quando il connettore è registrato.
+  - «Prepara tutto» e «Ripara» rigenerano di nuovo `routing.json`, la regola e il plugin `plutonio` (fine del limite D-55). «Ripara» importa e installa, oltre ai connettori, le sole voci della base che entrano con questa versione (`rollout` = 1.4.0: `web-design-guidelines`, Context7), così lo Standard si completa con un solo avvio.
+  - Panoramica, area Orchestratore: due prove, «nell'app» (la prova pratica di prima) e il controllo «in Claude Code» (plugin installato alla versione dell'ultima generazione 1.4, cartella completa: nucleo entro 3.000 caratteri, tabelle, sei agenti), senza avviare Claude. Regola mancante, plugin spento o vecchio: «Ripara» li sistema da sola. Skill che mancano agli agenti: segnalate.
+  - Prove: `ecosystem/tests/prepare_all.rs` e `health.rs` aggiornate al ponte di nuovo attivo; nuova verifica degli strumenti di Context7 in T-78.
+
 ## Scostamenti dal blueprint
 
 - **Ponytail (V-2):** le regole si prendono dalla cartella del plugin `ponytail` già installato (anche spento), insieme al file `LICENSE` del repository, che si copia intero negli agenti come chiede la licenza MIT. Se manca la skill o la licenza MIT, gli agenti si scrivono senza le regole. Dal cloud il repository non è leggibile, quindi il testo vero si vede solo sul PC.
-- **Context7:** i nomi degli strumenti (`mcp__context7__…`) restano `unknown` finché il connettore non è registrato; il generatore per ora non li scrive. Si fissano alla tappa 1.4.4, dopo il sì per il connettore.
-- **«Ripara» e «Prepara tutto»** non usano ancora il generatore nuovo: si collegano alla tappa 1.4.4 insieme al percorso dedicato dell'installatore (1.4.3).
+- **Context7:** nomi degli strumenti presi dal README del 2026-12-12; se sul PC Claude Code li registra con nomi diversi, T-82 lo mostra.
+- **Ponytail spento (V-2):** si fa sul PC dopo l'aggiornamento, con «Spegni» nella Panoramica.
 - **Percorso dedicato:** il controllo d'impronte si **aggiunge** alla verifica normale invece di sostituirla, perché l'approvazione si registra su un esito di verifica. Oggi la verifica normale non trova nulla da bloccare nel plugin (solo Markdown); quando il plugin avrà hook propri (1.5.0) si deciderà se la verifica dei terzi va saltata per lui.

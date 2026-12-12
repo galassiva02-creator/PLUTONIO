@@ -1,8 +1,8 @@
 //! Il ponte con Claude Code (blueprint Fase 9 §5-ter, D-38, D-40; tappa 9.9).
 //!
-//! Plutonio genera da sé un plugin `plutonio` senza codice eseguibile: la skill `orchestratore` (come
-//! smistare un lavoro, con l'elenco dei soli componenti **pronti** su questo PC) e due agenti,
-//! `pianificatore` e `controllore`. Il plugin si importa dalla cartella dei dati di Plutonio, si verifica
+//! Plutonio genera da sé un plugin `plutonio` senza codice eseguibile. Dalla 1.4.0 (D-60): la skill
+//! `orchestratore` corta con una tabella per settore da `routing.json`, e sei agenti (`pianificatore`, `revisore`,
+//! `sviluppatore`, `frontend`, `ricercatore`, `debugger`). Il plugin si importa dalla cartella dei dati di Plutonio, si verifica
 //! come ogni componente e si installa (o si aggiorna) in ambito user con i comandi ufficiali, in
 //! automatico con il consenso permanente (D-40). Quando cambia ciò che è pronto, la versione cresce.
 //! Fonte del formato: https://code.claude.com/docs/en/plugins-reference (letta il 2026-12-08).
@@ -19,7 +19,7 @@ pub const PLUGIN: &str = "plutonio";
 pub fn ensure_expected(store: &Store) -> Result<()> {
     let entry = json!({
         "id": BRIDGE_ID, "name": "Plutonio in Claude Code (orchestratore e agenti)",
-        "description": "Plugin generato da Plutonio: la skill orchestratore e gli agenti pianificatore e controllore, con l'elenco dei componenti pronti su questo computer.",
+        "description": "Plugin generato da Plutonio: l'orchestratore con una tabella per settore, il pianificatore, il revisore e quattro specialisti (sviluppatore, frontend, ricercatore, debugger), con i soli componenti pronti su questo computer.",
         "install_mode": "plutonio_bridge", "license": "unknown", "readiness": "da_installare",
         "readiness_reason": "Lo genera e lo installa Plutonio con «Prepara tutto».", "manual_ref": "richiesta di Valerio 2026-12-08",
         "source": {"kind": "unknown", "url": "https://code.claude.com/docs/en/plugins-reference", "commit": "unknown", "checked_at": "2026-12-08"}
@@ -28,7 +28,8 @@ pub fn ensure_expected(store: &Store) -> Result<()> {
     store
         .conn()
         .execute(
-            "INSERT INTO expected_component (id, origin, entry_json, updated_at) VALUES (?1, 'base', ?2, ?3) ON CONFLICT(id) DO NOTHING",
+            "INSERT INTO expected_component (id, origin, entry_json, updated_at) VALUES (?1, 'base', ?2, ?3)
+             ON CONFLICT(id) DO UPDATE SET entry_json = excluded.entry_json, updated_at = excluded.updated_at WHERE expected_component.entry_json <> excluded.entry_json",
             params![BRIDGE_ID, entry.to_string(), now],
         )
         .map_err(AppError::storage)?;
@@ -129,6 +130,7 @@ fn connector_hint(name: &str) -> &'static str {
         "elevenlabs" => "voci e audio generati",
         "hostinger" => "siti, domini e hosting su Hostinger",
         "plutonio-brain" => "Second Brain di Plutonio: note e documenti dei progetti",
+        "context7" => "documentazione aggiornata delle librerie di programmazione",
         _ => "",
     }
 }
@@ -141,7 +143,7 @@ pub struct Program {
 }
 
 /// Connettori della base: nome in Claude Code → scheda della base.
-const CONNECTOR_IDS: [(&str, &str); 3] = [("figma", "figma-mcp"), ("elevenlabs", "elevenlabs"), ("hostinger", "hostinger")];
+const CONNECTOR_IDS: [(&str, &str); 4] = [("figma", "figma-mcp"), ("elevenlabs", "elevenlabs"), ("hostinger", "hostinger"), ("context7", "upstash/context7")];
 
 /// Come si chiama in Claude Code la voce della base `id`, se è pronta su questo computer.
 fn route_label(id: &str, ready: &[Ready], connectors: &[String], programs: &[Program]) -> Option<String> {
@@ -172,9 +174,13 @@ struct AgentSpec {
     skills: &'static [(&'static str, &'static str)],
     /// Regole di Ponytail come testo (D-60, V-2), solo per chi scrive codice.
     ponytail: bool,
+    /// Strumenti di Context7 (D-60, V-1), solo se il connettore è registrato.
+    context7: bool,
     body: &'static str,
 }
 
+/// Nomi verificati il 2026-12-12 nel README di upstash/context7 (strumenti `resolve-library-id` e `query-docs`).
+const CONTEXT7_TOOLS: [&str; 2] = ["mcp__context7__resolve-library-id", "mcp__context7__query-docs"];
 const BRAIN_TOOLS: [&str; 3] = ["mcp__plutonio-brain__cerca", "mcp__plutonio-brain__leggi", "mcp__plutonio-brain__lezioni"];
 const READ: &[&str] = &["Read", "Glob", "Grep"];
 const WRITE: &[&str] = &["Read", "Glob", "Grep", "Edit", "Write", "Bash", "PowerShell"];
@@ -189,6 +195,7 @@ const AGENTS: [AgentSpec; 6] = [
         brain: true,
         skills: &[],
         ponytail: false,
+        context7: false,
         body: "Prepara un piano per il brief che ricevi. Puoi leggere i file del progetto e, se c'è, il Second Brain (decisioni e lezioni del progetto), ma non cambi nulla.\n\n- Usa solo i componenti scritti nel brief: non sceglierne altri.\n- Al massimo 7 passi. Per ogni passo: chi lo fa (uno specialista `plutonio:…` o la sessione principale), con quali componenti, il risultato e la prova che lo dimostra.\n- In parallelo solo i passi che leggono o cercano; chi scrive file va uno alla volta.\n- Segnala le operazioni che richiedono conferma: distruttive, sulla sicurezza, con effetti esterni.\n- Se la richiesta non è chiara, restituisci soltanto le domande (al massimo 3).\n\nFormato:\n\nOBIETTIVO: …\nPASSI:\n1. [chi] che cosa — componenti — risultato — prova\nIN PARALLELO: passi …\nCONFERME NECESSARIE: …\nRISCHI E DUBBI: …\n",
     },
     AgentSpec {
@@ -198,6 +205,7 @@ const AGENTS: [AgentSpec; 6] = [
         brain: false,
         skills: &[("mattpocock-skills:code-review", "code-review")],
         ponytail: false,
+        context7: false,
         body: "Ricevi la richiesta originale, il piano, i percorsi dei file toccati e i file con l'esito delle prove.\n\n1. Apri i file e confrontali con la richiesta, punto per punto. Non fidarti del racconto di chi ha lavorato: guarda i file.\n2. Guarda l'esito delle prove: se mancano o non dimostrano ciò che è stato chiesto, il lavoro non è finito.\n3. Segnala solo i problemi che cambiano il risultato; lo stile solo se è un errore.\n4. La skill di revisione del codice serve solo quando ci sono modifiche al codice; negli altri casi il criterio è la richiesta.\n\nNon cambiare nulla. Rispondi così:\n\nESITO: approvato | da completare | respinto\nPROBLEMI: elenco con file e riga o punto preciso.\nPROVE CONTROLLATE: quali file d'esito hai letto e che cosa dicono.\n",
     },
     AgentSpec {
@@ -207,6 +215,7 @@ const AGENTS: [AgentSpec; 6] = [
         brain: false,
         skills: &[("mattpocock-skills:tdd", "tdd"), ("mattpocock-skills:codebase-design", "codebase-design")],
         ponytail: true,
+        context7: true,
         body: "Fai il passo di codice descritto nel brief, con le skill precaricate.\n\n- Prima della modifica scrivi o trova la prova che la dimostra; alla fine falla girare e riporta l'esito.\n- Tocca solo i file necessari; la grafica solo quanto serve.\n- Non pubblicare e non installare dipendenze nuove: se servono, scrivilo nei dubbi.\n- Fermati e chiedi prima di operazioni distruttive, sulla sicurezza o con effetti esterni.\n",
     },
     AgentSpec {
@@ -216,6 +225,7 @@ const AGENTS: [AgentSpec; 6] = [
         brain: false,
         skills: &[("frontend-design:frontend-design", "frontend-design"), ("web-design-guidelines", "web-design-guidelines")],
         ponytail: true,
+        context7: true,
         body: "Fai il passo su pagine o interfacce descritto nel brief, con le skill precaricate.\n\n- Segui la direzione visiva del brief; in un restyling non deciderla da solo.\n- Alla fine fai la build e controlla la pagina su schermo largo e stretto, con link e moduli; riporta l'esito.\n- Non pubblicare e non installare dipendenze nuove: se servono, scrivilo nei dubbi.\n- Fermati e chiedi prima di operazioni distruttive, sulla sicurezza o con effetti esterni.\n",
     },
     AgentSpec {
@@ -225,6 +235,7 @@ const AGENTS: [AgentSpec; 6] = [
         brain: true,
         skills: &[("mattpocock-skills:research", "research")],
         ponytail: false,
+        context7: true,
         body: "Rispondi alla domanda del brief leggendo le fonti.\n\n- Ogni affermazione con il link e la data in cui l'hai letta.\n- Preferisci le fonti ufficiali; segnala le contraddizioni.\n- Ciò che non hai trovato scrivilo come «non trovato», non indovinarlo.\n- Non modificare file.\n",
     },
     AgentSpec {
@@ -234,6 +245,7 @@ const AGENTS: [AgentSpec; 6] = [
         brain: false,
         skills: &[("mattpocock-skills:diagnosing-bugs", "diagnosing-bugs"), ("mattpocock-skills:tdd", "tdd")],
         ponytail: false,
+        context7: false,
         body: "Trova la causa dell'errore descritto nel brief, con le skill precaricate.\n\n- Prima riproducilo con un comando o una prova che fallisce.\n- Poi correggi il minimo indispensabile e fai vedere che la stessa prova ora passa.\n- Non rifare parti che funzionano e non cambiare configurazioni di sistema senza conferma.\n- Fermati e chiedi prima di operazioni distruttive, sulla sicurezza o con effetti esterni.\n",
     },
 ];
@@ -282,10 +294,13 @@ pub fn present_skills(sources: &[crate::space::Source]) -> std::collections::BTr
     out
 }
 
-fn agent_file(a: &AgentSpec, brain: bool, present: &std::collections::BTreeSet<String>, ponytail: Option<&str>, missing: &mut Vec<(String, String)>) -> String {
+fn agent_file(a: &AgentSpec, brain: bool, context7: bool, present: &std::collections::BTreeSet<String>, ponytail: Option<&str>, missing: &mut Vec<(String, String)>) -> String {
     let mut tools: Vec<&str> = a.tools.to_vec();
     if a.brain && brain {
         tools.extend(BRAIN_TOOLS);
+    }
+    if a.context7 && context7 {
+        tools.extend(CONTEXT7_TOOLS);
     }
     let mut skills = vec![];
     for (preferred, skill) in a.skills {
@@ -413,7 +428,7 @@ Componente non pronto: dillo e proponi di prepararlo in Plutonio.{brain_missing}
     files.push(("skills/orchestratore/SKILL.md".into(), core));
     let mut missing = vec![];
     for a in &AGENTS {
-        files.push((format!("agents/{}.md", a.name), agent_file(a, brain, present, ponytail, &mut missing)));
+        files.push((format!("agents/{}.md", a.name), agent_file(a, brain, connectors.iter().any(|c| c == "context7"), present, ponytail, &mut missing)));
     }
     Rendered { files, missing }
 }
@@ -687,6 +702,34 @@ pub fn self_check(store: &Store, version_id: &str) -> Result<Vec<String>> {
     Ok(problems)
 }
 
+/// Skill che mancano agli agenti, dall'ultima generazione: «agente senza skill».
+pub fn missing_skills(store: &Store) -> Vec<String> {
+    let state: Value = std::fs::read_to_string(state_path(store)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
+    state["missing"].as_array().into_iter().flatten().filter_map(|m| Some(format!("{} senza {}", m["agent"].as_str()?, m["skill"].as_str()?))).collect()
+}
+
+/// Controllo «in Claude Code» della Panoramica (blueprint 1.4.0 §5), senza avviare Claude: il plugin installato
+/// ha la versione dell'ultima generazione 1.4 e la cartella generata è completa (nucleo, tabelle, sei agenti).
+/// `Ok(riga da mostrare)` o `Err(perché va aggiornato)`.
+pub fn claude_code_check(store: &Store, installed_version: Option<&str>) -> std::result::Result<String, String> {
+    let state: Value = std::fs::read_to_string(state_path(store)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
+    let dir = bridge_dir(store.data_dir());
+    let generated = (state["line"] == "1.4").then(|| format!("1.4.{}", state["n"].as_u64().unwrap_or(0)));
+    let Some(installed) = installed_version else {
+        return Err("Il plugin «plutonio» non è installato in Claude Code: «Ripara» lo prepara e lo installa.".into());
+    };
+    if generated.as_deref() != Some(installed) {
+        return Err(format!("In Claude Code c'è il plugin «plutonio» {installed}, non l'orchestratore nuovo: «Ripara» lo prepara e lo aggiorna."));
+    }
+    let agents = AGENTS.iter().filter(|a| dir.join(format!("agents/{}.md", a.name)).is_file()).count();
+    let tables = std::fs::read_dir(dir.join("skills/orchestratore/references")).map(|d| d.filter_map(|e| e.ok()).filter(|e| e.path().extension().is_some_and(|x| x == "md")).count()).unwrap_or(0);
+    let core = std::fs::read_to_string(dir.join("skills/orchestratore/SKILL.md")).map(|t| t.chars().count()).unwrap_or(0);
+    if agents < AGENTS.len() || tables == 0 || core == 0 || core > CORE_MAX {
+        return Err("La cartella del plugin «plutonio» è incompleta: «Ripara» la rigenera.".into());
+    }
+    Ok(format!("Controllo in Claude Code: plugin «plutonio» {installed} con orchestratore ({core} caratteri), {tables} tabelle e {agents} agenti"))
+}
+
 /// Installazione attiva del ponte (se c'è): identificativo e versione del plugin.
 pub fn installed(store: &Store) -> Result<Option<(String, String)>> {
     store
@@ -865,11 +908,18 @@ mod tests {
             let planner = if brain { "Read, Glob, Grep, mcp__plutonio-brain__cerca, mcp__plutonio-brain__leggi, mcp__plutonio-brain__lezioni" } else { "Read, Glob, Grep" };
             assert_eq!(tools("pianificatore"), planner);
             assert_eq!(tools("sviluppatore"), "Read, Glob, Grep, Edit, Write, Bash, PowerShell");
+            assert!(!tools("ricercatore").contains("context7"), "Context7 solo se registrato");
             assert!(!tools("ricercatore").contains("Edit") && !tools("ricercatore").contains("Write") && tools("ricercatore").contains("WebFetch"));
             let manifest: Value = serde_json::from_str(get(&out.files, ".claude-plugin/plugin.json")).unwrap();
             assert_eq!(manifest["version"], "1.4.1");
             assert!(!get(&out.files, "agents/revisore.md").contains("ESITO: fatto | parziale"), "il revisore ha il suo formato");
             assert!(get(&out.files, "agents/debugger.md").contains("ESITO: fatto | parziale"));
+        }
+        // Context7 registrato: i suoi due strumenti a sviluppatore, frontend e ricercatore, a nessun altro.
+        let out = render(&doc, &label, &present(&[]), &["context7".to_string()], &[], None, "1.4.1");
+        for (a, has) in [("sviluppatore", true), ("frontend", true), ("ricercatore", true), ("debugger", false), ("revisore", false), ("pianificatore", false)] {
+            let t = header(get(&out.files, &format!("agents/{a}.md")))["tools"].clone();
+            assert_eq!(t.contains("mcp__context7__resolve-library-id, mcp__context7__query-docs"), has, "{a}: {t}");
         }
     }
 
