@@ -4,7 +4,7 @@ use crate::error::{AppError, ErrorCode, Result};
 use crate::mask::Masker;
 use rusqlite::{Connection, OpenFlags};
 use serde::Serialize;
-use serde_json::json;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
@@ -291,24 +291,48 @@ impl Store {
     /// Plutonio che girano accanto all'app (il connettore `plutonio-brain`, Fase 9). Accetta solo un
     /// archivio alla stessa versione di questo programma: se l'app deve ancora aggiornarlo, o è più nuova,
     /// lo dice e non tocca nulla.
+    ///
+    /// Dalla 1.1.0 l'errore porta nei dettagli la diagnosi completa (`diagnose`): versione trovata e
+    /// supportata, percorso assoluto, dimensione e ora dei file, programma dentro un pacchetto.
     pub fn open_existing(data_dir: &Path) -> Result<Store> {
         let db_path = data_dir.join(DB_FILE);
         if !db_path.is_file() {
-            return Err(AppError::new(ErrorCode::NotFound, "Plutonio non ha ancora dati su questo computer: apri Plutonio una volta."));
+            return Err(AppError::new(ErrorCode::NotFound, "Plutonio non ha ancora dati su questo computer: apri Plutonio una volta.")
+                .with_details(diagnose(data_dir)));
         }
         let conn = Connection::open_with_flags(&db_path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         conn.busy_timeout(std::time::Duration::from_secs(10))?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
         let found = current_version(&conn)?;
-        let known = MIGRATIONS.iter().map(|m| m.version).max().unwrap_or(0);
+        let known = supported_version();
         if found != known {
+            let mut details = diagnose(data_dir);
+            details["found"] = json!(found);
+            details["supported"] = json!(known);
             return Err(AppError::new(
                 ErrorCode::SchemaTooNew,
                 if found < known { "Apri Plutonio una volta: deve aggiornare i suoi dati." } else { "Plutonio è più nuovo di questo programma: aggiornalo." },
             )
-            .with_details(json!({ "found": found, "supported": known })));
+            .with_details(details));
         }
         Ok(Store { conn, data_dir: data_dir.to_path_buf(), masker: Masker::default(), migrations: MIGRATIONS })
+    }
+
+    /// Come `open_existing`, ma se i dati sono a una versione minore aspetta fino a `wait` che l'app finisca
+    /// di aggiornarli (stato passeggero, blueprint 1.1.0 §6.4 punto 2), riprovando ogni mezzo secondo.
+    pub fn open_existing_wait(data_dir: &Path, wait: std::time::Duration) -> Result<Store> {
+        let start = std::time::Instant::now();
+        loop {
+            match Store::open_existing(data_dir) {
+                Err(e) if e.code == ErrorCode::SchemaTooNew
+                    && e.details["found"].as_u64().is_some_and(|f| f < supported_version() as u64)
+                    && start.elapsed() < wait =>
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(500));
+                }
+                r => return r,
+            }
+        }
     }
 
     pub fn data_dir(&self) -> &Path {
@@ -455,4 +479,103 @@ pub fn content_fingerprint(conn: &Connection) -> Result<String> {
         }
     }
     Ok(format!("sha256:{}", hex(hasher.finalize().as_slice())))
+}
+
+/// Versione dei dati che questo programma conosce (numero dell'ultima migrazione).
+pub fn supported_version() -> u32 {
+    MIGRATIONS.iter().map(|m| m.version).max().unwrap_or(0)
+}
+
+/// Diagnosi in sola lettura della cartella dei dati (blueprint 1.1.0 §6.4 punto 1, connettore
+/// `plutonio-brain`): percorso assoluto di `plutonio.db`, dimensione e ora di modifica (UTC) di
+/// `plutonio.db`, `-wal` e `-shm`, versione dei dati trovata (aprendo il file in sola lettura) e
+/// supportata, e se il programma gira dentro un pacchetto di Windows. Non scrive nulla.
+pub fn diagnose(data_dir: &Path) -> Value {
+    let db = data_dir.join(DB_FILE);
+    let abs = std::path::absolute(&db).unwrap_or_else(|_| db.clone());
+    let file = |p: &Path| -> Value {
+        match std::fs::metadata(p) {
+            Ok(m) => json!({
+                "exists": true,
+                "size": m.len(),
+                "modified_utc": m.modified().ok().map(|t| {
+                    let secs = t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+                    utc_from_unix(secs)
+                }),
+            }),
+            Err(_) => json!({"exists": false}),
+        }
+    };
+    let side = |suffix: &str| PathBuf::from(format!("{}{suffix}", db.display()));
+    let found: Value = if db.is_file() {
+        match Connection::open_with_flags(&db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX) {
+            Ok(c) => match current_version(&c) {
+                Ok(v) => json!(v),
+                Err(e) => json!(format!("illeggibile: {}", e.message)),
+            },
+            Err(e) => json!(format!("illeggibile: {e}")),
+        }
+    } else {
+        Value::Null
+    };
+    json!({
+        "path": abs.display().to_string(),
+        "found": found,
+        "supported": supported_version(),
+        "files": {"db": file(&db), "wal": file(&side("-wal")), "shm": file(&side("-shm"))},
+        "packaged": packaged(),
+    })
+}
+
+/// Data e ora UTC (ISO) da secondi Unix, senza dipendenze (algoritmo dei giorni civili di H. Hinnant).
+fn utc_from_unix(secs: i64) -> String {
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, (rem % 3600) / 60, rem % 60)
+}
+
+/// Se il programma gira dentro un pacchetto (MSIX) di Windows: `GetCurrentPackageFullName` di kernel32
+/// (appmodel.h, Windows 8+; https://learn.microsoft.com/windows/win32/api/appmodel/nf-appmodel-getcurrentpackagefullname,
+/// letta il 2026-12-12). Restituisce `APPMODEL_ERROR_NO_PACKAGE` (15700) se il processo non ha un pacchetto.
+#[cfg(windows)]
+pub fn packaged() -> Value {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentPackageFullName(package_full_name_length: *mut u32, package_full_name: *mut u16) -> i32;
+    }
+    const ERROR_INSUFFICIENT_BUFFER: i32 = 122;
+    const APPMODEL_ERROR_NO_PACKAGE: i32 = 15700;
+    let mut len: u32 = 0;
+    // SAFETY: con lunghezza 0 e puntatore nullo la funzione scrive solo la lunghezza richiesta.
+    let rc = unsafe { GetCurrentPackageFullName(&mut len, std::ptr::null_mut()) };
+    match rc {
+        APPMODEL_ERROR_NO_PACKAGE => json!({"packaged": false}),
+        ERROR_INSUFFICIENT_BUFFER => {
+            let mut buf = vec![0u16; len as usize];
+            // SAFETY: il buffer ha la lunghezza chiesta dalla prima chiamata.
+            let rc = unsafe { GetCurrentPackageFullName(&mut len, buf.as_mut_ptr()) };
+            if rc == 0 {
+                let name = String::from_utf16_lossy(&buf[..(len as usize).saturating_sub(1)]);
+                json!({"packaged": true, "package": name})
+            } else {
+                json!({"packaged": "unknown", "error": rc})
+            }
+        }
+        other => json!({"packaged": "unknown", "error": other}),
+    }
+}
+
+#[cfg(not(windows))]
+pub fn packaged() -> Value {
+    json!({"packaged": false, "note": "non Windows"})
 }

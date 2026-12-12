@@ -42,14 +42,41 @@ pub struct GetInfo {
     pub scope: Option<String>,
     /// Per i connettori locali (stdio): il programma registrato.
     pub command: Option<String>,
+    /// Per i connettori locali (stdio): gli argomenti registrati, come li scrive `claude mcp get` («Args:»).
+    pub args: Option<String>,
+}
+
+/// La cartella passata con `--data` negli argomenti registrati (`claude mcp get` li scrive separati da spazi,
+/// quindi la cartella va fino a ` --runtime` o alla fine della riga).
+pub fn data_arg(args: &str) -> Option<String> {
+    let rest = args.split_once("--data ")?.1;
+    let end = rest.find(" --runtime").unwrap_or(rest.len());
+    let d = rest[..end].trim().trim_matches('"');
+    (!d.is_empty()).then(|| d.to_string())
+}
+
+/// La libreria passata con `--runtime`, se c'è.
+pub fn runtime_arg(args: &str) -> Option<String> {
+    let rest = args.split_once("--runtime ")?.1;
+    let end = rest.find(" --data").unwrap_or(rest.len());
+    let d = rest[..end].trim().trim_matches('"');
+    (!d.is_empty()).then(|| d.to_string())
+}
+
+/// Stessa cartella, dopo `canonicalize` quando si può (blueprint 1.1.0 §6.4 punto 4).
+fn same_dir(a: &std::path::Path, b: &std::path::Path) -> bool {
+    match (a.canonicalize(), b.canonicalize()) {
+        (Ok(x), Ok(y)) => x == y,
+        _ => a == b,
+    }
 }
 
 /// Legge l'uscita di `claude mcp get` (testo, senza `--json`). Righe «Status:», «URL:», «Scope:».
 pub fn parse_get(out: &CliOutput) -> GetInfo {
     if out.code != Some(0) {
-        return GetInfo { exists: false, status: "unknown", url: None, scope: None, command: None };
+        return GetInfo { exists: false, status: "unknown", url: None, scope: None, command: None, args: None };
     }
-    let mut info = GetInfo { exists: true, status: "unknown", url: None, scope: None, command: None };
+    let mut info = GetInfo { exists: true, status: "unknown", url: None, scope: None, command: None, args: None };
     for line in out.stdout.lines().map(str::trim) {
         if let Some(v) = line.strip_prefix("Status:") {
             let v = v.to_lowercase();
@@ -66,6 +93,8 @@ pub fn parse_get(out: &CliOutput) -> GetInfo {
             info.url = Some(v.trim().to_string());
         } else if let Some(v) = line.strip_prefix("Command:") {
             info.command = Some(v.trim().to_string());
+        } else if let Some(v) = line.strip_prefix("Args:") {
+            info.args = Some(v.trim().to_string());
         } else if let Some(v) = line.strip_prefix("Scope:") {
             info.scope = Some(v.trim().to_string());
         }
@@ -221,13 +250,40 @@ pub fn add_brain(store: &Store, cli: &dyn PluginCli, target: &CliTarget, exe: &s
         return Ok(json!({"name": BRAIN_CONNECTOR, "state": "failed", "detail": "Il programma del connettore non è nella cartella di Plutonio: reinstalla Plutonio."}));
     }
     let data = store.data_dir().to_path_buf();
-    let mut args: Vec<std::ffi::OsString> = vec!["--data".into(), data.into_os_string()];
+    let mut args: Vec<std::ffi::OsString> = vec!["--data".into(), data.clone().into_os_string()];
     if let Some(rt) = runtime.filter(|r| r.is_file()) {
         args.extend(["--runtime".into(), rt.as_os_str().to_owned()]);
     }
     let shown = exe.to_string_lossy().to_string();
 
-    let before = get(cli, target, BRAIN_CONNECTOR)?;
+    let mut before = get(cli, target, BRAIN_CONNECTOR)?;
+    let mut reregistered = false;
+    if before.exists {
+        let same = before.command.as_deref() == Some(shown.as_str());
+        // Blueprint 1.1.0 §6.4 punto 4: si confrontano anche gli argomenti. Un connettore di Plutonio registrato
+        // con una cartella dei dati diversa è «vecchio» (stale): si registra di nuovo (rimozione e aggiunta in
+        // ambito user, aggiornamento non distruttivo di un componente di Plutonio, D-38, D-40).
+        // Senza la riga «Args:» non si può confrontare: non si tocca nulla.
+        let args_ok = before.args.as_deref().and_then(data_arg).is_none_or(|d| same_dir(std::path::Path::new(&d), &data));
+        let owned_now: bool = store
+            .conn()
+            .query_row("SELECT owned FROM connector_installation WHERE name = ?1 AND state IN ('added','failed') AND owned = 1", [BRAIN_CONNECTOR], |r| r.get::<_, i64>(0))
+            .optional()
+            .map_err(st)?
+            .is_some();
+        if same && !args_ok && owned_now {
+            let out = cli
+                .plugin_at(&PluginCommand::McpRemove { name: BRAIN_CONNECTOR.into() }, target, Duration::from_secs(60))
+                .map_err(|e| AppError::new(ErrorCode::ModelUnavailable, e.message))?;
+            audit(store, Actor::Plutonio, "connector.stale_removed", BRAIN_CONNECTOR, if out.code == Some(0) { AuditOutcome::Ok } else { AuditOutcome::Failed },
+                json!({"rule": "D-40", "expected_id": id, "registered_data": before.args.as_deref().and_then(data_arg), "reason": "argomenti vecchi"}))?;
+            if out.code != Some(0) {
+                return Ok(json!({"name": BRAIN_CONNECTOR, "state": "failed", "detail": "Claude Code non ha tolto la registrazione vecchia del connettore."}));
+            }
+            before = get(cli, target, BRAIN_CONNECTOR)?;
+            reregistered = true;
+        }
+    }
     if before.exists {
         let same = before.command.as_deref() == Some(shown.as_str());
         let owned_before: bool = store
@@ -259,36 +315,61 @@ pub fn add_brain(store: &Store, cli: &dyn PluginCli, target: &CliTarget, exe: &s
     let after = get(cli, target, BRAIN_CONNECTOR)?;
     upsert(store, BRAIN_CONNECTOR, Some(id), &shown, true, "added", after.status, None)?;
     audit(store, Actor::Plutonio, "connector.added", BRAIN_CONNECTOR, AuditOutcome::Ok,
-        json!({"rule": "D-40", "expected_id": id, "transport": "stdio", "scope": "user", "status": after.status}))?;
-    Ok(json!({"name": BRAIN_CONNECTOR, "state": "added", "status": after.status}))
+        json!({"rule": "D-40", "expected_id": id, "transport": "stdio", "scope": "user", "status": after.status, "reregistered": reregistered}))?;
+    Ok(json!({"name": BRAIN_CONNECTOR, "state": "added", "status": after.status, "reregistered": reregistered}))
 }
 
 /// Controlla lo stato di un connettore registrato.
 pub fn check(store: &Store, cli: &dyn PluginCli, target: &CliTarget, name: &str) -> Result<Value> {
     let mut info = get(cli, target, name)?;
+    let mut reason: Option<String> = None;
+    let mut stale = false;
     // Fuori da una cartella fidata Claude Code non controlla i connettori locali («Not checked»): per il connettore
     // del Second Brain, che è un programma di Plutonio, Plutonio fa da sé la stessa prova (risposta a `initialize`).
     // Sul PC di Valerio, 2026-12-08: `claude mcp list` diceva «Connected», la panoramica «non verificabile».
-    if name == BRAIN_CONNECTOR && info.exists && info.status == "unknown" {
+    // Dalla 1.1.0 (blueprint §6.4 punto 5) la prova usa **gli argomenti registrati** in Claude Code, non la
+    // cartella dei dati dell'app, e chiede anche un dato vero (modo ridotto = non collegato), con il motivo.
+    if name == BRAIN_CONNECTOR && info.exists {
+        let registered = info.args.as_deref().and_then(data_arg);
+        if let Some(d) = &registered {
+            if !same_dir(std::path::Path::new(d), store.data_dir()) {
+                stale = true;
+                reason = Some(format!("Il connettore è registrato con un'altra cartella dei dati ({d}): «Ripara» lo registra di nuovo."));
+            }
+        }
         if let Some(exe) = info.command.as_deref().map(std::path::PathBuf::from).filter(|p| p.is_absolute() && p.is_file()) {
-            info.status = if brain_handshake(&exe, store.data_dir()) { "connected" } else { "failed" };
+            if info.status == "unknown" || stale {
+                let data = registered.map(std::path::PathBuf::from).unwrap_or_else(|| store.data_dir().to_path_buf());
+                let runtime = info.args.as_deref().and_then(runtime_arg).map(std::path::PathBuf::from);
+                match brain_probe(&exe, &data, runtime.as_deref()) {
+                    Ok(()) if !stale => info.status = "connected",
+                    Ok(()) => info.status = "failed",
+                    Err(why) => {
+                        info.status = "failed";
+                        reason = Some(match reason {
+                            Some(r) => format!("{r} {why}"),
+                            None => why,
+                        });
+                    }
+                }
+            }
         }
     }
     let now = now_utc(store.conn())?;
     let n = store
         .conn()
         .execute(
-            "UPDATE connector_installation SET status = ?2, checked_at = ?3,
+            "UPDATE connector_installation SET status = ?2, checked_at = ?3, detail = ?5,
                state = CASE WHEN ?4 = 0 AND state IN ('added','present') THEN 'removed' ELSE state END,
                removed_at = CASE WHEN ?4 = 0 AND state IN ('added','present') THEN ?3 ELSE removed_at END
              WHERE name = ?1",
-            params![name, info.status, now, info.exists as i64],
+            params![name, info.status, now, info.exists as i64, reason],
         )
         .map_err(st)?;
     if n == 0 {
         return Err(AppError::new(ErrorCode::NotFound, "Connettore non registrato da Plutonio."));
     }
-    Ok(json!({"name": name, "exists": info.exists, "status": info.status, "url": info.url}))
+    Ok(json!({"name": name, "exists": info.exists, "status": info.status, "url": info.url, "stale": stale, "reason": reason}))
 }
 
 /// Toglie un connettore da Claude Code: solo con la conferma della persona (D-40 caso B).
@@ -338,32 +419,51 @@ pub fn list(store: &Store) -> Result<Vec<Value>> {
     Ok(rows)
 }
 
-/// Avvia `plutonio-mcp` sui dati di Plutonio, manda `initialize` e aspetta la risposta (al massimo 10 secondi).
-/// Non legge né scrive nulla nei dati: il programma risponde con nome e versione del protocollo.
-fn brain_handshake(exe: &std::path::Path, data: &std::path::Path) -> bool {
+/// Avvia `plutonio-mcp` con gli argomenti registrati, manda `initialize` e poi una chiamata allo strumento
+/// `progetti` (sola lettura), e aspetta le risposte (al massimo 10 secondi ciascuna). `Ok` se il connettore
+/// lavora sui dati; altrimenti il motivo (per esempio il testo del modo ridotto, con versione e percorso).
+pub fn brain_probe(exe: &std::path::Path, data: &std::path::Path, runtime: Option<&std::path::Path>) -> std::result::Result<(), String> {
     use std::io::{BufRead, BufReader, Write};
     use std::process::{Command, Stdio};
     let mut cmd = Command::new(exe);
-    cmd.arg("--data").arg(data).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd.arg("--data").arg(data);
+    if let Some(rt) = runtime {
+        cmd.arg("--runtime").arg(rt);
+    }
+    cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
-    let Ok(mut child) = cmd.spawn() else { return false };
-    let req = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+    let mut child = cmd.spawn().map_err(|e| format!("Il programma del connettore non parte: {e}."))?;
+    let init = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize",
         "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "plutonio-health", "version": env!("CARGO_PKG_VERSION")}}});
-    let ok_write = child.stdin.as_mut().map(|i| writeln!(i, "{req}").is_ok()).unwrap_or(false);
+    let call = json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "progetti", "arguments": {}}});
+    let ok_write = child.stdin.as_mut().map(|i| writeln!(i, "{init}").and_then(|_| writeln!(i, "{call}")).is_ok()).unwrap_or(false);
     let (tx, rx) = std::sync::mpsc::channel();
     if let Some(out) = child.stdout.take() {
         std::thread::spawn(move || {
-            let mut line = String::new();
-            let _ = BufReader::new(out).read_line(&mut line);
-            let _ = tx.send(line);
+            let mut r = BufReader::new(out);
+            for _ in 0..2 {
+                let mut line = String::new();
+                if r.read_line(&mut line).unwrap_or(0) == 0 {
+                    break;
+                }
+                let _ = tx.send(line);
+            }
         });
     }
-    let got = rx.recv_timeout(Duration::from_secs(10)).ok();
+    let first = rx.recv_timeout(Duration::from_secs(20)).ok().and_then(|l| serde_json::from_str::<Value>(l.trim()).ok());
+    let second = rx.recv_timeout(Duration::from_secs(10)).ok().and_then(|l| serde_json::from_str::<Value>(l.trim()).ok());
     let _ = child.kill();
     let _ = child.wait();
-    ok_write && got.and_then(|l| serde_json::from_str::<Value>(l.trim()).ok()).is_some_and(|v| v["id"] == 1 && v["result"].is_object())
+    if !ok_write || !first.as_ref().is_some_and(|v| v["id"] == 1 && v["result"].is_object()) {
+        return Err("Il connettore non risponde alla prova di collegamento.".into());
+    }
+    match second {
+        Some(v) if v["result"]["isError"] == true => Err(v["result"]["content"][0]["text"].as_str().unwrap_or("Il Second Brain non è disponibile.").to_string()),
+        Some(v) if v["result"].is_object() => Ok(()),
+        _ => Err("Il connettore risponde ma non dà i dati del Second Brain.".into()),
+    }
 }
