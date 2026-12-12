@@ -34,7 +34,44 @@ pub fn seed_base(store: &Store) -> Result<usize> {
             .map_err(st)?;
         n += 1;
     }
+    retire_removed(store, &base)?;
     Ok(n)
+}
+
+/// Ritiro delle voci tolte dal file della base (blueprint 1.1.0 §3, difetto 5): una riga di origine
+/// `base` che non è più nel file si toglie dai componenti previsti, dopo aver salvato la scheda intera nel
+/// registro (`expected.retired`); le approvazioni per consenso legate a quella voce si ritirano.
+/// Le scelte della persona sulle voci rimaste (`excluded`) non cambiano. Restituisce le voci ritirate.
+pub fn retire_removed(store: &Store, base: &Value) -> Result<Vec<Value>> {
+    let ids: std::collections::BTreeSet<&str> = base["entries"].as_array().into_iter().flatten().filter_map(|e| e["id"].as_str()).collect();
+    let rows: Vec<(String, String, i64)> = {
+        let mut q = store.conn().prepare("SELECT id, entry_json, excluded FROM expected_component WHERE origin = 'base' ORDER BY id").map_err(st)?;
+        let r = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(st)?.collect::<std::result::Result<Vec<_>, _>>().map_err(st)?;
+        r
+    };
+    // Le voci che Plutonio aggiunge da sé (ponte, connettore del Second Brain) non stanno nel file.
+    let own = [plutonio_core::consent::BRIDGE_ID, plutonio_core::consent::BRAIN_ID];
+    let mut retired = vec![];
+    for (id, entry, excluded) in rows.into_iter().filter(|(id, _, _)| !ids.contains(id.as_str()) && !own.contains(&id.as_str())) {
+        let masker = store.masker().clone();
+        let grants = plutonio_core::consent::retire_grants(store.conn(), &masker, &id)?;
+        for t in ["connector_url", "program_installation"] {
+            store.conn().execute(&format!("DELETE FROM {t} WHERE expected_id = ?1"), [&id]).map_err(st)?;
+        }
+        store.conn().execute("UPDATE connector_installation SET expected_id = NULL WHERE expected_id = ?1", [&id]).map_err(st)?;
+        store.conn().execute("DELETE FROM expected_component WHERE id = ?1", [&id]).map_err(st)?;
+        let entry: Value = serde_json::from_str(&entry).unwrap_or(Value::Null);
+        plutonio_core::audit_log::append(store.conn(), &masker, plutonio_core::audit_log::NewEvent {
+            actor: plutonio_core::audit_log::Actor::Plutonio,
+            action: "expected.retired",
+            subject_type: Some("expected_component"),
+            subject_id: Some(&id),
+            outcome: plutonio_core::audit_log::Outcome::Ok,
+            details: json!({"rule": "D-54", "reason": "tolta dal file della base", "grants_retired": grants, "was_excluded": excluded == 1, "entry": entry}),
+        })?;
+        retired.push(json!({"id": id, "grants_retired": grants, "entry": entry}));
+    }
+    Ok(retired)
 }
 
 /// Toglie (o rimette) una voce dai componenti previsti. Se il PC è in un ecosistema, la scelta

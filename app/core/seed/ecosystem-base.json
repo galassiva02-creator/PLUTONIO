@@ -6,7 +6,8 @@
     "docs/repository-research.csv (2026-12-07)",
     "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything",
     "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)",
-    "Decisioni D-05, D-35, D-36, D-47 del 2026-12-08"
+    "Decisioni D-05, D-35, D-36, D-47 del 2026-12-08",
+    "Plutonio 1.1.0 (D-54, D-55..D-57, 2026-12-12): tolta howardhsieh/agent-security-skills (incidente INC-2026-12-12-01); componenti nominati letti alla fonte al commit fissato il 2026-12-12 (raw.githubusercontent.com: .claude-plugin/marketplace.json, plugin.json, SKILL.md)"
   ],
   "entries": [
     {
@@ -30,6 +31,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "mattpocock-skills",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
@@ -57,6 +66,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "superpowers",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un hook che esegue script a ogni sessione: serve una verifica prima dell'uso",
@@ -84,6 +101,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "ecc",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Plugin molto grande con hook che eseguono script: serve la verifica",
@@ -110,6 +135,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "ponytail",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
@@ -176,6 +209,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "gstack",
+          "path": "plugins/gstack"
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un hook di avvio: serve una verifica prima dell'uso",
@@ -201,6 +242,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "agent-skills",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
@@ -672,6 +721,19 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "document-skills",
+          "path": "."
+        },
+        {
+          "kind": "plugin",
+          "name": "example-skills",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "unknown",
       "readiness": "da_verificare",
       "readiness_reason": "Licenza da verificare skill per skill",
@@ -749,6 +811,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "ui-ux-pro-max",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un MCP: va fissato e verificato",
@@ -776,6 +846,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "skill_folder",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "taste-skill",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
@@ -803,6 +881,19 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "impeccable",
+          "path": "."
+        },
+        {
+          "kind": "plugin",
+          "name": "impeccable",
+          "path": "plugin"
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un hook: da valutare a parte",
@@ -880,38 +971,19 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "skill_folder",
+      "components": [
+        {
+          "kind": "skill",
+          "name": "security-audit",
+          "path": "skills/security-audit"
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.3",
       "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni); ultimo push 2026-09-14."
-    },
-    {
-      "id": "howardhsieh/agent-security-skills",
-      "name": "Agent Security Skills",
-      "description": "Audit della catena di fornitura, permessi, MCP, threat model, guardie.",
-      "source": {
-        "kind": "github",
-        "url": "https://github.com/howardhsieh/agent-security-skills",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
-      },
-      "technical_type": "skill_pack",
-      "functional_role": "domain",
-      "category": "Sicurezza",
-      "requirements": [
-        "Hook di sicurezza"
-      ],
-      "compatibility": {
-        "claude_code": "unknown",
-        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
-      },
-      "install_mode": "claude_plugin",
-      "license": "Apache-2.0",
-      "readiness": "da_verificare",
-      "readiness_reason": "Repository recente con hook: va valutato per utilità tecnica",
-      "manual_ref": "§5.3",
-      "notes": "Rischi annotati il 2026-12-07: da verificare; repo recente con 3 stelle: valutare solo sul merito tecnico."
     },
     {
       "id": "microsoft/playwright",
@@ -1201,6 +1273,69 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "skill",
+          "name": "remotion-best-practices",
+          "path": "skills/remotion-best-practices"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-create",
+          "path": "skills/remotion-create"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-markup",
+          "path": "skills/remotion-markup"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-studio",
+          "path": "skills/remotion-studio"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-render",
+          "path": "skills/remotion-render"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-maps",
+          "path": "skills/remotion-maps"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-captions",
+          "path": "skills/remotion-captions"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-saas",
+          "path": "skills/remotion-saas"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-interactivity",
+          "path": "skills/remotion-interactivity"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-docs",
+          "path": "skills/remotion-docs"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-upgrade",
+          "path": "skills/remotion-upgrade"
+        },
+        {
+          "kind": "skill",
+          "name": "remotion-multimedia",
+          "path": "skills/remotion-multimedia"
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "unknown",
       "readiness": "da_importare",
       "readiness_reason": "Skill ufficiali: Plutonio le installa in automatico",
@@ -1283,6 +1418,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "skill_folder",
+      "components": [
+        {
+          "kind": "skill",
+          "name": "video-use",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Skill: Plutonio la installa in automatico (D-47); le librerie Python e la chiave ElevenLabs le chiede Claude al primo uso",
@@ -1623,6 +1766,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "instagram-agent",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
@@ -1652,6 +1803,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "hyperframes",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
@@ -1680,6 +1839,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "skill_folder",
+      "components": [
+        {
+          "kind": "skill",
+          "name": "collage-broll-explainers",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
@@ -1711,6 +1878,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "animation-skills",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
@@ -1740,6 +1915,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "skill_folder",
+      "components": [
+        {
+          "kind": "skill",
+          "name": "onetake",
+          "path": "."
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "PolyForm-Noncommercial-1.0.0",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
@@ -1770,6 +1953,14 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
+      "components": [
+        {
+          "kind": "plugin",
+          "name": "lemo-opuscar",
+          "path": "plugin"
+        }
+      ],
+      "components_checked_at": "2026-12-12",
       "license": "MIT AND CC-BY-NC-4.0",
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",

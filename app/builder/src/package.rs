@@ -537,6 +537,40 @@ pub fn check_copied_plugin(files: &[(String, Vec<u8>)]) -> Result<()> {
     Ok(())
 }
 
+/// Copia di un plugin previsto col consenso permanente (blueprint 1.1.0 §5.3, D-54 punto 2, D-56): percorsi
+/// come `check_copied_paths`, più gli stessi divieti di `check_copied_plugin` su hook, connettori, server LSP,
+/// monitor, `bin/`, impostazioni, script ed eseguibili, e sulla sintassi che esegue comandi nei Markdown
+/// (G-05). I percorsi sono già relativi alla radice del plugin. Fino al registro degli hook (1.5.0) un
+/// plugin con parti eseguibili non si copia.
+pub fn check_copied_granted(files: &[(String, Vec<u8>)]) -> Result<()> {
+    check_copied_paths(files)?;
+    for (p, bytes) in files {
+        let lower = p.to_ascii_lowercase();
+        let base = lower.rsplit('/').next().unwrap_or(&lower).to_string();
+        let first = lower.split('/').next().unwrap_or("");
+        let forbidden = matches!(first, "hooks" | "monitors" | "bin")
+            || plutonio_import::rules::is_script(p)
+            || ["hooks.json", ".mcp.json", ".lsp.json", "settings.json", "settings.local.json", "monitors.json"].contains(&base.as_str())
+            || [".exe", ".dll", ".so", ".dylib", ".bat", ".cmd", ".ps1", ".sh", ".py", ".js", ".mjs", ".cjs", ".ts", ".jar", ".msi", ".com", ".scr", ".vbs"].iter().any(|e| base.ends_with(e))
+            || bytes.starts_with(b"#!")
+            || bytes.starts_with(b"MZ")
+            || bytes.starts_with(b"\x7fELF");
+        if forbidden {
+            return Err(build_error("G-03", format!("Il plugin contiene una parte che esegue programmi o configura Claude Code: {p}. Resta in attesa del registro degli hook (Plutonio 1.5.0).")));
+        }
+        if base.ends_with(".md") && exec_re().is_match(&String::from_utf8_lossy(bytes)) {
+            return Err(build_error("G-05", format!("{p} contiene la sintassi che esegue comandi: il plugin non si installa.")));
+        }
+        if p == ".claude-plugin/plugin.json" {
+            let m: serde_json::Value = serde_json::from_slice(bytes).unwrap_or_default();
+            if let Some(k) = ["hooks", "mcpServers", "lspServers", "monitors"].iter().find(|k| !m[**k].is_null()) {
+                return Err(build_error("G-03", format!("Il file .claude-plugin/plugin.json dichiara «{k}»: parti che eseguono programmi. Resta in attesa del registro degli hook (Plutonio 1.5.0).")));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Schema per il modello: solo le parti del piano, con i loro nomi.
 fn file_set_schema_for_model(plan: &Value) -> Value {
     let mut s = plutonio_model::model_schema(&schemas::parse(GENERATED_FILE_SET));
