@@ -219,3 +219,15 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-1:** lo spegnimento si conferma da un elenco con caselle e un solo «Spegni i selezionati»; solo `claude plugin disable/enable` in ambito user; ogni voce ha «Riaccendi». Mai spenti da Plutonio: voci Standard, plugin `plutonio`, plugin arrivati da claude.ai (li spegne Valerio, approvazione 9).
 - **V-2:** niente `skillOverrides` nella 1.3.0: Plutonio non scrive in `settings.json` di Claude Code.
 - **Nessuna rimozione nuova** nella 1.3.0: si toglie (caso B del D-40) solo dopo il registro d'uso della 1.5.0.
+
+
+## D-60 — Blueprint della 1.4.0 «Nuovo plugin `plutonio`» approvato (2026-12-12)
+
+- **Approvato da:** Valerio, 2026-12-12 16:08 UTC (scheda «Sì, approvo e inizia», scelte consigliate). Blueprint: `specs/release-1.4-blueprint.md`. Codice della 1.4.0 solo entro il suo perimetro.
+- **Plugin `plutonio` 1.4.N:** orchestratore con nucleo ≤ 3.000 caratteri e descrizione ≤ 300; tabelle `references/<settore>.md` ≤ 2.500 caratteri generate da `routing.json`; agenti `pianificatore` (sola lettura), `revisore` (ex `controllore`, sola lettura) e specialisti Standard `sviluppatore`, `frontend`, `ricercatore`, `debugger` con `skills:` precaricate (solo se presenti sul PC) e senza lo strumento `Skill`; regola `rules/plutonio.md` ≤ 1.500 caratteri; nessun nome proprio nei testi generati. Gli specialisti hanno `Edit`, `Write`, `Bash`, `PowerShell` (regola G-14): il limite resta nei permessi di Claude Code e, dalla 1.5.0, nel custode H2.
+- **V-1:** Context7 sì (caso A del D-40: connettore nuovo, ambito user), dopo la verifica alla fonte di che cosa manda fuori.
+- **V-2:** regole di Ponytail (MIT) come testo negli agenti che scrivono codice; il plugin `ponytail` (3 hook) si spegne con «Spegni», reversibile.
+- **V-3:** prova guidata T-81 con l'abbonamento, fatta da Valerio dopo l'aggiornamento.
+- **V-4:** l'orchestratore dell'app non legge ancora `routing.json` (3b rimandato).
+- **Fine del limite D-55:** «Ripara» e «Prepara tutto» tornano a rigenerare plugin `plutonio` e regola.
+- **Scostamento dal piano:** RTK rimandato alla 1.5.0 (ha hook: «in attesa» per D-56). `mattpocock-skills` e `frontend-design` arrivano già da claude.ai su NZXT: non si reinstallano.

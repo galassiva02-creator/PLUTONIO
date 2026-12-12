@@ -129,6 +129,13 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-73 | Panoramica | dati di prova | scheda «Spazio in Claude Code», caselle, «Spegni i selezionati», «Riaccendi» | colori, ripartizione, azioni e registro corretti | e2e |
 | T-74 | Controllo dopo aggiornamento | controllo salvato con un'altra versione, meno di 60 minuti fa | apertura della Panoramica | controllo rapido rifatto subito | cloud + e2e |
 | T-75 | Sul PC | `r13 -Step count`, aggiornamento, spegnimenti scelti da Valerio, `-Step after` | contatore, `/context`, impronte | contatore vicino a `/context`; Claude Code cambia solo per i plugin spenti | PC, col sì |
+| T-76 | TK-04 peso | plugin generato su un PC finto | caratteri | nucleo ≤ 3.000, descrizione ≤ 300, tabella ≤ 2.500, regola ≤ 1.500; nessun nome proprio | cloud |
+| T-77 | SK-04 skill precaricate | PC finto con e senza `mattpocock-skills` | campo `skills:` | solo skill presenti; mancanti non scritte e segnalate | cloud |
+| T-78 | AG-01 intestazioni | agenti generati | `tools`, `description` | pianificatore e revisore in sola lettura; nessun `Skill`; descrizioni ≤ 200 | cloud |
+| T-79 | HK-05 per `plutonio` | plugin generato | `claude plugin validate --strict` e installazione in profilo separato | passa; installato | cloud con `claude` vero |
+| T-80 | Correzioni dal PC | plugin `@plutonio-local` senza riga d'installazione; plugin di altro marketplace; `pluginConfigs` | spegni / togli / `r14 -Step after` | comando ufficiale e registro; caso B con anteprima; controllo verde | cloud + e2e |
+| T-81 | Prova guidata | tre richieste di Valerio in Claude Code (domanda, lavoro in più passi, documento) | orchestratore, tabella, agenti, riga «Usati» | orchestratore aperto; corsia giusta; riga «Usati» | PC, abbonamento, col sì |
+| T-82 | Sul PC | aggiornamento, «Ripara», `r14 -Step after` | plugin, regola, contatore, impostazioni | plugin 1.4.N e regola presenti; Claude Code cambiato solo dove previsto | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
 

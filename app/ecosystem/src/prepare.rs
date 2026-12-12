@@ -128,7 +128,7 @@ impl Prepare {
             let id = it["id"].as_str().unwrap_or_default().to_string();
             let name = it["name"].as_str().unwrap_or(&id).to_string();
             let action = it["action"].as_str().unwrap_or("none");
-            if self.repair && !matches!(action, "add_connector" | "configure_connector" | "brain_connector" | "connector_url") {
+            if self.repair && !matches!(action, "add_connector" | "configure_connector" | "brain_connector" | "connector_url") && !(action == "import" && new_in_this_release(ops.store(), &id)) {
                 continue;
             }
             match action {
@@ -234,11 +234,9 @@ impl Prepare {
     }
 
     fn approving(&mut self, ops: &mut dyn Ops) -> Result<()> {
-        if self.repair {
-            // «Ripara» 1.1.0 (D-55): nessun plugin, skill o programma nuovo; solo connettori e controlli.
-            self.phase = Phase::Installing;
-            return Ok(());
-        }
+        // «Ripara» (D-55 fino alla 1.3.0; dalla 1.4.0, blueprint §4): nessun plugin, skill o programma nuovo, salvo le
+        // voci della base che entrano con questa versione (`rollout`), per completare lo Standard con un solo avvio.
+
         // Versioni più recenti dei componenti importati, raggruppate per scheda prevista.
         let rows: Vec<(String, String, String)> = {
             let mut stmt = ops.store().conn().prepare(
@@ -263,6 +261,9 @@ impl Prepare {
                 }
                 _ => {}
             }
+        }
+        if self.repair {
+            by_expected.retain(|exp, _| new_in_this_release(ops.store(), exp));
         }
         for (exp, parts) in by_expected {
             let named_list = ops
@@ -411,30 +412,25 @@ impl Prepare {
 }
 
 impl Prepare {
-    /// Ponte (D-38): genera il plugin `plutonio`, lo importa dalla cartella dei dati, lo verifica, lo approva
-    /// con il consenso permanente e lo installa o lo aggiorna. Se nulla è cambiato, non fa nulla.
-    fn bridge_step(&mut self, _ops: &mut dyn Ops) -> Result<()> {
-        // Ponte congelato nella 1.1.0 (D-55, blueprint §7): Plutonio non genera, non importa e non aggiorna il
-        // plugin `plutonio` e non scrive la regola. Il plugin già installato resta com'è (toglierlo sarebbe il caso B).
-        const NAME: &str = "Plutonio in Claude Code";
-        item(&mut self.log, consent::BRIDGE_ID, NAME, "install", "skipped",
-            "Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non cambia il plugin «plutonio» né la regola.");
-        // `routing.json` (blueprint 1.2.0 §5): solo nella cartella dei dati di Plutonio, Claude Code non cambia.
-        match crate::routing::write(_ops.store()) {
-            Ok(r) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "ok", format!(
-                "Aggiornata nei dati di Plutonio: {} settori, {} righe con componenti pronti, {} voci non ancora pronte. Claude Code non cambia.",
-                r["sectors"], r["rows"], r["omitted"]
-            )),
-            Err(e) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "failed", e.message),
+    /// Ponte (D-38; di nuovo attivo dalla 1.4.0, D-60): aggiorna `routing.json`, scrive la regola, genera il
+    /// plugin `plutonio`, lo importa dalla cartella dei dati, lo verifica, passa il controllo delle impronte
+    /// (percorso dedicato), lo approva con il consenso permanente e lo installa o lo aggiorna. Se nulla è
+    /// cambiato, non fa nulla. Vale per «Prepara tutto» e per «Ripara».
+    fn bridge_step(&mut self, ops: &mut dyn Ops) -> Result<()> {
+        if self.bridge == Bridge::Pending {
+            // `routing.json` (blueprint 1.2.0 §5): solo nella cartella dei dati di Plutonio.
+            match crate::routing::write(ops.store()) {
+                Ok(r) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "ok", format!(
+                    "Aggiornata nei dati di Plutonio: {} settori, {} righe con componenti pronti, {} voci non ancora pronte.",
+                    r["sectors"], r["rows"], r["omitted"]
+                )),
+                Err(e) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "failed", e.message),
+            }
         }
-        self.bridge = Bridge::Done;
-        Ok(())
+        self.bridge_step_inner(ops)
     }
 
-    /// Il ponte delle versioni fino alla 1.0.6: genera il plugin `plutonio`, lo importa, lo verifica, lo approva
-    /// con il consenso permanente e lo installa o lo aggiorna. Fermo nella 1.1.0 (D-55); torna con la 1.4.0.
-    #[allow(dead_code)]
-    fn bridge_step_legacy(&mut self, ops: &mut dyn Ops) -> Result<()> {
+    fn bridge_step_inner(&mut self, ops: &mut dyn Ops) -> Result<()> {
         const NAME: &str = "Plutonio in Claude Code";
         let id = plutonio_core::consent::BRIDGE_ID;
         match self.bridge.clone() {
@@ -446,7 +442,8 @@ impl Prepare {
                     self.bridge = Bridge::Done;
                     return Ok(());
                 }
-                let (version, _) = bridge::generate(ops.store())?;
+                let side = bridge::claude_side(ops);
+                let version = bridge::generate(ops.store(), &side.present, side.ponytail.as_deref())?.version;
                 if bridge::installed(ops.store())?.is_some_and(|(_, v)| v == version) {
                     item(&mut self.log, id, NAME, "install", "skipped", "Già installato e aggiornato.");
                     self.bridge = Bridge::Done;
@@ -489,6 +486,12 @@ impl Prepare {
                     item(&mut self.log, id, NAME, "import", "failed", "Il plugin generato non è nel catalogo.");
                     return Ok(());
                 };
+                // Percorso dedicato (1.4.0): i file importati devono essere esattamente quelli generati.
+                let problems = bridge::self_check(ops.store(), &vid)?;
+                if !problems.is_empty() {
+                    item(&mut self.log, id, NAME, "approve", "blocked", format!("Il plugin generato non corrisponde a ciò che Plutonio ha scritto: {}", problems.join("; ")));
+                    return Ok(());
+                }
                 let a = consent::auto_approve(ops.store_mut(), &vid)?;
                 if a["approved"] != true {
                     let why = a["message"].as_str().or(a["reason"].as_str()).unwrap_or("non approvato").to_string();
@@ -500,7 +503,7 @@ impl Prepare {
                     None => ops.call("install_prepare", json!({"action": "install", "version_id": vid, "scope": "user"})),
                 };
                 match prep.and_then(|p| ops.call("install_run", json!({"installation_id": p["installation_id"]}))) {
-                    Ok(v) if v["installation"]["state"] == "installed" => item(&mut self.log, id, NAME, "install", "ok", "Installato in Claude Code: orchestratore e agenti con l'elenco dei componenti pronti."),
+                    Ok(v) if v["installation"]["state"] == "installed" => item(&mut self.log, id, NAME, "install", "ok", "Installato in Claude Code: orchestratore, tabelle per settore, pianificatore, revisore e quattro specialisti (vale dalle sessioni nuove)."),
                     Ok(v) => item(&mut self.log, id, NAME, "install", "failed", v["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.")),
                     Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
                 }
@@ -533,6 +536,16 @@ impl Prepare {
             Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
         }
     }
+}
+
+/// Voce della base che entra proprio con questa versione di Plutonio (`rollout` uguale): «Ripara» la completa.
+fn new_in_this_release(store: &Store, id: &str) -> bool {
+    store
+        .conn()
+        .query_row("SELECT entry_json FROM expected_component WHERE id = ?1 AND excluded = 0", [id], |r| r.get::<_, String>(0))
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .is_some_and(|e| e["rollout"].as_str() == Some(consent::PLUTONIO_VERSION))
 }
 
 fn connector_note(v: &Value) -> String {

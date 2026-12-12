@@ -122,11 +122,26 @@ pub fn scan_with(store: &Store, cli: &dyn PluginCli, target: &CliTarget, config:
         let Some(id) = p["id"].as_str() else { continue };
         // I plugin di Plutonio e quelli che fanno parte di Claude Code stesso («@builtin», senza cartella:
         // visti sul PC di Valerio il 2026-12-08 con Claude Code 2.1.33x) non sono «altro».
-        if id.ends_with(&format!("@{MARKETPLACE}")) || id.ends_with("@builtin") {
+        // Un plugin `@plutonio-local` senza installazione in Plutonio (orfano) invece sì: si può togliere da qui
+        // (blueprint 1.4.0 §6, T-80).
+        let orphan = id
+            .strip_suffix(&format!("@{MARKETPLACE}"))
+            .is_some_and(|name| name != "plutonio" && !crate::toggle::has_installation(store, name));
+        if (id.ends_with(&format!("@{MARKETPLACE}")) && !orphan) || id.ends_with("@builtin") {
             continue;
         }
         let scope = p["scope"].as_str().unwrap_or("unknown");
-        let scope = if matches!(scope, "user" | "local" | "project" | "managed") { scope } else { "unknown" };
+        let mut scope = if matches!(scope, "user" | "local" | "project" | "managed") { scope } else { "unknown" };
+        // Ambito non dichiarato ma cartella dentro il profilo di Claude Code: è dell'utente (caso ECC, 2026-12-12).
+        if scope == "unknown" {
+            if let (Some(c), Some(path)) = (config, p["installPath"].as_str()) {
+                let norm = |p: &str| p.trim_start_matches(r"\\?\").replace('/', "\\").to_lowercase();
+                let (inside, root) = (norm(path), norm(&c.path.display().to_string()));
+                if inside.starts_with(&format!("{}\\", root.trim_end_matches('\\'))) {
+                    scope = "user";
+                }
+            }
+        }
         let (plugin, marketplace) = id.split_once('@').unwrap_or((id, ""));
         found.push(Found {
             id: format!("plugin:{id}:{scope}"),

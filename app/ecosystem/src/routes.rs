@@ -150,7 +150,8 @@ mod tests {
                 on.then(|| format!("`{id}`"))
             };
             assert_eq!(super::render(&pick), old_render(&pick), "tabella, caso {seed}");
-            assert_eq!(super::render_always(&pick), old_always(&pick), "sempre attivi, caso {seed}");
+            // Unica differenza voluta dalla 1.4.0 (G-14): nessun nome proprio nei testi generati.
+            assert_eq!(super::render_always(&pick), old_always(&pick).replace("proponi a Valerio di crearla", "proponi di crearla"), "sempre attivi, caso {seed}");
         }
     }
 

@@ -113,8 +113,18 @@ fn log_of(s: &Value) -> Vec<Value> {
     s["log"].as_array().cloned().unwrap_or_default()
 }
 
+/// Componenti della base installati (il plugin `plutonio` generato da Plutonio a parte: `bridge_outcome`).
 fn installed_names(s: &Value) -> Vec<String> {
-    log_of(s).iter().filter(|l| l["what"] == "install" && l["outcome"] == "ok").map(|l| l["name"].as_str().unwrap().to_string()).collect()
+    log_of(s)
+        .iter()
+        .filter(|l| l["what"] == "install" && l["outcome"] == "ok" && l["expected_id"] != plutonio_core::consent::BRIDGE_ID && l["expected_id"] != "plutonio/regola")
+        .map(|l| l["name"].as_str().unwrap().to_string())
+        .collect()
+}
+
+/// Esito dell'installazione del plugin `plutonio` generato (dalla 1.4.0 di nuovo attivo, D-60).
+fn bridge_outcome(s: &Value) -> String {
+    log_of(s).iter().rev().find(|l| l["expected_id"] == plutonio_core::consent::BRIDGE_ID && l["what"] != "routing").map(|l| format!("{} {}", l["what"].as_str().unwrap_or(""), l["outcome"].as_str().unwrap_or(""))).unwrap_or_default()
 }
 
 fn run_until_done(h: &mut H) -> Value {
@@ -179,11 +189,12 @@ fn t42_t50_prepare_all_named_only_executables_waiting() {
     for name in ["altro-uno", "altro-due"] {
         assert!(log.iter().any(|l| l["name"] == name && l["outcome"] == "skipped" && l["detail"] == "Non nominato nella base: resta nel catalogo, non si installa."), "{name}: {s:#}");
     }
-    // D-55: ponte congelato e regola non scritta.
-    let bridge = log.iter().find(|l| l["expected_id"] == "plutonio/ponte").unwrap();
-    assert!(bridge["detail"].as_str().unwrap().contains("1.4.0"), "{bridge}");
-    assert!(!plutonio_core::consent::bridge_dir(data.path()).exists(), "il plugin del ponte non si genera");
-    assert!(!profile.path().join("rules/plutonio.md").exists(), "la regola non si scrive");
+    // Dalla 1.4.0 (D-60, fine di D-55): plugin `plutonio` generato e installato, regola scritta.
+    assert_eq!(bridge_outcome(&s), "install ok", "{s:#}");
+    let plugin = plutonio_core::consent::bridge_dir(data.path());
+    assert!(plugin.join("agents/revisore.md").is_file() && !plugin.join("agents/controllore.md").exists(), "plugin 1.4 generato");
+    let rule = std::fs::read_to_string(profile.path().join("rules/plutonio.md")).expect("regola scritta");
+    assert!(rule.contains("plutonio:orchestratore") && rule.chars().count() <= 1_500, "{rule}");
     // Connettore `plutonio-brain` registrato in ambito utente, con il programma e la cartella dei dati.
     let cfg: Value = serde_json::from_str(&std::fs::read_to_string(profile.path().join(".claude.json")).unwrap()).unwrap();
     let srv = &cfg["mcpServers"]["plutonio-brain"];
@@ -304,11 +315,14 @@ fn t56_t57_repair_fixes_the_connector_and_installs_nothing() {
     assert_eq!(s["mode"], "repair");
     let s = run_until_done(&mut h);
     assert!(installed_names(&s).is_empty(), "{s:#}");
-    let n: i64 = h.inner().store().conn().query_row("SELECT count(*) FROM install_plan", [], |r| r.get(0)).unwrap();
-    assert_eq!(n, 0, "nessun plugin, skill o programma installato: {s:#}");
-    let imports: i64 = h.inner().store().conn().query_row("SELECT count(*) FROM import", [], |r| r.get(0)).unwrap();
-    assert_eq!(imports, 0, "«Ripara» non prende componenti nuovi");
-    assert!(!plutonio_core::consent::bridge_dir(data.path()).exists());
+    let n: i64 = h.inner().store().conn().query_row("SELECT count(*) FROM install_plan WHERE plugin_name <> 'plutonio'", [], |r| r.get(0)).unwrap();
+    assert_eq!(n, 0, "nessun plugin, skill o programma della base installato: {s:#}");
+    // Dalla 1.4.0 (D-60) «Ripara» genera e installa il plugin `plutonio`; la regola d'altri resta com'è.
+    assert_eq!(bridge_outcome(&s), "install ok", "{s:#}");
+    // L'unica importazione è quella del plugin generato, dalla cartella dei dati (niente da GitHub).
+    let imports: i64 = h.inner().store().conn().query_row("SELECT count(*) FROM import i JOIN source_repository s ON s.id = i.repository_id WHERE s.kind <> 'local_dir'", [], |r| r.get(0)).unwrap();
+    assert_eq!(imports, 0, "«Ripara» non prende componenti nuovi dalla base");
+    assert!(plutonio_core::consent::bridge_dir(data.path()).join(".claude-plugin/plugin.json").is_file());
     assert_eq!(std::fs::read_to_string(profile.path().join("rules/plutonio.md")).unwrap(), "regola della 1.0.6\n");
     assert!(log_of(&s).iter().any(|l| l["expected_id"] == "plutonio/second-brain" && l["outcome"] == "ok"), "{s:#}");
     // T-56: qualcuno lo registra con un'altra cartella dei dati → la panoramica dice «da riparare» con il motivo.
@@ -382,7 +396,7 @@ fn t49_t58_t59_retire_incident_and_cleanup() {
     // Nuovo avvio: ritiro (T-49) e nessun secondo evento d'incidente (T-59).
     let h = open_at(data.path(), profile.path(), repos.clone()).unwrap();
     assert_eq!(count(&h, "SELECT count(*) FROM expected_component WHERE id = 'prova/ritirata'"), 0, "voce ritirata");
-    assert_eq!(count(&h, "SELECT count(*) FROM standing_grant"), 0, "consenso ritirato");
+    assert_eq!(count(&h, "SELECT count(*) FROM standing_grant WHERE expected_id <> 'plutonio/ponte'"), 0, "consenso ritirato");
     assert_eq!(count(&h, "SELECT count(*) FROM audit_event WHERE action = 'expected.retired' AND subject_id = 'prova/ritirata'"), 1);
     assert_eq!(count(&h, "SELECT count(*) FROM audit_event WHERE action = 'consent.grant_retired'"), 1);
     assert_eq!(count(&h, "SELECT count(*) FROM expected_component WHERE excluded = 1"), excluded_before, "le esclusioni restano");

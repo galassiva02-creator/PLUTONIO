@@ -1,5 +1,5 @@
 // Schermata «Installati»: che cosa ha messo Plutonio in Claude Code, e che cosa c'è d'altro (controllo e rimozione col sì, tappa 9.10).
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { t, when } from "../it";
 import type { InstallEnvironment, InstallHealth, InstallList, InstalledItem } from "../types";
@@ -12,6 +12,11 @@ export function Installed({ shell }: { shell: Shell }) {
   const [env, setEnv] = useState<InstallEnvironment | null>(null);
   const [flow, setFlow] = useState<InstallRequest | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
+  // Tabella stabile (1.4.0, correzione dal PC): l'ordine resta quello del primo caricamento e una riga tolta
+  // resta al suo posto, in grigio con «Tolto», finché non si cambia schermata. Così il pulsante sotto il mouse
+  // non passa alla riga dopo.
+  const order = useRef(new Map<string, number>());
+  const [gone, setGone] = useState<InstalledItem[]>([]);
   const { fail, say } = shell;
 
   const load = useCallback(() => {
@@ -33,8 +38,18 @@ export function Installed({ shell }: { shell: Shell }) {
     }
   }
 
-  const act = (item: InstalledItem, action: InstallRequest["action"], package_id?: string) =>
+  const act = (item: InstalledItem, action: InstallRequest["action"], package_id?: string) => {
     setFlow({ action, name: item.plugin_name, installation_id: item.installation_id, package_id });
+    flowItem.current = { item, action };
+  };
+  const flowItem = useRef<{ item: InstalledItem; action: InstallRequest["action"] } | null>(null);
+  const rows: { item: InstalledItem; removed: boolean }[] = (() => {
+    const live = list?.installed ?? [];
+    const key = (i: InstalledItem) => i.plugin_name;
+    for (const i of live) if (!order.current.has(key(i))) order.current.set(key(i), order.current.size);
+    const all = [...live.map((item) => ({ item, removed: false })), ...gone.filter((g) => !live.some((i) => key(i) === key(g))).map((item) => ({ item, removed: true }))];
+    return all.sort((a, b) => (order.current.get(key(a.item)) ?? 1e9) - (order.current.get(key(b.item)) ?? 1e9));
+  })();
   const others = list?.inventory.data.plugins?.filter((p) => !p.managed_by_plutonio) ?? [];
   const loose = list?.inventory.data.loose_skills ?? [];
 
@@ -49,14 +64,23 @@ export function Installed({ shell }: { shell: Shell }) {
         </p>
       )}
 
-      {list && list.installed.length === 0 && (
+      {list && rows.length === 0 && (
         <p className="empty" data-testid="installed-empty">Non hai ancora installato nulla. Puoi installare un plugin creato con «Crea e importa» oppure un componente approvato dal «Catalogo».</p>
       )}
-      {list && list.installed.length > 0 && (
+      {list && rows.length > 0 && (
         <table className="grid" data-testid="installed-table">
           <thead><tr><th>Plugin</th><th>Dove</th><th>Versione</th><th>Stato</th><th>Ultimo controllo</th><th></th></tr></thead>
           <tbody>
-            {list.installed.map((i) => (
+            {rows.map(({ item: i, removed }) => removed ? (
+              <tr key={`tolto-${i.installation_id}`} className="row-gone" data-testid={`installed-${i.plugin_name}`}>
+                <td><strong>{i.plugin_name}</strong><span className="row-sub">tolto da Claude Code</span></td>
+                <td>{i.scope === "user" ? "Tutti i progetti" : `Solo nel progetto «${i.project_name ?? "?"}»`}</td>
+                <td>{i.version}</td>
+                <td><span className="verdict-mark">Tolto</span></td>
+                <td></td>
+                <td></td>
+              </tr>
+            ) : (
               <tr key={i.installation_id} data-testid={`installed-${i.plugin_name}`}>
                 <td><strong>{i.plugin_name}</strong><span className="row-sub">{i.source === "generated_package" ? "creato con Plutonio" : "dal catalogo"}</span></td>
                 <td>{i.scope === "user" ? "Tutti i progetti" : `Solo nel progetto «${i.project_name ?? "?"}»`}</td>
@@ -97,7 +121,11 @@ export function Installed({ shell }: { shell: Shell }) {
 
       <CleanupPanel shell={shell} />
 
-      {flow && <InstallFlow shell={shell} request={flow} onClose={(changed) => { setFlow(null); if (changed) load(); }} />}
+      {flow && <InstallFlow shell={shell} request={flow} onClose={(changed) => {
+        setFlow(null);
+        if (changed && flowItem.current?.action === "remove") setGone((g) => [...g, flowItem.current!.item]);
+        if (changed) load();
+      }} />}
     </section>
   );
 }

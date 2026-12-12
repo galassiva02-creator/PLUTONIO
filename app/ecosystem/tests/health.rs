@@ -187,17 +187,27 @@ fn t46_four_states_and_presence_is_not_enough() {
 fn t46_full_check_runs_the_practical_test_and_never_applies() {
     let dir = tempfile::tempdir().unwrap();
     let mut f = fake(dir.path());
-    f.replies.insert("install_list".into(), json!({"installed": [], "inventory": plugins_inventory(&[("plutonio", true)])}));
+    // Il plugin `plutonio` 1.4 generato e installato (blueprint 1.4.0 §5: controllo «in Claude Code»).
+    let g = plutonio_ecosystem::bridge::generate(f.store(), &Default::default(), None).unwrap();
+    let inventory = |v: &str| json!({"status": "ok", "data": {"plugins": [{"id": "plutonio@plutonio-local", "enabled": true, "version": v}]}});
+    f.replies.insert("install_list".into(), json!({"installed": [], "inventory": inventory("1.0.9")}));
     f.replies.insert("task_plan".into(), json!({"started": true}));
     f.replies.insert("task_job".into(), json!({"running": false, "action": "plan", "result": {"kind": "plan", "run_id": "r1", "plan": {"plan_hash": "h"}}}));
     f.replies.insert("task_approve".into(), json!({"approval_id": "a"}));
     f.replies.insert("task_start".into(), json!({"started": true}));
     f.replies.insert("task_get".into(), json!({"state": "succeeded", "changes_state": "pending"}));
     f.replies.insert("task_discard".into(), json!({"discarded": true}));
+    // In Claude Code c'è ancora il plugin vecchio (1.0.9): «Ripara» lo aggiorna.
+    let r = run(&mut f, &Probe(ClaudeState::Ok), true);
+    let o = row(&r, "orchestrator");
+    assert_eq!(o["status"], "warning", "{o}");
+    assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Orchestratore in Claude Code da aggiornare" && p["auto_fix"] == true), "{o}");
+    f.replies.insert("install_list".into(), json!({"installed": [], "inventory": inventory(&g.version)}));
     let r = run(&mut f, &Probe(ClaudeState::Ok), true);
     let o = row(&r, "orchestrator");
     assert_eq!(o["status"], "working", "{o}");
-    assert_eq!(o["summary"], "L'orchestratore funziona correttamente: la prova pratica con Claude Code è riuscita.");
+    assert_eq!(o["summary"], "L'orchestratore funziona correttamente: la prova nell'app e il controllo in Claude Code sono riusciti.");
+    assert!(o["facts"].as_array().unwrap().iter().any(|x| x.as_str().unwrap_or("").starts_with(&format!("Controllo in Claude Code: plugin «plutonio» {} con orchestratore", g.version))), "{o}");
     assert!(f.calls.contains(&"task_discard".to_string()), "le modifiche della prova si scartano");
     assert!(!f.calls.iter().any(|c| c == "task_apply"), "la prova pratica non applica mai");
     assert!(dir.path().join("health/orchestrator-sample/LEGGIMI.md").is_file());
@@ -210,7 +220,7 @@ fn t46_full_check_runs_the_practical_test_and_never_applies() {
     f.replies.insert("task_get".into(), json!({"state": "failed", "changes_state": "none", "error": {"message": "Claude Code si è fermato."}}));
     let r = run(&mut f, &Probe(ClaudeState::Ok), true);
     assert_eq!(row(&r, "orchestrator")["status"], "broken");
-    assert_eq!(row(&r, "orchestrator")["problems"][0]["why"], "Claude Code si è fermato.");
+    assert!(row(&r, "orchestrator")["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Prova pratica non riuscita" && p["why"] == "Claude Code si è fermato."), "{}", row(&r, "orchestrator"));
 
     // «Verifica completa» premuta mentre gira il controllo rapido: lo stesso giro fa anche la prova pratica.
     f.calls.clear();
@@ -228,15 +238,15 @@ fn t46_full_check_runs_the_practical_test_and_never_applies() {
     assert_eq!(last["report"]["full"], true, "{last}");
     assert!(f.calls.iter().any(|c| c == "task_plan"), "la prova pratica parte anche dopo il passaggio a completa");
 
-    // D-51: senza la regola «Lavorare con Plutonio» l'orchestratore non è «Funzionante». Dalla 1.1.0 (D-55)
-    // «Ripara» non la scrive: il problema resta segnalato, senza riparazione automatica (arriva con la 1.4.0).
+    // D-51: senza la regola «Lavorare con Plutonio» l'orchestratore non è «Funzionante». Dalla 1.4.0 (D-60)
+    // «Ripara» la scrive di nuovo: il problema è fra quelli che sistema da sola.
     f.replies.insert("task_get".into(), json!({"state": "succeeded", "changes_state": "pending"}));
     let cfg = tempfile::tempdir().unwrap();
     f.replies.insert("install_environment".into(), json!({"status": "ok", "config_dir": cfg.path().to_string_lossy()}));
     let r = run(&mut f, &Probe(ClaudeState::Ok), true);
     let o = row(&r, "orchestrator");
     assert_eq!(o["status"], "warning", "{o}");
-    assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Claude Code non usa Plutonio da solo" && p["auto_fix"] == false), "{o}");
+    assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Claude Code non usa Plutonio da solo" && p["auto_fix"] == true), "{o}");
     plutonio_ecosystem::bridge::write_rule(cfg.path(), false).unwrap();
     let r = run(&mut f, &Probe(ClaudeState::Ok), false);
     assert_eq!(row(&r, "orchestrator")["status"], "working", "{}", row(&r, "orchestrator"));

@@ -32,9 +32,35 @@ pub fn check(plugin_id: &str) -> Result<(String, String)> {
     }
 }
 
+/// Vero se Plutonio ha un'installazione attiva o spenta di questo plugin (ciclo di vita dell'installatore).
+pub fn has_installation(store: &Store, plugin: &str) -> bool {
+    store
+        .conn()
+        .query_row(
+            "SELECT count(*) FROM installation i JOIN install_plan p ON p.id = i.plan_id
+             WHERE p.plugin_name = ?1 AND i.state IN ('installed','disabled')",
+            [plugin],
+            |r| r.get::<_, i64>(0),
+        )
+        .map(|n| n > 0)
+        .unwrap_or(false)
+}
+
+/// Come [`check`], ma accetta un plugin `@plutonio-local` «orfano»: presente in Claude Code senza un'installazione
+/// in Plutonio (caso remotion-upgrade sul PC, 2026-12-12; blueprint 1.4.0 §6, T-80). Il plugin `plutonio` mai.
+pub fn check_in(store: &Store, plugin_id: &str) -> Result<(String, String)> {
+    if let Some(plugin) = plugin_id.strip_suffix("@plutonio-local") {
+        if plugin != "plutonio" && !has_installation(store, plugin) {
+            check(&format!("{plugin}@plutonio-orfano"))?;
+            return Ok((plugin.to_string(), "plutonio-local".to_string()));
+        }
+    }
+    check(plugin_id)
+}
+
 /// Spegne (`enable: false`) o riaccende un plugin in ambito utente; scrive una riga nel registro attività.
 pub fn set_enabled(store: &Store, cli: &dyn PluginCli, target: &CliTarget, plugin_id: &str, enable: bool, confirmed: bool) -> Result<Value> {
-    let (plugin, marketplace) = check(plugin_id)?;
+    let (plugin, marketplace) = check_in(store, plugin_id)?;
     if !enable && !confirmed {
         return Err(AppError::new(ErrorCode::ApprovalRequired, "Spegnere un plugin chiede la tua scelta nell'elenco."));
     }

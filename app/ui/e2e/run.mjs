@@ -925,6 +925,11 @@ try {
     await flow().getByTestId("install-state").getByText("Rimosso").waitFor({ timeout: 30000 });
     await flow().getByText("File lasciati dove sono perché modificati a mano").waitFor();
     await flow().getByTestId("install-close").click();
+    // T-80 (1.4.0): la riga tolta resta al suo posto, in grigio con «Tolto», finché non si cambia schermata.
+    await page.getByTestId(`installed-${PLUGIN}`).getByText("Tolto", { exact: true }).waitFor();
+    expect((await page.getByTestId(`installed-${PLUGIN}`).getByRole("button").count()) === 0, "la riga tolta ha ancora pulsanti");
+    await nav("Catalogo");
+    await nav("Installati");
     await page.getByTestId("installed-empty").waitFor();
     expect(readFileSync(skill, "utf8") === "cambiato a mano", "il file modificato a mano è stato cancellato");
     expect(!existsSync(join(data, "claude-marketplace", "plugins", PLUGIN, "README.md")), "file di Plutonio non rimossi");
@@ -1389,7 +1394,7 @@ try {
     await facts.getByText(/Licenza: Apache-2\.0/).waitFor();
     if ((await facts.locator("code").getAttribute("title")) !== "76014856b9ffd466f5daf7b3c40a652eddf29df2") throw new Error("commit intero non mostrato");
     // Una voce nuova del catalogo arriva con la sua versione e non si installa prima (rollout, T-63).
-    await page.getByTestId("facts-vercel-labs/agent-skills").getByText("Arriva con Plutonio 1.4.0").waitFor();
+    await page.getByTestId("facts-shadcn-ui/ui").getByText("Arriva con Plutonio 1.6.0").waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();
     await row.getByRole("cell", { name: "Escluso da te", exact: true }).waitFor();
     await row.getByRole("button", { name: "Rimetti tra i previsti" }).click();
