@@ -117,3 +117,10 @@ Procedura in sei passi (`architecture/security-model.md`), compilata:
 - L'elenco dei comandi dell'istanza `work` sta ora nel core (`plutonio_ecosystem::WORKER_COMMANDS`, con `setup_repair` e `consent_revoke`); l'app desktop lo usa. Prova nuova `worker_routing::commands_with_job_state_run_on_worker`: ogni comando che tocca il lavoro in corso deve stare nell'elenco.
 - Panoramica: «Claude Code non vede …» non conta più tra le cose che «Ripara» sistema da solo (D-55: non reinstalla plugin); dice di aprire la Pulizia se li si è tolti a mano. Prova in `ecosystem/tests/health.rs`.
 - Versione 1.1.1. `cargo test --workspace --exclude plutonio-desktop` 334/334 (Linux). App desktop da compilare sul PC.
+
+### Chiusura sul PC (2026-12-12)
+
+- `-Step update` alla 1.1.1 (commit aa48cca): 15/15; 9.829 componenti (96 archiviati dalla Pulizia: fonti finte e `howardhsieh/agent-security-skills`), registro intatto.
+- «Ripara» (computer use): riuscito; Panoramica da 4 a 2 interventi (regola dell'orchestratore, rimandata alla 1.4.0; accesso al connettore hostinger, lo fa Valerio con `/mcp`). Skill e plugin: 53, tutti visti da Claude Code.
+- `-Step after`: 9/9 (MC-01 10 su 10, ER-04 frase chiara, plugin `plutonio` e `rules\plutonio.md` invariati, nessun consenso sui plugin dell'incidente).
+- D-57, parte «copia privata»: col sì di Valerio (scheda, 11:24 UTC) la cartella `LocalCache\Local\dev.plutonio.app` del pacchetto `Claude_pzs8sxrjxfjjc` è stata rinominata da lui in `dev.plutonio.app.quarantena-2026-12-12` (niente cancellato; si ripristina ridandole il nome). Da verificare alla prossima apertura del Second Brain dall'app Claude. La parte «-wal/-shm sempre presenti» resta da fare.

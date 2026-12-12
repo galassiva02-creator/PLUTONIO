@@ -1,0 +1,102 @@
+{
+  "_expect_error": "licenza vuota",
+  "doc": {
+    "schema_version": "2.0",
+    "generated_at": "2026-12-08T00:30:00Z",
+    "sources": [
+      "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
+      "docs/repository-research.csv (2026-12-07)",
+      "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything"
+    ],
+    "entries": [
+      {
+        "id": "mattpocock/skills",
+        "name": "Matt Pocock Skills",
+        "description": "Skill di engineering: specifiche, ticket, domande sul dominio, wayfinder, retrospettive.",
+        "source": {
+          "kind": "github",
+          "url": "https://github.com/mattpocock/skills",
+          "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+          "checked_at": "2026-12-07"
+        },
+        "technical_type": "skill_pack",
+        "functional_role": "cross_cutting",
+        "category": "Engineering",
+        "requirements": [
+          "Nessun runtime; alcuni script .sh di preparazione facoltativi"
+        ],
+        "compatibility": {
+          "claude_code": "declared",
+          "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+        },
+        "install_mode": "claude_plugin",
+        "license": "",
+        "readiness": "da_importare",
+        "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
+        "manual_ref": "§5.1",
+        "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni + script di setup opzionali).",
+        "sector": "metodo",
+        "level": "STANDARD",
+        "executes": {
+          "hooks": "no",
+          "mcp": "no",
+          "programs": "unknown",
+          "network": "unknown",
+          "measured": false
+        },
+        "weight": {
+          "skills_visible": null,
+          "description_chars": null,
+          "measured": false
+        },
+        "license_use": "commercial",
+        "telemetry": "unknown",
+        "trust_tier": "comunità"
+      },
+      {
+        "id": "obra/superpowers",
+        "name": "Superpowers",
+        "description": "Metodo di lavoro per agenti: brainstorming, piani, TDD, debugging, verifica prima di dichiarare finito.",
+        "source": {
+          "kind": "github",
+          "url": "https://github.com/obra/superpowers",
+          "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+          "checked_at": "2026-12-07"
+        },
+        "technical_type": "plugin",
+        "functional_role": "harness",
+        "category": "Engineering",
+        "requirements": [
+          "Hook SessionStart che esegue uno script: va tenuto spento"
+        ],
+        "compatibility": {
+          "claude_code": "declared",
+          "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+        },
+        "install_mode": "claude_plugin",
+        "license": "MIT",
+        "readiness": "da_verificare",
+        "readiness_reason": "Contiene un hook che esegue script a ogni sessione: serve una verifica prima dell'uso",
+        "manual_ref": "§5.1",
+        "notes": "Rischi annotati il 2026-12-07: medio (hook SessionStart esegue script).",
+        "sector": "metodo",
+        "level": "STANDARD",
+        "executes": {
+          "hooks": "no",
+          "mcp": "no",
+          "programs": "unknown",
+          "network": "unknown",
+          "measured": false
+        },
+        "weight": {
+          "skills_visible": null,
+          "description_chars": null,
+          "measured": false
+        },
+        "license_use": "commercial",
+        "telemetry": "unknown",
+        "trust_tier": "comunità"
+      }
+    ]
+  }
+}

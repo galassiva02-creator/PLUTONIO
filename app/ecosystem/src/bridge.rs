@@ -402,6 +402,22 @@ pub fn installed_programs(store: &Store) -> Result<Vec<Program>> {
         .collect())
 }
 
+/// Come si chiama in Claude Code ogni voce della base pronta su questo computer (`None` se non è pronta):
+/// la stessa regola della tabella «Quando usare cosa» del ponte, usata anche per `routing.json`.
+pub fn route_labeler(store: &Store) -> Result<Box<dyn Fn(&str) -> Option<String>>> {
+    let ready = ready(store)?;
+    let connectors: Vec<String> = {
+        let mut q = store
+            .conn()
+            .prepare("SELECT name FROM connector_installation WHERE state IN ('added','present') ORDER BY name")
+            .map_err(AppError::storage)?;
+        let v = q.query_map([], |r| r.get(0)).map_err(AppError::storage)?.filter_map(|r| r.ok()).collect();
+        v
+    };
+    let programs = installed_programs(store)?;
+    Ok(Box::new(move |id: &str| route_label(id, &ready, &connectors, &programs)))
+}
+
 /// Rigenera il plugin se ciò che è pronto è cambiato. Restituisce la versione e se è cambiata.
 pub fn generate(store: &Store) -> Result<(String, bool)> {
     let ready = ready(store)?;

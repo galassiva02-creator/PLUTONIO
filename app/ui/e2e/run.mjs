@@ -1383,6 +1383,13 @@ try {
     await page.getByTestId("setup-steps").getByText("2. Claude Code").waitFor();
     const row = page.getByTestId("setup-item-heygen-com/hyperframes");
     await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
+    // 1.2.0 (blueprint §6): livello, modulo, versione fissata (7 cifre, intera al passaggio del mouse) e licenza.
+    const facts = page.getByTestId("facts-heygen-com/hyperframes");
+    await facts.getByText("Avanzato · video-audio").waitFor();
+    await facts.getByText(/Licenza: Apache-2\.0/).waitFor();
+    if ((await facts.locator("code").getAttribute("title")) !== "76014856b9ffd466f5daf7b3c40a652eddf29df2") throw new Error("commit intero non mostrato");
+    // Una voce nuova del catalogo arriva con la sua versione e non si installa prima (rollout, T-63).
+    await page.getByTestId("facts-vercel-labs/agent-skills").getByText("Arriva con Plutonio 1.4.0").waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();
     await row.getByRole("cell", { name: "Escluso da te", exact: true }).waitFor();
     await row.getByRole("button", { name: "Rimetti tra i previsti" }).click();

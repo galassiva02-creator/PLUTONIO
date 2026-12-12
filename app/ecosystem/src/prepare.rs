@@ -419,6 +419,14 @@ impl Prepare {
         const NAME: &str = "Plutonio in Claude Code";
         item(&mut self.log, consent::BRIDGE_ID, NAME, "install", "skipped",
             "Il nuovo orchestratore arriva con Plutonio 1.4.0: per ora Plutonio non cambia il plugin «plutonio» né la regola.");
+        // `routing.json` (blueprint 1.2.0 §5): solo nella cartella dei dati di Plutonio, Claude Code non cambia.
+        match crate::routing::write(_ops.store()) {
+            Ok(r) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "ok", format!(
+                "Aggiornata nei dati di Plutonio: {} settori, {} righe con componenti pronti, {} voci non ancora pronte. Claude Code non cambia.",
+                r["sectors"], r["rows"], r["omitted"]
+            )),
+            Err(e) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "failed", e.message),
+        }
         self.bridge = Bridge::Done;
         Ok(())
     }

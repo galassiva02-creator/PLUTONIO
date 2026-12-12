@@ -203,3 +203,11 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **D-55 (V-1):** nella 1.1.0 «Ripara» ripara il connettore `plutonio-brain`, i connettori e i controlli e scarica il modello locale se manca; non rigenera il plugin `plutonio`, non scrive `rules/plutonio.md`, non installa plugin, skill o programmi nuovi.
 - **D-56 (V-2):** i plugin della base con hook, connettori o programmi non si installano più in automatico; restano «in attesa» con l'elenco di ciò che eseguono, fino al registro degli hook (1.5.0). Ciò che è già installato non si tocca.
 - **D-57 (V-3):** se la diagnosi conferma che il connettore vede copie private dei dati nella cartella del pacchetto di Claude (ipotesi H2), Plutonio tiene sempre presenti `-wal` e `-shm` e le copie private si spostano in quarantena col sì di Valerio, mai cancellate.
+
+## D-58 — Blueprint della 1.2.0 «Dati della base e routing.json» approvato (2026-12-12)
+
+- **Approvato da:** Valerio, 2026-12-12 11:30 UTC (scheda «Sì, approvo e inizia»). Blueprint: `specs/release-1.2-blueprint.md`. Codice della 1.2.0 solo entro il suo perimetro.
+- **V-1:** le voci nuove della base si installano solo dalla versione del passo che le usa (campo `rollout`): la 1.2.0 non cambia niente in Claude Code.
+- **Regola S-08:** una voce installabile senza commit intero o con licenza `unknown` non si installa né si aggiorna; quelle già installate non si toccano.
+- **Commit:** letti sul PC in sola lettura con il token D-41 (`r12_windows.ps1 -Step pin`), perché dal cloud l'API di GitHub per i repository di terzi risponde 403 (2026-12-12).
+

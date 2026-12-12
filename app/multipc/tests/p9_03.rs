@@ -168,13 +168,14 @@ fn t31_alignment_plan_between_two_pcs() {
 
 /// Correzione dopo la prova sul PC del 2026-12-08: un plugin bloccato dalla verifica non è «da riparare»
 /// (azione «none»), e un plugin previsto che Claude Code ha già da un altro elenco conta come pronto.
+/// (Dalla 1.2.0 ECC è «ESCLUSO» dalla base: la prova usa Superpowers, che resta installabile.)
 #[test]
 fn blocked_and_already_in_claude_code_elsewhere() {
     let (_d, s) = pc("pc-a");
     seed_base(&s).unwrap();
-    let url = "https://github.com/affaan-m/ECC";
-    let v = component(&s, url, "", "ECC", "sha256:ee", "imported", false);
-    let i = item(&plan(&s).unwrap(), "affaan-m/ecc").clone();
+    let url = "https://github.com/obra/superpowers";
+    let v = component(&s, url, "", "superpowers", "sha256:ee", "imported", false);
+    let i = item(&plan(&s).unwrap(), "obra/superpowers").clone();
     assert_eq!(i["action"], "verify", "{i}");
 
     let c = s.conn();
@@ -185,16 +186,16 @@ fn blocked_and_already_in_claude_code_elsewhere() {
         params![v, NOW],
     )
     .unwrap();
-    let i = item(&plan(&s).unwrap(), "affaan-m/ecc").clone();
+    let i = item(&plan(&s).unwrap(), "obra/superpowers").clone();
     assert_eq!((i["readiness"].as_str(), i["action"].as_str()), (Some("da_verificare"), Some("none")), "{i}");
     assert!(i["reason"].as_str().unwrap().contains("Bloccato"));
 
     c.execute(
-        "INSERT INTO existing_component (id, kind, name, scope, detail_json, present, first_seen, last_seen) VALUES ('plugin:ecc@ecc:user', 'plugin', 'ecc@ecc', 'user', ?1, 1, ?2, ?2)",
-        params![json!({"plugin": "ecc", "marketplace": "ecc"}).to_string(), NOW],
+        "INSERT INTO existing_component (id, kind, name, scope, detail_json, present, first_seen, last_seen) VALUES ('plugin:superpowers@sp:user', 'plugin', 'superpowers@sp', 'user', ?1, 1, ?2, ?2)",
+        params![json!({"plugin": "superpowers", "marketplace": "sp"}).to_string(), NOW],
     )
     .unwrap();
-    let i = item(&plan(&s).unwrap(), "affaan-m/ecc").clone();
+    let i = item(&plan(&s).unwrap(), "obra/superpowers").clone();
     assert_eq!((i["readiness"].as_str(), i["action"].as_str()), (Some("pronto"), Some("none")), "{i}");
-    assert!(i["reason"].as_str().unwrap().contains("«ecc»"));
+    assert!(i["reason"].as_str().unwrap().contains("«sp»"));
 }

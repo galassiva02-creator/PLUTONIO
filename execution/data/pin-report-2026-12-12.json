@@ -1,0 +1,2938 @@
+{
+  "kind": "r12-pin",
+  "version": 1,
+  "started_unix": 1797076433,
+  "finished_unix": 1797077004,
+  "checked": 61,
+  "requests": 146,
+  "audit_run": {
+    "error": null,
+    "status": "completed"
+  },
+  "summary": {
+    "bloccato_dalla_verifica": 6,
+    "licenza_sconosciuta": 3,
+    "ok": 52
+  },
+  "entries": [
+    {
+      "archived": false,
+      "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+      "commit_before": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "mattpocock/skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T09:21:12Z",
+      "reference": "3744ea927a04433bce380acf70dcb4e7aa18c217",
+      "repo": "mattpocock/skills",
+      "state": "ok",
+      "audit": {
+        "components": 86,
+        "by_type": {
+          "documentation": 40,
+          "executable": 4,
+          "plugin": 1,
+          "rule_context": 1,
+          "skill": 40
+        },
+        "outcomes": {
+          "compatible": 82,
+          "compatible_with_conditions": 4
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 5986,
+          "measured": true,
+          "skills_visible": 40
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "executable «check-frontmatter.mjs» (script: scripts/check-frontmatter.mjs)",
+            "skill «diagnosing-bugs» (script: skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh)",
+            "skill «git-guardrails-claude-code» (script: skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh)",
+            "executable «link-skills.sh» (script: scripts/link-skills.sh)",
+            "executable «list-skills.sh» (script: scripts/list-skills.sh)",
+            "skill «setup-ts-deep-modules» (script: skills/in-progress/setup-ts-deep-modules/dependency-cruiser.config.cjs)",
+            "executable «sync-plugin-version.mjs» (script: scripts/sync-plugin-version.mjs)",
+            "skill «wizard» (script: skills/engineering/wizard/template.sh)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit_before": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "obra/superpowers",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T00:33:23Z",
+      "reference": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "repo": "obra/superpowers",
+      "state": "ok",
+      "audit": {
+        "components": 62,
+        "by_type": {
+          "documentation": 36,
+          "executable": 8,
+          "hook": 1,
+          "plugin": 1,
+          "rule_context": 1,
+          "skill": 15
+        },
+        "outcomes": {
+          "compatible": 57,
+          "compatible_with_conditions": 5
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 2317,
+          "measured": true,
+          "skills_visible": 15
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "hook «SessionStart:startup|clear|compact #32ae71» (hook: \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start)",
+            "skill «brainstorming» (script: skills/brainstorming/scripts/helper.js, script: skills/brainstorming/scripts/server.cjs, script: skills/brainstorming/scripts/start-server.sh, script: skills/brainstorming/scripts/stop-server.sh)",
+            "executable «bump-version.sh» (script: scripts/bump-version.sh)",
+            "executable «index.js» (script: index.js)",
+            "executable «lint-shell.sh» (script: scripts/lint-shell.sh)",
+            "executable «package-codex-plugin.sh» (script: scripts/package-codex-plugin.sh)",
+            "executable «render-antigravity-logo.sh» (script: scripts/render-antigravity-logo.sh)",
+            "executable «run-hook.cmd» (script: hooks/run-hook.cmd)",
+            "executable «setup.sh» (install_script: tests/opencode/setup.sh)",
+            "executable «sync-to-codex-plugin.sh» (script: scripts/sync-to-codex-plugin.sh)",
+            "skill «systematic-debugging» (script: skills/systematic-debugging/condition-based-waiting-example.ts, script: skills/systematic-debugging/find-polluter.sh)",
+            "skill «writing-skills» (script: skills/writing-skills/render-graphs.js)",
+            "file .hermes-plugin/__init__.py",
+            "file .opencode/plugins/superpowers.js",
+            "file .pi/extensions/superpowers.ts",
+            "file hooks/hooks-cursor.json",
+            "file hooks/hooks.json",
+            "file hooks/session-start",
+            "file tests/antigravity/run-tests.sh",
+            "file tests/antigravity/test-antigravity-tools.sh"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "commit_before": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "affaan-m/ecc",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-10T04:25:46Z",
+      "reference": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "repo": "affaan-m/ecc",
+      "state": "ok",
+      "audit": {
+        "components": 2770,
+        "by_type": {
+          "agent": 72,
+          "command": 102,
+          "documentation": 1034,
+          "executable": 424,
+          "hook": 28,
+          "mcp_server": 1,
+          "plugin": 1,
+          "rule_context": 18,
+          "skill": 1089,
+          "workflow": 1
+        },
+        "outcomes": {
+          "compatible": 2121,
+          "compatible_with_conditions": 179,
+          "redundant": 470
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 217683,
+          "measured": true,
+          "skills_visible": 1089
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": true,
+          "parts": [
+            "hook «PostToolUse:.* #44dc55» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PostToolUse:.* #5b38f0» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PostToolUseFailure:Skill #53eb64» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PostToolUseFailure:^mcp__ #08f36f» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreCompact:.* #6b5afd» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:.* #a7d98b» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:.* #f3f32b» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:Bash #160dcd» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:Bash|PowerShell|Write|Edit|MultiEdit #47e3f1» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:Edit|Write #98062c» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:Edit|Write|MultiEdit|NotebookEdit #102f9e» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:PowerShell #d925d6» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:Write #c63bff» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:Write|Edit|MultiEdit #f2215d» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «PreToolUse:^mcp__ #daceee» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «SessionEnd:.* #3c1f7c» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «SessionStart:.* #41a69a» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «SessionStart:.* #67d26e» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «Stop:.* #02aef6» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+            "hook «Stop:.* #1c4385» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "commit_before": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "dietrichgebert/ponytail",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T04:18:38Z",
+      "reference": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "repo": "dietrichgebert/ponytail",
+      "state": "ok",
+      "audit": {
+        "components": 51,
+        "by_type": {
+          "documentation": 12,
+          "executable": 21,
+          "hook": 4,
+          "plugin": 1,
+          "rule_context": 1,
+          "skill": 12
+        },
+        "outcomes": {
+          "compatible": 33,
+          "compatible_with_conditions": 5,
+          "not_verifiable": 1,
+          "redundant": 12
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 2316,
+          "measured": true,
+          "skills_visible": 12
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "hook «SessionStart:startup|resume|clear|compact #9c1f3b» (hook: node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/ponytail-activate.js'))\")",
+            "hook «SubagentStart:* #f8372f» (hook: node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/ponytail-subagent.js'))\")",
+            "hook «UserPromptSubmit:* #e0ecd4» (hook: node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/ponytail-mode-tracker.js'))\")",
+            "executable «__init__.py» (script: __init__.py)",
+            "executable «board.ts» (script: hooks/band/board.ts)",
+            "executable «build-openclaw-skills.js» (script: scripts/build-openclaw-skills.js)",
+            "executable «check-rule-copies.js» (script: scripts/check-rule-copies.js)",
+            "executable «check-versions.js» (script: scripts/check-versions.js)",
+            "executable «cursor-hooks.js» (script: scripts/cursor-hooks.js)",
+            "executable «logo.ts» (script: hooks/band/logo.ts)",
+            "executable «metrics.ts» (script: hooks/band/metrics.ts)",
+            "hook «module:./band/register.tsx» (hook: ./band/register.tsx)",
+            "executable «ponytail-activate.js» (script: hooks/ponytail-activate.js)",
+            "executable «ponytail-band-import.js» (script: hooks/ponytail-band-import.js)",
+            "executable «ponytail-config.js» (script: hooks/ponytail-config.js)",
+            "executable «ponytail-instructions.js» (script: hooks/ponytail-instructions.js)",
+            "executable «ponytail-map.js» (script: hooks/ponytail-map.js)",
+            "executable «ponytail-mode-tracker.js» (script: hooks/ponytail-mode-tracker.js)",
+            "executable «ponytail-runtime.js» (script: hooks/ponytail-runtime.js)",
+            "executable «ponytail-statusline.ps1» (script: hooks/ponytail-statusline.ps1)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
+      "commit_before": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
+      "commit_from": "base",
+      "default_branch": "v8",
+      "id": "graphify-labs/graphify",
+      "install_mode": "external_program",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T06:51:48Z",
+      "reference": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
+      "repo": "graphify-labs/graphify",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+      "commit_before": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "garrytan/gstack",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T11:52:06Z",
+      "reference": "6c9ffa552768cf8963dda3253400e7a617bd1455",
+      "repo": "garrytan/gstack",
+      "state": "bloccato_dalla_verifica",
+      "audit": {
+        "components": 488,
+        "by_type": {
+          "command": 1,
+          "documentation": 184,
+          "executable": 210,
+          "hook": 14,
+          "plugin": 1,
+          "rule_context": 3,
+          "skill": 75
+        },
+        "outcomes": {
+          "blocked": 3,
+          "compatible": 370,
+          "compatible_with_conditions": 101,
+          "conflicting": 4,
+          "redundant": 10
+        },
+        "blocked": [
+          "spec",
+          "alpha",
+          "beta"
+        ],
+        "weight": {
+          "description_chars": 9743,
+          "measured": true,
+          "skills_visible": 75
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "script: autoplan/bin/guard-journal.ts",
+            "script: autoplan/bin/guard-log.ts",
+            "script: autoplan/bin/guard-reasons.ts",
+            "script: autoplan/bin/owned-read.ts",
+            "script: autoplan/bin/phase-publication-hook.ts",
+            "hook: bash -c 'S=\"$HOME/.claude/skills/gstack/autoplan/bin/phase-publication-hook\"\nif [ -f \"$S\" ]; then exec bash \"$S\"; fi\nprintf '\\''%s\\n'\\'' '\\''{\"hookSpecificOutpu",
+            "script: bin/gstack-autoplan-snapshot.ts",
+            "script: bin/gstack-brain-context-load.ts",
+            "script: bin/gstack-brain-lock.sh",
+            "script: bin/gstack-brain-secret-scan.py",
+            "script: bin/gstack-brain-sync-index.py",
+            "script: bin/gstack-bun-version.sh",
+            "script: bin/gstack-claude-root.sh",
+            "script: bin/gstack-codex-status.sh",
+            "script: bin/gstack-design-detect.ts",
+            "script: bin/gstack-design-md.ts",
+            "script: bin/gstack-design-measure.ts",
+            "script: bin/gstack-doctor-check.sh",
+            "script: bin/gstack-doctor-components.sh",
+            "script: bin/gstack-egress-lib.sh",
+            "script: bin/gstack-gbrain-home.sh",
+            "script: bin/gstack-gbrain-lib.sh",
+            "script: bin/gstack-gbrain-read-capability.ts",
+            "script: bin/gstack-gbrain-sync.ts",
+            "script: bin/gstack-git-fast.sh",
+            "script: bin/gstack-global-discover.ts",
+            "script: bin/gstack-harness-ledger.sh",
+            "script: bin/gstack-harness-pid.sh",
+            "script: bin/gstack-host-renders.sh",
+            "script: bin/gstack-install-registry.sh"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit_before": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "addyosmani/agent-skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-03T05:46:19Z",
+      "reference": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "repo": "addyosmani/agent-skills",
+      "state": "ok",
+      "audit": {
+        "components": 97,
+        "by_type": {
+          "agent": 5,
+          "command": 10,
+          "documentation": 25,
+          "executable": 28,
+          "plugin": 1,
+          "rule_context": 2,
+          "skill": 26
+        },
+        "outcomes": {
+          "compatible": 91,
+          "compatible_with_conditions": 6
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 10389,
+          "measured": true,
+          "skills_visible": 26
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "skill «accessibility-engineering» (script: skills/accessibility-engineering/scripts/audit-a11y.sh)",
+            "executable «behavioral-record.js» (script: scripts/lib/behavioral-record.js)",
+            "skill «constraint-driven-development» (script: skills/constraint-driven-development/scripts/quality-gate.mjs)",
+            "executable «execution-status.js» (script: scripts/lib/execution-status.js)",
+            "executable «floor-guard-reference-test.js» (script: scripts/floor-guard-reference-test.js)",
+            "skill «idea-refine» (script: skills/idea-refine/scripts/idea-refine.sh)",
+            "executable «quality-gate-test.js» (script: scripts/quality-gate-test.js)",
+            "executable «run-evals-test.js» (script: scripts/run-evals-test.js)",
+            "executable «run-evals.js» (script: scripts/run-evals.js)",
+            "executable «sdd-cache-post.sh» (script: hooks/sdd-cache-post.sh)",
+            "executable «sdd-cache-pre.sh» (script: hooks/sdd-cache-pre.sh)",
+            "executable «sdd-cache-test.sh» (script: hooks/sdd-cache-test.sh)",
+            "executable «session-start-test.sh» (script: hooks/session-start-test.sh)",
+            "executable «session-start.sh» (script: hooks/session-start.sh)",
+            "executable «simplify-ignore-test.sh» (script: hooks/simplify-ignore-test.sh)",
+            "executable «simplify-ignore.sh» (script: hooks/simplify-ignore.sh)",
+            "executable «skill-lint-test.js» (script: scripts/lib/skill-lint-test.js)",
+            "executable «skill-lint.js» (script: scripts/lib/skill-lint.js)",
+            "executable «skill-resources.js» (script: scripts/lib/skill-resources.js)",
+            "executable «staged-secret-scan-test.js» (script: scripts/staged-secret-scan-test.js)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "bloccato_dalla_verifica",
+      "audit": {
+        "components": 566,
+        "by_type": {
+          "agent": 45,
+          "command": 33,
+          "documentation": 59,
+          "executable": 241,
+          "hook": 34,
+          "lsp_server": 12,
+          "mcp_server": 15,
+          "plugin": 57,
+          "skill": 62,
+          "workflow": 8
+        },
+        "outcomes": {
+          "blocked": 2,
+          "compatible": 444,
+          "compatible_with_conditions": 101,
+          "not_verifiable": 5,
+          "redundant": 14
+        },
+        "blocked": [
+          "harden-scan",
+          "portfolio-assess"
+        ],
+        "weight": {
+          "description_chars": 28176,
+          "measured": true,
+          "skills_visible": 62
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": true,
+          "parts": [
+            "file .mcp.json",
+            "mcp_server «discord» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+            "executable «server.ts» (script: external_plugins/discord/server.ts)",
+            "mcp_server «fakechat» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+            "executable «server.ts» (script: external_plugins/fakechat/server.ts)",
+            "mcp_server «firebase» (mcp_command: npx -y firebase-tools@latest mcp)",
+            "mcp_server «imessage» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+            "executable «server.ts» (script: external_plugins/imessage/server.ts)",
+            "mcp_server «laravel-boost» (mcp_command: php artisan boost:mcp)",
+            "mcp_server «playwright» (mcp_command: npx @playwright/mcp@latest)",
+            "mcp_server «serena» (mcp_command: uvx --from git+https://github.com/oraios/serena serena start-mcp-server)",
+            "executable «server.ts» (script: external_plugins/telegram/server.ts)",
+            "mcp_server «telegram» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+            "mcp_server «terraform» (mcp_command: docker run -i --rm -e TFE_TOKEN=${TFE_TOKEN} hashicorp/terraform-mcp-server:0.4.0)",
+            "lsp_server «clangd» (bin: clangd --background-index)",
+            "skill «morning-plant-pulse» (script: plugins/claude-for-manufacturing/skills/morning-plant-pulse/scripts/pulse_compute.py, script: plugins/claude-for-manufacturing/skills/morning-plant-pulse/scripts/render_short.py)",
+            "file shared/scripts/plant_setup.py",
+            "hook «PermissionRequest:AskUserQuestion #21d50b» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" unanswered || true)",
+            "hook «PostToolUse:Bash #502962» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" tip push || true)",
+            "hook «PostToolUse:Bash #6431a1» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" tip pr || true)",
+            "hook «PostToolUse:Bash #9448f2» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" metrics || true)",
+            "hook «PostToolUseFailure:Bash #e2473d» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" metrics || true)",
+            "hook «PreToolUse:Bash #efb9a0» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" guard || true)",
+            "hook «PreToolUse:Write|Edit|mcp__.* #c1e184» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" bound || true)",
+            "hook «UserPromptExpansion:^claude-security:claude-security$ #b77260» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" banner)",
+            "hook «UserPromptExpansion:^claude-security:threat-model$ #63e3fe» (hook: sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hooks.sh\" turn || true)",
+            "executable «__init__.py» (script: plugins/claude-security/scripts/lib/__init__.py)",
+            "executable «__init__.py» (script: plugins/claude-security/scripts/lib/live/__init__.py)",
+            "executable «__init__.py» (script: plugins/claude-security/scripts/lib/sandbox/__init__.py)",
+            "executable «__init__.py» (script: plugins/claude-security/scripts/lib/views/__init__.py)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/plugin-dev",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/plugin-dev",
+      "audit": {
+        "components": 13,
+        "by_type": {
+          "agent": 3,
+          "command": 1,
+          "documentation": 1,
+          "plugin": 1,
+          "skill": 7
+        },
+        "outcomes": {
+          "compatible": 10,
+          "compatible_with_conditions": 3
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 2939,
+          "measured": true,
+          "skills_visible": 7
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "skill «agent-development» (script: plugins/plugin-dev/skills/agent-development/scripts/validate-agent.sh)",
+            "skill «hook-development» (script: plugins/plugin-dev/skills/hook-development/examples/load-context.sh, script: plugins/plugin-dev/skills/hook-development/examples/validate-bash.sh, script: plugins/plugin-dev/skills/hook-development/examples/validate-write.sh, script: plugins/plugin-dev/skills/hook-development/scripts/hook-linter.sh, script: plugins/plugin-dev/skills/hook-development/scripts/test-hook.sh, script: plugins/plugin-dev/skills/hook-development/scripts/validate-hook-schema.sh)",
+            "skill «plugin-settings» (script: plugins/plugin-dev/skills/plugin-settings/examples/read-settings-hook.sh, script: plugins/plugin-dev/skills/plugin-settings/scripts/parse-frontmatter.sh, script: plugins/plugin-dev/skills/plugin-settings/scripts/validate-settings.sh)"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/frontend-design",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/frontend-design",
+      "audit": {
+        "components": 3,
+        "by_type": {
+          "documentation": 1,
+          "plugin": 1,
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 2,
+          "redundant": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 204,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/feature-dev",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/feature-dev",
+      "audit": {
+        "components": 6,
+        "by_type": {
+          "agent": 3,
+          "command": 1,
+          "documentation": 1,
+          "plugin": 1
+        },
+        "outcomes": {
+          "compatible": 6
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/code-review",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/code-review",
+      "audit": {
+        "components": 3,
+        "by_type": {
+          "command": 1,
+          "documentation": 1,
+          "plugin": 1
+        },
+        "outcomes": {
+          "compatible": 3
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/code-simplifier",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/code-simplifier",
+      "audit": {
+        "components": 2,
+        "by_type": {
+          "agent": 1,
+          "plugin": 1
+        },
+        "outcomes": {
+          "compatible": 1,
+          "redundant": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/pr-review-toolkit",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/pr-review-toolkit",
+      "audit": {
+        "components": 9,
+        "by_type": {
+          "agent": 6,
+          "command": 1,
+          "documentation": 1,
+          "plugin": 1
+        },
+        "outcomes": {
+          "compatible": 7,
+          "not_verifiable": 1,
+          "redundant": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/security-guidance",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/security-guidance",
+      "audit": {
+        "components": 24,
+        "by_type": {
+          "documentation": 1,
+          "executable": 13,
+          "hook": 9,
+          "plugin": 1
+        },
+        "outcomes": {
+          "compatible": 8,
+          "compatible_with_conditions": 16
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "hook «PostToolUse:Bash #49e33e» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «PostToolUse:Bash #7ca58c» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «PostToolUse:Bash #e3889b» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «PostToolUse:Edit|Write|MultiEdit|NotebookEdit #cef125» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «PostToolUse:PowerShell #1384af» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «PostToolUse:PowerShell #47e866» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «SessionStart:* #637c6c» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/ensure_agent_sdk.py\")",
+            "hook «Stop:* #77ac20» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "hook «UserPromptSubmit:* #715b31» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+            "executable «_base.py» (script: plugins/security-guidance/hooks/_base.py)",
+            "executable «crypto_patterns.py» (script: plugins/security-guidance/hooks/crypto_patterns.py)",
+            "executable «diffstate.py» (script: plugins/security-guidance/hooks/diffstate.py)",
+            "executable «ensure_agent_sdk.py» (script: plugins/security-guidance/hooks/ensure_agent_sdk.py)",
+            "executable «extensibility.py» (script: plugins/security-guidance/hooks/extensibility.py)",
+            "executable «gitutil.py» (script: plugins/security-guidance/hooks/gitutil.py)",
+            "executable «llm.py» (script: plugins/security-guidance/hooks/llm.py)",
+            "executable «patterns.py» (script: plugins/security-guidance/hooks/patterns.py)",
+            "executable «reporesolve.py» (script: plugins/security-guidance/hooks/reporesolve.py)",
+            "executable «review_api.py» (script: plugins/security-guidance/hooks/review_api.py)",
+            "executable «security_reminder_hook.py» (script: plugins/security-guidance/hooks/security_reminder_hook.py)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_before": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/claude-plugins-official/plugins/typescript-lsp",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T04:07:03Z",
+      "reference": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+      "repo": "anthropics/claude-plugins-official",
+      "state": "ok",
+      "subpath": "plugins/typescript-lsp",
+      "audit": {
+        "components": 3,
+        "by_type": {
+          "documentation": 1,
+          "lsp_server": 1,
+          "plugin": 1
+        },
+        "outcomes": {
+          "compatible": 2,
+          "compatible_with_conditions": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "lsp_server «typescript» (bin: typescript-language-server --stdio)"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "636002ef881026440c0c9df4168123e9e15a3764",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "master",
+      "id": "typescript-language-server",
+      "install_mode": "external_program",
+      "license_api": "unknown",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-11T19:35:23Z",
+      "reference": "master",
+      "repo": "typescript-language-server/typescript-language-server",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
+      "commit_before": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "vercel-labs/skills",
+      "install_mode": "external_program",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T04:30:39Z",
+      "reference": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
+      "repo": "vercel-labs/skills",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "dca2ec4dfad654e7e0b355786aa79566ecdeb7d1",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "msitarzewski/agency-agents",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-03T17:06:38Z",
+      "reference": "main",
+      "repo": "msitarzewski/agency-agents",
+      "state": "ok",
+      "audit": {
+        "components": 60,
+        "by_type": {
+          "documentation": 24,
+          "executable": 36
+        },
+        "outcomes": {
+          "compatible": 38,
+          "compatible_with_conditions": 22
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 0,
+          "measured": true,
+          "skills_visible": 0
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": true,
+          "parts": [
+            "install_script: integrations/mcp-memory/setup.sh",
+            "script: scripts/build-hermes-plugin.py",
+            "script: scripts/check-agent-originality.sh",
+            "script: scripts/check-divisions.sh",
+            "script: scripts/check-hermes-config-rewrite.py",
+            "script: scripts/check-hermes-config-rewrite.sh",
+            "script: scripts/check-hermes-plugin.py",
+            "script: scripts/check-runbooks.sh",
+            "script: scripts/check-tools.sh",
+            "script: scripts/convert.sh",
+            "script: scripts/i18n/localize-agents-zh.ps1",
+            "install_script: scripts/install.sh",
+            "script: scripts/lib.sh",
+            "script: scripts/lint-agents.sh",
+            "script: scripts/test-agent-selection.sh",
+            "script: scripts/test-cli-usage.sh",
+            "script: scripts/test-convert-fence-model.sh",
+            "script: scripts/test-convert-frontmatter.sh",
+            "script: scripts/test-convert-outputs.sh",
+            "script: scripts/test-convert-parallel-failure.sh",
+            "script: scripts/test-convert-slug-collisions.sh",
+            "script: scripts/test-convert-symlink-output.sh",
+            "script: scripts/test-folded-frontmatter.sh",
+            "script: scripts/test-frontmatter-closing.sh",
+            "script: scripts/test-hermes-plugin.py",
+            "script: scripts/test-install-all-path-collision.sh",
+            "script: scripts/test-install-continue-after-failure.sh",
+            "script: scripts/test-install-conversion-failure.sh",
+            "script: scripts/test-install-hermes-destination.sh",
+            "script: scripts/test-install-link-ownership.sh"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "nutlope/hallmark",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-11-11T11:56:16Z",
+      "reference": "main",
+      "repo": "nutlope/hallmark",
+      "state": "ok",
+      "audit": {
+        "components": 8,
+        "by_type": {
+          "documentation": 4,
+          "plugin": 2,
+          "rule_context": 1,
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 5,
+          "compatible_with_conditions": 3
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 252,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "file eval/gen-cli.mjs",
+            "file eval/gen-direct.py",
+            "file eval/judge.py",
+            "file eval/make-pack.mjs",
+            "file eval/report.mjs",
+            "file eval/run-matrix.py",
+            "file eval/score.mjs",
+            "file eval/screenshot.mjs",
+            "file eval/serve.py",
+            "file site/js/compare.js",
+            "file site/js/core.js",
+            "file site/js/fan.js",
+            "file site/js/headline.js",
+            "file site/js/how.js",
+            "file site/js/themes.js",
+            "file site/js/wheel.js",
+            "file site/themes/almanac/page.js",
+            "file site/themes/atelier/air.js",
+            "file site/themes/atelier/page.js",
+            "file site/themes/bloom/arrange.js",
+            "skill «hallmark» (script: skills/hallmark/scripts/capture.mjs, script: skills/hallmark/scripts/capture.test.mjs, script: skills/hallmark/scripts/fixtures/imagegen/imagegen.test.mjs, script: skills/hallmark/scripts/imagegen.mjs, script: skills/hallmark/scripts/install-hook.mjs, script: skills/hallmark/scripts/install.mjs, script: skills/hallmark/scripts/lint-hook.mjs, script: skills/hallmark/scripts/picture.mjs, script: skills/hallmark/scripts/refcheck.mjs, script: skills/hallmark/scripts/reroll-exhaustion.test.mjs, script: skills/hallmark/scripts/sloplint-render.mjs, script: skills/hallmark/scripts/sloplint-render.test.mjs, script: skills/hallmark/scripts/sloplint.mjs, script: skills/hallmark/scripts/theme.mjs, script: skills/hallmark/scripts/theme.test.mjs)"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "771733e79b5c1b654554a9344cabd14c75f32db1",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "develop",
+      "id": "rtk-ai/rtk",
+      "install_mode": "external_program",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-10T12:46:08Z",
+      "reference": "develop",
+      "repo": "rtk-ai/rtk",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "34f519533bc175d2fe287ab8316b0dd99bb9cc43",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "hkuds/cli-anything",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-11-20T10:05:15Z",
+      "reference": "main",
+      "repo": "hkuds/cli-anything",
+      "state": "ok",
+      "audit": {
+        "components": 268,
+        "by_type": {
+          "command": 5,
+          "documentation": 97,
+          "executable": 14,
+          "plugin": 1,
+          "skill": 151
+        },
+        "outcomes": {
+          "compatible": 117,
+          "compatible_with_conditions": 5,
+          "conflicting": 9,
+          "redundant": 137
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 28626,
+          "measured": true,
+          "skills_visible": 151
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "install_script: .pi-extension/cli-anything/install.sh",
+            "executable «preview_bundle.py» (script: cli-anything-plugin/preview_bundle.py)",
+            "executable «repl_skin.py» (script: cli-anything-plugin/repl_skin.py)",
+            "executable «setup-cli-anything.sh» (script: cli-anything-plugin/scripts/setup-cli-anything.sh)",
+            "executable «skill_generator.py» (script: cli-anything-plugin/skill_generator.py)",
+            "executable «verify-plugin.sh» (script: cli-anything-plugin/verify-plugin.sh)",
+            "file tests/test_skill_generator.py",
+            "script: cli-hub-matrix/video-creation/scripts/video_doctor.py",
+            "script: codex-skill/scripts/install.ps1",
+            "script: codex-skill/scripts/install.sh",
+            "script: codex-skill/tests/test_install.sh",
+            "install_script: codex-skill/scripts/install.ps1",
+            "install_script: codex-skill/scripts/install.sh",
+            "install_script: cursor-plugin/scripts/install.ps1",
+            "install_script: cursor-plugin/scripts/install.sh",
+            "script: hermes-skill/scripts/install.ps1",
+            "script: hermes-skill/scripts/install.sh",
+            "install_script: hermes-skill/scripts/install.ps1",
+            "install_script: hermes-skill/scripts/install.sh",
+            "script: macrocli/agent-harness/cli_anything/macrocli/__init__.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/__main__.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/__init__.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/base.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/file_transform.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/gui_agent.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/gui_macro.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/native_api.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/recovery.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/semantic_ui.py",
+            "script: macrocli/agent-harness/cli_anything/macrocli/backends/visual_anchor.py"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "commit_before": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "unknown",
+      "license_before": "unknown",
+      "pushed_at": "2026-12-04T17:29:03Z",
+      "reference": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "repo": "anthropics/skills",
+      "state": "licenza_sconosciuta",
+      "audit": {
+        "components": 27,
+        "by_type": {
+          "documentation": 2,
+          "plugin": 5,
+          "skill": 20
+        },
+        "outcomes": {
+          "compatible": 21,
+          "compatible_with_conditions": 3,
+          "redundant": 3
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 9450,
+          "measured": true,
+          "skills_visible": 20
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": true,
+          "parts": [
+            "skill «algorithmic-art» (script: skills/algorithmic-art/templates/generator_template.js)",
+            "skill «claude-api» (script: skills/claude-api/shared/evals/report/build-report-lite.mjs, script: skills/claude-api/shared/evals/report/runner-scaffold.mjs, script: skills/claude-api/shared/latency-optimization/latency_probe.py, script: skills/claude-api/shared/preserved-thinking-migration/drop_block_probe.py, script: skills/claude-api/shared/preserved-thinking-migration/prefix_diff.py)",
+            "skill «docx» (script: skills/docx/scripts/__init__.py, script: skills/docx/scripts/accept_changes.py, script: skills/docx/scripts/comment.py, script: skills/docx/scripts/merge_runs.py, script: skills/docx/scripts/office/helpers/__init__.py, script: skills/docx/scripts/office/helpers/pptx_chart.py, script: skills/docx/scripts/office/helpers/pptx_slide.py, script: skills/docx/scripts/office/helpers/pptx_theme.py, script: skills/docx/scripts/office/soffice.py, script: skills/docx/scripts/office/validate.py, script: skills/docx/scripts/office/validators/__init__.py, script: skills/docx/scripts/office/validators/base.py, script: skills/docx/scripts/office/validators/docx.py, script: skills/docx/scripts/office/validators/pptx.py, script: skills/docx/scripts/office/validators/redlining.py)",
+            "skill «mcp-builder» (script: skills/mcp-builder/scripts/connections.py, script: skills/mcp-builder/scripts/evaluation.py)",
+            "skill «pdf» (script: skills/pdf/scripts/check_bounding_boxes.py, script: skills/pdf/scripts/check_fillable_fields.py, script: skills/pdf/scripts/convert_pdf_to_images.py, script: skills/pdf/scripts/create_validation_image.py, script: skills/pdf/scripts/extract_form_field_info.py, script: skills/pdf/scripts/extract_form_structure.py, script: skills/pdf/scripts/fill_fillable_fields.py, script: skills/pdf/scripts/fill_pdf_form_with_annotations.py)",
+            "skill «pptx» (script: skills/pptx/scripts/__init__.py, script: skills/pptx/scripts/add_slide.py, script: skills/pptx/scripts/apply_theme.js, script: skills/pptx/scripts/clean.py, script: skills/pptx/scripts/office/helpers/__init__.py, script: skills/pptx/scripts/office/helpers/pptx_chart.py, script: skills/pptx/scripts/office/helpers/pptx_slide.py, script: skills/pptx/scripts/office/helpers/pptx_theme.py, script: skills/pptx/scripts/office/soffice.py, script: skills/pptx/scripts/office/validate.py, script: skills/pptx/scripts/office/validators/__init__.py, script: skills/pptx/scripts/office/validators/base.py, script: skills/pptx/scripts/office/validators/docx.py, script: skills/pptx/scripts/office/validators/pptx.py, script: skills/pptx/scripts/office/validators/redlining.py, script: skills/pptx/scripts/slide_text.py, script: skills/pptx/scripts/thumbnail.py)",
+            "skill «skill-creator» (script: skills/skill-creator/eval-viewer/generate_review.py, script: skills/skill-creator/scripts/__init__.py, script: skills/skill-creator/scripts/aggregate_benchmark.py, script: skills/skill-creator/scripts/generate_report.py, script: skills/skill-creator/scripts/improve_description.py, script: skills/skill-creator/scripts/package_skill.py, script: skills/skill-creator/scripts/quick_validate.py, script: skills/skill-creator/scripts/run_eval.py, script: skills/skill-creator/scripts/run_loop.py, script: skills/skill-creator/scripts/utils.py)",
+            "skill «slack-gif-creator» (script: skills/slack-gif-creator/core/easing.py, script: skills/slack-gif-creator/core/frame_composer.py, script: skills/slack-gif-creator/core/gif_builder.py, script: skills/slack-gif-creator/core/validators.py)",
+            "skill «web-artifacts-builder» (script: skills/web-artifacts-builder/scripts/bundle-artifact.sh, script: skills/web-artifacts-builder/scripts/init-artifact.sh)",
+            "skill «webapp-testing» (script: skills/webapp-testing/examples/console_logging.py, script: skills/webapp-testing/examples/element_discovery.py, script: skills/webapp-testing/examples/static_html_automation.py, script: skills/webapp-testing/scripts/with_server.py)",
+            "skill «xlsx» (script: skills/xlsx/scripts/office/helpers/__init__.py, script: skills/xlsx/scripts/office/helpers/pptx_chart.py, script: skills/xlsx/scripts/office/helpers/pptx_slide.py, script: skills/xlsx/scripts/office/helpers/pptx_theme.py, script: skills/xlsx/scripts/office/soffice.py, script: skills/xlsx/scripts/office/validate.py, script: skills/xlsx/scripts/office/validators/__init__.py, script: skills/xlsx/scripts/office/validators/base.py, script: skills/xlsx/scripts/office/validators/docx.py, script: skills/xlsx/scripts/office/validators/pptx.py, script: skills/xlsx/scripts/office/validators/redlining.py, script: skills/xlsx/scripts/recalc.py)",
+            "file skills/algorithmic-art/templates/generator_template.js",
+            "file skills/mcp-builder/scripts/connections.py",
+            "file skills/mcp-builder/scripts/evaluation.py",
+            "file skills/skill-creator/eval-viewer/generate_review.py",
+            "file skills/skill-creator/scripts/__init__.py",
+            "file skills/skill-creator/scripts/aggregate_benchmark.py",
+            "file skills/skill-creator/scripts/generate_report.py",
+            "file skills/skill-creator/scripts/improve_description.py",
+            "file skills/skill-creator/scripts/package_skill.py",
+            "file skills/skill-creator/scripts/quick_validate.py",
+            "file skills/skill-creator/scripts/run_eval.py",
+            "file skills/skill-creator/scripts/run_loop.py",
+            "file skills/skill-creator/scripts/utils.py",
+            "file skills/slack-gif-creator/core/easing.py",
+            "file skills/slack-gif-creator/core/frame_composer.py",
+            "file skills/slack-gif-creator/core/gif_builder.py",
+            "file skills/slack-gif-creator/core/validators.py",
+            "file skills/web-artifacts-builder/scripts/bundle-artifact.sh",
+            "file skills/web-artifacts-builder/scripts/init-artifact.sh"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "commit_before": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "anthropics/skills/canvas-design",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "unknown",
+      "license_before": "unknown",
+      "pushed_at": "2026-12-04T17:29:03Z",
+      "reference": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "repo": "anthropics/skills",
+      "state": "licenza_sconosciuta",
+      "subpath": "skills/canvas-design",
+      "audit": {
+        "components": 1,
+        "by_type": {
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 289,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+      "commit_before": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T04:07:23Z",
+      "reference": "10228aa6ab781b803a3f3fe9e47c19344376d728",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "state": "ok",
+      "audit": {
+        "components": 61,
+        "by_type": {
+          "agent": 1,
+          "command": 2,
+          "documentation": 26,
+          "executable": 12,
+          "mcp_server": 3,
+          "plugin": 1,
+          "rule_context": 3,
+          "skill": 13
+        },
+        "outcomes": {
+          "compatible": 45,
+          "compatible_with_conditions": 3,
+          "not_verifiable": 1,
+          "redundant": 12
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 4849,
+          "measured": true,
+          "skills_visible": 13
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": true,
+          "parts": [
+            "skill «brand» (script: .claude/skills/brand/scripts/extract-colors.cjs, script: .claude/skills/brand/scripts/inject-brand-context.cjs, script: .claude/skills/brand/scripts/sync-brand-to-tokens.cjs, script: .claude/skills/brand/scripts/tests/test_sync_brand_to_tokens.py, script: .claude/skills/brand/scripts/validate-asset.cjs)",
+            "skill «brand» (script: cli/assets/skills/brand/scripts/extract-colors.cjs, script: cli/assets/skills/brand/scripts/inject-brand-context.cjs, script: cli/assets/skills/brand/scripts/sync-brand-to-tokens.cjs, script: cli/assets/skills/brand/scripts/tests/test_sync_brand_to_tokens.py, script: cli/assets/skills/brand/scripts/validate-asset.cjs)",
+            "mcp_server «chrome-devtools» (mcp_command: npx -y chrome-devtools-mcp@latest)",
+            "skill «design» (script: .claude/skills/design/scripts/cip/core.py, script: .claude/skills/design/scripts/cip/generate.py, script: .claude/skills/design/scripts/cip/render-html.py, script: .claude/skills/design/scripts/cip/search.py, script: .claude/skills/design/scripts/icon/generate.py, script: .claude/skills/design/scripts/logo/core.py, script: .claude/skills/design/scripts/logo/generate.py, script: .claude/skills/design/scripts/logo/search.py, script: .claude/skills/design/scripts/logo/tests/test_generate.py, script: .claude/skills/design/scripts/logo/tests/test_logo_stdout_encoding.py, script: .claude/skills/design/scripts/tests/test_cip_generate.py, script: .claude/skills/design/scripts/tests/test_cip_stdout_encoding.py, script: .claude/skills/design/scripts/tests/test_env_file_encoding.py, script: .claude/skills/design/scripts/tests/test_icon_generate.py)",
+            "skill «design» (script: cli/assets/skills/design/scripts/cip/core.py, script: cli/assets/skills/design/scripts/cip/generate.py, script: cli/assets/skills/design/scripts/cip/render-html.py, script: cli/assets/skills/design/scripts/cip/search.py, script: cli/assets/skills/design/scripts/icon/generate.py, script: cli/assets/skills/design/scripts/logo/core.py, script: cli/assets/skills/design/scripts/logo/generate.py, script: cli/assets/skills/design/scripts/logo/search.py, script: cli/assets/skills/design/scripts/logo/tests/test_generate.py, script: cli/assets/skills/design/scripts/logo/tests/test_logo_stdout_encoding.py, script: cli/assets/skills/design/scripts/tests/test_cip_generate.py, script: cli/assets/skills/design/scripts/tests/test_cip_stdout_encoding.py, script: cli/assets/skills/design/scripts/tests/test_env_file_encoding.py, script: cli/assets/skills/design/scripts/tests/test_icon_generate.py)",
+            "skill «design-system» (script: .claude/skills/design-system/scripts/embed-tokens.cjs, script: .claude/skills/design-system/scripts/fetch-background.py, script: .claude/skills/design-system/scripts/generate-slide.py, script: .claude/skills/design-system/scripts/generate-tokens.cjs, script: .claude/skills/design-system/scripts/html-token-validator.py, script: .claude/skills/design-system/scripts/search-slides.py, script: .claude/skills/design-system/scripts/slide-token-validator.py, script: .claude/skills/design-system/scripts/slide_search_core.py, script: .claude/skills/design-system/scripts/tests/test_generate_tokens.py, script: .claude/skills/design-system/scripts/tests/test_html_token_validator.py, script: .claude/skills/design-system/scripts/tests/test_utf8_io.py, script: .claude/skills/design-system/scripts/tests/test_validate_tokens.py, script: .claude/skills/design-system/scripts/validate-tokens.cjs)",
+            "skill «design-system» (script: cli/assets/skills/design-system/scripts/embed-tokens.cjs, script: cli/assets/skills/design-system/scripts/fetch-background.py, script: cli/assets/skills/design-system/scripts/generate-slide.py, script: cli/assets/skills/design-system/scripts/generate-tokens.cjs, script: cli/assets/skills/design-system/scripts/html-token-validator.py, script: cli/assets/skills/design-system/scripts/search-slides.py, script: cli/assets/skills/design-system/scripts/slide-token-validator.py, script: cli/assets/skills/design-system/scripts/slide_search_core.py, script: cli/assets/skills/design-system/scripts/tests/test_generate_tokens.py, script: cli/assets/skills/design-system/scripts/tests/test_html_token_validator.py, script: cli/assets/skills/design-system/scripts/tests/test_utf8_io.py, script: cli/assets/skills/design-system/scripts/tests/test_validate_tokens.py, script: cli/assets/skills/design-system/scripts/validate-tokens.cjs)",
+            "executable «evaluate-relevance.py» (script: scripts/evaluate-relevance.py)",
+            "executable «generate-catalog-summary.py» (script: scripts/generate-catalog-summary.py)",
+            "mcp_server «playwright» (mcp_command: npx -y @playwright/mcp@latest)",
+            "executable «refresh-google-fonts.py» (script: scripts/refresh-google-fonts.py)",
+            "executable «refresh-icon-catalog.py» (script: scripts/refresh-icon-catalog.py)",
+            "executable «relevance_metrics.py» (script: scripts/relevance_metrics.py)",
+            "executable «setup.sh» (install_script: stack/scripts/setup.sh)",
+            "mcp_server «shadcn» (mcp_command: npx -y shadcn@latest mcp)",
+            "executable «smoke-domains.sh» (script: scripts/smoke-domains.sh)",
+            "executable «smoke-stacks.sh» (script: scripts/smoke-stacks.sh)",
+            "executable «sync-release-version.mjs» (script: scripts/sync-release-version.mjs)",
+            "executable «test_community_docs.py» (script: scripts/tests/test_community_docs.py)",
+            "skill «ui-styling» (script: .claude/skills/ui-styling/scripts/shadcn_add.py, script: .claude/skills/ui-styling/scripts/tailwind_config_gen.py, script: .claude/skills/ui-styling/scripts/tests/test_shadcn_add.py, script: .claude/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "commit_before": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "leonxlnx/taste-skill",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T15:48:29Z",
+      "reference": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "repo": "leonxlnx/taste-skill",
+      "state": "bloccato_dalla_verifica",
+      "audit": {
+        "components": 6,
+        "by_type": {
+          "documentation": 2,
+          "executable": 1,
+          "hook": 1,
+          "plugin": 1,
+          "skill": 1
+        },
+        "outcomes": {
+          "blocked": 1,
+          "compatible": 2,
+          "compatible_with_conditions": 3
+        },
+        "blocked": [
+          "Stop:* #fbe76c"
+        ],
+        "weight": {
+          "description_chars": 904,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "hook «Stop:* #fbe76c» (hook: for f in ${CLAUDE_SKILL_DIR:+\"$CLAUDE_SKILL_DIR/scripts/gate.mjs\"} ${CLAUDE_PLUGIN_ROOT:+\"$CLAUDE_PLUGIN_ROOT/scripts/gate.mjs\" \"$CLAUDE_PLUGIN_ROOT/skills/tast)",
+            "skill «design-taste-frontend» (script: skills/taste-skill/assets/backgrounds/backgrounds.js, script: skills/taste-skill/assets/backgrounds/check.mjs, script: skills/taste-skill/assets/backgrounds/pick.mjs, script: skills/taste-skill/assets/components/fx-avatar/component.js, script: skills/taste-skill/assets/components/fx-band/component.js, script: skills/taste-skill/assets/components/fx-bars/component.js, script: skills/taste-skill/assets/components/fx-button/component.js, script: skills/taste-skill/assets/components/fx-chart/component.js, script: skills/taste-skill/assets/components/fx-dither-object/component.js, script: skills/taste-skill/assets/components/fx-feature-card/component.js, script: skills/taste-skill/assets/components/fx-globe/component.js, script: skills/taste-skill/assets/components/fx-headline/component.js, script: skills/taste-skill/assets/components/fx-icon-tiles/component.js, script: skills/taste-skill/assets/components/fx-logos/component.js, script: skills/taste-skill/assets/components/fx-map/bake.mjs, script: skills/taste-skill/assets/components/fx-map/component.js, script: skills/taste-skill/assets/components/fx-photo/component.js, script: skills/taste-skill/assets/components/fx-pricing/component.js, script: skills/taste-skill/assets/components/fx-progress/component.js, script: skills/taste-skill/assets/components/fx-prompt/component.js, script: skills/taste-skill/assets/components/fx-search/component.js, script: skills/taste-skill/assets/components/fx-spotlight/component.js, script: skills/taste-skill/assets/components/fx-stat/component.js, script: skills/taste-skill/assets/components/fx-tabs/component.js, script: skills/taste-skill/assets/components/shared.js, script: skills/taste-skill/assets/diagrams/diagram.js, script: skills/taste-skill/assets/diagrams/mount.js, script: skills/taste-skill/assets/effects/ascii-shade/effect.js, script: skills/taste-skill/assets/effects/aurora-curtains/effect.js, script: skills/taste-skill/assets/effects/bayer-dither/effect.js, script: skills/taste-skill/assets/effects/caustics/effect.js, script: skills/taste-skill/assets/effects/contour-lines/effect.js, script: skills/taste-skill/assets/effects/dot-terrain/effect.js, script: skills/taste-skill/assets/effects/dotted-globe/effect.js, script: skills/taste-skill/assets/effects/duotone-grade/effect.js, script: skills/taste-skill/assets/effects/edge-glow/effect.js, script: skills/taste-skill/assets/effects/film-light-leak/effect.js, script: skills/taste-skill/assets/effects/fluted-glass/effect.js, script: skills/taste-skill/assets/effects/fx.js, script: skills/taste-skill/assets/effects/god-rays/effect.js, script: skills/taste-skill/assets/effects/gradient-mesh/effect.js, script: skills/taste-skill/assets/effects/grain-gradient/effect.js, script: skills/taste-skill/assets/effects/grid-pulse/effect.js, script: skills/taste-skill/assets/effects/halftone-screen/effect.js, script: skills/taste-skill/assets/effects/line-engraving/effect.js, script: skills/taste-skill/assets/effects/orb-sphere/effect.js, script: skills/taste-skill/assets/effects/painterly-landscape/effect.js, script: skills/taste-skill/assets/effects/pick.js, script: skills/taste-skill/assets/effects/prism-dispersion/effect.js, script: skills/taste-skill/assets/effects/ridgeline/effect.js, script: skills/taste-skill/assets/effects/ruled-grounds/effect.js, script: skills/taste-skill/assets/effects/silk-folds/effect.js, script: skills/taste-skill/assets/effects/soft-light-bars/effect.js, script: skills/taste-skill/assets/effects/spotlight-cone/effect.js, script: skills/taste-skill/assets/layout/check.mjs, script: skills/taste-skill/assets/layout/deal.mjs, script: skills/taste-skill/assets/layout/layout-check.js, script: skills/taste-skill/assets/layout/layout.js, script: skills/taste-skill/assets/moments/closing-lift/moment.js, script: skills/taste-skill/assets/moments/counter-rolls/moment.js, script: skills/taste-skill/assets/moments/cursor-spotlight/moment.js, script: skills/taste-skill/assets/moments/giant-type-pass/moment.js, script: skills/taste-skill/assets/moments/headline-arrives/moment.js, script: skills/taste-skill/assets/moments/iris-opens/moment.js, script: skills/taste-skill/assets/moments/letters-assemble/moment.js, script: skills/taste-skill/assets/moments/lib.js, script: skills/taste-skill/assets/moments/line-carries-colour/moment.js, script: skills/taste-skill/assets/moments/lines-rise/moment.js, script: skills/taste-skill/assets/moments/liquid-hover/moment.js, script: skills/taste-skill/assets/moments/liquid-type/moment.js, script: skills/taste-skill/assets/moments/marquee-row/moment.js, script: skills/taste-skill/assets/moments/moments.js, script: skills/taste-skill/assets/moments/photo-chapters/moment.js, script: skills/taste-skill/assets/moments/picture-develops/moment.js, script: skills/taste-skill/assets/moments/pinned-chapters/moment.js, script: skills/taste-skill/assets/moments/window-parallax/moment.js, script: skills/taste-skill/assets/moments/word-highlight/moment.js, script: skills/taste-skill/assets/moments/word-rotate/moment.js, script: skills/taste-skill/assets/motion/motion.js, script: skills/taste-skill/assets/objects/_print-core/auto.js, script: skills/taste-skill/assets/objects/_print-core/demo.js, script: skills/taste-skill/assets/objects/_print-core/lint-glsl.mjs, script: skills/taste-skill/assets/objects/_print-core/print3d.js, script: skills/taste-skill/assets/objects/_scenes/auto.js, script: skills/taste-skill/assets/objects/_scenes/demo.js, script: skills/taste-skill/assets/objects/_scenes/kit.js, script: skills/taste-skill/assets/objects/_scenes/lint-glsl.mjs, script: skills/taste-skill/assets/objects/dither-sequence/object.js, script: skills/taste-skill/assets/objects/dot-object/object.js, script: skills/taste-skill/assets/objects/exploded-layers/object.js, script: skills/taste-skill/assets/objects/photo-dither/object.js, script: skills/taste-skill/assets/objects/photo-engraving/object.js, script: skills/taste-skill/assets/objects/photo-halftone/object.js, script: skills/taste-skill/assets/objects/photo-kit/demo.js, script: skills/taste-skill/assets/objects/photo-kit/photo.js, script: skills/taste-skill/assets/objects/print-cards/object.js, script: skills/taste-skill/assets/objects/print-cup/object.js, script: skills/taste-skill/assets/objects/print-globe/land.js, script: skills/taste-skill/assets/objects/print-globe/object.js, script: skills/taste-skill/assets/objects/print-lamp/object.js)",
+            "executable «install.sh» (install_script: install.sh)",
+            "file skills/taste-skill/assets/objects/print-wheel/object.js",
+            "file skills/taste-skill/assets/objects/product-render/auto.js",
+            "file skills/taste-skill/assets/objects/product-render/build.js",
+            "file skills/taste-skill/assets/objects/product-render/make-posters.mjs",
+            "file skills/taste-skill/assets/objects/product-turntable/object.js",
+            "file skills/taste-skill/assets/objects/split-reveal/object.js",
+            "file skills/taste-skill/assets/scenes/_demo/shoot.mjs",
+            "file skills/taste-skill/assets/scenes/descend-through-weather/scene.js",
+            "file skills/taste-skill/assets/scenes/dot-becomes-the-full-stop/scene.js",
+            "file skills/taste-skill/assets/scenes/fixed-hero-object/scene.js",
+            "file skills/taste-skill/assets/scenes/fly-into-the-shape/scene.js",
+            "file skills/taste-skill/assets/scenes/letter-bar-floods-the-ground/scene.js",
+            "file skills/taste-skill/assets/scenes/letter-physics/scene.js",
+            "file skills/taste-skill/assets/scenes/lib.js",
+            "file skills/taste-skill/assets/scenes/object-through-giant-type/scene.js",
+            "file skills/taste-skill/assets/scenes/parts-lock-into-the-whole/scene.js",
+            "file skills/taste-skill/assets/scenes/powers-of-ten-pullback/scene.js"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+      "commit_before": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "pbakaus/impeccable",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T11:14:41Z",
+      "reference": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+      "repo": "pbakaus/impeccable",
+      "state": "ok",
+      "audit": {
+        "components": 137,
+        "by_type": {
+          "agent": 10,
+          "documentation": 38,
+          "executable": 52,
+          "hook": 6,
+          "plugin": 2,
+          "rule_context": 2,
+          "skill": 27
+        },
+        "outcomes": {
+          "compatible": 89,
+          "compatible_with_conditions": 10,
+          "not_verifiable": 1,
+          "redundant": 37
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 12793,
+          "measured": true,
+          "skills_visible": 27
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "hook «PostToolUse:Edit|Write #f3cdb8» (hook: [ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook)",
+            "hook «SessionStart:* #a7b478» (hook: [ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook)",
+            "hook «Stop:* #afc2d5» (hook: [ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook)",
+            "executable «app-token.mjs» (script: scripts/lib/app-token.mjs)",
+            "executable «archive-patch.mjs» (script: scripts/lib/archive-patch.mjs)",
+            "executable «build-component-review.mjs» (script: scripts/build-component-review.mjs)",
+            "executable «build-extension.js» (script: scripts/build-extension.js)",
+            "executable «build-font-index.mjs» (script: scripts/build-font-index.mjs)",
+            "executable «build.js» (script: scripts/build.js)",
+            "executable «check-engine-release.mjs» (script: scripts/check-engine-release.mjs)",
+            "executable «check-loop-release.mjs» (script: scripts/check-loop-release.mjs)",
+            "executable «ci-test-plan.mjs» (script: scripts/ci-test-plan.mjs)",
+            "executable «codex-plugin.js» (script: scripts/lib/codex-plugin.js)",
+            "executable «cursor-plugin.js» (script: scripts/lib/cursor-plugin.js)",
+            "executable «extension-manifests.js» (script: scripts/lib/extension-manifests.js)",
+            "executable «factory.js» (script: scripts/lib/transformers/factory.js)",
+            "executable «fetch-engine.mjs» (script: scripts/fetch-engine.mjs)",
+            "executable «generate-extension-icons.js» (script: scripts/generate-extension-icons.js)",
+            "executable «generate-promo-tile.js» (script: scripts/generate-promo-tile.js)",
+            "executable «hooks.js» (script: scripts/lib/transformers/hooks.js)",
+            "hook «PostToolUse:Edit|Write #ecae7d» (hook: [ ! -f \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" ] || sh \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" hook)",
+            "hook «SessionStart:* #c27591» (hook: [ ! -f \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" ] || sh \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" hook)",
+            "hook «Stop:* #de7b4e» (hook: [ ! -f \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" ] || sh \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" hook)",
+            "skill «impeccable» (script: plugin/skills/impeccable/scripts/impeccable.cmd, script: plugin/skills/impeccable/scripts/live-browser-dom.js, script: plugin/skills/impeccable/scripts/live-browser-ignores.js, script: plugin/skills/impeccable/scripts/live-browser-session.js, script: plugin/skills/impeccable/scripts/live-browser.js, script: plugin/skills/impeccable/scripts/modern-screenshot.umd.js)",
+            "file hooks/hooks.json"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "emilkowalski/skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-10T17:31:56Z",
+      "reference": "main",
+      "repo": "emilkowalski/skills",
+      "state": "ok",
+      "audit": {
+        "components": 26,
+        "by_type": {
+          "documentation": 3,
+          "plugin": 1,
+          "skill": 22
+        },
+        "outcomes": {
+          "compatible": 19,
+          "compatible_with_conditions": 7
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 9647,
+          "measured": true,
+          "skills_visible": 22
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "wheresryan22/anatomy",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-10-18T20:20:24Z",
+      "reference": "main",
+      "repo": "wheresryan22/anatomy",
+      "state": "ok",
+      "audit": {
+        "components": 65,
+        "by_type": {
+          "documentation": 5,
+          "executable": 59,
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 65
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 1018,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: scripts/audit-affine-bounds.test.mjs",
+            "script: scripts/audit-cache.test.mjs",
+            "script: scripts/audit-clearance-envelope.test.mjs",
+            "script: scripts/audit-empty-clipping.test.mjs",
+            "script: scripts/audit-order-convergence.test.mjs",
+            "script: scripts/audit-path-origin.test.mjs",
+            "script: scripts/audit-profile.test.mjs",
+            "script: scripts/audit-projection.test.mjs",
+            "script: scripts/audit-slide-clearance.test.mjs",
+            "script: scripts/audit-svg-attributes.test.mjs",
+            "script: scripts/audit-taper.test.mjs",
+            "script: scripts/audit-tube-support.test.mjs",
+            "script: scripts/capture-current-geometry.test.mjs",
+            "script: scripts/capture-selector.test.mjs",
+            "script: scripts/capture.mjs",
+            "script: scripts/capture.test.mjs",
+            "script: scripts/chrome-port.mjs",
+            "script: scripts/chrome-startup.test.mjs",
+            "script: scripts/curve-density.test.mjs",
+            "script: scripts/drive-actions.test.mjs",
+            "script: scripts/drive-async-until.test.mjs",
+            "script: scripts/drive-page-load.test.mjs",
+            "script: scripts/drive-turn-controller.test.mjs",
+            "script: scripts/drive.mjs",
+            "script: scripts/drive.test.mjs",
+            "script: scripts/enter-key.test.mjs",
+            "script: scripts/fidelity-cut.test.mjs",
+            "script: scripts/fidelity-tube-coverage.test.mjs",
+            "script: scripts/fingerprint.mjs",
+            "script: scripts/inline-kit.mjs"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "commit_before": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "cloudflare/security-audit-skill",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-09T20:51:48Z",
+      "reference": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "repo": "cloudflare/security-audit-skill",
+      "state": "ok",
+      "audit": {
+        "components": 2,
+        "by_type": {
+          "documentation": 1,
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 2
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 359,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: skills/security-audit/validate-coverage-ledger.cjs",
+            "script: skills/security-audit/validate-coverage-ledger.test.cjs",
+            "script: skills/security-audit/validate-findings.cjs",
+            "script: skills/security-audit/validate-findings.test.cjs"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "dcbcc870499b8c4f05da35d9a52cc9c930cc5b7a",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "microsoft/playwright",
+      "install_mode": "external_program",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T03:39:01Z",
+      "reference": "main",
+      "repo": "microsoft/playwright",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "supabase/agent-skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-02T10:57:03Z",
+      "reference": "main",
+      "repo": "supabase/agent-skills",
+      "state": "ok",
+      "audit": {
+        "components": 11,
+        "by_type": {
+          "documentation": 3,
+          "executable": 2,
+          "mcp_server": 1,
+          "plugin": 2,
+          "rule_context": 1,
+          "skill": 2
+        },
+        "outcomes": {
+          "compatible": 10,
+          "compatible_with_conditions": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 1622,
+          "measured": true,
+          "skills_visible": 2
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": true,
+          "parts": [
+            "executable «build-release.ts» (script: scripts/build-release.ts)",
+            "executable «vitest.config.ts» (script: vitest.config.ts)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "coreyhaines31/marketingskills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T18:26:58Z",
+      "reference": "main",
+      "repo": "coreyhaines31/marketingskills",
+      "state": "ok",
+      "audit": {
+        "components": 76,
+        "by_type": {
+          "documentation": 10,
+          "executable": 10,
+          "plugin": 1,
+          "rule_context": 2,
+          "skill": 53
+        },
+        "outcomes": {
+          "compatible": 74,
+          "compatible_with_conditions": 1,
+          "redundant": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 18772,
+          "measured": true,
+          "skills_visible": 53
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "skill «ai-seo» (script: skills/ai-seo/scripts/check-ai-crawlers.mjs)",
+            "executable «check-hidden-content.mjs» (script: scripts/check-hidden-content.mjs)",
+            "executable «check-json-duplicates.mjs» (script: scripts/check-json-duplicates.mjs)",
+            "executable «check-readme-badges.mjs» (script: scripts/check-readme-badges.mjs)",
+            "executable «check-versions.mjs» (script: scripts/check-versions.mjs)",
+            "skill «conversion-tracking» (script: skills/conversion-tracking/assets/snippets/acuity-scheduling.js, script: skills/conversion-tracking/assets/snippets/cal-com.js, script: skills/conversion-tracking/assets/snippets/calendly.js, script: skills/conversion-tracking/assets/snippets/contact-form-7.js, script: skills/conversion-tracking/assets/snippets/divi-forms.js, script: skills/conversion-tracking/assets/snippets/elementor-forms.js, script: skills/conversion-tracking/assets/snippets/file-download.js, script: skills/conversion-tracking/assets/snippets/fluent-forms.js, script: skills/conversion-tracking/assets/snippets/formidable-forms.js, script: skills/conversion-tracking/assets/snippets/forminator.js, script: skills/conversion-tracking/assets/snippets/framer-forms.js, script: skills/conversion-tracking/assets/snippets/generic-ajax-form.js, script: skills/conversion-tracking/assets/snippets/gravity-forms.js, script: skills/conversion-tracking/assets/snippets/hubspot-forms.js, script: skills/conversion-tracking/assets/snippets/jotform.js, script: skills/conversion-tracking/assets/snippets/ninja-forms.js, script: skills/conversion-tracking/assets/snippets/phone-click.js, script: skills/conversion-tracking/assets/snippets/squarespace-forms.js, script: skills/conversion-tracking/assets/snippets/tally.js, script: skills/conversion-tracking/assets/snippets/thank-you-page.js, script: skills/conversion-tracking/assets/snippets/typeform.js, script: skills/conversion-tracking/assets/snippets/webflow-forms.js, script: skills/conversion-tracking/assets/snippets/wix-forms.js, script: skills/conversion-tracking/assets/snippets/wix-scheduling.js, script: skills/conversion-tracking/assets/snippets/wpforms.js, script: skills/conversion-tracking/assets/snippets/ws-form.js, script: skills/conversion-tracking/scripts/build_recipe.py, script: skills/conversion-tracking/scripts/check_recipes.py)",
+            "skill «cro» (script: skills/cro/scripts/screen-counts.mjs)",
+            "executable «package_skills.py» (script: scripts/package_skills.py)",
+            "skill «reverse-engineer-marketing» (script: skills/reverse-engineer-marketing/scripts/teardown.mjs)",
+            "executable «sync-partners.mjs» (script: scripts/sync-partners.mjs)",
+            "executable «tool-awareness-eval.mjs» (script: scripts/tool-awareness-eval.mjs)",
+            "executable «trigger-eval.mjs» (script: scripts/trigger-eval.mjs)",
+            "executable «validate-skills-official.sh» (script: validate-skills-official.sh)",
+            "executable «validate-skills.sh» (script: validate-skills.sh)",
+            "file tests/assets/conversion-tracking-formidable-forms.test.cjs",
+            "file tests/assets/conversion-tracking-generic-ajax-form.test.cjs",
+            "file tests/assets/conversion-tracking-thank-you-page.test.cjs",
+            "file tests/assets/creative-review-images.test.cjs",
+            "file tests/assets/cro-screen-counts.test.cjs",
+            "file tests/clis/activecampaign-contact-fields.test.cjs"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "coreyhaines31/marketingskills/content-strategy",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T18:26:58Z",
+      "reference": "main",
+      "repo": "coreyhaines31/marketingskills",
+      "state": "ok",
+      "subpath": "skills/content-strategy",
+      "audit": {
+        "components": 1,
+        "by_type": {
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 310,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "e987bc0672583be113493cb28759c2f5426898a4",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "mohitagw15856/pm-claude-skills/pricing-strategy",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T21:57:20Z",
+      "reference": "main",
+      "repo": "mohitagw15856/pm-claude-skills",
+      "state": "ok",
+      "subpath": "skills/pricing-strategy",
+      "audit": {
+        "components": 1,
+        "by_type": {
+          "skill": 1
+        },
+        "outcomes": {
+          "redundant": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 351,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "86098128c0b4f24f0e2aa2994de830614b474227",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "openai/whisper",
+      "install_mode": "external_program",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-08-31T17:19:19Z",
+      "reference": "main",
+      "repo": "openai/whisper",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "1441a11e95db35443bd76bb318386c0d3ca00053",
+      "commit_before": "1441a11e95db35443bd76bb318386c0d3ca00053",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "remotion-dev/skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "unknown",
+      "license_before": "unknown",
+      "pushed_at": "2026-12-07T10:56:44Z",
+      "reference": "1441a11e95db35443bd76bb318386c0d3ca00053",
+      "repo": "remotion-dev/skills",
+      "state": "licenza_sconosciuta",
+      "audit": {
+        "components": 18,
+        "by_type": {
+          "documentation": 1,
+          "executable": 5,
+          "skill": 12
+        },
+        "outcomes": {
+          "compatible": 18
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 391,
+          "measured": true,
+          "skills_visible": 12
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: scripts/prepare-embedded-skills.ts",
+            "script: scripts/sync-agent-skills.ts",
+            "script: scripts/sync-embedded-skills.ts",
+            "script: scripts/sync-readme.ts",
+            "script: scripts/validate-links.ts",
+            "script: skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/flight-path.ts",
+            "script: skills/remotion-best-practices/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+            "script: skills/remotion-best-practices/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+            "script: skills/remotion-best-practices/remotion-maps/techniques/maptiler/assets/tokens.ts",
+            "script: skills/remotion-best-practices/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs",
+            "script: skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/flight-path.ts",
+            "script: skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+            "script: skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+            "script: skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/assets/tokens.ts",
+            "script: skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs",
+            "script: skills/remotion-maps/techniques/cesium/assets/flight-path.ts",
+            "script: skills/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+            "script: skills/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+            "script: skills/remotion-maps/techniques/maptiler/assets/tokens.ts",
+            "script: skills/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs",
+            "script: skills/remotion-markup/remotion-maps/techniques/cesium/assets/flight-path.ts",
+            "script: skills/remotion-markup/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+            "script: skills/remotion-markup/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+            "script: skills/remotion-markup/remotion-maps/techniques/maptiler/assets/tokens.ts",
+            "script: skills/remotion-markup/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "b94e605d6ed5deb0d89113c92dad1248013f6793",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "kajisho5/ffmpeg-skill",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T15:13:25Z",
+      "reference": "main",
+      "repo": "kajisho5/ffmpeg-skill",
+      "state": "ok",
+      "audit": {
+        "components": 146,
+        "by_type": {
+          "documentation": 57,
+          "executable": 68,
+          "plugin": 1,
+          "rule_context": 1,
+          "skill": 19
+        },
+        "outcomes": {
+          "compatible": 142,
+          "compatible_with_conditions": 2,
+          "redundant": 2
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 10819,
+          "measured": true,
+          "skills_visible": 19
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "executable «__init__.py» (script: scripts/_common/__init__.py)",
+            "executable «_ass_overlay.py» (script: scripts/_ass_overlay.py)",
+            "executable «_contract.py» (script: scripts/_contract.py)",
+            "executable «_platforms.py» (script: scripts/_platforms.py)",
+            "executable «_review.py» (script: scripts/_review.py)",
+            "executable «_smartcut.py» (script: scripts/_smartcut.py)",
+            "executable «alpha.py» (script: scripts/_common/alpha.py)",
+            "executable «asr.py» (script: scripts/_common/asr.py)",
+            "executable «audio.py» (script: scripts/audio.py)",
+            "executable «background.py» (script: scripts/background.py)",
+            "executable «bands.py» (script: scripts/_common/bands.py)",
+            "executable «batch.py» (script: scripts/batch.py)",
+            "executable «broll.py» (script: scripts/broll.py)",
+            "executable «caption.py» (script: scripts/caption.py)",
+            "executable «check.py» (script: scripts/check.py)",
+            "executable «color.py» (script: scripts/_common/color.py)",
+            "executable «color.py» (script: scripts/color.py)",
+            "executable «crop.py» (script: scripts/crop.py)",
+            "executable «cropdetect.py» (script: scripts/cropdetect.py)",
+            "executable «cut.py» (script: scripts/cut.py)"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "d89286fb2d7db49b307d2ab3b015f4f1054370d4",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "kar2phi/video-lens",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-11-27T18:05:32Z",
+      "reference": "main",
+      "repo": "kar2phi/video-lens",
+      "state": "ok",
+      "audit": {
+        "components": 8,
+        "by_type": {
+          "documentation": 4,
+          "rule_context": 1,
+          "skill": 3
+        },
+        "outcomes": {
+          "compatible": 4,
+          "compatible_with_conditions": 4
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 1675,
+          "measured": true,
+          "skills_visible": 3
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: skills/video-lens-gallery/scripts/backfill_meta.py",
+            "script: skills/video-lens-gallery/scripts/build_index.py",
+            "script: skills/video-lens-recs/scripts/collect.py",
+            "script: skills/video-lens-recs/scripts/page.py",
+            "script: skills/video-lens-recs/scripts/recs.py",
+            "script: skills/video-lens-recs/scripts/scoring.py",
+            "script: skills/video-lens-recs/scripts/store.py",
+            "script: skills/video-lens-recs/scripts/takeout.py",
+            "script: skills/video-lens-recs/scripts/yt_sources.py",
+            "script: skills/video-lens/scripts/fetch_metadata.py",
+            "script: skills/video-lens/scripts/fetch_transcript.py",
+            "script: skills/video-lens/scripts/library.py",
+            "script: skills/video-lens/scripts/preflight.py",
+            "script: skills/video-lens/scripts/render_report.py",
+            "script: skills/video-lens/scripts/serve_report.sh",
+            "script: skills/video-lens/scripts/setup.py",
+            "script: skills/video-lens/scripts/share_payload.py",
+            "script: skills/video-lens/scripts/share_report.py",
+            "script: skills/video-lens/scripts/transcribe_local.py",
+            "script: skills/video-lens/scripts/update_check.py",
+            "script: skills/video-lens/scripts/venv_env.py"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "43cfc566833548093455c9d4a46bd69913b7e552",
+      "commit_before": "43cfc566833548093455c9d4a46bd69913b7e552",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "browser-use/video-use",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-10-08T22:17:01Z",
+      "reference": "43cfc566833548093455c9d4a46bd69913b7e552",
+      "repo": "browser-use/video-use",
+      "state": "ok",
+      "audit": {
+        "components": 5,
+        "by_type": {
+          "documentation": 2,
+          "executable": 1,
+          "skill": 2
+        },
+        "outcomes": {
+          "compatible": 4,
+          "compatible_with_conditions": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 777,
+          "measured": true,
+          "skills_visible": 2
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: skills/manim-video/scripts/setup.sh",
+            "install_script: skills/manim-video/scripts/setup.sh"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "b9e14693e63f32154d30ba1959d7f83ac35800ab",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "browser-use/browser-use",
+      "install_mode": "external_program",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T03:48:42Z",
+      "reference": "main",
+      "repo": "browser-use/browser-use",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "4beab086383cda16c11141168a697f9ef11197db",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "astral-sh/uv",
+      "install_mode": "external_program",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0 OR MIT",
+      "pushed_at": "2026-12-12T10:36:15Z",
+      "reference": "main",
+      "repo": "astral-sh/uv",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6",
+      "commit_before": "d03c56bb598be770c60b201f94237e5d1a4268a6",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "jakeschincariol/instagram-agent-skill",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-09-13T14:10:31Z",
+      "reference": "d03c56bb598be770c60b201f94237e5d1a4268a6",
+      "repo": "jakeschincariol/instagram-agent-skill",
+      "state": "ok",
+      "audit": {
+        "components": 15,
+        "by_type": {
+          "documentation": 1,
+          "plugin": 1,
+          "skill": 13
+        },
+        "outcomes": {
+          "compatible": 9,
+          "compatible_with_conditions": 6
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 4312,
+          "measured": true,
+          "skills_visible": 13
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "skill «ig-caption» (script: skills/ig-caption/caption.py)",
+            "skill «ig-human» (script: skills/ig-human/detect.py, script: skills/ig-human/humanize.py)",
+            "skill «ig-reel» (script: skills/ig-reel/beats.py, script: skills/ig-reel/hookscore.py)",
+            "skill «ig-viral» (script: skills/ig-viral/swipe.py)",
+            "file skills/ig-reel/hooks.json"
+          ],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "76014856b9ffd466f5daf7b3c40a652eddf29df2",
+      "commit_before": "76014856b9ffd466f5daf7b3c40a652eddf29df2",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "heygen-com/hyperframes",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-12T11:51:46Z",
+      "reference": "76014856b9ffd466f5daf7b3c40a652eddf29df2",
+      "repo": "heygen-com/hyperframes",
+      "state": "bloccato_dalla_verifica",
+      "audit": {
+        "components": 350,
+        "by_type": {
+          "documentation": 108,
+          "executable": 203,
+          "hook": 1,
+          "plugin": 2,
+          "rule_context": 7,
+          "skill": 29
+        },
+        "outcomes": {
+          "blocked": 1,
+          "compatible": 328,
+          "compatible_with_conditions": 7,
+          "redundant": 14
+        },
+        "blocked": [
+          "test-skills-fresh.sh"
+        ],
+        "weight": {
+          "description_chars": 11721,
+          "measured": true,
+          "skills_visible": 29
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": false,
+          "parts": [
+            "hook «PreToolUse:Bash #7d341e» (hook: node -e \"\nconst chunks = [];\nprocess.stdin.on('data', d => chunks.push(d));\nprocess.stdin.on('end', () => {\n  const input = JSON.parse(Buffer.concat(chunks).toS)",
+            "executable «animejs-v4-guidance.test.mjs» (script: scripts/animejs-v4-guidance.test.mjs)",
+            "executable «backfill-block-previews.test.ts» (script: scripts/backfill-block-previews.test.ts)",
+            "executable «backfill-block-previews.ts» (script: scripts/backfill-block-previews.ts)",
+            "executable «base-file.sh» (script: scripts/ci/base-file.sh)",
+            "executable «base-file.test.mjs» (script: scripts/ci/base-file.test.mjs)",
+            "executable «build-catalog-artifact.ts» (script: scripts/catalog/build-catalog-artifact.ts)",
+            "executable «build-docs-gallery-nav.mjs» (script: scripts/build-docs-gallery-nav.mjs)",
+            "executable «build-local-vectors.ts» (script: scripts/catalog/build-local-vectors.ts)",
+            "executable «carousel-fallback.test.ts» (script: scripts/catalog/carousel-fallback.test.ts)",
+            "executable «catalog-artifact.test.ts» (script: scripts/catalog/catalog-artifact.test.ts)",
+            "executable «catalog-artifact.ts» (script: scripts/catalog/catalog-artifact.ts)",
+            "executable «catalog-detail.test.ts» (script: scripts/catalog-detail.test.ts)",
+            "executable «catalog-drift.test.ts» (script: scripts/catalog-drift.test.ts)",
+            "executable «catalog-drift.ts» (script: scripts/catalog-drift.ts)",
+            "executable «catalog-fetch-mirror.test.ts» (script: scripts/catalog-fetch-mirror.test.ts)",
+            "executable «catalog-fetch-mirror.ts» (script: scripts/catalog-fetch-mirror.ts)",
+            "executable «catalog-generated-paths.mjs» (script: scripts/catalog-generated-paths.mjs)",
+            "executable «catalog-hosted-files.test.ts» (script: scripts/catalog-hosted-files.test.ts)",
+            "executable «catalog-hosted-files.ts» (script: scripts/catalog-hosted-files.ts)",
+            "file skills/hyperframes/scripts/bake-basemap.mjs",
+            "file skills/hyperframes/scripts/bake-basemap.test.mjs",
+            "file skills/hyperframes/scripts/lib/link-safe-write.mjs",
+            "file skills/hyperframes/scripts/lib/link-safe-write.test.mjs",
+            "file skills/hyperframes/scripts/lib/literal-media-input.mjs",
+            "file skills/hyperframes/scripts/lib/main-module.mjs",
+            "file skills/hyperframes/scripts/lib/main-module.test.mjs",
+            "file skills/hyperframes/scripts/lib/trusted-package.mjs",
+            "file skills/hyperframes/scripts/lib/windows-exe-search.mjs",
+            "file skills/hyperframes/scripts/lib/windows-exe-search.test.mjs"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+      "commit_before": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "megatroll222/vox-collage-broll",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "unknown",
+      "license_before": "MIT",
+      "pushed_at": "2026-07-17T07:01:59Z",
+      "reference": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
+      "repo": "megatroll222/vox-collage-broll",
+      "state": "ok",
+      "audit": {
+        "components": 2,
+        "by_type": {
+          "documentation": 1,
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 2
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 776,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+      "commit_before": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "artemnovitckii/claude-animation-skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-06T06:23:11Z",
+      "reference": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+      "repo": "artemnovitckii/claude-animation-skills",
+      "state": "ok",
+      "audit": {
+        "components": 16,
+        "by_type": {
+          "documentation": 1,
+          "executable": 3,
+          "plugin": 1,
+          "skill": 11
+        },
+        "outcomes": {
+          "compatible": 12,
+          "compatible_with_conditions": 3,
+          "not_verifiable": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 4191,
+          "measured": true,
+          "skills_visible": 11
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "skill «breakdown» (script: skills/breakdown/build.py)",
+            "skill «dan-koe» (script: skills/dan-koe/build.py)",
+            "skill «graph» (script: skills/graph/build.py)",
+            "executable «install.sh» (install_script: install.sh)",
+            "skill «kurzgesagt» (script: skills/kurzgesagt/build.py)",
+            "skill «low-poly» (script: skills/low-poly/build.py)",
+            "skill «map-route» (script: skills/map-route/build.py)",
+            "skill «minecraft» (script: skills/minecraft/build.py)",
+            "skill «minimalistic-graphics» (script: skills/minimalistic-graphics/build.py)",
+            "executable «setup.ps1» (install_script: kit/setup.ps1)",
+            "executable «setup.sh» (install_script: kit/setup.sh)",
+            "skill «stick-figure» (script: skills/stick-figure/engine/make.sh, script: skills/stick-figure/engine/template/audio.py, script: skills/stick-figure/engine/template/web/chars.js, script: skills/stick-figure/engine/template/web/env.js, script: skills/stick-figure/engine/template/web/lib.js, script: skills/stick-figure/engine/template/web/main.js, script: skills/stick-figure/engine/template/web/shots.js, script: skills/stick-figure/engine/template/web/warp.js, script: skills/stick-figure/engine/template/web/words.js, script: skills/stick-figure/engine/tools/align.py, script: skills/stick-figure/engine/tools/render.js, script: skills/stick-figure/engine/tools/tts_elevenlabs.py, script: skills/stick-figure/engine/tools/tts_kokoro.py)",
+            "skill «zach-d-films» (script: skills/zach-d-films/engine/captions.py, script: skills/zach-d-films/engine/render.mjs, script: skills/zach-d-films/engine/src/anim.js, script: skills/zach-d-films/engine/src/human.js, script: skills/zach-d-films/engine/src/main.js, script: skills/zach-d-films/engine/src/materials.js, script: skills/zach-d-films/engine/src/props.js, script: skills/zach-d-films/engine/src/shots.js, script: skills/zach-d-films/engine/src/textures.js)",
+            "file kit/anim.py",
+            "file kit/words.py"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "10ca725efa17697e31fd48394df0921b18509d97",
+      "commit_before": "10ca725efa17697e31fd48394df0921b18509d97",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "feitangyuan/onetake",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "unknown",
+      "license_before": "PolyForm-Noncommercial-1.0.0",
+      "pushed_at": "2026-12-03T13:36:00Z",
+      "reference": "10ca725efa17697e31fd48394df0921b18509d97",
+      "repo": "feitangyuan/onetake",
+      "state": "ok",
+      "audit": {
+        "components": 31,
+        "by_type": {
+          "documentation": 15,
+          "executable": 15,
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 31
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 342,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: scripts/analyze_ref.py",
+            "script: scripts/frame_diff.py",
+            "script: scripts/gallery.py",
+            "script: scripts/legible.py",
+            "script: scripts/look.py",
+            "script: scripts/music_map.py",
+            "script: scripts/probe.py",
+            "script: scripts/record_footage.py",
+            "script: scripts/render.py",
+            "script: scripts/sfx_palette.py",
+            "script: scripts/step_record.py",
+            "script: scripts/stills.py",
+            "script: scripts/test_motion.js",
+            "script: scripts/verify_promo.py",
+            "script: scripts/vo_tools.py"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "commit_before": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "commit_from": "base",
+      "default_branch": "main",
+      "id": "lemomo-ai/lemo-opuscar",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "unknown",
+      "license_before": "MIT AND CC-BY-NC-4.0",
+      "pushed_at": "2026-11-26T09:48:06Z",
+      "reference": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "repo": "lemomo-ai/lemo-opuscar",
+      "state": "ok",
+      "audit": {
+        "components": 18,
+        "by_type": {
+          "documentation": 11,
+          "executable": 2,
+          "plugin": 1,
+          "rule_context": 2,
+          "skill": 2
+        },
+        "outcomes": {
+          "compatible": 13,
+          "compatible_with_conditions": 4,
+          "redundant": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 1906,
+          "measured": true,
+          "skills_visible": 2
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "skill «lemo-opuscar» (script: plugin/skills/lemo-opuscar/scripts/setup.sh)",
+            "executable «setup.sh» (install_script: plugin/skills/lemo-opuscar/scripts/setup.sh)",
+            "script: tools/directory/library-setup.sh",
+            "script: tools/directory/setup.sh",
+            "install_script: tools/directory/setup.sh"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "vercel-labs/agent-skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "unknown",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T12:34:38Z",
+      "reference": "main",
+      "repo": "vercel-labs/agent-skills",
+      "state": "ok",
+      "audit": {
+        "components": 14,
+        "by_type": {
+          "documentation": 3,
+          "executable": 1,
+          "rule_context": 1,
+          "skill": 9
+        },
+        "outcomes": {
+          "compatible": 13,
+          "compatible_with_conditions": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 2985,
+          "measured": true,
+          "skills_visible": 9
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "script: scripts/build-discovery-index.mjs",
+            "script: skills/vercel-optimize/lib/auth-route.mjs",
+            "script: skills/vercel-optimize/lib/budget-summary.mjs",
+            "script: skills/vercel-optimize/lib/citations.mjs",
+            "script: skills/vercel-optimize/lib/cost-coverage.mjs",
+            "script: skills/vercel-optimize/lib/dedup-recs.mjs",
+            "script: skills/vercel-optimize/lib/deep-dive.mjs",
+            "script: skills/vercel-optimize/lib/display-labels.mjs",
+            "script: skills/vercel-optimize/lib/extract-claims.mjs",
+            "script: skills/vercel-optimize/lib/framework-support.mjs",
+            "script: skills/vercel-optimize/lib/gates/build-minutes-fanout.mjs",
+            "script: skills/vercel-optimize/lib/gates/cold-start.mjs",
+            "script: skills/vercel-optimize/lib/gates/contract.mjs",
+            "script: skills/vercel-optimize/lib/gates/cwv-poor.mjs",
+            "script: skills/vercel-optimize/lib/gates/external-api-slow.mjs",
+            "script: skills/vercel-optimize/lib/gates/hard-gates.mjs",
+            "script: skills/vercel-optimize/lib/gates/index.mjs",
+            "script: skills/vercel-optimize/lib/gates/isr-overrevalidation.mjs",
+            "script: skills/vercel-optimize/lib/gates/middleware-heavy.mjs",
+            "script: skills/vercel-optimize/lib/gates/observability-events-attribution.mjs",
+            "script: skills/vercel-optimize/lib/gates/platform-bot-protection.mjs"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "shadcn-ui/ui",
+      "install_mode": "claude_mcp",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-10T16:15:37Z",
+      "reference": "main",
+      "repo": "shadcn-ui/ui",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "vercel-labs/agent-skills/skills/react-best-practices",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "skill_folder",
+      "license_api": "unknown",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-11T12:34:38Z",
+      "reference": "main",
+      "repo": "vercel-labs/agent-skills",
+      "state": "ok",
+      "subpath": "skills/react-best-practices",
+      "audit": {
+        "components": 1,
+        "by_type": {
+          "skill": 1
+        },
+        "outcomes": {
+          "compatible": 1
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 329,
+          "measured": true,
+          "skills_visible": 1
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "583b65a74d801452949eee62242c1e432b804b1e",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "googlechrome/modern-web-guidance",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-07T15:00:41Z",
+      "reference": "main",
+      "repo": "googlechrome/modern-web-guidance",
+      "state": "ok",
+      "audit": {
+        "components": 5,
+        "by_type": {
+          "documentation": 2,
+          "plugin": 1,
+          "skill": 2
+        },
+        "outcomes": {
+          "compatible": 5
+        },
+        "blocked": [],
+        "weight": {
+          "description_chars": 1713,
+          "measured": true,
+          "skills_visible": 2
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [],
+          "programs": false
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "bd79dd99ee929d0dacd0265d69255c8955529b11",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "master",
+      "id": "upstash/context7",
+      "install_mode": "claude_mcp",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T00:15:09Z",
+      "reference": "master",
+      "repo": "upstash/context7",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "expo/skills",
+      "install_mode": "claude_mcp",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T00:29:13Z",
+      "reference": "main",
+      "repo": "expo/skills",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "54b04a646d08d8b4d9ec7a480ff5333621ff9958",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "exa-labs/exa-mcp-server",
+      "install_mode": "claude_mcp",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-02T01:44:22Z",
+      "reference": "main",
+      "repo": "exa-labs/exa-mcp-server",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "0b105c561e9838fb4532d98804ac7da85c4bf345",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "microsoft/playwright-mcp",
+      "install_mode": "claude_mcp",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-11T23:07:44Z",
+      "reference": "main",
+      "repo": "microsoft/playwright-mcp",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "chromedevtools/chrome-devtools-mcp",
+      "install_mode": "claude_mcp",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-11T17:44:21Z",
+      "reference": "main",
+      "repo": "chromedevtools/chrome-devtools-mcp",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "8e9582e9775c57836c38f0d30b7cc1782385b84a",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "firecrawl/firecrawl-mcp-server",
+      "install_mode": "claude_mcp",
+      "license_api": "MIT",
+      "license_before": "MIT",
+      "pushed_at": "2026-12-12T09:52:38Z",
+      "reference": "main",
+      "repo": "firecrawl/firecrawl-mcp-server",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "4e4bab5d44a7557eb403f137ec589833368a3e38",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "unclecode/crawl4ai",
+      "install_mode": "claude_mcp",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-11-30T11:27:36Z",
+      "reference": "main",
+      "repo": "unclecode/crawl4ai",
+      "state": "ok"
+    },
+    {
+      "archived": false,
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "trailofbits/skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "CC-BY-SA-4.0",
+      "license_before": "unknown",
+      "pushed_at": "2026-12-10T13:01:06Z",
+      "reference": "main",
+      "repo": "trailofbits/skills",
+      "state": "bloccato_dalla_verifica",
+      "audit": {
+        "components": 321,
+        "by_type": {
+          "agent": 33,
+          "command": 8,
+          "documentation": 65,
+          "executable": 40,
+          "hook": 8,
+          "mcp_server": 1,
+          "plugin": 51,
+          "rule_context": 3,
+          "skill": 100,
+          "workflow": 12
+        },
+        "outcomes": {
+          "blocked": 8,
+          "compatible": 273,
+          "compatible_with_conditions": 37,
+          "redundant": 3
+        },
+        "blocked": [
+          "plugin-dev",
+          "skill-reviewer",
+          "pr-review-toolkit",
+          "review-pr",
+          "review-panel",
+          "naming-auditor",
+          "todo-auditor",
+          "panel-review"
+        ],
+        "weight": {
+          "description_chars": 36378,
+          "measured": true,
+          "skills_visible": 100
+        },
+        "executes": {
+          "hooks": true,
+          "mcp": true,
+          "parts": [
+            "workflow «audit-context» (script: plugins/audit-context-building/workflows/audit-context.js)",
+            "skill «burpsuite-project-parser» (script: plugins/burpsuite-project-parser/skills/burpsuite-project-parser/scripts/burp-search.sh)",
+            "file tests/run_search_tests.sh",
+            "executable «assemble_findings.py» (script: plugins/c-review/scripts/assemble_findings.py)",
+            "workflow «c-review» (script: plugins/c-review/workflows/c-review.js)",
+            "executable «check_ledger.py» (script: plugins/c-review/scripts/check_ledger.py)",
+            "executable «enumerate_units.py» (script: plugins/c-review/scripts/enumerate_units.py)",
+            "executable «findings_model.py» (script: plugins/c-review/scripts/findings_model.py)",
+            "executable «generate_sarif.py» (script: plugins/c-review/scripts/generate_sarif.py)",
+            "executable «render_report.py» (script: plugins/c-review/scripts/render_report.py)",
+            "file tests/conftest.py",
+            "file tests/test_assemble_findings.py",
+            "file tests/test_check_ledger.py",
+            "file tests/test_enumerate_units.py",
+            "file tests/test_generate_sarif.py",
+            "file tests/test_render_report.py",
+            "file tests/test_workflow_args.py",
+            "file tests/test_workflow_assemble.py",
+            "file tests/test_workflow_run.py",
+            "file tests/test_workflow_sweep.py",
+            "executable «collect_metrics.py» (script: plugins/code-improver/scripts/collect_metrics.py)",
+            "workflow «improve» (script: plugins/code-improver/workflows/improve.js)",
+            "executable «test_collect_metrics.py» (script: plugins/code-improver/scripts/test_collect_metrics.py)",
+            "file evals/ablation/run.sh",
+            "file evals/ablation/scorecard.py",
+            "file evals/check_contamination.py",
+            "file evals/deep-reviewer/scaffold.sh",
+            "file evals/no-relitigation/scaffold.sh",
+            "file evals/pins-bite/scaffold.sh",
+            "file evals/pins-bite/verify-pins.sh"
+          ],
+          "programs": true
+        }
+      }
+    },
+    {
+      "archived": false,
+      "commit": "c6bfe453920f579a497019f3b03e8adbf182c32d",
+      "commit_before": "unknown",
+      "commit_from": "ramo",
+      "default_branch": "main",
+      "id": "getsentry/skills",
+      "import": {
+        "error": null,
+        "status": "completed"
+      },
+      "install_mode": "claude_plugin",
+      "license_api": "Apache-2.0",
+      "license_before": "Apache-2.0",
+      "pushed_at": "2026-12-11T16:19:56Z",
+      "reference": "main",
+      "repo": "getsentry/skills",
+      "state": "bloccato_dalla_verifica",
+      "audit": {
+        "components": 37,
+        "by_type": {
+          "agent": 1,
+          "documentation": 2,
+          "plugin": 1,
+          "rule_context": 1,
+          "skill": 32
+        },
+        "outcomes": {
+          "blocked": 1,
+          "compatible": 31,
+          "compatible_with_conditions": 3,
+          "not_verifiable": 1,
+          "redundant": 1
+        },
+        "blocked": [
+          "skill-scanner"
+        ],
+        "weight": {
+          "description_chars": 9667,
+          "measured": true,
+          "skills_visible": 32
+        },
+        "executes": {
+          "hooks": false,
+          "mcp": false,
+          "parts": [
+            "skill «gh-review-requests» (script: skills/gh-review-requests/scripts/fetch_review_requests.py)",
+            "skill «iterate-pr» (script: skills/iterate-pr/scripts/fetch_pr_checks.py, script: skills/iterate-pr/scripts/fetch_pr_feedback.py, script: skills/iterate-pr/scripts/monitor_pr_checks.py, script: skills/iterate-pr/scripts/reply_to_thread.py)",
+            "skill «review-loop» (script: skills/review-loop/scripts/chat_transcript.py)",
+            "skill «security-model» (script: skills/security-model/scripts/resolve_security_model.py, script: skills/security-model/scripts/selftest_resolve_security_model.py)",
+            "skill «skill-scanner» (script: skills/skill-scanner/scripts/scan_skill.py)",
+            "skill «skill-writer» (script: skills/skill-writer/scripts/quick_validate.py)",
+            "file .claude/settings.json"
+          ],
+          "programs": false
+        }
+      }
+    }
+  ]
+}

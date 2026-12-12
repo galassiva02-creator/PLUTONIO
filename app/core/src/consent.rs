@@ -213,6 +213,62 @@ pub fn expected_match(conn: &Connection, version_id: &str) -> Result<Option<Matc
     })
 }
 
+/// Versione di Plutonio in esecuzione (tutti i crate hanno la stessa versione).
+pub const PLUTONIO_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// `a < b` fra versioni `x.y.z` (parti mancanti o non numeriche valgono 0).
+pub fn version_lt(a: &str, b: &str) -> bool {
+    let parse = |v: &str| -> Vec<u64> { v.trim().split('.').map(|p| p.parse::<u64>().unwrap_or(0)).chain(std::iter::repeat(0)).take(3).collect() };
+    parse(a) < parse(b)
+}
+
+fn full_commit(c: &str) -> bool {
+    c.len() == 40 && c.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Perché una scheda della base **non** si installa né si aggiorna adesso (blueprint 1.2.0 §4, D-58), o `None`.
+/// - `rollout`: la voce arriva con una versione di Plutonio successiva; fino ad allora resta una scheda.
+/// - `s08`: plugin o skill presi da GitHub senza commit intero o con licenza sconosciuta (prova S-08).
+/// - `level`: livello «SPECIALISTICO» (su richiesta) o «ESCLUSO»: fuori dalla configurazione standard.
+/// Le voci già installate non si toccano: chi chiama decide che cosa fare di quelle (nessuna rimozione).
+pub fn entry_gate(entry: &Value, app_version: &str) -> Option<(&'static str, String)> {
+    if entry["install_mode"] == "reference_only" {
+        return None;
+    }
+    // Livelli del catalogo (approvazioni 7, 8, 14): «su richiesta» ed «escluso» non entrano con la configurazione
+    // standard; una voce già installata resta dov'è (la proposta di toglierla arriva con la 1.3.0, caso B).
+    match entry["level"].as_str() {
+        Some("ESCLUSO") => return Some(("level", "Escluso dalla nuova base: non si installa. Se è già installato resta com'è; la proposta di toglierlo arriva con Plutonio 1.3.0.".into())),
+        Some("SPECIALISTICO") => return Some(("level", "Su richiesta: non fa parte della configurazione standard, si installa solo se lo chiedi.".into())),
+        _ => {}
+    }
+    if let Some(r) = entry["rollout"].as_str().filter(|r| version_lt(app_version, r)) {
+        return Some(("rollout", format!("Arriva con Plutonio {r}: fino ad allora resta una scheda, non si installa.")));
+    }
+    if matches!(entry["install_mode"].as_str(), Some("claude_plugin") | Some("skill_folder")) {
+        let commit = entry["source"]["commit"].as_str().unwrap_or("unknown");
+        let license = entry["license"].as_str().unwrap_or("unknown").trim();
+        if !full_commit(commit) {
+            return Some(("s08", "Manca il commit intero della versione da installare (regola S-08): non si installa né si aggiorna finché non è fissato.".into()));
+        }
+        if license.is_empty() || license.eq_ignore_ascii_case("unknown") {
+            return Some(("s08", "Licenza sconosciuta (regola S-08): non si installa né si aggiorna finché non è verificata.".into()));
+        }
+    }
+    None
+}
+
+/// La scheda prevista di una versione e il suo blocco (`entry_gate`), se ce n'è uno.
+pub fn gate_for_version(conn: &Connection, version_id: &str, app_version: &str) -> Result<Option<(String, &'static str, String)>> {
+    let Some(exp) = expected_for(conn, version_id)? else { return Ok(None) };
+    if exp == BRIDGE_ID || exp == BRAIN_ID {
+        return Ok(None);
+    }
+    let entry: Option<String> = conn.query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [&exp], |r| r.get(0)).optional()?;
+    let entry: Value = entry.and_then(|e| serde_json::from_str(&e).ok()).unwrap_or(Value::Null);
+    Ok(entry_gate(&entry, app_version).map(|(code, why)| (exp, code, why)))
+}
+
 /// Commit fissato della scheda (`None` se `unknown` o assente).
 pub fn pinned_commit(conn: &Connection, expected_id: &str) -> Result<Option<String>> {
     let entry: Option<String> = conn.query_row("SELECT entry_json FROM expected_component WHERE id = ?1", [expected_id], |r| r.get(0)).optional()?;
@@ -304,6 +360,10 @@ pub fn auto_approve(store: &mut Store, version_id: &str) -> Result<Value> {
     };
     let preview = crate::verify::decide_preview(store, version_id)?;
     let state = preview["state"].as_str().unwrap_or("").to_string();
+    // Regole S-08 e `rollout` (blueprint 1.2.0 §4): nessuna approvazione automatica nuova.
+    if let Some((_, code, why)) = gate_for_version(store.conn(), version_id, PLUTONIO_VERSION)? {
+        return Ok(json!({"approved": false, "reason": match code { "rollout" => "rollout", "level" => "not_standard", _ => "no_pinned_commit" }, "rule": code, "expected_id": expected, "message": why}));
+    }
     // Voce senza commit fissato: nessuna approvazione automatica nuova (blueprint 1.1.0 §3).
     if expected != BRIDGE_ID && pinned_commit(store.conn(), &expected)?.is_none() {
         return Ok(json!({"approved": false, "reason": "no_pinned_commit", "expected_id": expected,
