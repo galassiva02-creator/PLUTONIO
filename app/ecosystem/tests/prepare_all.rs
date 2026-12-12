@@ -61,7 +61,7 @@ fn send(h: &mut H, command: &str, args: Value) -> Result<Value, AppError> {
 
 /// Voce prevista di prova (origine «ecosystem»: le voci di origine «base» che non sono nel file si ritirano).
 fn expect(h: &H, id: &str, url: &str, components: Value) {
-    let mut entry = json!({"id": id, "name": id, "install_mode": "claude_plugin", "readiness": "da_importare", "source": {"url": url, "commit": SHA}});
+    let mut entry = json!({"id": id, "name": id, "install_mode": "claude_plugin", "readiness": "da_importare", "license": "MIT", "source": {"url": url, "commit": SHA}});
     if !components.is_null() {
         entry["components"] = components;
     }

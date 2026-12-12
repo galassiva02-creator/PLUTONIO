@@ -274,6 +274,11 @@ fn approved(l: &Local) -> bool {
 /// Il piano di allineamento: per ogni componente previsto, lo stato calcolato su questo PC,
 /// il motivo in parole semplici e l'azione proposta. Nessuna scrittura fuori dai previsti.
 pub fn plan(store: &Store) -> Result<Value> {
+    plan_at(store, plutonio_core::consent::PLUTONIO_VERSION)
+}
+
+/// Come [`plan`], come se l'app fosse alla versione `app_version` (prove di `rollout`, T-63).
+pub fn plan_at(store: &Store, app_version: &str) -> Result<Value> {
     let approvals = fold_changes(store)?;
     let mut stmt = store.conn().prepare("SELECT id, origin, entry_json, excluded FROM expected_component ORDER BY origin, id").map_err(st)?;
     let rows: Vec<(String, String, String, bool)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).map_err(st)?.collect::<std::result::Result<_, _>>().map_err(st)?;
@@ -319,10 +324,18 @@ pub fn plan(store: &Store) -> Result<Value> {
         // Un plugin con lo stesso nome già in Claude Code da un altro elenco (installato a mano): non si fa un doppione.
         let elsewhere = if ready == 0 && matches!(mode.as_str(), "claude_plugin" | "skill_folder") { present_elsewhere(store, &locals)? } else { None };
 
+        let mut gate: Option<&str> = None;
         let (readiness, reason, action): (&str, String, &str) = if excluded {
             ("escluso", "Tolto da Valerio dai componenti previsti.".into(), "none")
         } else if mode == "reference_only" || entry["readiness"] == "solo_riferimento" {
             ("solo_riferimento", entry["readiness_reason"].as_str().unwrap_or("Solo riferimento: Plutonio non lo installa.").into(), "none")
+        } else if let Some((code, why)) = plutonio_core::consent::entry_gate(&entry, app_version).filter(|_| {
+            // Le voci già installate o configurate non si toccano (blueprint 1.2.0 §4): niente blocco per loro.
+            ready == 0 && unhealthy == 0
+        }).filter(|_| !(mode == "claude_mcp" && connector_state(store, &id).ok().flatten().is_some()) && !(mode == "external_program" && program_state(store, &id).ok().flatten().is_some())) {
+            gate = Some(code);
+            let r = if code == "rollout" { entry["readiness"].as_str().filter(|r| matches!(*r, "da_importare" | "da_verificare" | "da_installare")).unwrap_or("da_importare") } else { "da_verificare" };
+            (r, why, "none")
         } else if !mismatches.is_empty() {
             ("da_verificare", format!("L'impronta su questo PC è diversa da quella approvata nell'ecosistema per {} parte/i: non si installa finché non si verifica di nuovo.", mismatches.len()), "verify")
         } else if mode == "claude_mcp" && connector_state(store, &id)?.is_some() {
@@ -400,6 +413,17 @@ pub fn plan(store: &Store) -> Result<Value> {
             ("da_verificare", format!("Importato ({} parte/i), verifica o approvazione non ancora fatte.", locals.len()), "verify")
         };
 
+        for k in ["level", "module", "rollout", "license", "license_use"] {
+            if let Some(v) = entry.get(k).filter(|v| !v.is_null()) {
+                item.insert(k.into(), v.clone());
+            }
+        }
+        if let Some(c) = entry["source"]["commit"].as_str() {
+            item.insert("commit".into(), json!(c));
+        }
+        if let Some(g) = gate {
+            item.insert("gate".into(), json!(g));
+        }
         item.insert("readiness".into(), json!(readiness));
         item.insert("reason".into(), json!(reason));
         item.insert("action".into(), json!(action));
