@@ -1465,6 +1465,48 @@ try {
     await page.getByText("Controllato lo stato di Plutonio").first().waitFor();
   });
 
+  await check("T-57 «Ripara» 1.1.0: ripara e ricontrolla senza installare nulla", async () => {
+    await nav("Inizio");
+    const before = (await ipc("install_list")).installed.length;
+    const plans = (await ipc("audit_list", { limit: 200, offset: 0 })).items.filter((e) => e.action === "install.installed").length;
+    await page.getByTestId("health-repair").click();
+    await page.getByTestId("health-repairing").waitFor({ state: "detached", timeout: 120000 });
+    expect((await ipc("install_list")).installed.length === before, "«Ripara» ha cambiato gli installati");
+    const after = (await ipc("audit_list", { limit: 200, offset: 0 })).items.filter((e) => e.action === "install.installed").length;
+    expect(after === plans, "«Ripara» ha installato qualcosa");
+  });
+
+  await check("T-58 Pulizia: avviso nella Panoramica, anteprima, un sì per voce, quarantena e «Rimetti com'era»", async () => {
+    const left = join(data, "claude-marketplace", "plugins", "resto-vecchio");
+    mkdirSync(join(left, ".claude-plugin"), { recursive: true });
+    writeFileSync(join(left, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "resto-vecchio", version: "1.0.0", description: "Resto di prova" }));
+    await nav("Installati");
+    await nav("Inizio");
+    const pv = await ipc("setup_cleanup_preview");
+    expect(pv.items.some((i) => i.id === "E:resto-vecchio"), "voce E mancante: " + JSON.stringify(pv.summary));
+    await page.getByTestId("cleanup-callout").getByText(`${pv.total === 1 ? "C'è 1 voce" : `Ci sono ${pv.total} voci`} da pulire`).waitFor();
+    await page.getByTestId("cleanup-callout").getByRole("button", { name: "Apri la Pulizia" }).click();
+    const panel = page.getByTestId("cleanup-panel");
+    await panel.waitFor();
+    await shot("61-pulizia");
+    const row = panel.getByTestId("cleanup-E:resto-vecchio");
+    await row.waitFor();
+    // Senza scegliere la voce il pulsante resta spento: nulla cambia.
+    expect(await panel.getByTestId("cleanup-apply-files").isDisabled(), "pulsante attivo senza voci scelte");
+    await row.getByRole("checkbox").check();
+    await panel.getByTestId("cleanup-apply-files").click();
+    await page.getByText("Pulizia fatta", { exact: false }).first().waitFor();
+    expect(!existsSync(left), "cartella ancora al suo posto");
+    const q = readdirSync(data).filter((n) => n.startsWith("quarantena-"));
+    expect(q.length === 1, "quarantena mancante");
+    const mk = readFileSync(join(data, "claude-marketplace", ".claude-plugin", "marketplace.json"), "utf8");
+    expect(!mk.includes("resto-vecchio"), "indice non rifatto");
+    const rep = (await ipc("setup_cleanup_preview")).reports[0];
+    await panel.getByTestId(`cleanup-restore-${rep.id}`).click();
+    await page.getByText("Ho rimesso tutto com'era", { exact: false }).first().waitFor();
+    expect(existsSync(join(left, ".claude-plugin", "plugin.json")), "cartella non rimessa");
+  });
+
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {
     expect(errors.length === 0, `errori: ${errors.slice(0, 2).join(" | ")}`);
     expect(external.length === 0, `richieste esterne: ${external.slice(0, 2).join(" ")}`);

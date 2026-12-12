@@ -138,19 +138,20 @@ async function startCheck(shell: Shell, full: boolean) {
   }
 }
 
-/** «Ripara»: rifà i passi non distruttivi della configurazione standard (D-40), poi ricontrolla. */
+/** «Ripara» (1.1.0, D-55): ripara i connettori e rifà i controlli, senza installare nulla; poi ricontrolla. */
 async function runRepair(shell: Shell) {
   if (hs.repairing || following) return;
   const { say, fail } = shell;
   setHs({ repairing: "Avvio la riparazione…" });
   try {
     type Step = { done: boolean; phase: string; log?: { name: string; outcome: string; detail: string }[] };
-    let s = await call<Step>("setup_prepare_all");
+    let s = await call<Step>("setup_repair");
     for (let i = 0; i < 5000 && !s.done; i++) {
       setHs({ repairing: REPAIR_PHASE[s.phase] ?? "Sto riparando…" });
       await new Promise((r) => setTimeout(r, 200));
       s = await call<Step>("setup_prepare_tick");
     }
+    // Ciò che resta in attesa (plugin con parti eseguibili, D-56) non è un errore: lo dice il rapporto.
     // Ciò che non è riuscito si dice subito, con il motivo: non resta nascosto dietro il numero di «Ripara».
     const failed = (s.log ?? []).filter((l) => l.outcome === "failed" || l.outcome === "blocked");
     const notDone = failed.length > 0 ? ` Non riuscito: ${failed.map((l) => `«${l.name}»: ${l.detail}`).join("; ")}.` : "";

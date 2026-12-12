@@ -180,7 +180,6 @@ pub fn preview(ops: &mut dyn Ops) -> Result<Value> {
     }
     let count = |g: &str| items.iter().filter(|i| i["group"] == g).count();
     let summary = json!({"A": count("A"), "B": count("B"), "C": count("C"), "D": count("D"), "E": count("E"), "F": count("F")});
-    log(store, "cleanup.previewed", "preview", Outcome::Ok, json!({"summary": summary}))?;
     Ok(json!({"items": items, "total": items.len(), "summary": summary, "notes": note}))
 }
 

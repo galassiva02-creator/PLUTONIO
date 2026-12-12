@@ -23,6 +23,7 @@ interface Data {
   tasks?: TaskRun[];
   automations?: Automation[];
   proposals?: unknown[];
+  cleanup?: number;
 }
 
 /** Una chiamata che non riesce lascia la scheda «non disponibile», senza fermare le altre. */
@@ -35,7 +36,7 @@ export function Dashboard({ shell }: { shell: Shell }) {
   const [d, setD] = useState<Data | null>(null);
 
   const load = useCallback(async () => {
-    const [app, setup, installs, connectors, audit, eco, recent, tasks, automations, proposals] = await Promise.all([
+    const [app, setup, installs, connectors, audit, eco, recent, tasks, automations, proposals, cleanup] = await Promise.all([
       grab(call<AppStatus>("app_status")),
       grab(call<SetupReport>("setup_report")),
       grab(call<InstallList>("install_list")),
@@ -46,8 +47,9 @@ export function Dashboard({ shell }: { shell: Shell }) {
       grab(call<{ runs: TaskRun[] }>("task_list", { limit: 20 }).then((r) => r.runs)),
       grab(call<{ automations: Automation[] }>("automation_list").then((r) => r.automations)),
       grab(call<{ proposals: unknown[] }>("brain_proposal_list", { state: "pending" }).then((r) => r.proposals)),
+      grab(call<{ total: number }>("setup_cleanup_preview").then((r) => r.total)),
     ]);
-    setD({ app, setup, installs, connectors, audit, eco, recent, tasks, automations, proposals });
+    setD({ app, setup, installs, connectors, audit, eco, recent, tasks, automations, proposals, cleanup });
   }, []);
   useEffect(() => { load(); }, [load, h.report?.checked_at]);
 
@@ -80,6 +82,17 @@ export function Dashboard({ shell }: { shell: Shell }) {
             <p className="small">Quick Setup collega Claude Code e installa da solo il pacchetto standard: Second Brain, orchestratore, skill, plugin e connettori già approvati.</p>
           </div>
           <button type="button" onClick={() => shell.go("setup")}>Apri Quick Setup</button>
+        </div>
+      )}
+
+      {(d?.cleanup ?? 0) > 0 && (
+        <div className="callout" data-testid="cleanup-callout">
+          <Icon name="wrench" size={22} />
+          <div>
+            <strong>{d?.cleanup === 1 ? "C'è 1 voce da pulire" : `Ci sono ${d?.cleanup} voci da pulire`}</strong>
+            <p className="small">Resti di versioni precedenti che non servono più. Prima vedi l'elenco; niente si cancella e si può rimettere tutto com'era.</p>
+          </div>
+          <button type="button" onClick={() => shell.go("installed")}>Apri la Pulizia</button>
         </div>
       )}
 
