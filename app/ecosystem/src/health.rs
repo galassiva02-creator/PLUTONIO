@@ -695,7 +695,19 @@ impl Check {
             summary.push_str(&format!(" {} ancora da verificare.", plural(count("unchecked"), "parte è", "parti sono")));
         }
         let checked_at = now_utc(ops.store().conn())?;
+        // Contatore dello spazio (blueprint 1.3.0 §3): sola lettura, a parte dalle aree, così non cambia il riepilogo.
+        let plugins: Vec<Value> = self.inventory.as_ref().filter(|i| i["status"] == "ok").and_then(|i| i["data"]["plugins"].as_array().cloned()).unwrap_or_default();
+        let config = crate::bridge::claude_config_dir(ops);
+        let space = if plugins.is_empty() && config.is_none() {
+            Value::Null
+        } else {
+            let src = crate::space::sources(&plugins, config.as_deref());
+            let mut s = crate::space::count(&src, crate::space::always_loaded(config.as_deref()), plutonio_core::settings::space_reference(ops.store().conn()));
+            s["proposals"] = crate::space::proposals(&s, &crate::space::base_levels(), crate::space::usage(config.as_deref(), 30).as_ref());
+            s
+        };
         let report = json!({
+            "space": space, "version": env!("CARGO_PKG_VERSION"),
             "status": status, "summary": summary, "checked_at": checked_at, "started_at": self.started_at, "full": self.full,
             "problems": problems, "auto_fixable": fixable, "needs_you": yours, "areas": areas,
         });

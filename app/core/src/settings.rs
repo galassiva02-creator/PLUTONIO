@@ -29,6 +29,11 @@ pub fn get(conn: &Connection) -> Result<Settings> {
     Ok(Settings { default_autonomy_profile: profile, ui_language })
 }
 
+/// Riferimento del contatore dello spazio in token: 200.000 (predefinito, approvazione 9) o 1.000.000.
+pub fn space_reference(conn: &Connection) -> u64 {
+    raw(conn, "space_reference_tokens").ok().flatten().and_then(|v| v.as_u64()).filter(|v| *v == 1_000_000).unwrap_or(200_000)
+}
+
 pub fn set(store: &mut Store, key: &str, value: &Value) -> Result<Settings> {
     let invalid = || AppError::new(ErrorCode::ValidationFailed, "Questo valore non è ammesso per questa impostazione.");
     match key {
@@ -37,6 +42,12 @@ pub fn set(store: &mut Store, key: &str, value: &Value) -> Result<Settings> {
         }
         "ui_language" => {
             if !matches!(value.as_str(), Some("it") | Some("en")) {
+                return Err(invalid());
+            }
+        }
+        // Riferimento del contatore dello spazio (blueprint 1.3.0 §3): 200.000 token finché Valerio non sceglie 1 milione.
+        "space_reference_tokens" => {
+            if !matches!(value.as_u64(), Some(200_000) | Some(1_000_000)) {
                 return Err(invalid());
             }
         }
