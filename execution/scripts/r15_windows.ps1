@@ -52,12 +52,15 @@ function Fwd($p) { return $p.Replace('\', '/') }
 function WritePlugin($dir, $hooks) {
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
     New-Item -ItemType Directory -Force -Path (Join-Path $dir '.claude-plugin'), (Join-Path $dir 'hooks') | Out-Null
-    '{"name":"r15-sonda","version":"0.0.1","description":"Sonda delle misure r15 di Plutonio","author":{"name":"Plutonio"}}' | Set-Content -Path (Join-Path $dir '.claude-plugin\plugin.json') -Encoding ASCII
-    $hooks | Set-Content -Path (Join-Path $dir 'hooks\hooks.json') -Encoding UTF8
+    # Senza BOM: Claude Code rifiuta un hooks.json che comincia con il BOM (prova del 2026-12-12 sul PC).
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText((Join-Path $dir '.claude-plugin\plugin.json'), '{"name":"r15-sonda","version":"0.0.1","description":"Sonda delle misure r15 di Plutonio","author":{"name":"Plutonio"}}', $utf8)
+    [IO.File]::WriteAllText((Join-Path $dir 'hooks\hooks.json'), $hooks, $utf8)
 }
 function DebugLines($file, $pattern) {
     if (-not (Test-Path $file)) { return @() }
-    return @(Get-Content $file | Where-Object { $_ -match $pattern } | ForEach-Object { if ($_.Length -gt 200) { $_.Substring(0, 200) } else { $_ } })
+    # [string]: con PowerShell 5.1 le righe di Get-Content portano con sé oggetti enormi che bloccano ConvertTo-Json.
+    return @(Get-Content $file | Where-Object { $_ -match $pattern } | ForEach-Object { $t = [string]$_; if ($t.Length -gt 200) { $t.Substring(0, 200) } else { $t } })
 }
 
 $claude = ClaudeExe
@@ -112,7 +115,7 @@ if ($Step -eq 'measure') {
         $runs += [ordered]@{ run = $i; exit = $code; wall_ms = $sw.ElapsedMilliseconds; hook_lines = (DebugLines $dbg '(?i)hook') }
     }
     $report.startup_runs = $runs
-    $fired = @(); if (Test-Path $probeLog) { $fired = @(Get-Content $probeLog) }
+    $fired = @(); if (Test-Path $probeLog) { $fired = @(Get-Content $probeLog | ForEach-Object { [string]$_ }) }
     Check 'hook .exe in forma exec partito da un percorso con spazi (claude --init-only, senza modello)' ($fired.Count -ge 1) "$($fired.Count) avvii su 5; righe di debug in .tmp\r15\avvio-N.log"
     Check 'tempi letti (vedi startup_runs nel rapporto)' $true (($runs | ForEach-Object { "$($_.wall_ms) ms" }) -join ', ')
 
@@ -129,7 +132,7 @@ if ($Step -eq 'measure') {
     Check 'hook d''avvio del Claude Code vero misurati' ($lines.Count -ge 1) "$($sw.ElapsedMilliseconds) ms in tutto, $($lines.Count) righe"
 
     # 3. Come «claude plugin details» mostra gli hook (ponytail ne ha tre).
-    $det = (& $claude plugin details ponytail@plutonio-local 2>&1) -join "`n"
+    $det = [string]((& $claude plugin details ponytail@plutonio-local 2>&1 | ForEach-Object { [string]$_ }) -join "`n")
     $det | Set-Content -Path (Join-Path $out 'details-ponytail.txt') -Encoding UTF8
     Check 'claude plugin details letto per un plugin con hook' ($det -match '(?i)hook') (Join-Path $out 'details-ponytail.txt')
 }
@@ -162,7 +165,7 @@ if ($Step -eq 'session') {
     Pop-Location
     $res = $null; try { $res = (Get-Content $o -Raw | ConvertFrom-Json) } catch { }
     Check 'sessione breve conclusa' ($code -eq 0) "uscita $code, costo stimato $($res.total_cost_usd) dollari"
-    $rows = @(); if (Test-Path $probeLog) { $rows = @(Get-Content $probeLog | ForEach-Object { try { $_ | ConvertFrom-Json } catch { } }) }
+    $rows = @(); if (Test-Path $probeLog) { $rows = @(Get-Content $probeLog | ForEach-Object { try { [string]$_ | ConvertFrom-Json } catch { } }) }
     $skill = $rows | Where-Object { $_.label -eq 'uso' -and $_.tool -eq 'Skill' } | Select-Object -First 1
     Check 'campo della skill nello strumento Skill (H4)' ([bool]$skill) $(if ($skill) { "campi: $($skill.tool_input_keys -join ', '); nomi: $($skill.names | ConvertTo-Json -Compress)" } else { 'nessun uso di Skill registrato' })
     $all = @($rows | Where-Object { $_.label -eq 'tutti' }).Count
