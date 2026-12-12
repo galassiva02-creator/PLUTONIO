@@ -22,6 +22,8 @@ pub mod cleanup;
 pub mod incident;
 pub mod existing;
 pub mod health;
+pub mod hooks;
+pub mod permissions;
 pub mod github_read;
 pub mod prepare;
 pub mod routes;
@@ -287,6 +289,33 @@ impl<B: Below> EcoHost<B> {
                 space::disable(&mut OpsOf(&mut self.inner), &plugins, args["confirmed"] == true)
             }
             "setup_space_enable" => space::enable(&mut OpsOf(&mut self.inner), arg(args, "plugin")),
+            // ---- 1.5.0 (D-61): scheda «Hook», accettazione per plugin, regole di permesso ----
+            "setup_hooks_status" => {
+                let mut ops = OpsOf(&mut self.inner);
+                let ops: &mut dyn prepare::Ops = &mut ops;
+                let plugins: Vec<Value> = ops
+                    .call("install_list", json!({"check": false}))
+                    .ok()
+                    .filter(|l| l["inventory"]["status"] == "ok")
+                    .and_then(|l| l["inventory"]["data"]["plugins"].as_array().cloned())
+                    .unwrap_or_default();
+                let config = bridge::claude_config_dir(ops);
+                Ok(hooks::panel(&plugins, config.as_deref(), self.inner.store().data_dir()))
+            }
+            "setup_hooks_toggle" => hooks::set_enabled(self.inner.store().data_dir(), arg(args, "hook"), args["enabled"].as_bool().unwrap_or(true)),
+            "setup_hooks_accept" => {
+                let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+                hooks::accept(self.inner.store().data_dir(), arg(args, "plugin"), arg(args, "fingerprint"), &plutonio_hook::iso(ms).1)
+            }
+            "setup_permissions_apply" => {
+                let config = bridge::claude_config_dir(&mut OpsOf(&mut self.inner)).ok_or_else(|| AppError::new(ErrorCode::NotFound, "Cartella di Claude Code non trovata."))?;
+                let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+                permissions::apply(&config, self.inner.store().data_dir(), ms)
+            }
+            "setup_permissions_restore" => {
+                let config = bridge::claude_config_dir(&mut OpsOf(&mut self.inner)).ok_or_else(|| AppError::new(ErrorCode::NotFound, "Cartella di Claude Code non trovata."))?;
+                permissions::restore(&config, self.inner.store().data_dir(), args["confirmed"] == true)
+            }
             "setup_cleanup_restore" => cleanup::restore(&mut OpsOf(&mut self.inner), arg(args, "report_id"), args["confirmed"] == true),
             "setup_prepare_tick" => {
                 let mut p = self.prepare.take().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non c'è una preparazione in corso: premi «Prepara tutto»."))?;

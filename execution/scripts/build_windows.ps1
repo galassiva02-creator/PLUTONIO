@@ -64,6 +64,16 @@ $ok = (Step 'mcp-brain' {
     Copy-Item (Join-Path $app 'target\release\plutonio-mcp.exe') (Join-Path $res 'plutonio-mcp.exe') -Force
     Write-Output "plutonio-mcp.exe copiato, sha256 $((Get-FileHash (Join-Path $res 'plutonio-mcp.exe') -Algorithm SHA256).Hash.ToLower())"
 }) -and $ok
+# 1.5.0 (D-61): il programma degli hook, che Claude Code avvia per il plugin generato `plutonio-hooks`.
+$ok = (Step 'hook' {
+    Set-Location $app
+    cargo build --release --locked -p plutonio-hook
+    if ($LASTEXITCODE -ne 0) { return }
+    $res = Join-Path $app 'desktop\resources'
+    New-Item -ItemType Directory -Force -Path $res | Out-Null
+    Copy-Item (Join-Path $app 'target\release\plutonio-hook.exe') (Join-Path $res 'plutonio-hook.exe') -Force
+    Write-Output "plutonio-hook.exe copiato, sha256 $((Get-FileHash (Join-Path $res 'plutonio-hook.exe') -Algorithm SHA256).Hash.ToLower())"
+}) -and $ok
 $ok = (Step 'desktop-install' { Set-Location (Join-Path $app 'desktop'); npm ci }) -and $ok
 $ok = (Step 'tauri-build' { Set-Location (Join-Path $app 'desktop'); npx tauri build }) -and $ok
 

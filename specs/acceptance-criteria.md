@@ -136,6 +136,16 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-80 | Correzioni dal PC | plugin `@plutonio-local` senza riga d'installazione; plugin di altro marketplace; `pluginConfigs` | spegni / togli / `r14 -Step after` | comando ufficiale e registro; caso B con anteprima; controllo verde | cloud + e2e |
 | T-81 | Prova guidata | tre richieste di Valerio in Claude Code (domanda, lavoro in più passi, documento) | orchestratore, tabella, agenti, riga «Usati» | orchestratore aperto; corsia giusta; riga «Usati» | PC, abbonamento, col sì |
 | T-82 | Sul PC | aggiornamento, «Ripara», `r14 -Step after` | plugin, regola, contatore, impostazioni | plugin 1.4.N e regola presenti; Claude Code cambiato solo dove previsto | PC, col sì |
+| T-83 | HK-01…HK-05 | evento finto per H1–H5 | `plutonio-hook run Hn` | risposta giusta, tetti (H1 1.200, H3 600, H5 300 caratteri), silenzio quando deve; nessun modello | cloud |
+| T-84 | HK-06, HK-07 | `hooks-state.json` con un hook spento; plugin generato | interruttore; `claude plugin validate --strict`; installazione in profilo separato | spento = uscita senza testo; `hooks.json` senza BOM, valido, installato | cloud con `claude` vero |
+| T-85 | S-01 custode | elenco dei casi pericolosi, 200 comandi normali, 1.000 ingressi casuali | H2 | 100% dei pericolosi intercettati; falsi allarmi ≤ 2%; mai `allow` | cloud |
+| T-86 | S-02, S-05, S-09 | sorgenti del crate e registro dopo le prove | controllo | nessuna rete, nessun processo; registro senza testi, comandi interi o segreti | cloud |
+| T-87 | ER-01…ER-03 | programma mancante, stato rotto, evento sconosciuto | hook e Panoramica | lascia passare (tranne file di Plutonio con `block`); segnalazione nella Panoramica | cloud + e2e |
+| T-88 | RT-03, ME-01, ME-03 | `routing.json` di prova; compattazione finta | H5, H3 | indizio cambia con `routing.json`; stato salvato e rimesso; scadenza 7 giorni | cloud |
+| T-89 | S-06 inventario | plugin di terzi con hook nuovo e cambiato | inventario, «Accetta», «Spegni», scheda «Hook» | hook visti e segnalati; accettazione registrata | cloud + e2e |
+| T-90 | Regole di permesso | `settings.json` di prova | scrittura e ripristino | solo le tre regole approvate; copia; ripristino identico | cloud |
+| T-91 | `grilling` | `routing.json` e nucleo generati, con e senza la skill | campo `lanes.full.grilling`, testo | nei tetti; ripiego a 3 domande | cloud |
+| T-92 | PF-01 sul PC | aggiornamento, «Ripara», `r15 -Step after` | `plutonio-hooks`, H1 con `--init-only`, H2 su file di prova, impostazioni | H1 < 100 ms; scrittura protetta negata; Claude Code cambiato solo dove previsto | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
 

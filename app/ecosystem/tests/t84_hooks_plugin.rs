@@ -1,0 +1,153 @@
+//! T-84 (HK-06, HK-07, blueprint 1.5.0 §8) e T-87 in parte: il plugin generato `plutonio-hooks` ha solo i due file
+//! ammessi, senza BOM, ogni voce chiama `plutonio-hook` in forma exec; i gestori di H2 sui file di Plutonio hanno
+//! `if` con percorso assoluto e `onFailure: "block"`. Con il Claude Code vero (se c'è): `validate --strict`,
+//! installazione con il percorso dedicato in un profilo separato, e `claude --init-only` (senza modello) che fa
+//! partire H1. Non usa l'abbonamento.
+use plutonio_adapter_claude::environment::{ConfigDir, Managed};
+use plutonio_core::ipc::App;
+use plutonio_ecosystem::hooks;
+use plutonio_installer::{hooks_plugin, Env};
+use plutonio_model::{find_claude, CliTarget, ClaudeCodeProvider, PluginCli, PluginCommand};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+fn hook_exe() -> Option<PathBuf> {
+    // target/<profilo>/deps/<prova> → target/<profilo>/plutonio-hook
+    let me = std::env::current_exe().ok()?;
+    let dir = me.parent()?.parent()?;
+    [dir.join("plutonio-hook"), dir.join("plutonio-hook.exe")].into_iter().find(|p| p.is_file())
+}
+
+#[test]
+fn t84_render_e_controllo_dei_file() {
+    let t = tempfile::tempdir().unwrap();
+    let exe = t.path().join("Plutonio").join("plutonio-hook.exe");
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    std::fs::write(&exe, b"x").unwrap();
+    let data = t.path().join("dati con spazi");
+    let rule = t.path().join(".claude").join("rules").join("plutonio.md");
+    let files = hooks::render(&exe, &data, &[rule.clone(), data.clone()], "1.5.1");
+    let dir = t.path().join("plugin");
+    for (rel, text) in &files {
+        assert!(!text.starts_with('\u{feff}'));
+        let p = dir.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+    let ok = hooks_plugin::check_files(&dir, &exe).expect("file del plugin corretti");
+    assert_eq!(ok.len(), 2);
+    let v: Value = serde_json::from_str(&files[1].1).unwrap();
+    for ev in ["SessionStart", "PreToolUse", "PreCompact", "PostCompact", "PostToolUse", "UserPromptSubmit"] {
+        assert!(v["hooks"][ev].is_array(), "manca {ev}");
+    }
+    let pre = v["hooks"]["PreToolUse"].as_array().unwrap();
+    let blocking: Vec<&Value> = pre.iter().flat_map(|g| g["hooks"].as_array().unwrap()).filter(|h| h["onFailure"] == "block").collect();
+    assert_eq!(blocking.len(), 4, "Edit e Write per regola e cartella dati");
+    assert!(blocking.iter().all(|h| h["if"].as_str().unwrap().contains("(//")));
+    assert!(blocking.iter().any(|h| h["if"].as_str().unwrap().ends_with("/**)")));
+    let shell = pre.iter().find(|g| g["matcher"] == "Bash|PowerShell").unwrap();
+    assert!(shell["hooks"][0].get("onFailure").is_none(), "sui comandi il custode lascia passare in caso di guasto");
+    let post = &v["hooks"]["PostToolUse"][0];
+    assert_eq!((post["matcher"].as_str(), post["hooks"][0]["async"].as_bool()), (Some("Skill|Agent|mcp__.*"), Some(true)));
+    assert_eq!(v["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"], 3);
+    // Un file in più, un comando diverso o un BOM: rifiutati.
+    std::fs::write(dir.join("hooks/extra.sh"), "echo").unwrap();
+    assert!(hooks_plugin::check_files(&dir, &exe).is_err());
+    std::fs::remove_file(dir.join("hooks/extra.sh")).unwrap();
+    let bad = files[1].1.replace(&*exe.to_string_lossy().replace('\\', "\\\\"), "C:\\\\altro.exe");
+    std::fs::write(dir.join("hooks/hooks.json"), &bad).unwrap();
+    assert!(hooks_plugin::check_files(&dir, &exe).is_err());
+    std::fs::write(dir.join("hooks/hooks.json"), format!("\u{feff}{}", files[1].1)).unwrap();
+    assert!(hooks_plugin::check_files(&dir, &exe).is_err());
+}
+
+#[test]
+fn t84_interruttori() {
+    let t = tempfile::tempdir().unwrap();
+    assert!(hooks::state(t.path()).values().all(|v| v == true));
+    hooks::set_enabled(t.path(), "H5", false).unwrap();
+    assert_eq!(hooks::state(t.path())["H5"], false);
+    assert!(!plutonio_hook::enabled(t.path(), "H5") && plutonio_hook::enabled(t.path(), "H1"));
+    assert!(hooks::set_enabled(t.path(), "H9", false).is_err());
+}
+
+#[test]
+fn t88_contesto_da_routing() {
+    let doc = plutonio_ecosystem::routing::template();
+    let label = |id: &str| Some(format!("plugin `{}`", id.rsplit('/').next().unwrap()));
+    let c = hooks::context(&doc, &label, Some(Path::new("/h/.claude")), true, false, Some(2), "1.5.0");
+    let lines = c["start"]["lines"].as_array().unwrap();
+    assert!(lines.iter().any(|l| l.as_str().unwrap().contains("plutonio:orchestratore")));
+    assert!(lines.iter().any(|l| l.as_str().unwrap().contains("2 problemi")));
+    assert!(c["sectors"].as_array().unwrap().iter().all(|s| s["terms"].as_array().unwrap().len() >= 3 && s["use"].as_array().unwrap().len() <= 3));
+    assert!(c["protected"][0].as_str().unwrap().ends_with("plutonio.md"));
+    // Il programma degli hook legge proprio questo contesto.
+    let hint = plutonio_hook::hint("Mi correggi l'errore nella funzione di login del programma?", &c).unwrap();
+    assert!(hint.contains("plutonio:sviluppatore"), "{hint}");
+}
+
+#[test]
+fn t84_con_claude_code_vero() {
+    let Some(claude) = find_claude(std::env::var_os("PATH").as_deref()) else {
+        eprintln!("claude non è nel PATH: T-84 con Claude Code vero non eseguita");
+        return;
+    };
+    let Some(exe) = hook_exe() else {
+        eprintln!("plutonio-hook non compilato: T-84 con Claude Code vero non eseguita (cargo build -p plutonio-hook)");
+        return;
+    };
+    let t = tempfile::tempdir().unwrap();
+    let work = t.path().join("lavoro");
+    std::fs::create_dir_all(&work).unwrap();
+    let cc = ClaudeCodeProvider::new(claude.clone(), work.clone());
+    let app = App::open(&t.path().join("dati")).unwrap();
+    let profile = t.path().join("profilo");
+    std::fs::create_dir_all(&profile).unwrap();
+    std::fs::write(profile.join("settings.json"), "{}").unwrap();
+    let g = hooks::generate(app.store(), &exe, Some(&profile)).unwrap();
+    assert!(g.changed && g.version == "1.5.1");
+    assert!(!hooks::generate(app.store(), &exe, Some(&profile)).unwrap().changed, "senza cambiamenti la versione resta");
+    let target = CliTarget { config_dir: Some(profile.clone()), cwd: None };
+    let env = Env { cli: Some(&cc), target: target.clone(), config: Some(ConfigDir { path: profile.clone(), source: "env" }), managed: Managed::default(), timeout: Duration::from_secs(120), fail_at: None };
+    let src = hooks::plugin_dir(app.store().data_dir());
+    let r = hooks_plugin::deploy(app.store(), &env, &src, &exe).unwrap();
+    assert_eq!(r["state"], "installed", "{r}");
+    assert_eq!(hooks_plugin::installed(&env).unwrap(), Some(("1.5.1".to_string(), true)));
+    let details = cc.plugin_at(&PluginCommand::Details { plugin: "plutonio-hooks".into(), marketplace: "plutonio-local".into() }, &target, Duration::from_secs(60)).unwrap().stdout;
+    eprintln!("T-84 details:\n{details}");
+    assert!(details.contains("SessionStart") && details.contains("UserPromptSubmit"), "{details}");
+    // `claude --init-only` fa partire gli hook d'avvio senza conversazione (nessun modello).
+    let debug = t.path().join("debug.log");
+    let out = std::process::Command::new(&claude)
+        .args(["--init-only", "--debug-file"]).arg(&debug)
+        .env("CLAUDE_CONFIG_DIR", &profile).current_dir(&work).output().unwrap();
+    let log = std::fs::read_to_string(&debug).unwrap_or_default();
+    let fired = log.lines().any(|l| l.contains("Hooks: SessionStart") && l.contains("plutonio-hook") && l.contains("finished with status 0"));
+    eprintln!("init-only: codice {:?}; H1 partito: {fired}", out.status.code());
+    if fired {
+        let day = std::fs::read_dir(app.store().data_dir().join("hooks-log")).unwrap().count();
+        assert!(day >= 1, "H1 scrive nel registro");
+    }
+    // Aggiornamento: cambia il contesto dei percorsi → nuova versione, `update`.
+    let other = t.path().join("profilo2");
+    std::fs::create_dir_all(&other).unwrap();
+    let g2 = hooks::generate(app.store(), &exe, Some(&other)).unwrap();
+    assert_eq!(g2.version, "1.5.2");
+    let r = hooks_plugin::deploy(app.store(), &env, &src, &exe).unwrap();
+    assert_eq!((r["state"].as_str(), r["update"].as_bool()), (Some("installed"), Some(true)), "{r}");
+    // Rimozione.
+    let r = hooks_plugin::remove(app.store(), &env).unwrap();
+    assert_eq!(r, json!({"state": "removed", "was_installed": true}));
+    assert_eq!(hooks_plugin::installed(&env).unwrap(), None);
+}
+
+#[test]
+fn registro_valido_per_lo_schema() {
+    let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/hooks-registry.schema.json")).unwrap();
+    let v = jsonschema::validator_for(&schema).unwrap();
+    let reg = hooks::registry();
+    assert!(v.is_valid(&reg), "{:?}", v.iter_errors(&reg).map(|e| e.to_string()).collect::<Vec<_>>());
+    let ids: Vec<&str> = reg["hooks"].as_array().unwrap().iter().map(|h| h["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, plutonio_hook::HOOKS.to_vec());
+}

@@ -59,6 +59,22 @@ export interface HealthReport {
   version?: string;
   /** Contatore dello spazio in Claude Code (1.3.0, FR-048). */
   space?: SpaceReport | null;
+  /** Scheda «Hook» (1.5.0 §5). */
+  hooks?: HooksPanel | null;
+}
+
+export interface HookEntry { event: string; matcher: string; type: string; run: string; async: boolean }
+export type HookPluginStatus = "plutonio" | "accettato" | "cambiato" | "da_decidere" | "spento";
+export interface HooksPanel {
+  own: { id: string; name: string; description: string; enabled: boolean; last: { ts: string; outcome: string; ms: number } | null }[];
+  generated: string | null;
+  inventory: {
+    at_start: number;
+    plutonio: number;
+    to_decide: number;
+    plugins: { id: string; origin: string; enabled: boolean; status: HookPluginStatus; fingerprint: string; count: number; hooks: HookEntry[] }[];
+  };
+  permissions: { checked: boolean; ok?: boolean; missing?: string[]; error?: string; added_by_plutonio?: unknown[] | null };
 }
 
 export type SpaceColor = "green" | "yellow" | "red";

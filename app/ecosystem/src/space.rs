@@ -130,6 +130,12 @@ pub fn hooks_of(v: &Value) -> BTreeMap<String, usize> {
 }
 
 fn plugin_hooks(root: &Path) -> BTreeMap<String, usize> {
+    hooks_of(&plugin_hooks_value(root))
+}
+
+/// L'oggetto `{"hooks": {..}}` di un plugin: `hooks/hooks.json` oppure la chiave `hooks` del manifest
+/// (oggetto o percorso). `Null` se il plugin non ha hook.
+pub fn plugin_hooks_value(root: &Path) -> Value {
     let m = manifest(root);
     let mut v = read(&root.join("hooks").join("hooks.json")).and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
     if m["hooks"].is_object() {
@@ -139,7 +145,7 @@ fn plugin_hooks(root: &Path) -> BTreeMap<String, usize> {
             v = x;
         }
     }
-    hooks_of(&v)
+    v
 }
 
 /// Provenienza dal nome `plugin@marketplace` e dall'ambito.

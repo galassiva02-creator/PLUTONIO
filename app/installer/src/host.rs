@@ -29,6 +29,8 @@ pub struct InstallHost {
     /// Connettore locale del Second Brain (tappa 9.9): programma `plutonio-mcp` e, se c'è, la libreria del modello locale.
     /// None = non disponibile (ponte di sviluppo).
     pub brain_server: Option<(PathBuf, Option<PathBuf>)>,
+    /// Programma degli hook `plutonio-hook.exe` installato con Plutonio (1.5.0, D-61). None = non disponibile.
+    pub hook_exe: Option<PathBuf>,
 }
 
 fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
@@ -41,7 +43,7 @@ fn opt<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
 
 impl InstallHost {
     pub fn new(inner: Host) -> InstallHost {
-        InstallHost { inner, profile_override: None, timeout: Duration::from_secs(120), programs: None, program_job: Default::default(), brain_server: None }
+        InstallHost { inner, profile_override: None, timeout: Duration::from_secs(120), programs: None, program_job: Default::default(), brain_server: None, hook_exe: None }
     }
 
     pub fn inner(&self) -> &Host {
@@ -76,7 +78,7 @@ impl InstallHost {
         let (target, config, managed) = self.config();
         let cli_ref: Option<&dyn PluginCli> = cli.as_deref().map(|c| c as &dyn PluginCli);
         let env = Env { cli: cli_ref, target, config, managed, timeout: self.timeout, fail_at: None };
-        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove" | "install_existing_scan" | "install_existing_remove" | "install_existing_restore") && self.inner.busy() {
+        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove" | "install_existing_scan" | "install_existing_remove" | "install_existing_restore" | "install_hooks_deploy" | "install_hooks_remove") && self.inner.busy() {
             return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         match command {
@@ -85,6 +87,7 @@ impl InstallHost {
                 v["config_dir"] = json!(env.config.as_ref().map(|c| c.path.display().to_string()));
                 v["config_dir_source"] = json!(env.config.as_ref().map(|c| c.source));
                 v["marketplace_dir"] = json!(crate::marketplace_dir(self.inner.app().store()).display().to_string());
+                v["hook_exe"] = json!(self.hook_exe.as_ref().map(|p| p.display().to_string()));
                 Ok(v)
             }
             "install_list" => {
@@ -188,6 +191,19 @@ impl InstallHost {
                 };
                 crate::connector::add_brain(self.inner.app().store(), claude(&env)?, &env.target, &exe, runtime.as_deref())
             }
+            // Plugin generato degli hook (1.5.0, D-61): la cartella la scrive Plutonio nei propri dati.
+            "install_hooks_status" => {
+                let installed = crate::hooks_plugin::installed(&env)?;
+                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled": installed.as_ref().map(|(_, e)| *e), "hook_exe": self.hook_exe.as_ref().map(|p| p.display().to_string())}))
+            }
+            "install_hooks_deploy" => {
+                let Some(exe) = self.hook_exe.clone() else {
+                    return Err(AppError::new(ErrorCode::ModelUnavailable, "Gli hook di Plutonio si installano solo dall'app installata."));
+                };
+                let source = self.inner.app().store().data_dir().join(crate::hooks_plugin::SOURCE_DIR);
+                crate::hooks_plugin::deploy(self.inner.app().store(), &env, &source, &exe)
+            }
+            "install_hooks_remove" => crate::hooks_plugin::remove(self.inner.app().store(), &env),
             // Ciò che c'era già in Claude Code (Fase 9, tappa 9.10, D-39, D-40 B).
             "install_existing_scan" => crate::existing::scan_with(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), args["plugins_only"] == true),
             "install_existing_list" => Ok(json!({"items": crate::existing::list(self.inner.app().store())?})),

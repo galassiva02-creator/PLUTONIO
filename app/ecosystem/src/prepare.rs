@@ -26,6 +26,7 @@ pub struct Prepare {
     connectors: Vec<(String, String)>,     // (scheda prevista, nome)
     programs: Vec<(String, String)>,       // (scheda prevista, nome), dipendenze prima
     bridge: Bridge,
+    hooks_done: bool,
     repair: bool,
     pub log: Vec<Value>,
 }
@@ -427,7 +428,66 @@ impl Prepare {
                 Err(e) => item(&mut self.log, "plutonio/routing", "Tabella «quando usare cosa» (routing.json)", "routing", "failed", e.message),
             }
         }
-        self.bridge_step_inner(ops)
+        self.bridge_step_inner(ops)?;
+        if self.bridge == Bridge::Done && !self.hooks_done {
+            self.hooks_done = true;
+            self.hooks_step(ops);
+        }
+        Ok(())
+    }
+
+    /// Hook di Plutonio (1.5.0, D-61): dopo il ponte, scrive `hooks-context.json` e, se cambiato, genera e installa
+    /// il plugin `plutonio-hooks` con il percorso dedicato dell'installatore. Se il ponte è escluso, lo toglie.
+    fn hooks_step(&mut self, ops: &mut dyn Ops) {
+        const NAME: &str = "Hook di Plutonio in Claude Code";
+        let id = "plutonio/hook";
+        let excluded: bool = ops.store().conn().query_row("SELECT excluded FROM expected_component WHERE id = ?1", [plutonio_core::consent::BRIDGE_ID], |r| r.get::<_, i64>(0)).map(|e| e == 1).unwrap_or(false);
+        let env = ops.call("install_environment", json!({})).unwrap_or(json!({}));
+        let exe = env["hook_exe"].as_str().or(env["data"]["hook_exe"].as_str()).map(std::path::PathBuf::from);
+        let config = env["config_dir"].as_str().or(env["data"]["config_dir"].as_str()).map(std::path::PathBuf::from);
+        let Some(exe) = exe else {
+            item(&mut self.log, id, NAME, "install", "skipped", "Gli hook si installano solo dall'app installata.");
+            return;
+        };
+        // Regole di permesso approvate (risposta 11, D-61): solo quelle che mancano, dopo una copia del file.
+        if let Some(c) = config.as_deref() {
+            const PNAME: &str = "Regole di permesso in Claude Code";
+            let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+            match crate::permissions::apply(c, ops.store().data_dir(), ms) {
+                Ok(v) if v["changed"] == true => item(&mut self.log, "plutonio/permessi", PNAME, "install", "ok", format!(
+                    "Aggiunte {} regole: niente lettura o modifica di ~/.ssh e ~/.aws, conferma prima di git push. Copia del file salvata.", v["added"].as_array().map_or(0, Vec::len)
+                )),
+                Ok(_) => item(&mut self.log, "plutonio/permessi", PNAME, "install", "skipped", "Già presenti."),
+                Err(e) => item(&mut self.log, "plutonio/permessi", PNAME, "install", "failed", e.message),
+            }
+        }
+        if excluded {
+            if let Ok(v) = ops.call("install_hooks_remove", json!({"confirmed": true})) {
+                if v["was_installed"] == true {
+                    item(&mut self.log, id, NAME, "remove", "ok", "Tolti, perché hai tolto Plutonio da Claude Code.");
+                }
+            }
+            return;
+        }
+        let generated = match crate::hooks::generate(ops.store(), &exe, config.as_deref()) {
+            Ok(g) => g,
+            Err(e) => {
+                item(&mut self.log, id, NAME, "install", "failed", e.message);
+                return;
+            }
+        };
+        let installed = ops.call("install_hooks_status", json!({})).ok().and_then(|v| v["installed"].as_str().map(str::to_string));
+        if installed.as_deref() == Some(generated.version.as_str()) {
+            item(&mut self.log, id, NAME, "install", "skipped", "Già installati e aggiornati (stato aggiornato per l'avvio).");
+            return;
+        }
+        match ops.call("install_hooks_deploy", json!({})) {
+            Ok(v) if v["state"] == "installed" => item(&mut self.log, id, NAME, "install", "ok", format!(
+                "Installati in Claude Code (versione {}): avvio, custode, memoria nella compattazione, registro d'uso, indizio a ogni richiesta. Valgono dalle sessioni nuove.", generated.version
+            )),
+            Ok(v) => item(&mut self.log, id, NAME, "install", "failed", v["message"].as_str().unwrap_or("Installazione non riuscita.")),
+            Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
+        }
     }
 
     fn bridge_step_inner(&mut self, ops: &mut dyn Ops) -> Result<()> {
