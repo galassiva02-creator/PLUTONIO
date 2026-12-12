@@ -11,7 +11,7 @@ Blueprint: `specs/release-1.3-blueprint.md`, approvato da Valerio il 2026-12-12 
 | Testi dell'interfaccia | `python3 execution/scripts/check_ui_text.py` | 0 problemi in 29 file |
 | Prova nel browser | `node e2e/run.mjs` (come in CLAUDE.md) | **59/59** (nuove T-73, T-74) |
 | Spegnere e riaccendere con il Claude Code vero | T-72 in `installer/tests/t72_toggle.rs`, Claude Code 2.1.346 in un profilo separato | ok: cambia solo `enabledPlugins`, 2 righe nel registro |
-| Conto sul PC, aggiornamento, conto dopo | `r13_windows.ps1 -Step count`, `-Step update`, `-Step after` | **da fare** (T-75, col sì di Valerio) |
+| Conto sul PC, aggiornamento, conto dopo | `r13_windows.ps1 -Step count`, `-Step update`, `-Step after` | count **8/8**, update **11/11**, after 5/6 (vedi sotto, T-75) |
 
 ## Tappa per tappa
 
@@ -27,3 +27,19 @@ Blueprint: `specs/release-1.3-blueprint.md`, approvato da Valerio il 2026-12-12 
 - **Moduli:** il raggruppamento per modulo è mostrato come peso di ogni modulo Avanzato nel contatore e come modulo di ogni voce in Quick Setup, non come schermata a parte.
 - **Uso delle skill:** si conta dalle sessioni salvate da Claude Code negli ultimi 30 giorni (chiamate allo strumento Skill); se una skill è usata solo a mano con `/nome` può risultare non usata. Per questo la proposta resta una proposta: decide Valerio.
 - **Comandi `disable/enable/details`:** verificati in Claude Code 2.1.346 in cloud; sul PC (2.1.339 al 12 dicembre) li controlla `r13 -Step count` prima di tutto.
+
+## Sul PC (NZXT, 2026-12-12)
+
+- PR 12 unita in main (721df78, sì di Valerio 14:31 UTC). `r13 -Step count` si fermava in PowerShell 5.1 per `$prevVer:` (lettura come unità): corretto in PR 13 (6b49a8a, sì 14:34 UTC), controllato col parser di PowerShell 7.5.4.
+- `r13 -Step count` **8/8**: Claude Code 2.1.339 ha `disable`, `enable`, `details`; stato rosso, 242.546 caratteri, 675 skill, 7 hook all'avvio, 26 proposte; Claude Code invariato.
+- `build_windows.ps1` + `r13 -Step update` **11/11**: Plutonio 1.3.0, schema 9, 9.829 componenti e 3 progetti, registro 2.826 → 2.826, installatore 1.2.1 in `rollback`.
+- Scelta di Valerio (14:45 UTC): spegnere le 24 proposte di Plutonio e **disinstallare quelle che non servono al pacchetto Avanzato** (richiesta esplicita, fuori dal perimetro «nessuna rimozione» della 1.3.0). «Spegni i selezionati»: **23/24** (`plutonio-remotion-upgrade` senza riga d'installazione in Plutonio, quindi non spento). Disinstallati da «Installati» (Rimuovi con anteprima): **20** plugin. Restano installati e spenti `plutonio-canvas-design` (AVANZATO, design-web) e `plutonio-onetake` (scelta precedente di Valerio di tenerlo). `ecc@ecc` e `plutonio-remotion-upgrade` tolti da Valerio con `claude plugin uninstall … --scope user`.
+- `r13 -Step after` **5/6**: 124.581 caratteri (−49%), 299 skill (−56%), 20 agenti (da 97), 10 comandi (da 109), 5 hook all'avvio; dati intatti (3.063 eventi). Il controllo «cambiato solo `enabledPlugins`» è rosso per un effetto atteso della disinstallazione: in `settings.json` sparisce anche `pluginConfigs["ecc@ecc"]` (lettura dei soli nomi delle voci cambiate, nessun valore letto).
+- Restano rossi: descrizioni (limite prudente 8.000), 299 skill, 5 hook all'avvio. Le proposte rimaste sono `small-business@synced` e `skills-main@synced` (da spegnere da Valerio su claude.ai) e `marketing-skills@plutonio-local`.
+
+## Da correggere (proposta per la versione successiva)
+
+- Spegnere/disinstallare un plugin `plutonio-local` senza riga d'installazione (caso `plutonio-remotion-upgrade`).
+- Disinstallare dall'app i plugin di altri marketplace (caso ECC: oggi «Altro in Claude Code» li elenca senza pulsante).
+- `r13 -Step after`: accettare la scomparsa di `pluginConfigs` dei plugin disinstallati.
+- Dopo «Rimuovi» la tabella «Installati» si riordina: il pulsante sotto il mouse cambia voce.
