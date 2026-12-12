@@ -7,7 +7,26 @@ import { HealthSummary, useHealth } from "./ui";
 
 type LogItem = { expected_id: string; name: string; what: string; outcome: string; detail: string };
 type Status = { phase: string; done: boolean; ok?: number; skipped?: number; waiting?: number; failed?: number; blocked?: number; log: LogItem[] };
-type PlanItem = { id: string; name: string; readiness: string; reason: string; action: string; install_mode: string; warning?: string };
+type PlanItem = { id: string; name: string; readiness: string; reason: string; action: string; install_mode: string; warning?: string;
+  level?: string; module?: string; rollout?: string; license?: string; license_use?: string; commit?: string; gate?: string };
+
+const LEVEL: Record<string, string> = { STANDARD: "Base", AVANZATO: "Avanzato", SPECIALISTICO: "Su richiesta", ESCLUSO: "Escluso", RIFERIMENTO: "Riferimento" };
+
+/** Livello, versione fissata e licenza di una voce, in sola lettura (blueprint 1.2.0 §6). */
+function EntryFacts({ it }: { it: PlanItem }) {
+  const full = it.commit && /^[0-9a-f]{40}$/.test(it.commit) ? it.commit : null;
+  return (
+    <span className="small" data-testid={`facts-${it.id}`}>
+      {it.level && <span>{LEVEL[it.level] ?? it.level}{it.module ? ` · ${it.module}` : ""}</span>}
+      <span className="row-sub">
+        Versione: {full ? <code title={full}>{full.slice(0, 7)}</code> : "non fissata"}
+        {" · "}Licenza: {it.license && it.license !== "unknown" ? it.license : "da verificare"}
+        {it.license_use === "personal_only" ? " (solo uso personale)" : ""}
+      </span>
+      {it.rollout && it.gate === "rollout" && <span className="row-sub">Arriva con Plutonio {it.rollout}</span>}
+    </span>
+  );
+}
 type Plan = { items: PlanItem[] };
 type Consent = { active: { id: string; granted_at: string } | null };
 type Step = { step: string; outcome: string; reason: string; actions?: { action: string }[] };
@@ -210,11 +229,12 @@ export function Setup({ shell }: { shell: Shell }) {
       <h2>Componenti previsti</h2>
       {plan && (
         <table className="grid" data-testid="setup-plan">
-          <thead><tr><th>Nome</th><th>Su questo computer</th><th>Perché</th><th></th></tr></thead>
+          <thead><tr><th>Nome</th><th>Livello e versione</th><th>Su questo computer</th><th>Perché</th><th></th></tr></thead>
           <tbody>
             {plan.items.map((it) => (
               <tr key={it.id} data-testid={`setup-item-${it.id}`}>
                 <td>{it.name}{it.warning && <span className="row-sub">Attenzione: {it.warning}</span>}</td>
+                <td><EntryFacts it={it} /></td>
                 <td>{READY[it.readiness] ?? it.readiness}</td>
                 <td className="small">{it.reason}</td>
                 <td>
