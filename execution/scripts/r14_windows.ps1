@@ -1,4 +1,4 @@
-# R14 — Plutonio 1.4.0 «Nuovo plugin plutonio» sul PC (specs/release-1.4-blueprint.md, T-82).
+﻿# R14 — Plutonio 1.4.0 «Nuovo plugin plutonio» sul PC (specs/release-1.4-blueprint.md, T-82).
 # Lo lancia Valerio in PowerShell, dalla radice del repository (la modalità automatica di Claude Code sul PC lo rifiuta).
 # Sul PC niente commit né push. Controlli in .tmp\r14\<passo>-checks.json, righe PASS/FAIL come r13_windows.ps1.
 #
@@ -204,7 +204,8 @@ if ($Step -eq 'after') {
     if (-not $claude) { Check 'Claude Code trovato' $false 'claude non è nel PATH'; Finish }
     $report.count = Count 'after-count'
     $listFile = Join-Path $out 'after-count-plugin-list.json'
-    $plugins = @(); try { $plugins = @(Get-Content $listFile -Raw | ConvertFrom-Json) } catch { }
+    # PowerShell 5.1 passa l'array JSON come un solo oggetto: lo si srotola con ForEach-Object (sul PC, 2026-12-12).
+    $plugins = @(); try { $raw = (Get-Content $listFile -Raw | ConvertFrom-Json); $plugins = @($raw | ForEach-Object { $_ }) } catch { }
     $pl = $plugins | Where-Object { $_.id -eq 'plutonio@plutonio-local' } | Select-Object -First 1
     Check 'plugin plutonio installato' ([bool]$pl) $(if ($pl) { "versione $($pl.version), ambito $($pl.scope)" } else { 'non nell''elenco: premere «Ripara»' })
     Check 'plugin plutonio della linea 1.4 e acceso' ($pl -and "$($pl.version)" -like '1.4.*' -and $pl.enabled -eq $true) "$($pl.version) acceso=$($pl.enabled)"

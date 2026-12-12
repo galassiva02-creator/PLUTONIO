@@ -41,6 +41,8 @@ Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 
 
 - **1.4.6** — versione 1.4.0 in tutti i pacchetti; prova e2e della data di arrivo spostata su una voce della 1.6.0 (`shadcn-ui/ui`). Prove: `cargo test --workspace --exclude plutonio-desktop` 358/358, e2e 59/59, schemi 262/262, testi 0 problemi. Script `execution/scripts/r14_windows.ps1` (`-Step update`, `-Step after` = T-82), controllato con il parser di PowerShell 7 (0 errori); va provato sul PC.
 
+- **1.4.7 (sul PC, 2026-12-12)** — `r14 -Step update` 11/11; «Ripara»: orchestratore «funziona» (prova nell'app e controllo in Claude Code), Standard 49/59, Context7 e web-design-guidelines installati. `r14 -Step after`: 15/16, unico rosso un difetto dello script (PowerShell 5.1 passa l'array di `claude plugin list --json` come un solo oggetto), corretto. Dall'elenco letto a mano: `plutonio@plutonio-local` 1.4.10 acceso; `ponytail@plutonio-local` 5.3.3 installato e acceso (da spegnere, V-2).
+
 ## Scostamenti dal blueprint
 
 - **Ponytail (V-2):** le regole si prendono dalla cartella del plugin `ponytail` già installato (anche spento), insieme al file `LICENSE` del repository, che si copia intero negli agenti come chiede la licenza MIT. Se manca la skill o la licenza MIT, gli agenti si scrivono senza le regole. Dal cloud il repository non è leggibile, quindi il testo vero si vede solo sul PC.
