@@ -24,10 +24,11 @@ export function CleanupPanel({ shell }: { shell: Shell }) {
   const [busy, setBusy] = useState(false);
   const { fail, say } = shell;
 
-  const load = useCallback(() => {
-    call<CleanupPreview>("setup_cleanup_preview").then((r) => { setPv(r); setFiles(new Set()); }).catch(fail);
+  // Le voci scelte si azzerano solo dopo una Pulizia o un ritorno indietro, non a ogni nuova lettura.
+  const load = useCallback((reset = false) => {
+    call<CleanupPreview>("setup_cleanup_preview").then((r) => { setPv(r); if (reset) setFiles(new Set()); }).catch(fail);
   }, [fail]);
-  useEffect(load, [load]);
+  useEffect(() => { load(); }, [load]);
 
   if (!pv) return null;
   const data = pv.items.filter((i) => !i.per_item);
@@ -38,7 +39,7 @@ export function CleanupPanel({ shell }: { shell: Shell }) {
     try {
       const r = await call<{ applied: boolean; reason?: string; report?: { done: unknown[] } }>("setup_cleanup_apply", { confirmed: true, data: withData, files: chosen });
       say(r.applied ? `Pulizia fatta: ${r.report?.done.length ?? 0} voci. Prima ho fatto una copia di sicurezza; puoi rimettere tutto com'era.` : r.reason ?? "Niente da pulire.");
-      load();
+      load(true);
     } catch (e) {
       fail(e);
     } finally {
@@ -51,7 +52,7 @@ export function CleanupPanel({ shell }: { shell: Shell }) {
     try {
       await call("setup_cleanup_restore", { report_id: id, confirmed: true });
       say("Ho rimesso tutto com'era prima della Pulizia.");
-      load();
+      load(true);
     } catch (e) {
       fail(e);
     } finally {

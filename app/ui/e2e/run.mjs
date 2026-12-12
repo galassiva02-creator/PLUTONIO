@@ -1494,6 +1494,7 @@ try {
     // Senza scegliere la voce il pulsante resta spento: nulla cambia.
     expect(await panel.getByTestId("cleanup-apply-files").isDisabled(), "pulsante attivo senza voci scelte");
     await row.getByRole("checkbox").check();
+    await panel.getByTestId("cleanup-apply-files").getByText("Sposta le 1 voci scelte").waitFor();
     await panel.getByTestId("cleanup-apply-files").click();
     await page.getByText("Pulizia fatta", { exact: false }).first().waitFor();
     expect(!existsSync(left), "cartella ancora al suo posto");
