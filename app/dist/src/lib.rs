@@ -5,6 +5,7 @@
 //! - `collection`: creare una raccolta dai componenti approvati; importarne una (solo dopo il controllo).
 //!
 //! Nessuna rete, nessuna pubblicazione: Plutonio scrive solo nella propria cartella dati.
+pub mod base_manifest;
 pub mod collection;
 pub mod key;
 pub mod manifest;
