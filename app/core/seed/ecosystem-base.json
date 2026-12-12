@@ -20,7 +20,7 @@
         "kind": "github",
         "url": "https://github.com/mattpocock/skills",
         "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill_pack",
       "functional_role": "cross_cutting",
@@ -52,16 +52,26 @@
       "level_note": "STANDARD (unico «metodo»)",
       "executes": {
         "hooks": "no",
-        "mcp": "unknown",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 3744ea9 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "executable «check-frontmatter.mjs» (script: scripts/check-frontmatter.mjs)",
+          "skill «diagnosing-bugs» (script: skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh)",
+          "skill «git-guardrails-claude-code» (script: skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh)",
+          "executable «link-skills.sh» (script: scripts/link-skills.sh)",
+          "executable «list-skills.sh» (script: scripts/list-skills.sh)",
+          "skill «setup-ts-deep-modules» (script: skills/in-progress/setup-ts-deep-modules/dependency-cruiser.config.cjs)",
+          "executable «sync-plugin-version.mjs» (script: scripts/sync-plugin-version.mjs)",
+          "skill «wizard» (script: skills/engineering/wizard/template.sh)"
+        ]
       },
       "weight": {
-        "skills_visible": 27,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 40,
+        "description_chars": 5986,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -75,7 +85,7 @@
         "kind": "github",
         "url": "https://github.com/obra/superpowers",
         "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "harness",
@@ -108,16 +118,28 @@
       "level_note": "AVANZATO · Sviluppo (profilo alternativo, mai insieme all'avvio di Plutonio)",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 22f0b46 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «SessionStart:startup|clear|compact #32ae71» (hook: \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start)",
+          "skill «brainstorming» (script: skills/brainstorming/scripts/helper.js, script: skills/brainstorming/scripts/server.cjs, script: skills/brainstorming/scripts/start-server.sh, script: skills/brainstorming/scripts/stop-server.sh)",
+          "executable «bump-version.sh» (script: scripts/bump-version.sh)",
+          "executable «index.js» (script: index.js)",
+          "executable «lint-shell.sh» (script: scripts/lint-shell.sh)",
+          "executable «package-codex-plugin.sh» (script: scripts/package-codex-plugin.sh)",
+          "executable «render-antigravity-logo.sh» (script: scripts/render-antigravity-logo.sh)",
+          "executable «run-hook.cmd» (script: hooks/run-hook.cmd)",
+          "executable «setup.sh» (install_script: tests/opencode/setup.sh)",
+          "executable «sync-to-codex-plugin.sh» (script: scripts/sync-to-codex-plugin.sh)"
+        ]
       },
       "weight": {
         "skills_visible": 15,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 2317,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -131,7 +153,7 @@
         "kind": "github",
         "url": "https://github.com/affaan-m/ECC",
         "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "harness",
@@ -164,16 +186,28 @@
       "level_note": "ESCLUSO come pacchetto intero",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
+        "mcp": "yes",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 4adeee6 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «PostToolUse:.* #44dc55» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PostToolUse:.* #5b38f0» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PostToolUseFailure:Skill #53eb64» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PostToolUseFailure:^mcp__ #08f36f» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PreCompact:.* #6b5afd» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PreToolUse:.* #a7d98b» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PreToolUse:.* #f3f32b» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PreToolUse:Bash #160dcd» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PreToolUse:Bash|PowerShell|Write|Edit|MultiEdit #47e3f1» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)",
+          "hook «PreToolUse:Edit|Write #98062c» (hook: node -e \"const p=require('path');const r=(function(){var p=require('path'),f=require('fs'),o=require('os');var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())r)"
+        ]
       },
       "weight": {
-        "skills_visible": 328,
-        "description_chars": 65000,
-        "measured": false
+        "skills_visible": 1089,
+        "description_chars": 217683,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -187,7 +221,7 @@
         "kind": "github",
         "url": "https://github.com/DietrichGebert/ponytail",
         "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -217,16 +251,28 @@
       "level_note": "STANDARD (solo le regole, a commit fissato)",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit ebd8654 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «SessionStart:startup|resume|clear|compact #9c1f3b» (hook: node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/ponytail-activate.js'))\")",
+          "hook «SubagentStart:* #f8372f» (hook: node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/ponytail-subagent.js'))\")",
+          "hook «UserPromptSubmit:* #e0ecd4» (hook: node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/ponytail-mode-tracker.js'))\")",
+          "executable «__init__.py» (script: __init__.py)",
+          "executable «board.ts» (script: hooks/band/board.ts)",
+          "executable «build-openclaw-skills.js» (script: scripts/build-openclaw-skills.js)",
+          "executable «check-rule-copies.js» (script: scripts/check-rule-copies.js)",
+          "executable «check-versions.js» (script: scripts/check-versions.js)",
+          "executable «cursor-hooks.js» (script: scripts/cursor-hooks.js)",
+          "executable «logo.ts» (script: hooks/band/logo.ts)"
+        ]
       },
       "weight": {
-        "skills_visible": 6,
-        "description_chars": 2721,
-        "measured": false
+        "skills_visible": 12,
+        "description_chars": 2316,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -240,7 +286,7 @@
         "kind": "github",
         "url": "https://github.com/Graphify-Labs/graphify",
         "commit": "da1245e367935c31d41d6ec99d9d9b6f6f213134",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "tool",
       "functional_role": "cross_cutting",
@@ -300,7 +346,7 @@
         "kind": "github",
         "url": "https://github.com/garrytan/gstack",
         "commit": "6c9ffa552768cf8963dda3253400e7a617bd1455",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -331,17 +377,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "yes",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6c9ffa5 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: autoplan/bin/guard-journal.ts",
+          "script: autoplan/bin/guard-log.ts",
+          "script: autoplan/bin/guard-reasons.ts",
+          "script: autoplan/bin/owned-read.ts",
+          "script: autoplan/bin/phase-publication-hook.ts",
+          "hook: bash -c 'S=\"$HOME/.claude/skills/gstack/autoplan/bin/phase-publication-hook\"\nif [ -f \"$S\" ]; then exec bash \"$S\"; fi\nprintf '\\''%s\\n'\\'' '\\''{\"hookSpecificOutpu",
+          "script: bin/gstack-autoplan-snapshot.ts",
+          "script: bin/gstack-brain-context-load.ts",
+          "script: bin/gstack-brain-lock.sh",
+          "script: bin/gstack-brain-secret-scan.py"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 75,
+        "description_chars": 9743,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -355,7 +413,7 @@
         "kind": "github",
         "url": "https://github.com/addyosmani/agent-skills",
         "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -384,17 +442,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO † finché non è schedato",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "yes",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 57d90c8 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «accessibility-engineering» (script: skills/accessibility-engineering/scripts/audit-a11y.sh)",
+          "executable «behavioral-record.js» (script: scripts/lib/behavioral-record.js)",
+          "skill «constraint-driven-development» (script: skills/constraint-driven-development/scripts/quality-gate.mjs)",
+          "executable «execution-status.js» (script: scripts/lib/execution-status.js)",
+          "executable «floor-guard-reference-test.js» (script: scripts/floor-guard-reference-test.js)",
+          "skill «idea-refine» (script: skills/idea-refine/scripts/idea-refine.sh)",
+          "executable «quality-gate-test.js» (script: scripts/quality-gate-test.js)",
+          "executable «run-evals-test.js» (script: scripts/run-evals-test.js)",
+          "executable «run-evals.js» (script: scripts/run-evals.js)",
+          "executable «sdd-cache-post.sh» (script: hooks/sdd-cache-post.sh)"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 26,
+        "description_chars": 10389,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -408,7 +478,7 @@
         "kind": "github",
         "url": "https://github.com/anthropics/claude-plugins-official",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "marketplace",
       "functional_role": "environment",
@@ -429,17 +499,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO (a richiesta, per linguaggio)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "file .mcp.json",
+          "mcp_server «discord» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+          "executable «server.ts» (script: external_plugins/discord/server.ts)",
+          "mcp_server «fakechat» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+          "executable «server.ts» (script: external_plugins/fakechat/server.ts)",
+          "mcp_server «firebase» (mcp_command: npx -y firebase-tools@latest mcp)",
+          "mcp_server «imessage» (mcp_command: bun run --cwd ${CLAUDE_PLUGIN_ROOT} --shell=bun --silent start)",
+          "executable «server.ts» (script: external_plugins/imessage/server.ts)",
+          "mcp_server «laravel-boost» (mcp_command: php artisan boost:mcp)",
+          "mcp_server «playwright» (mcp_command: npx @playwright/mcp@latest)"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 62,
+        "description_chars": 28176,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -453,7 +535,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "environment",
@@ -475,17 +557,22 @@
       "module": "sviluppo",
       "level_note": "AVANZATO · Sviluppo †",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "yes",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «agent-development» (script: plugins/plugin-dev/skills/agent-development/scripts/validate-agent.sh)",
+          "skill «hook-development» (script: plugins/plugin-dev/skills/hook-development/examples/load-context.sh, script: plugins/plugin-dev/skills/hook-development/examples/validate-bash.sh, script: plugins/plugin-dev/skills/hook-development/examples/validate-write.sh, script: plugins/plugin-dev/skills/hook-development/scripts/hook-linter.sh, script: plugins/plugin-dev/skills/hook-development/scripts/test-hook.sh, script: plugins/plugin-dev/skills/hook-development/scripts/validate-hook-schema.sh)",
+          "skill «plugin-settings» (script: plugins/plugin-dev/skills/plugin-settings/examples/read-settings-hook.sh, script: plugins/plugin-dev/skills/plugin-settings/scripts/parse-frontmatter.sh, script: plugins/plugin-dev/skills/plugin-settings/scripts/validate-settings.sh)"
+        ]
       },
       "weight": {
         "skills_visible": 7,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 2939,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -499,7 +586,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -520,17 +607,17 @@
       "level": "STANDARD",
       "level_note": "STANDARD",
       "executes": {
-        "hooks": "yes",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "no",
         "network": "yes",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
         "skills_visible": 1,
         "description_chars": 204,
-        "measured": false
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -544,7 +631,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -566,17 +653,17 @@
       "module": "sviluppo",
       "level_note": "AVANZATO · Sviluppo",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -590,7 +677,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -611,17 +698,17 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO † (serve solo a chi lavora con le PR; la scheda dice AVANZATO)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -635,7 +722,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -657,17 +744,17 @@
       "module": "sviluppo",
       "level_note": "incluso in pr-review-toolkit (AVANZATO · Sviluppo), non elencato a parte (vedi 03 §4.5)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -681,7 +768,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -703,17 +790,17 @@
       "module": "sviluppo",
       "level_note": "AVANZATO · Sviluppo",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -727,7 +814,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -752,16 +839,28 @@
       "level_note": "AVANZATO · Sicurezza (vedi 03 §4.6 e §5)",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «PostToolUse:Bash #49e33e» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «PostToolUse:Bash #7ca58c» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «PostToolUse:Bash #e3889b» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «PostToolUse:Edit|Write|MultiEdit|NotebookEdit #cef125» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «PostToolUse:PowerShell #1384af» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «PostToolUse:PowerShell #47e866» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «SessionStart:* #637c6c» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/ensure_agent_sdk.py\")",
+          "hook «Stop:* #77ac20» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "hook «UserPromptSubmit:* #715b31» (hook: bash \"${CLAUDE_PLUGIN_ROOT}/hooks/sg-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/security_reminder_hook.py\")",
+          "executable «_base.py» (script: plugins/security-guidance/hooks/_base.py)"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -775,7 +874,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
         "commit": "669039194fe272fe458c3c112cb6441b6dcc25a2",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "cross_cutting",
@@ -798,17 +897,20 @@
       "level": "STANDARD",
       "level_note": "STANDARD",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 6690391 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "lsp_server «typescript» (bin: typescript-language-server --stdio)"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -821,8 +923,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/typescript-language-server/typescript-language-server",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "636002ef881026440c0c9df4168123e9e15a3764",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "tool",
       "functional_role": "environment",
@@ -878,7 +980,7 @@
         "kind": "github",
         "url": "https://github.com/vercel-labs/skills",
         "commit": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "tool",
       "functional_role": "environment",
@@ -932,8 +1034,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/msitarzewski/agency-agents",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "dca2ec4dfad654e7e0b355786aa79566ecdeb7d1",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "agent_pack",
       "functional_role": "domain",
@@ -954,17 +1056,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO (solo singoli agenti)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "yes",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit dca2ec4 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "install_script: integrations/mcp-memory/setup.sh",
+          "script: scripts/build-hermes-plugin.py",
+          "script: scripts/check-agent-originality.sh",
+          "script: scripts/check-divisions.sh",
+          "script: scripts/check-hermes-config-rewrite.py",
+          "script: scripts/check-hermes-config-rewrite.sh",
+          "script: scripts/check-hermes-plugin.py",
+          "script: scripts/check-runbooks.sh",
+          "script: scripts/check-tools.sh",
+          "script: scripts/convert.sh"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": 62500,
-        "measured": false
+        "skills_visible": 0,
+        "description_chars": 0,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -977,8 +1091,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/nutlope/hallmark",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -999,17 +1113,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "no",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "yes",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 04977e1 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "file eval/gen-cli.mjs",
+          "file eval/gen-direct.py",
+          "file eval/judge.py",
+          "file eval/make-pack.mjs",
+          "file eval/report.mjs",
+          "file eval/run-matrix.py",
+          "file eval/score.mjs",
+          "file eval/screenshot.mjs",
+          "file eval/serve.py",
+          "file site/js/compare.js"
+        ]
       },
       "weight": {
         "skills_visible": 1,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 252,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1022,8 +1148,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/rtk-ai/rtk",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "771733e79b5c1b654554a9344cabd14c75f32db1",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "tool",
       "functional_role": "environment",
@@ -1129,8 +1255,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/HKUDS/CLI-Anything",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "34f519533bc175d2fe287ab8316b0dd99bb9cc43",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "integration",
@@ -1155,17 +1281,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 34f5195 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "install_script: .pi-extension/cli-anything/install.sh",
+          "executable «preview_bundle.py» (script: cli-anything-plugin/preview_bundle.py)",
+          "executable «repl_skin.py» (script: cli-anything-plugin/repl_skin.py)",
+          "executable «setup-cli-anything.sh» (script: cli-anything-plugin/scripts/setup-cli-anything.sh)",
+          "executable «skill_generator.py» (script: cli-anything-plugin/skill_generator.py)",
+          "executable «verify-plugin.sh» (script: cli-anything-plugin/verify-plugin.sh)",
+          "file tests/test_skill_generator.py",
+          "script: cli-hub-matrix/video-creation/scripts/video_doctor.py",
+          "script: codex-skill/scripts/install.ps1",
+          "script: codex-skill/scripts/install.sh"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 151,
+        "description_chars": 28626,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1179,7 +1317,7 @@
         "kind": "github",
         "url": "https://github.com/anthropics/skills",
         "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill_pack",
       "functional_role": "domain",
@@ -1213,17 +1351,29 @@
       "level": "STANDARD",
       "level_note": "STANDARD solo se non arriva già da claude.ai (e dopo la prova su Windows)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "no",
+        "mcp": "yes",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit c82f95b (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «algorithmic-art» (script: skills/algorithmic-art/templates/generator_template.js)",
+          "skill «claude-api» (script: skills/claude-api/shared/evals/report/build-report-lite.mjs, script: skills/claude-api/shared/evals/report/runner-scaffold.mjs, script: skills/claude-api/shared/latency-optimization/latency_probe.py, script: skills/claude-api/shared/preserved-thinking-migration/drop_block_probe.py, script: skills/claude-api/shared/preserved-thinking-migration/prefix_diff.py)",
+          "skill «docx» (script: skills/docx/scripts/__init__.py, script: skills/docx/scripts/accept_changes.py, script: skills/docx/scripts/comment.py, script: skills/docx/scripts/merge_runs.py, script: skills/docx/scripts/office/helpers/__init__.py, script: skills/docx/scripts/office/helpers/pptx_chart.py, script: skills/docx/scripts/office/helpers/pptx_slide.py, script: skills/docx/scripts/office/helpers/pptx_theme.py, script: skills/docx/scripts/office/soffice.py, script: skills/docx/scripts/office/validate.py, script: skills/docx/scripts/office/validators/__init__.py, script: skills/docx/scripts/office/validators/base.py, script: skills/docx/scripts/office/validators/docx.py, script: skills/docx/scripts/office/validators/pptx.py, script: skills/docx/scripts/office/validators/redlining.py)",
+          "skill «mcp-builder» (script: skills/mcp-builder/scripts/connections.py, script: skills/mcp-builder/scripts/evaluation.py)",
+          "skill «pdf» (script: skills/pdf/scripts/check_bounding_boxes.py, script: skills/pdf/scripts/check_fillable_fields.py, script: skills/pdf/scripts/convert_pdf_to_images.py, script: skills/pdf/scripts/create_validation_image.py, script: skills/pdf/scripts/extract_form_field_info.py, script: skills/pdf/scripts/extract_form_structure.py, script: skills/pdf/scripts/fill_fillable_fields.py, script: skills/pdf/scripts/fill_pdf_form_with_annotations.py)",
+          "skill «pptx» (script: skills/pptx/scripts/__init__.py, script: skills/pptx/scripts/add_slide.py, script: skills/pptx/scripts/apply_theme.js, script: skills/pptx/scripts/clean.py, script: skills/pptx/scripts/office/helpers/__init__.py, script: skills/pptx/scripts/office/helpers/pptx_chart.py, script: skills/pptx/scripts/office/helpers/pptx_slide.py, script: skills/pptx/scripts/office/helpers/pptx_theme.py, script: skills/pptx/scripts/office/soffice.py, script: skills/pptx/scripts/office/validate.py, script: skills/pptx/scripts/office/validators/__init__.py, script: skills/pptx/scripts/office/validators/base.py, script: skills/pptx/scripts/office/validators/docx.py, script: skills/pptx/scripts/office/validators/pptx.py, script: skills/pptx/scripts/office/validators/redlining.py, script: skills/pptx/scripts/slide_text.py, script: skills/pptx/scripts/thumbnail.py)",
+          "skill «skill-creator» (script: skills/skill-creator/eval-viewer/generate_review.py, script: skills/skill-creator/scripts/__init__.py, script: skills/skill-creator/scripts/aggregate_benchmark.py, script: skills/skill-creator/scripts/generate_report.py, script: skills/skill-creator/scripts/improve_description.py, script: skills/skill-creator/scripts/package_skill.py, script: skills/skill-creator/scripts/quick_validate.py, script: skills/skill-creator/scripts/run_eval.py, script: skills/skill-creator/scripts/run_loop.py, script: skills/skill-creator/scripts/utils.py)",
+          "skill «slack-gif-creator» (script: skills/slack-gif-creator/core/easing.py, script: skills/slack-gif-creator/core/frame_composer.py, script: skills/slack-gif-creator/core/gif_builder.py, script: skills/slack-gif-creator/core/validators.py)",
+          "skill «web-artifacts-builder» (script: skills/web-artifacts-builder/scripts/bundle-artifact.sh, script: skills/web-artifacts-builder/scripts/init-artifact.sh)",
+          "skill «webapp-testing» (script: skills/webapp-testing/examples/console_logging.py, script: skills/webapp-testing/examples/element_discovery.py, script: skills/webapp-testing/examples/static_html_automation.py, script: skills/webapp-testing/scripts/with_server.py)"
+        ]
       },
       "weight": {
-        "skills_visible": 4,
-        "description_chars": 1077,
-        "measured": false
+        "skills_visible": 20,
+        "description_chars": 9450,
+        "measured": true
       },
       "license_use": "unknown",
       "telemetry": "unknown",
@@ -1237,7 +1387,7 @@
         "kind": "github_subpath",
         "url": "https://github.com/anthropics/skills/tree/main/skills/canvas-design",
         "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -1259,17 +1409,17 @@
       "module": "design-web",
       "level_note": "AVANZATO · Design e Web",
       "executes": {
-        "hooks": "yes",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit c82f95b (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
+        "skills_visible": 1,
         "description_chars": 289,
-        "measured": false
+        "measured": true
       },
       "license_use": "unknown",
       "telemetry": "unknown",
@@ -1328,7 +1478,7 @@
         "kind": "github",
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
         "commit": "10228aa6ab781b803a3f3fe9e47c19344376d728",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -1360,17 +1510,29 @@
       "module": "design-web",
       "level_note": "AVANZATO · Design e Web (solo la skill ui-ux-pro-max)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "yes",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 10228aa (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «brand» (script: .claude/skills/brand/scripts/extract-colors.cjs, script: .claude/skills/brand/scripts/inject-brand-context.cjs, script: .claude/skills/brand/scripts/sync-brand-to-tokens.cjs, script: .claude/skills/brand/scripts/tests/test_sync_brand_to_tokens.py, script: .claude/skills/brand/scripts/validate-asset.cjs)",
+          "skill «brand» (script: cli/assets/skills/brand/scripts/extract-colors.cjs, script: cli/assets/skills/brand/scripts/inject-brand-context.cjs, script: cli/assets/skills/brand/scripts/sync-brand-to-tokens.cjs, script: cli/assets/skills/brand/scripts/tests/test_sync_brand_to_tokens.py, script: cli/assets/skills/brand/scripts/validate-asset.cjs)",
+          "mcp_server «chrome-devtools» (mcp_command: npx -y chrome-devtools-mcp@latest)",
+          "skill «design» (script: .claude/skills/design/scripts/cip/core.py, script: .claude/skills/design/scripts/cip/generate.py, script: .claude/skills/design/scripts/cip/render-html.py, script: .claude/skills/design/scripts/cip/search.py, script: .claude/skills/design/scripts/icon/generate.py, script: .claude/skills/design/scripts/logo/core.py, script: .claude/skills/design/scripts/logo/generate.py, script: .claude/skills/design/scripts/logo/search.py, script: .claude/skills/design/scripts/logo/tests/test_generate.py, script: .claude/skills/design/scripts/logo/tests/test_logo_stdout_encoding.py, script: .claude/skills/design/scripts/tests/test_cip_generate.py, script: .claude/skills/design/scripts/tests/test_cip_stdout_encoding.py, script: .claude/skills/design/scripts/tests/test_env_file_encoding.py, script: .claude/skills/design/scripts/tests/test_icon_generate.py)",
+          "skill «design» (script: cli/assets/skills/design/scripts/cip/core.py, script: cli/assets/skills/design/scripts/cip/generate.py, script: cli/assets/skills/design/scripts/cip/render-html.py, script: cli/assets/skills/design/scripts/cip/search.py, script: cli/assets/skills/design/scripts/icon/generate.py, script: cli/assets/skills/design/scripts/logo/core.py, script: cli/assets/skills/design/scripts/logo/generate.py, script: cli/assets/skills/design/scripts/logo/search.py, script: cli/assets/skills/design/scripts/logo/tests/test_generate.py, script: cli/assets/skills/design/scripts/logo/tests/test_logo_stdout_encoding.py, script: cli/assets/skills/design/scripts/tests/test_cip_generate.py, script: cli/assets/skills/design/scripts/tests/test_cip_stdout_encoding.py, script: cli/assets/skills/design/scripts/tests/test_env_file_encoding.py, script: cli/assets/skills/design/scripts/tests/test_icon_generate.py)",
+          "skill «design-system» (script: .claude/skills/design-system/scripts/embed-tokens.cjs, script: .claude/skills/design-system/scripts/fetch-background.py, script: .claude/skills/design-system/scripts/generate-slide.py, script: .claude/skills/design-system/scripts/generate-tokens.cjs, script: .claude/skills/design-system/scripts/html-token-validator.py, script: .claude/skills/design-system/scripts/search-slides.py, script: .claude/skills/design-system/scripts/slide-token-validator.py, script: .claude/skills/design-system/scripts/slide_search_core.py, script: .claude/skills/design-system/scripts/tests/test_generate_tokens.py, script: .claude/skills/design-system/scripts/tests/test_html_token_validator.py, script: .claude/skills/design-system/scripts/tests/test_utf8_io.py, script: .claude/skills/design-system/scripts/tests/test_validate_tokens.py, script: .claude/skills/design-system/scripts/validate-tokens.cjs)",
+          "skill «design-system» (script: cli/assets/skills/design-system/scripts/embed-tokens.cjs, script: cli/assets/skills/design-system/scripts/fetch-background.py, script: cli/assets/skills/design-system/scripts/generate-slide.py, script: cli/assets/skills/design-system/scripts/generate-tokens.cjs, script: cli/assets/skills/design-system/scripts/html-token-validator.py, script: cli/assets/skills/design-system/scripts/search-slides.py, script: cli/assets/skills/design-system/scripts/slide-token-validator.py, script: cli/assets/skills/design-system/scripts/slide_search_core.py, script: cli/assets/skills/design-system/scripts/tests/test_generate_tokens.py, script: cli/assets/skills/design-system/scripts/tests/test_html_token_validator.py, script: cli/assets/skills/design-system/scripts/tests/test_utf8_io.py, script: cli/assets/skills/design-system/scripts/tests/test_validate_tokens.py, script: cli/assets/skills/design-system/scripts/validate-tokens.cjs)",
+          "executable «evaluate-relevance.py» (script: scripts/evaluate-relevance.py)",
+          "executable «generate-catalog-summary.py» (script: scripts/generate-catalog-summary.py)",
+          "mcp_server «playwright» (mcp_command: npx -y @playwright/mcp@latest)"
+        ]
       },
       "weight": {
-        "skills_visible": 7,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 13,
+        "description_chars": 4849,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1384,7 +1546,7 @@
         "kind": "github",
         "url": "https://github.com/leonxlnx/taste-skill",
         "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -1416,16 +1578,28 @@
       "level_note": "SPECIALISTICO",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 952435f (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «Stop:* #fbe76c» (hook: for f in ${CLAUDE_SKILL_DIR:+\"$CLAUDE_SKILL_DIR/scripts/gate.mjs\"} ${CLAUDE_PLUGIN_ROOT:+\"$CLAUDE_PLUGIN_ROOT/scripts/gate.mjs\" \"$CLAUDE_PLUGIN_ROOT/skills/tast)",
+          "skill «design-taste-frontend» (script: skills/taste-skill/assets/backgrounds/backgrounds.js, script: skills/taste-skill/assets/backgrounds/check.mjs, script: skills/taste-skill/assets/backgrounds/pick.mjs, script: skills/taste-skill/assets/components/fx-avatar/component.js, script: skills/taste-skill/assets/components/fx-band/component.js, script: skills/taste-skill/assets/components/fx-bars/component.js, script: skills/taste-skill/assets/components/fx-button/component.js, script: skills/taste-skill/assets/components/fx-chart/component.js, script: skills/taste-skill/assets/components/fx-dither-object/component.js, script: skills/taste-skill/assets/components/fx-feature-card/component.js, script: skills/taste-skill/assets/components/fx-globe/component.js, script: skills/taste-skill/assets/components/fx-headline/component.js, script: skills/taste-skill/assets/components/fx-icon-tiles/component.js, script: skills/taste-skill/assets/components/fx-logos/component.js, script: skills/taste-skill/assets/components/fx-map/bake.mjs, script: skills/taste-skill/assets/components/fx-map/component.js, script: skills/taste-skill/assets/components/fx-photo/component.js, script: skills/taste-skill/assets/components/fx-pricing/component.js, script: skills/taste-skill/assets/components/fx-progress/component.js, script: skills/taste-skill/assets/components/fx-prompt/component.js, script: skills/taste-skill/assets/components/fx-search/component.js, script: skills/taste-skill/assets/components/fx-spotlight/component.js, script: skills/taste-skill/assets/components/fx-stat/component.js, script: skills/taste-skill/assets/components/fx-tabs/component.js, script: skills/taste-skill/assets/components/shared.js, script: skills/taste-skill/assets/diagrams/diagram.js, script: skills/taste-skill/assets/diagrams/mount.js, script: skills/taste-skill/assets/effects/ascii-shade/effect.js, script: skills/taste-skill/assets/effects/aurora-curtains/effect.js, script: skills/taste-skill/assets/effects/bayer-dither/effect.js, script: skills/taste-skill/assets/effects/caustics/effect.js, script: skills/taste-skill/assets/effects/contour-lines/effect.js, script: skills/taste-skill/assets/effects/dot-terrain/effect.js, script: skills/taste-skill/assets/effects/dotted-globe/effect.js, script: skills/taste-skill/assets/effects/duotone-grade/effect.js, script: skills/taste-skill/assets/effects/edge-glow/effect.js, script: skills/taste-skill/assets/effects/film-light-leak/effect.js, script: skills/taste-skill/assets/effects/fluted-glass/effect.js, script: skills/taste-skill/assets/effects/fx.js, script: skills/taste-skill/assets/effects/god-rays/effect.js, script: skills/taste-skill/assets/effects/gradient-mesh/effect.js, script: skills/taste-skill/assets/effects/grain-gradient/effect.js, script: skills/taste-skill/assets/effects/grid-pulse/effect.js, script: skills/taste-skill/assets/effects/halftone-screen/effect.js, script: skills/taste-skill/assets/effects/line-engraving/effect.js, script: skills/taste-skill/assets/effects/orb-sphere/effect.js, script: skills/taste-skill/assets/effects/painterly-landscape/effect.js, script: skills/taste-skill/assets/effects/pick.js, script: skills/taste-skill/assets/effects/prism-dispersion/effect.js, script: skills/taste-skill/assets/effects/ridgeline/effect.js, script: skills/taste-skill/assets/effects/ruled-grounds/effect.js, script: skills/taste-skill/assets/effects/silk-folds/effect.js, script: skills/taste-skill/assets/effects/soft-light-bars/effect.js, script: skills/taste-skill/assets/effects/spotlight-cone/effect.js, script: skills/taste-skill/assets/layout/check.mjs, script: skills/taste-skill/assets/layout/deal.mjs, script: skills/taste-skill/assets/layout/layout-check.js, script: skills/taste-skill/assets/layout/layout.js, script: skills/taste-skill/assets/moments/closing-lift/moment.js, script: skills/taste-skill/assets/moments/counter-rolls/moment.js, script: skills/taste-skill/assets/moments/cursor-spotlight/moment.js, script: skills/taste-skill/assets/moments/giant-type-pass/moment.js, script: skills/taste-skill/assets/moments/headline-arrives/moment.js, script: skills/taste-skill/assets/moments/iris-opens/moment.js, script: skills/taste-skill/assets/moments/letters-assemble/moment.js, script: skills/taste-skill/assets/moments/lib.js, script: skills/taste-skill/assets/moments/line-carries-colour/moment.js, script: skills/taste-skill/assets/moments/lines-rise/moment.js, script: skills/taste-skill/assets/moments/liquid-hover/moment.js, script: skills/taste-skill/assets/moments/liquid-type/moment.js, script: skills/taste-skill/assets/moments/marquee-row/moment.js, script: skills/taste-skill/assets/moments/moments.js, script: skills/taste-skill/assets/moments/photo-chapters/moment.js, script: skills/taste-skill/assets/moments/picture-develops/moment.js, script: skills/taste-skill/assets/moments/pinned-chapters/moment.js, script: skills/taste-skill/assets/moments/window-parallax/moment.js, script: skills/taste-skill/assets/moments/word-highlight/moment.js, script: skills/taste-skill/assets/moments/word-rotate/moment.js, script: skills/taste-skill/assets/motion/motion.js, script: skills/taste-skill/assets/objects/_print-core/auto.js, script: skills/taste-skill/assets/objects/_print-core/demo.js, script: skills/taste-skill/assets/objects/_print-core/lint-glsl.mjs, script: skills/taste-skill/assets/objects/_print-core/print3d.js, script: skills/taste-skill/assets/objects/_scenes/auto.js, script: skills/taste-skill/assets/objects/_scenes/demo.js, script: skills/taste-skill/assets/objects/_scenes/kit.js, script: skills/taste-skill/assets/objects/_scenes/lint-glsl.mjs, script: skills/taste-skill/assets/objects/dither-sequence/object.js, script: skills/taste-skill/assets/objects/dot-object/object.js, script: skills/taste-skill/assets/objects/exploded-layers/object.js, script: skills/taste-skill/assets/objects/photo-dither/object.js, script: skills/taste-skill/assets/objects/photo-engraving/object.js, script: skills/taste-skill/assets/objects/photo-halftone/object.js, script: skills/taste-skill/assets/objects/photo-kit/demo.js, script: skills/taste-skill/assets/objects/photo-kit/photo.js, script: skills/taste-skill/assets/objects/print-cards/object.js, script: skills/taste-skill/assets/objects/print-cup/object.js, script: skills/taste-skill/assets/objects/print-globe/land.js, script: skills/taste-skill/assets/objects/print-globe/object.js, script: skills/taste-skill/assets/objects/print-lamp/object.js)",
+          "executable «install.sh» (install_script: install.sh)",
+          "file skills/taste-skill/assets/objects/print-wheel/object.js",
+          "file skills/taste-skill/assets/objects/product-render/auto.js",
+          "file skills/taste-skill/assets/objects/product-render/build.js",
+          "file skills/taste-skill/assets/objects/product-render/make-posters.mjs",
+          "file skills/taste-skill/assets/objects/product-turntable/object.js",
+          "file skills/taste-skill/assets/objects/split-reveal/object.js",
+          "file skills/taste-skill/assets/scenes/_demo/shoot.mjs"
+        ]
       },
       "weight": {
         "skills_visible": 1,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 904,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1439,7 +1613,7 @@
         "kind": "github",
         "url": "https://github.com/pbakaus/impeccable",
         "commit": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -1477,16 +1651,28 @@
       "level_note": "AVANZATO · Design e Web (telemetria spenta, 3 hook dichiarati)",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "mcp": "no",
+        "programs": "yes",
         "network": "yes",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit d94baf8 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «PostToolUse:Edit|Write #f3cdb8» (hook: [ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook)",
+          "hook «SessionStart:* #a7b478» (hook: [ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook)",
+          "hook «Stop:* #afc2d5» (hook: [ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook)",
+          "executable «app-token.mjs» (script: scripts/lib/app-token.mjs)",
+          "executable «archive-patch.mjs» (script: scripts/lib/archive-patch.mjs)",
+          "executable «build-component-review.mjs» (script: scripts/build-component-review.mjs)",
+          "executable «build-extension.js» (script: scripts/build-extension.js)",
+          "executable «build-font-index.mjs» (script: scripts/build-font-index.mjs)",
+          "executable «build.js» (script: scripts/build.js)",
+          "executable «check-engine-release.mjs» (script: scripts/check-engine-release.mjs)"
+        ]
       },
       "weight": {
-        "skills_visible": 1,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 27,
+        "description_chars": 12793,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "on",
@@ -1499,8 +1685,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/emilkowalski/skills",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill_pack",
       "functional_role": "domain",
@@ -1522,17 +1708,17 @@
       "module": "design-web",
       "level_note": "AVANZATO · Design e Web",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 8191efe (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
         "skills_visible": 22,
         "description_chars": 9647,
-        "measured": false
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1545,8 +1731,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/wheresryan22/anatomy",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -1567,17 +1753,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 1482e84 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: scripts/audit-affine-bounds.test.mjs",
+          "script: scripts/audit-cache.test.mjs",
+          "script: scripts/audit-clearance-envelope.test.mjs",
+          "script: scripts/audit-empty-clipping.test.mjs",
+          "script: scripts/audit-order-convergence.test.mjs",
+          "script: scripts/audit-path-origin.test.mjs",
+          "script: scripts/audit-profile.test.mjs",
+          "script: scripts/audit-projection.test.mjs",
+          "script: scripts/audit-slide-clearance.test.mjs",
+          "script: scripts/audit-svg-attributes.test.mjs"
+        ]
       },
       "weight": {
-        "skills_visible": null,
+        "skills_visible": 1,
         "description_chars": 1018,
-        "measured": false
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1591,7 +1789,7 @@
         "kind": "github",
         "url": "https://github.com/cloudflare/security-audit-skill",
         "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -1623,17 +1821,23 @@
       "module": "sicurezza",
       "level_note": "AVANZATO · Sicurezza",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit c1c8a8c (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: skills/security-audit/validate-coverage-ledger.cjs",
+          "script: skills/security-audit/validate-coverage-ledger.test.cjs",
+          "script: skills/security-audit/validate-findings.cjs",
+          "script: skills/security-audit/validate-findings.test.cjs"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 1,
+        "description_chars": 359,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1646,8 +1850,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/microsoft/playwright",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "dcbcc870499b8c4f05da35d9a52cc9c930cc5b7a",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "framework",
       "functional_role": "environment",
@@ -1703,8 +1907,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/supabase/agent-skills",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill_pack",
       "functional_role": "domain",
@@ -1726,17 +1930,21 @@
       "module": "sviluppo",
       "level_note": "AVANZATO · Sviluppo (postgres-best-practices; supabase solo se serve)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "yes",
+        "programs": "yes",
         "network": "yes",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit c9be0e9 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "executable «build-release.ts» (script: scripts/build-release.ts)",
+          "executable «vitest.config.ts» (script: vitest.config.ts)"
+        ]
       },
       "weight": {
         "skills_visible": 2,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 1622,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1797,8 +2005,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/coreyhaines31/marketingskills",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill_pack",
       "functional_role": "domain",
@@ -1820,17 +2028,29 @@
       "module": "marketing-seo",
       "level_note": "AVANZATO · Marketing e SEO (poche skill scelte, non tutte e 53)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 64d38bd (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «ai-seo» (script: skills/ai-seo/scripts/check-ai-crawlers.mjs)",
+          "executable «check-hidden-content.mjs» (script: scripts/check-hidden-content.mjs)",
+          "executable «check-json-duplicates.mjs» (script: scripts/check-json-duplicates.mjs)",
+          "executable «check-readme-badges.mjs» (script: scripts/check-readme-badges.mjs)",
+          "executable «check-versions.mjs» (script: scripts/check-versions.mjs)",
+          "skill «conversion-tracking» (script: skills/conversion-tracking/assets/snippets/acuity-scheduling.js, script: skills/conversion-tracking/assets/snippets/cal-com.js, script: skills/conversion-tracking/assets/snippets/calendly.js, script: skills/conversion-tracking/assets/snippets/contact-form-7.js, script: skills/conversion-tracking/assets/snippets/divi-forms.js, script: skills/conversion-tracking/assets/snippets/elementor-forms.js, script: skills/conversion-tracking/assets/snippets/file-download.js, script: skills/conversion-tracking/assets/snippets/fluent-forms.js, script: skills/conversion-tracking/assets/snippets/formidable-forms.js, script: skills/conversion-tracking/assets/snippets/forminator.js, script: skills/conversion-tracking/assets/snippets/framer-forms.js, script: skills/conversion-tracking/assets/snippets/generic-ajax-form.js, script: skills/conversion-tracking/assets/snippets/gravity-forms.js, script: skills/conversion-tracking/assets/snippets/hubspot-forms.js, script: skills/conversion-tracking/assets/snippets/jotform.js, script: skills/conversion-tracking/assets/snippets/ninja-forms.js, script: skills/conversion-tracking/assets/snippets/phone-click.js, script: skills/conversion-tracking/assets/snippets/squarespace-forms.js, script: skills/conversion-tracking/assets/snippets/tally.js, script: skills/conversion-tracking/assets/snippets/thank-you-page.js, script: skills/conversion-tracking/assets/snippets/typeform.js, script: skills/conversion-tracking/assets/snippets/webflow-forms.js, script: skills/conversion-tracking/assets/snippets/wix-forms.js, script: skills/conversion-tracking/assets/snippets/wix-scheduling.js, script: skills/conversion-tracking/assets/snippets/wpforms.js, script: skills/conversion-tracking/assets/snippets/ws-form.js, script: skills/conversion-tracking/scripts/build_recipe.py, script: skills/conversion-tracking/scripts/check_recipes.py)",
+          "skill «cro» (script: skills/cro/scripts/screen-counts.mjs)",
+          "executable «package_skills.py» (script: scripts/package_skills.py)",
+          "skill «reverse-engineer-marketing» (script: skills/reverse-engineer-marketing/scripts/teardown.mjs)",
+          "executable «sync-partners.mjs» (script: scripts/sync-partners.mjs)"
+        ]
       },
       "weight": {
         "skills_visible": 53,
-        "description_chars": 18900,
-        "measured": false
+        "description_chars": 18772,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1843,8 +2063,8 @@
       "source": {
         "kind": "github_subpath",
         "url": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/content-strategy",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -1866,17 +2086,17 @@
       "module": "marketing-seo",
       "level_note": "AVANZATO · Marketing e SEO (poche skill scelte, non tutte e 53)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 64d38bd (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": 53,
-        "description_chars": 18900,
-        "measured": false
+        "skills_visible": 1,
+        "description_chars": 310,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1889,8 +2109,8 @@
       "source": {
         "kind": "github_subpath",
         "url": "https://github.com/mohitagw15856/pm-claude-skills/tree/main/skills/pricing-strategy",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "e987bc0672583be113493cb28759c2f5426898a4",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -1911,17 +2131,17 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO † (nel modulo la sostituisce pricing di Marketing Skills)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit e987bc0 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 1,
+        "description_chars": 351,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -1934,8 +2154,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/openai/whisper",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "86098128c0b4f24f0e2aa2994de830614b474227",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "model",
       "functional_role": "domain",
@@ -2100,7 +2320,7 @@
         "kind": "github",
         "url": "https://github.com/remotion-dev/skills",
         "commit": "1441a11e95db35443bd76bb318386c0d3ca00053",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill_pack",
       "functional_role": "domain",
@@ -2186,17 +2406,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 1441a11 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: scripts/prepare-embedded-skills.ts",
+          "script: scripts/sync-agent-skills.ts",
+          "script: scripts/sync-embedded-skills.ts",
+          "script: scripts/sync-readme.ts",
+          "script: scripts/validate-links.ts",
+          "script: skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/flight-path.ts",
+          "script: skills/remotion-best-practices/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+          "script: skills/remotion-best-practices/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+          "script: skills/remotion-best-practices/remotion-maps/techniques/maptiler/assets/tokens.ts",
+          "script: skills/remotion-best-practices/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs"
+        ]
       },
       "weight": {
-        "skills_visible": 14,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 12,
+        "description_chars": 391,
+        "measured": true
       },
       "license_use": "unknown",
       "telemetry": "unknown",
@@ -2209,8 +2441,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/kajisho5/ffmpeg-skill",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "b94e605d6ed5deb0d89113c92dad1248013f6793",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -2235,17 +2467,29 @@
       "module": "video-audio",
       "level_note": "AVANZATO · Video e Audio",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "yes",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "yes",
         "network": "yes",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit b94e605 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "executable «__init__.py» (script: scripts/_common/__init__.py)",
+          "executable «_ass_overlay.py» (script: scripts/_ass_overlay.py)",
+          "executable «_contract.py» (script: scripts/_contract.py)",
+          "executable «_platforms.py» (script: scripts/_platforms.py)",
+          "executable «_review.py» (script: scripts/_review.py)",
+          "executable «_smartcut.py» (script: scripts/_smartcut.py)",
+          "executable «alpha.py» (script: scripts/_common/alpha.py)",
+          "executable «asr.py» (script: scripts/_common/asr.py)",
+          "executable «audio.py» (script: scripts/audio.py)",
+          "executable «background.py» (script: scripts/background.py)"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 19,
+        "description_chars": 10819,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -2258,8 +2502,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/kar2phi/video-lens",
-        "commit": "unknown",
-        "checked_at": "2026-12-07"
+        "commit": "d89286fb2d7db49b307d2ab3b015f4f1054370d4",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -2280,17 +2524,29 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit d89286f (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: skills/video-lens-gallery/scripts/backfill_meta.py",
+          "script: skills/video-lens-gallery/scripts/build_index.py",
+          "script: skills/video-lens-recs/scripts/collect.py",
+          "script: skills/video-lens-recs/scripts/page.py",
+          "script: skills/video-lens-recs/scripts/recs.py",
+          "script: skills/video-lens-recs/scripts/scoring.py",
+          "script: skills/video-lens-recs/scripts/store.py",
+          "script: skills/video-lens-recs/scripts/takeout.py",
+          "script: skills/video-lens-recs/scripts/yt_sources.py",
+          "script: skills/video-lens/scripts/fetch_metadata.py"
+        ]
       },
       "weight": {
         "skills_visible": 3,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 1675,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -2304,7 +2560,7 @@
         "kind": "github",
         "url": "https://github.com/browser-use/video-use",
         "commit": "43cfc566833548093455c9d4a46bd69913b7e552",
-        "checked_at": "2026-12-07"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -2337,17 +2593,21 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 43cfc56 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: skills/manim-video/scripts/setup.sh",
+          "install_script: skills/manim-video/scripts/setup.sh"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 2,
+        "description_chars": 777,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -2360,8 +2620,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/browser-use/browser-use",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "b9e14693e63f32154d30ba1959d7f83ac35800ab",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "framework",
       "functional_role": "domain",
@@ -2641,8 +2901,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/astral-sh/uv",
-        "commit": "unknown",
-        "checked_at": "2026-12-08"
+        "commit": "4beab086383cda16c11141168a697f9ef11197db",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "tool",
       "functional_role": "environment",
@@ -2859,7 +3119,7 @@
         "kind": "github",
         "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
         "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -2892,16 +3152,23 @@
       "level_note": "AVANZATO · Marketing e SEO ‡",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
-        "programs": "yes",
+        "mcp": "no",
+        "programs": "no",
         "network": "no",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit d03c56b (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «ig-caption» (script: skills/ig-caption/caption.py)",
+          "skill «ig-human» (script: skills/ig-human/detect.py, script: skills/ig-human/humanize.py)",
+          "skill «ig-reel» (script: skills/ig-reel/beats.py, script: skills/ig-reel/hookscore.py)",
+          "skill «ig-viral» (script: skills/ig-viral/swipe.py)",
+          "file skills/ig-reel/hooks.json"
+        ]
       },
       "weight": {
         "skills_visible": 13,
-        "description_chars": 4500,
-        "measured": false
+        "description_chars": 4312,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -2915,7 +3182,7 @@
         "kind": "github",
         "url": "https://github.com/heygen-com/hyperframes",
         "commit": "76014856b9ffd466f5daf7b3c40a652eddf29df2",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -2949,17 +3216,29 @@
       "module": "video-audio",
       "level_note": "AVANZATO · Video e Audio (unico motore)",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "yes",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 7601485 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "hook «PreToolUse:Bash #7d341e» (hook: node -e \"\nconst chunks = [];\nprocess.stdin.on('data', d => chunks.push(d));\nprocess.stdin.on('end', () => {\n  const input = JSON.parse(Buffer.concat(chunks).toS)",
+          "executable «animejs-v4-guidance.test.mjs» (script: scripts/animejs-v4-guidance.test.mjs)",
+          "executable «backfill-block-previews.test.ts» (script: scripts/backfill-block-previews.test.ts)",
+          "executable «backfill-block-previews.ts» (script: scripts/backfill-block-previews.ts)",
+          "executable «base-file.sh» (script: scripts/ci/base-file.sh)",
+          "executable «base-file.test.mjs» (script: scripts/ci/base-file.test.mjs)",
+          "executable «build-catalog-artifact.ts» (script: scripts/catalog/build-catalog-artifact.ts)",
+          "executable «build-docs-gallery-nav.mjs» (script: scripts/build-docs-gallery-nav.mjs)",
+          "executable «build-local-vectors.ts» (script: scripts/catalog/build-local-vectors.ts)",
+          "executable «carousel-fallback.test.ts» (script: scripts/catalog/carousel-fallback.test.ts)"
+        ]
       },
       "weight": {
-        "skills_visible": 9,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 29,
+        "description_chars": 11721,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "on",
@@ -2973,7 +3252,7 @@
         "kind": "github",
         "url": "https://github.com/MegaTroll222/VOX-COLLAGE-BROLL",
         "commit": "2e9b8a93a2834e4d670700ab9e4827a8baf3b668",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -3006,17 +3285,17 @@
       "level": "SPECIALISTICO",
       "level_note": "SPECIALISTICO †",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 2e9b8a9 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 1,
+        "description_chars": 776,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -3030,7 +3309,7 @@
         "kind": "github",
         "url": "https://github.com/artemnovitckii/claude-animation-skills",
         "commit": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -3065,17 +3344,29 @@
       "module": "video-audio",
       "level_note": "AVANZATO · Video e Audio ‡",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "yes",
         "network": "yes",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 53f914f (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «breakdown» (script: skills/breakdown/build.py)",
+          "skill «dan-koe» (script: skills/dan-koe/build.py)",
+          "skill «graph» (script: skills/graph/build.py)",
+          "executable «install.sh» (install_script: install.sh)",
+          "skill «kurzgesagt» (script: skills/kurzgesagt/build.py)",
+          "skill «low-poly» (script: skills/low-poly/build.py)",
+          "skill «map-route» (script: skills/map-route/build.py)",
+          "skill «minecraft» (script: skills/minecraft/build.py)",
+          "skill «minimalistic-graphics» (script: skills/minimalistic-graphics/build.py)",
+          "executable «setup.ps1» (install_script: kit/setup.ps1)"
+        ]
       },
       "weight": {
         "skills_visible": 11,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 4191,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -3089,7 +3380,7 @@
         "kind": "github",
         "url": "https://github.com/feitangyuan/onetake",
         "commit": "10ca725efa17697e31fd48394df0921b18509d97",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -3123,17 +3414,29 @@
       "level": "SPECIALISTICO",
       "level_note": "Valerio lo tiene per uso personale (2026-12-08 e risposta del 2026-12-12 01:41 UTC); licenza PolyForm Noncommercial",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 10ca725 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: scripts/analyze_ref.py",
+          "script: scripts/frame_diff.py",
+          "script: scripts/gallery.py",
+          "script: scripts/legible.py",
+          "script: scripts/look.py",
+          "script: scripts/music_map.py",
+          "script: scripts/probe.py",
+          "script: scripts/record_footage.py",
+          "script: scripts/render.py",
+          "script: scripts/sfx_palette.py"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 1,
+        "description_chars": 342,
+        "measured": true
       },
       "license_use": "personal_only",
       "telemetry": "unknown",
@@ -3147,7 +3450,7 @@
         "kind": "github",
         "url": "https://github.com/lemomo-ai/lemo-opuscar",
         "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
-        "checked_at": "2026-12-08"
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -3181,17 +3484,24 @@
       "level": "ESCLUSO",
       "level_note": "ESCLUSO † finché la parte non commerciale non è chiarita",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
+        "hooks": "no",
+        "mcp": "no",
         "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 439b98a (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «lemo-opuscar» (script: plugin/skills/lemo-opuscar/scripts/setup.sh)",
+          "executable «setup.sh» (install_script: plugin/skills/lemo-opuscar/scripts/setup.sh)",
+          "script: tools/directory/library-setup.sh",
+          "script: tools/directory/setup.sh",
+          "install_script: tools/directory/setup.sh"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 2,
+        "description_chars": 1906,
+        "measured": true
       },
       "license_use": "unknown",
       "telemetry": "unknown",
@@ -3296,8 +3606,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/vercel-labs/agent-skills",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -3320,17 +3630,29 @@
       "level_note": "STANDARD",
       "rollout": "1.4.0",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 18e8440 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "script: scripts/build-discovery-index.mjs",
+          "script: skills/vercel-optimize/lib/auth-route.mjs",
+          "script: skills/vercel-optimize/lib/budget-summary.mjs",
+          "script: skills/vercel-optimize/lib/citations.mjs",
+          "script: skills/vercel-optimize/lib/cost-coverage.mjs",
+          "script: skills/vercel-optimize/lib/dedup-recs.mjs",
+          "script: skills/vercel-optimize/lib/deep-dive.mjs",
+          "script: skills/vercel-optimize/lib/display-labels.mjs",
+          "script: skills/vercel-optimize/lib/extract-claims.mjs",
+          "script: skills/vercel-optimize/lib/framework-support.mjs"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": 184,
-        "measured": false
+        "skills_visible": 9,
+        "description_chars": 2985,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -3481,8 +3803,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/shadcn-ui/ui",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -3529,8 +3851,8 @@
       "source": {
         "kind": "github_subpath",
         "url": "https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "skill",
       "functional_role": "domain",
@@ -3554,17 +3876,17 @@
       "level_note": "AVANZATO · Design e Web",
       "rollout": "1.6.0",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 18e8440 (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 1,
+        "description_chars": 329,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",
@@ -3577,8 +3899,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/GoogleChrome/modern-web-guidance",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "583b65a74d801452949eee62242c1e432b804b1e",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -3602,17 +3924,17 @@
       "level_note": "AVANZATO · Design e Web †, solo con versione fissata e telemetria spenta; altrimenti SPECIALISTICO",
       "rollout": "1.6.0",
       "executes": {
-        "hooks": "unknown",
-        "mcp": "unknown",
-        "programs": "yes",
+        "hooks": "no",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit 583b65a (componenti importati e verificati sul PC, base_pin)."
       },
       "weight": {
         "skills_visible": 2,
-        "description_chars": null,
-        "measured": false
+        "description_chars": 1713,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "on",
@@ -3717,8 +4039,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/upstash/context7",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "bd79dd99ee929d0dacd0265d69255c8955529b11",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -3948,8 +4270,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/expo/skills",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4180,8 +4502,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/exa-labs/exa-mcp-server",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "54b04a646d08d8b4d9ec7a480ff5333621ff9958",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4412,8 +4734,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/microsoft/playwright-mcp",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "0b105c561e9838fb4532d98804ac7da85c4bf345",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4460,8 +4782,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4554,8 +4876,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/firecrawl/firecrawl-mcp-server",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "8e9582e9775c57836c38f0d30b7cc1782385b84a",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4602,8 +4924,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/unclecode/crawl4ai",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "4e4bab5d44a7557eb403f137ec589833368a3e38",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -5156,8 +5478,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/trailofbits/skills",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "marketplace",
       "functional_role": "domain",
@@ -5168,7 +5490,7 @@
         "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
       },
       "install_mode": "claude_plugin",
-      "license": "unknown",
+      "license": "CC-BY-SA-4.0",
       "readiness": "da_importare",
       "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
       "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (sicurezza); scheda C §2.1",
@@ -5182,18 +5504,30 @@
       "rollout": "1.6.0",
       "executes": {
         "hooks": "yes",
-        "mcp": "unknown",
-        "programs": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit c8b8821 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "workflow «audit-context» (script: plugins/audit-context-building/workflows/audit-context.js)",
+          "skill «burpsuite-project-parser» (script: plugins/burpsuite-project-parser/skills/burpsuite-project-parser/scripts/burp-search.sh)",
+          "file tests/run_search_tests.sh",
+          "executable «assemble_findings.py» (script: plugins/c-review/scripts/assemble_findings.py)",
+          "workflow «c-review» (script: plugins/c-review/workflows/c-review.js)",
+          "executable «check_ledger.py» (script: plugins/c-review/scripts/check_ledger.py)",
+          "executable «enumerate_units.py» (script: plugins/c-review/scripts/enumerate_units.py)",
+          "executable «findings_model.py» (script: plugins/c-review/scripts/findings_model.py)",
+          "executable «generate_sarif.py» (script: plugins/c-review/scripts/generate_sarif.py)",
+          "executable «render_report.py» (script: plugins/c-review/scripts/render_report.py)"
+        ]
       },
       "weight": {
-        "skills_visible": null,
-        "description_chars": null,
-        "measured": false
+        "skills_visible": 100,
+        "description_chars": 36378,
+        "measured": true
       },
-      "license_use": "unknown",
+      "license_use": "commercial",
       "telemetry": "unknown",
       "trust_tier": "ufficiale"
     },
@@ -5296,8 +5630,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/getsentry/skills",
-        "commit": "unknown",
-        "checked_at": "unknown"
+        "commit": "c6bfe453920f579a497019f3b03e8adbf182c32d",
+        "checked_at": "2026-12-12"
       },
       "technical_type": "plugin",
       "functional_role": "domain",
@@ -5322,16 +5656,25 @@
       "rollout": "1.6.0",
       "executes": {
         "hooks": "no",
-        "mcp": "unknown",
-        "programs": "yes",
+        "mcp": "no",
+        "programs": "no",
         "network": "unknown",
-        "measured": false,
-        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+        "measured": true,
+        "note": "Misurato il 2026-12-12 al commit c6bfe45 (componenti importati e verificati sul PC, base_pin).",
+        "details": [
+          "skill «gh-review-requests» (script: skills/gh-review-requests/scripts/fetch_review_requests.py)",
+          "skill «iterate-pr» (script: skills/iterate-pr/scripts/fetch_pr_checks.py, script: skills/iterate-pr/scripts/fetch_pr_feedback.py, script: skills/iterate-pr/scripts/monitor_pr_checks.py, script: skills/iterate-pr/scripts/reply_to_thread.py)",
+          "skill «review-loop» (script: skills/review-loop/scripts/chat_transcript.py)",
+          "skill «security-model» (script: skills/security-model/scripts/resolve_security_model.py, script: skills/security-model/scripts/selftest_resolve_security_model.py)",
+          "skill «skill-scanner» (script: skills/skill-scanner/scripts/scan_skill.py)",
+          "skill «skill-writer» (script: skills/skill-writer/scripts/quick_validate.py)",
+          "file .claude/settings.json"
+        ]
       },
       "weight": {
         "skills_visible": 32,
-        "description_chars": 9700,
-        "measured": false
+        "description_chars": 9667,
+        "measured": true
       },
       "license_use": "commercial",
       "telemetry": "unknown",

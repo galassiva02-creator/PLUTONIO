@@ -54,6 +54,9 @@ const READY: Record<string, string> = {
   da_configurare: "Da controllare dopo l'installazione", solo_riferimento: "Solo da consultare", escluso: "Escluso da te",
 };
 
+/** Perché una voce non entra adesso (blueprint 1.2.0 §4): vince sullo stato calcolato. */
+const GATE: Record<string, string> = { rollout: "In arrivo con una versione successiva", level: "Fuori dalla configurazione standard", s08: "Versione o licenza da fissare" };
+
 const OUTCOME: Record<string, string> = { ok: "Fatto", skipped: "Già a posto", waiting: "In attesa", failed: "Non riuscito", blocked: "Bloccato dai controlli" };
 const WHAT: Record<string, string> = { import: "Presa da GitHub", audit: "Controllo", approve: "Approvazione", install: "Installazione", connector: "Connettore", program: "Programma", manual: "A mano", routing: "Tabella" };
 
@@ -235,7 +238,7 @@ export function Setup({ shell }: { shell: Shell }) {
               <tr key={it.id} data-testid={`setup-item-${it.id}`}>
                 <td>{it.name}{it.warning && <span className="row-sub">Attenzione: {it.warning}</span>}</td>
                 <td><EntryFacts it={it} /></td>
-                <td>{READY[it.readiness] ?? it.readiness}</td>
+                <td>{(it.gate && GATE[it.gate]) ?? READY[it.readiness] ?? it.readiness}</td>
                 <td className="small">{it.reason}</td>
                 <td>
                   {it.readiness === "escluso"

@@ -331,10 +331,12 @@ pub fn plan_at(store: &Store, app_version: &str) -> Result<Value> {
             ("solo_riferimento", entry["readiness_reason"].as_str().unwrap_or("Solo riferimento: Plutonio non lo installa.").into(), "none")
         } else if let Some((code, why)) = plutonio_core::consent::entry_gate(&entry, app_version).filter(|_| {
             // Le voci già installate o configurate non si toccano (blueprint 1.2.0 §4): niente blocco per loro.
-            ready == 0 && unhealthy == 0
+            ready == 0 && unhealthy == 0 && elsewhere.is_none()
         }).filter(|_| !(mode == "claude_mcp" && connector_state(store, &id).ok().flatten().is_some()) && !(mode == "external_program" && program_state(store, &id).ok().flatten().is_some())) {
             gate = Some(code);
-            let r = if code == "rollout" { entry["readiness"].as_str().filter(|r| matches!(*r, "da_importare" | "da_verificare" | "da_installare")).unwrap_or("da_importare") } else { "da_verificare" };
+            let r = if code == "level" {
+                "solo_riferimento"
+            } else if code == "rollout" { entry["readiness"].as_str().filter(|r| matches!(*r, "da_importare" | "da_verificare" | "da_installare")).unwrap_or("da_importare") } else { "da_verificare" };
             (r, why, "none")
         } else if !mismatches.is_empty() {
             ("da_verificare", format!("L'impronta su questo PC è diversa da quella approvata nell'ecosistema per {} parte/i: non si installa finché non si verifica di nuovo.", mismatches.len()), "verify")

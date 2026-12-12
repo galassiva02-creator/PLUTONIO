@@ -229,10 +229,18 @@ fn full_commit(c: &str) -> bool {
 /// Perché una scheda della base **non** si installa né si aggiorna adesso (blueprint 1.2.0 §4, D-58), o `None`.
 /// - `rollout`: la voce arriva con una versione di Plutonio successiva; fino ad allora resta una scheda.
 /// - `s08`: plugin o skill presi da GitHub senza commit intero o con licenza sconosciuta (prova S-08).
+/// - `level`: livello «SPECIALISTICO» (su richiesta) o «ESCLUSO»: fuori dalla configurazione standard.
 /// Le voci già installate non si toccano: chi chiama decide che cosa fare di quelle (nessuna rimozione).
 pub fn entry_gate(entry: &Value, app_version: &str) -> Option<(&'static str, String)> {
     if entry["install_mode"] == "reference_only" {
         return None;
+    }
+    // Livelli del catalogo (approvazioni 7, 8, 14): «su richiesta» ed «escluso» non entrano con la configurazione
+    // standard; una voce già installata resta dov'è (la proposta di toglierla arriva con la 1.3.0, caso B).
+    match entry["level"].as_str() {
+        Some("ESCLUSO") => return Some(("level", "Escluso dalla nuova base: non si installa. Se è già installato resta com'è; la proposta di toglierlo arriva con Plutonio 1.3.0.".into())),
+        Some("SPECIALISTICO") => return Some(("level", "Su richiesta: non fa parte della configurazione standard, si installa solo se lo chiedi.".into())),
+        _ => {}
     }
     if let Some(r) = entry["rollout"].as_str().filter(|r| version_lt(app_version, r)) {
         return Some(("rollout", format!("Arriva con Plutonio {r}: fino ad allora resta una scheda, non si installa.")));
@@ -354,7 +362,7 @@ pub fn auto_approve(store: &mut Store, version_id: &str) -> Result<Value> {
     let state = preview["state"].as_str().unwrap_or("").to_string();
     // Regole S-08 e `rollout` (blueprint 1.2.0 §4): nessuna approvazione automatica nuova.
     if let Some((_, code, why)) = gate_for_version(store.conn(), version_id, PLUTONIO_VERSION)? {
-        return Ok(json!({"approved": false, "reason": if code == "rollout" { "rollout" } else { "no_pinned_commit" }, "rule": code, "expected_id": expected, "message": why}));
+        return Ok(json!({"approved": false, "reason": match code { "rollout" => "rollout", "level" => "not_standard", _ => "no_pinned_commit" }, "rule": code, "expected_id": expected, "message": why}));
     }
     // Voce senza commit fissato: nessuna approvazione automatica nuova (blueprint 1.1.0 §3).
     if expected != BRIDGE_ID && pinned_commit(store.conn(), &expected)?.is_none() {

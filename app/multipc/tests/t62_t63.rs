@@ -125,6 +125,17 @@ fn t62_s08_no_full_commit_or_unknown_license_is_not_installed() {
     // La stessa regola vale fuori dal piano.
     assert_eq!(entry_gate(&card("x", "https://github.com/x/y", "abc1234", "MIT", None), "1.2.0").map(|g| g.0), Some("s08"));
     assert_eq!(entry_gate(&json!({"install_mode": "reference_only", "source": {"commit": "unknown"}, "license": "unknown"}), "1.2.0"), None);
+    // Livelli «su richiesta» ed «escluso»: fuori dalla configurazione standard, anche con commit e licenza.
+    for level in ["SPECIALISTICO", "ESCLUSO"] {
+        let mut c = card("x", "https://github.com/x/y", SHA, "MIT", None);
+        c["level"] = json!(level);
+        assert_eq!(entry_gate(&c, "1.2.0").map(|g| g.0), Some("level"), "{level}");
+    }
+    let mut c = card("o/su-richiesta", "https://github.com/o/su-richiesta", SHA, "MIT", None);
+    c["level"] = json!("SPECIALISTICO");
+    expect(&s, c);
+    let it = item(&plan(&s).unwrap(), "o/su-richiesta").clone();
+    assert_eq!((it["readiness"].as_str(), it["action"].as_str(), it["gate"].as_str()), (Some("solo_riferimento"), Some("none"), Some("level")), "{it}");
 }
 
 #[test]
