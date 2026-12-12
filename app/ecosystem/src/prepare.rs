@@ -490,6 +490,12 @@ impl Prepare {
                     item(&mut self.log, id, NAME, "import", "failed", "Il plugin generato non è nel catalogo.");
                     return Ok(());
                 };
+                // Percorso dedicato (1.4.0): i file importati devono essere esattamente quelli generati.
+                let problems = bridge::self_check(ops.store(), &vid)?;
+                if !problems.is_empty() {
+                    item(&mut self.log, id, NAME, "approve", "blocked", format!("Il plugin generato non corrisponde a ciò che Plutonio ha scritto: {}", problems.join("; ")));
+                    return Ok(());
+                }
                 let a = consent::auto_approve(ops.store_mut(), &vid)?;
                 if a["approved"] != true {
                     let why = a["message"].as_str().or(a["reason"].as_str()).unwrap_or("non approvato").to_string();

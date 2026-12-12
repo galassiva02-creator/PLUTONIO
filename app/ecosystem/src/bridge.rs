@@ -626,8 +626,65 @@ pub fn generate(store: &Store, present: &std::collections::BTreeSet<String>, pon
         std::fs::write(&p, content).map_err(AppError::io)?;
     }
     let missing: Vec<Value> = out.missing.iter().map(|(a, k)| json!({"agent": a, "skill": k})).collect();
-    std::fs::write(state_path(store), json!({"n": n, "hash": hash, "line": "1.4", "missing": missing}).to_string()).map_err(AppError::io)?;
+    // Impronta di ogni file scritto: il percorso dedicato dell'installatore (`self_check`) la confronta con
+    // ciò che è stato importato.
+    let files: serde_json::Map<String, Value> = out.files.iter().map(|(p, c)| (p.clone(), json!(sha256_hex(c.as_bytes())))).collect();
+    std::fs::write(state_path(store), json!({"n": n, "hash": hash, "line": "1.4", "missing": missing, "files": files}).to_string()).map_err(AppError::io)?;
     Ok(Generated { version, changed: true, missing: out.missing })
+}
+
+/// Percorsi ammessi nel plugin generato: manifesto, nucleo, tabelle e agenti. Niente hook, connettori,
+/// comandi, programmi o altre cartelle (regola G-14).
+pub fn allowed_path(path: &str) -> bool {
+    let one_md = |rest: &str| rest.ends_with(".md") && !rest.contains('/') && rest.len() > 3;
+    path == ".claude-plugin/plugin.json"
+        || path == "skills/orchestratore/SKILL.md"
+        || path.strip_prefix("skills/orchestratore/references/").is_some_and(one_md)
+        || path.strip_prefix("agents/").is_some_and(one_md)
+}
+
+/// Percorso dedicato dell'installatore per il plugin che Plutonio genera da sé (blueprint 1.4.0 §3,
+/// `01-audit-plutonio.md` §6.6 punto 10): i file importati devono essere **esattamente** quelli scritti da
+/// `generate` (stessi percorsi, stesse impronte), tutti fra i percorsi ammessi, e il manifesto senza campi che
+/// aggiungano parti eseguibili. Restituisce i problemi trovati (vuoto = si può installare).
+pub fn self_check(store: &Store, version_id: &str) -> Result<Vec<String>> {
+    let norm = |h: &str| h.trim_start_matches("sha256:").to_ascii_lowercase();
+    let state: Value = std::fs::read_to_string(state_path(store)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
+    let Some(expected) = state["files"].as_object().filter(|m| !m.is_empty()) else {
+        return Ok(vec!["Mancano le impronte dei file generati: Plutonio rigenera il plugin.".into()]);
+    };
+    let mut q = store.conn().prepare("SELECT path, blob_hash FROM component_file WHERE version_id = ?1 ORDER BY path").map_err(AppError::storage)?;
+    let got: Vec<(String, String)> = q
+        .query_map([version_id], |r| Ok((r.get(0)?, r.get(1)?)))
+        .map_err(AppError::storage)?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(AppError::storage)?;
+    let mut problems = vec![];
+    for (path, hash) in &got {
+        if !allowed_path(path) {
+            problems.push(format!("File non previsto nel plugin: {path}"));
+        }
+        match expected.get(path).and_then(Value::as_str) {
+            None => problems.push(format!("File non scritto da Plutonio: {path}")),
+            Some(h) if norm(h) != norm(hash) => problems.push(format!("File cambiato dopo la generazione: {path}")),
+            Some(_) => {}
+        }
+    }
+    for path in expected.keys() {
+        if !got.iter().any(|(p, _)| p == path) {
+            problems.push(format!("File generato ma non importato: {path}"));
+        }
+    }
+    let manifest = std::fs::read_to_string(bridge_dir(store.data_dir()).join(".claude-plugin/plugin.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok());
+    match manifest.as_ref().and_then(Value::as_object) {
+        Some(m) => {
+            for k in m.keys().filter(|k| !matches!(k.as_str(), "name" | "version" | "description" | "author")) {
+                problems.push(format!("Campo non previsto nel manifesto: {k}"));
+            }
+        }
+        None => problems.push("Manifesto del plugin mancante o illeggibile.".into()),
+    }
+    Ok(problems)
 }
 
 /// Installazione attiva del ponte (se c'è): identificativo e versione del plugin.

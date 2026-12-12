@@ -67,3 +67,50 @@ fn ponytail_rules_only_with_their_license() {
     let dev = &out.files.iter().find(|(p, _)| p == "agents/sviluppatore.md").unwrap().1;
     assert!(dev.contains("Scrivi il minimo codice") && dev.contains("Copyright (c) 2026 Gli autori"));
 }
+
+fn call(app: &mut App, command: &str, args: serde_json::Value) -> Value {
+    app.handle(&serde_json::json!({ "command": command, "args": args })).unwrap_or_else(|e| panic!("{command}: {e} {}", e.details))
+}
+
+fn import_dir(app: &mut App, path: &std::path::Path) {
+    let preview = call(app, "import_preview", serde_json::json!({"source": {"kind": "local_dir", "path": path.to_string_lossy()}}));
+    let job = preview["job_id"].as_str().unwrap().to_string();
+    call(app, "import_start", serde_json::json!({"job_id": job}));
+    let start = std::time::Instant::now();
+    loop {
+        let s = call(app, "import_status", serde_json::json!({"job_id": job}));
+        if s["status"] != "running" {
+            assert_eq!(s["status"], "completed", "{s}");
+            return;
+        }
+        assert!(start.elapsed() < std::time::Duration::from_secs(60));
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// Percorso dedicato (1.4.3): il plugin importato è esattamente quello generato; un file cambiato o aggiunto
+/// dopo la generazione lo ferma.
+#[test]
+fn self_check_accepts_only_the_generated_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = App::open(dir.path()).unwrap();
+    assert!(bridge::allowed_path("agents/revisore.md") && bridge::allowed_path("skills/orchestratore/references/codice.md"));
+    assert!(!bridge::allowed_path("hooks/hooks.json") && !bridge::allowed_path("agents/x/y.md") && !bridge::allowed_path("skills/altro/SKILL.md") && !bridge::allowed_path(".mcp.json"));
+    bridge::generate(app.store(), &set(&["mattpocock-skills:tdd"]), None).unwrap();
+    let plugin = plutonio_core::consent::bridge_dir(app.store().data_dir());
+    import_dir(&mut app, &plugin);
+    let vid = bridge::latest_version_id(app.store()).unwrap().expect("plugin nel catalogo");
+    let problems = bridge::self_check(app.store(), &vid).unwrap();
+    assert!(problems.is_empty(), "{problems:#?}");
+
+    // Qualcuno cambia un agente e aggiunge un hook dopo la generazione: non si installa.
+    std::fs::write(plugin.join("agents/revisore.md"), "---\nname: revisore\ntools: Bash\n---\n").unwrap();
+    std::fs::create_dir_all(plugin.join("hooks")).unwrap();
+    std::fs::write(plugin.join("hooks/hooks.json"), "{}").unwrap();
+    import_dir(&mut app, &plugin);
+    let vid2 = bridge::latest_version_id(app.store()).unwrap().unwrap();
+    assert_ne!(vid, vid2);
+    let problems = bridge::self_check(app.store(), &vid2).unwrap().join("\n");
+    assert!(problems.contains("File cambiato dopo la generazione: agents/revisore.md"), "{problems}");
+    assert!(problems.contains("hooks/hooks.json"), "{problems}");
+}

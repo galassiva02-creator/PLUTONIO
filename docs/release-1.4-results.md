@@ -8,6 +8,7 @@ Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 
 |---|---|---|
 | Prove Rust (escluso `plutonio-desktop`) | `cd app && cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **354/354** alla tappa 1.4.2 (prima: 350/350) |
 | Schemi JSON | `python3 execution/validation/validate_schemas.py` | **262/262** |
+| T-79 con Claude Code vero | `cargo test -p plutonio-ecosystem --test t79_real_claude`, Claude Code 2.1.346 in un profilo separato | ok: `validate --strict` passa; installato e acceso; 1 skill, 6 agenti, 0 hook, 0 connettori; costo fisso stimato da Claude Code **~298 token** a sessione (orchestratore ~50, ogni agente ~40) |
 | Anteprima dei testi generati | `cd app && cargo run -p plutonio-ecosystem --example bridge_preview -- <cartella>` | nucleo 2.653 caratteri, tabelle 346–1.573, agenti 944–1.246, regola 909 |
 
 ## Tappa per tappa
@@ -23,8 +24,11 @@ Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 
   - `routing-template.json` e `routing.schema.json`: specialisti dei settori (codice → sviluppatore, debugger; design e siti → frontend) e i sei agenti ammessi.
   - Prove: T-76, T-77, T-78 in `bridge.rs`; `ecosystem/tests/bridge14.rs` (versione e riscrittura su database vero, regole di Ponytail solo con licenza MIT). T-66 aggiornata per la sola frase senza nome proprio.
 
+- **1.4.3 (T-79)** — percorso dedicato: `generate` salva l'impronta di ogni file scritto; `bridge::self_check` accetta il plugin importato solo se i file sono **esattamente** quelli (stessi percorsi, stesse impronte), tutti fra i percorsi ammessi (manifesto, nucleo, `references/*.md`, `agents/*.md`) e il manifesto ha solo `name`, `version`, `description`, `author`. Un file cambiato o aggiunto dopo la generazione (per esempio un hook) ferma l'installazione. Il controllo sta prima dell'approvazione automatica nel passo del ponte. Prove: `ecosystem/tests/bridge14.rs` (`self_check_accepts_only_the_generated_files`) e `ecosystem/tests/t79_real_claude.rs`.
+
 ## Scostamenti dal blueprint
 
 - **Ponytail (V-2):** le regole si prendono dalla cartella del plugin `ponytail` già installato (anche spento), insieme al file `LICENSE` del repository, che si copia intero negli agenti come chiede la licenza MIT. Se manca la skill o la licenza MIT, gli agenti si scrivono senza le regole. Dal cloud il repository non è leggibile, quindi il testo vero si vede solo sul PC.
 - **Context7:** i nomi degli strumenti (`mcp__context7__…`) restano `unknown` finché il connettore non è registrato; il generatore per ora non li scrive. Si fissano alla tappa 1.4.4, dopo il sì per il connettore.
 - **«Ripara» e «Prepara tutto»** non usano ancora il generatore nuovo: si collegano alla tappa 1.4.4 insieme al percorso dedicato dell'installatore (1.4.3).
+- **Percorso dedicato:** il controllo d'impronte si **aggiunge** alla verifica normale invece di sostituirla, perché l'approvazione si registra su un esito di verifica. Oggi la verifica normale non trova nulla da bloccare nel plugin (solo Markdown); quando il plugin avrà hook propri (1.5.0) si deciderà se la verifica dei terzi va saltata per lui.
