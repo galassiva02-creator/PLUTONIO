@@ -248,11 +248,11 @@
       "events": [
         {
           "event": "SubagentStart",
-          "matcher": "^plutonio:"
+          "matcher": "^plutonio(-mod-[a-z0-9-]+)?:"
         },
         {
           "event": "SubagentStop",
-          "matcher": "^plutonio:"
+          "matcher": "^plutonio(-mod-[a-z0-9-]+)?:"
         }
       ],
       "function": "run H7",

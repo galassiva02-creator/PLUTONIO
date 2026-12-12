@@ -304,7 +304,7 @@ pub fn count(sources: &[Source], always_chars: usize, reference_tokens: u64) -> 
 
 // ------------------------------------------------------------------ Proposte (blueprint 1.3.0 §4, FR-049)
 
-const BASE: &str = include_str!("../../core/seed/ecosystem-base.json");
+pub const BASE: &str = include_str!("../../core/seed/ecosystem-base.json");
 
 fn kebab(s: &str) -> String {
     let mut k = String::new();

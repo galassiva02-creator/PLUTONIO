@@ -23,6 +23,7 @@ pub mod incident;
 pub mod existing;
 pub mod health;
 pub mod hooks;
+pub mod modules;
 pub mod permissions;
 pub mod github_read;
 pub mod prepare;

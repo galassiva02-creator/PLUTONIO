@@ -1,0 +1,308 @@
+//! Moduli Avanzati (blueprint `specs/release-1.6-blueprint.md` §3–§4, D-62): un plugin generato per modulo,
+//! `plutonio-mod-<id>`, di solo testo: lo specialista del settore e un «kit», cioè una sola skill che contiene come
+//! file di riferimento le skill scelte dai pacchetti grandi (riconfezionamento).
+//!
+//! Regole del riconfezionamento (§3.2, controllate da T-95):
+//! - solo testi (`.md`, `.txt`): una skill con file di ruolo `script` o con altri tipi di file si rifiuta;
+//! - solo con una licenza che permette di ridistribuire (`ALLOWED_LICENSES`); `unknown` si rifiuta;
+//! - ogni testo copiato porta in testa repository, commit, licenza; il kit ha `LICENSES.md`;
+//! - un modulo acceso aggiunge al più `MAX_LISTING` caratteri all'elenco (SK-01, T-94).
+//!
+//! Nessuna funzione qui avvia programmi o tocca Claude Code: l'installazione passa dall'installatore.
+use plutonio_core::error::{AppError, ErrorCode, Result};
+use plutonio_core::store::{sha256_hex, Store};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+
+pub const SEED: &str = include_str!("../seed/modules.json");
+/// Tetto dei caratteri che un modulo acceso aggiunge all'elenco (descrizioni del kit e dello specialista).
+pub const MAX_LISTING: usize = 1500;
+/// Tetto della descrizione del kit (blueprint §3.1).
+pub const MAX_KIT_DESCRIPTION: usize = 300;
+/// Licenze che permettono di copiare e ridistribuire i testi con la nota di licenza (verificate sui testi SPDX).
+pub const ALLOWED_LICENSES: [&str; 9] = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "Unlicense", "CC-BY-4.0", "CC-BY-SA-4.0"];
+const TEXT_EXT: [&str; 3] = ["md", "markdown", "txt"];
+
+pub fn seed() -> Value {
+    serde_json::from_str(SEED).expect("modules.json valido")
+}
+
+pub fn module(id: &str) -> Option<Value> {
+    seed()["modules"].as_array()?.iter().find(|m| m["id"] == id).cloned()
+}
+
+/// Cartella in cui si genera il plugin di un modulo.
+pub fn plugin_dir(data: &Path, module_id: &str) -> PathBuf {
+    data.join("modules").join(format!("plutonio-mod-{module_id}"))
+}
+
+/// Una skill candidata al riconfezionamento, come la trova Plutonio nel catalogo.
+#[derive(Debug, Clone)]
+pub struct Candidate {
+    pub skill: String,
+    pub repo_url: String,
+    pub commit: String,
+    pub license: String,
+    pub description: String,
+    /// (percorso relativo alla cartella della skill, ruolo, testo; `None` se il file non è testo)
+    pub files: Vec<(String, String, Option<String>)>,
+}
+
+/// Licenza ammessa? Confronto sugli identificativi SPDX (anche «MIT OR Apache-2.0»: basta una ammessa).
+pub fn license_ok(license: &str) -> bool {
+    let parts: Vec<&str> = license.split(|c: char| c.is_whitespace() || c == '(' || c == ')').filter(|p| !p.is_empty() && !p.eq_ignore_ascii_case("or")).collect();
+    if license.to_ascii_uppercase().contains(" AND ") {
+        return parts.iter().filter(|p| !p.eq_ignore_ascii_case("and")).all(|p| ALLOWED_LICENSES.iter().any(|a| a.eq_ignore_ascii_case(p)));
+    }
+    parts.iter().any(|p| ALLOWED_LICENSES.iter().any(|a| a.eq_ignore_ascii_case(p)))
+}
+
+/// Perché una skill non si può riconfezionare (`None` = si può).
+pub fn refusal(c: &Candidate) -> Option<String> {
+    if !license_ok(&c.license) {
+        return Some(format!("{}: licenza «{}» che non permette di copiare i testi (o sconosciuta).", c.skill, c.license));
+    }
+    if c.commit.trim().is_empty() {
+        return Some(format!("{}: commit non fissato.", c.skill));
+    }
+    if !c.files.iter().any(|(p, _, _)| p == "SKILL.md") {
+        return Some(format!("{}: manca SKILL.md.", c.skill));
+    }
+    for (path, role, text) in &c.files {
+        if role == "script" {
+            return Some(format!("{}: contiene uno script ({path}); resta il plugin dell'autore.", c.skill));
+        }
+        if role == "license" {
+            continue;
+        }
+        let ext_ok = Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| TEXT_EXT.contains(&e.to_ascii_lowercase().as_str()));
+        if !ext_ok || text.is_none() {
+            return Some(format!("{}: file non di solo testo ({path}).", c.skill));
+        }
+        if path.contains("..") || path.starts_with('/') {
+            return Some(format!("{}: percorso non ammesso ({path}).", c.skill));
+        }
+    }
+    None
+}
+
+fn strip_frontmatter(text: &str) -> &str {
+    let t = text.trim_start_matches('\u{feff}');
+    if let Some(rest) = t.strip_prefix("---") {
+        if let Some(end) = rest.find("\n---") {
+            let after = &rest[end + 4..];
+            return after.trim_start_matches(['\r', '\n']);
+        }
+    }
+    t
+}
+
+fn yaml_line(s: &str) -> String {
+    // Una riga YAML sicura: tra doppi apici, senza a capo.
+    format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\"").replace(['\r', '\n'], " "))
+}
+
+fn one_line(s: &str, max: usize) -> String {
+    let s: String = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    if s.chars().count() <= max { s } else { format!("{}…", s.chars().take(max - 1).collect::<String>()) }
+}
+
+/// Esito della generazione in memoria.
+pub struct Rendered {
+    pub files: Vec<(String, String)>,
+    pub refused: Vec<String>,
+    /// Caratteri dichiarati che il modulo aggiunge all'elenco (kit + specialista).
+    pub listing_chars: usize,
+}
+
+/// I file del plugin di modulo. Le skill rifiutate restano fuori, con il motivo.
+pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rendered> {
+    let plugin = m["plugin"].as_str().ok_or_else(|| AppError::new(ErrorCode::ValidationFailed, "Modulo senza plugin generato."))?;
+    let spec = &m["specialist"];
+    let kit = &m["kit"];
+    let kit_name = kit["name"].as_str().unwrap_or("kit");
+    let kit_desc = one_line(kit["description"].as_str().unwrap_or(""), MAX_KIT_DESCRIPTION);
+    let agent_name = spec["name"].as_str().unwrap_or("specialista");
+    let agent_desc = one_line(spec["description"].as_str().unwrap_or(""), 400);
+    let mut files: Vec<(String, String)> = vec![];
+    let mut refused = vec![];
+    let mut index = vec![];
+    let mut licenses: std::collections::BTreeMap<(String, String, String), Vec<String>> = Default::default();
+    for c in candidates {
+        if let Some(r) = refusal(c) {
+            refused.push(r);
+            continue;
+        }
+        let header = |path: &str| format!(
+            "<!-- Testo riconfezionato da Plutonio, non modificato sotto questa nota.\n     Fonte: {} (commit {}), file {}.\n     Licenza: {}. Vedi LICENSES.md nel kit. -->\n\n",
+            c.repo_url, c.commit, path, c.license
+        );
+        for (path, role, text) in &c.files {
+            let Some(text) = text else { continue };
+            if role == "license" {
+                continue;
+            }
+            let rel = if path == "SKILL.md" { format!("skills/{kit_name}/references/{}.md", c.skill) } else { format!("skills/{kit_name}/references/{}/{}", c.skill, path) };
+            let body = if path == "SKILL.md" { strip_frontmatter(text) } else { text.as_str() };
+            files.push((rel, header(path) + body));
+        }
+        index.push(format!("- `references/{}.md`: {}", c.skill, one_line(&c.description, 200)));
+        licenses.entry((c.repo_url.clone(), c.commit.clone(), c.license.clone())).or_default().push(c.skill.clone());
+        // Il testo della licenza dell'autore, se importato, accanto ai suoi testi.
+        if let Some((_, _, Some(t))) = c.files.iter().find(|(_, r, _)| r == "license") {
+            files.push((format!("skills/{kit_name}/references/{}/LICENSE.txt", c.skill), t.clone()));
+        }
+    }
+    let skill_md = format!(
+        "---\nname: {kit_name}\ndescription: {}\n---\n\nKit del modulo «{}» di Plutonio. Ogni file in `references/` è una guida completa: apri **solo** quella che serve al passo che stai facendo, poi seguila.\n\n{}\n\nI testi sono degli autori indicati in testa a ogni file; licenze in `LICENSES.md`.\n",
+        yaml_line(&kit_desc),
+        m["label"].as_str().unwrap_or(""),
+        if index.is_empty() { "Nessun riferimento disponibile su questo computer.".to_string() } else { index.join("\n") }
+    );
+    files.push((format!("skills/{kit_name}/SKILL.md"), skill_md));
+    let mut lic = String::from("# Licenze dei testi del kit\n\nPlutonio ha copiato questi testi senza modificarli, dal commit indicato, perché la loro licenza lo permette.\n");
+    for ((repo, commit, license), skills) in &licenses {
+        lic.push_str(&format!("\n## {repo}\n- Commit: {commit}\n- Licenza: {license}\n- Testi: {}\n", skills.join(", ")));
+    }
+    files.push((format!("skills/{kit_name}/LICENSES.md"), lic));
+    let tools: Vec<&str> = spec["tools"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let agent = format!(
+        "---\nname: {agent_name}\ndescription: {}\ntools: {}\nskills: {plugin}:{kit_name}\n---\n\n{}",
+        yaml_line(&agent_desc),
+        tools.join(", "),
+        spec["body"].as_str().unwrap_or("")
+    );
+    files.push((format!("agents/{agent_name}.md"), agent));
+    let manifest = json!({
+        "name": plugin, "version": version,
+        "description": format!("Modulo «{}» generato da Plutonio: lo specialista e il kit di testi scelti, solo testo.", m["label"].as_str().unwrap_or("")),
+        "author": {"name": "Plutonio"}
+    });
+    files.push((".claude-plugin/plugin.json".into(), serde_json::to_string_pretty(&manifest).unwrap_or_default() + "\n"));
+    files.sort();
+    Ok(Rendered { listing_chars: kit_desc.chars().count() + agent_desc.chars().count(), files, refused })
+}
+
+/// Percorsi ammessi nel plugin di modulo: manifesto, un agente, un kit con `SKILL.md`, `LICENSES.md` e
+/// riferimenti di solo testo. Niente hook, connettori, comandi o programmi.
+pub fn allowed_path(path: &str) -> bool {
+    if path == ".claude-plugin/plugin.json" {
+        return true;
+    }
+    if let Some(rest) = path.strip_prefix("agents/") {
+        return rest.ends_with(".md") && !rest.contains('/');
+    }
+    let Some(rest) = path.strip_prefix("skills/") else { return false };
+    let mut parts = rest.splitn(2, '/');
+    let (_kit, inner) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+    if inner == "SKILL.md" || inner == "LICENSES.md" {
+        return true;
+    }
+    inner.strip_prefix("references/").is_some_and(|r| !r.contains("..") && Path::new(r).extension().and_then(|e| e.to_str()).is_some_and(|e| TEXT_EXT.contains(&e)))
+}
+
+/// Peso misurato del plugin scritto su disco (SK-01): caratteri delle descrizioni delle skill e degli agenti,
+/// con lo stesso metodo del contatore dello spazio.
+pub fn measured_listing(dir: &Path) -> usize {
+    let skills: usize = crate::space::plugin_skills(dir).iter().map(|s| s.chars).sum();
+    let agents: usize = std::fs::read_dir(dir.join("agents")).into_iter().flatten().flatten().filter_map(|e| std::fs::read_to_string(e.path()).ok()).map(|t| {
+        let (fm, _) = plutonio_import::text::split_frontmatter(&t);
+        fm.str("description").unwrap_or_default().chars().count()
+    }).sum();
+    skills + agents
+}
+
+/// Le skill scelte per un modulo, cercate nel catalogo (ultima versione importata, file e licenza).
+pub fn candidates(store: &Store, m: &Value) -> Result<(Vec<Candidate>, Vec<String>)> {
+    let base: Value = serde_json::from_str(crate::space::BASE).unwrap_or(Value::Null);
+    let mut out = vec![];
+    let mut missing = vec![];
+    for t in m["texts"].as_array().into_iter().flatten() {
+        let base_id = t["base_id"].as_str().unwrap_or("");
+        let skill = t["skill"].as_str().unwrap_or("");
+        let entry = base["entries"].as_array().into_iter().flatten().find(|e| e["id"] == base_id);
+        let repo = base_id.split('/').take(2).collect::<Vec<_>>().join("/");
+        let base_license = entry.and_then(|e| e["license"].as_str()).unwrap_or("unknown").to_string();
+        let row: Option<(String, String, String, Option<String>, String)> = store
+            .conn()
+            .query_row(
+                "SELECT v.id, r.url, v.description, i.commit_sha, v.license_value
+                 FROM component c JOIN component_version v ON v.component_id = c.id
+                 JOIN source_repository r ON r.id = c.source_repository_id
+                 LEFT JOIN import i ON i.id = v.import_id
+                 WHERE c.component_type = 'skill' AND c.name = ?1 AND c.archived_at IS NULL
+                   AND lower(r.url) LIKE '%github.com/' || lower(?2) || '%'
+                 ORDER BY v.created_at DESC, v.id DESC LIMIT 1",
+                rusqlite::params![skill, repo],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .ok();
+        let Some((vid, url, description, commit, license)) = row else {
+            missing.push(format!("{skill} ({repo}): non è nel catalogo di Plutonio."));
+            continue;
+        };
+        // La licenza della base (letta alla fonte, r12) vale se il componente non ne dichiara una propria.
+        let license = if license == "unknown" { base_license } else { license };
+        let mut q = store.conn().prepare("SELECT path, role, blob_hash FROM component_file WHERE version_id = ?1 ORDER BY path").map_err(AppError::storage)?;
+        let rows: Vec<(String, String, String)> = q.query_map([&vid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(AppError::storage)?.collect::<std::result::Result<_, _>>().map_err(AppError::storage)?;
+        // Percorsi relativi alla cartella della skill (quella del suo SKILL.md).
+        let root = rows.iter().find(|(p, r, _)| r == "definition" && p.ends_with("SKILL.md")).map(|(p, _, _)| p.trim_end_matches("SKILL.md").to_string()).unwrap_or_default();
+        let mut files = vec![];
+        for (path, role, hash) in rows {
+            let rel = path.strip_prefix(&root).unwrap_or(&path).to_string();
+            let text = plutonio_core::import::file_text(store, &hash, Some(512 * 1024)).ok().filter(|v| v["truncated"] != true).and_then(|v| v["text"].as_str().map(str::to_string));
+            files.push((if role == "definition" { "SKILL.md".into() } else { rel }, role, text));
+        }
+        out.push(Candidate { skill: skill.into(), repo_url: url, commit: commit.unwrap_or_default(), license, description, files });
+    }
+    Ok((out, missing))
+}
+
+/// Esito della generazione su disco.
+pub struct Generated {
+    pub version: String,
+    pub changed: bool,
+    pub refused: Vec<String>,
+    pub missing: Vec<String>,
+    pub listing_chars: usize,
+}
+
+fn state_path(data: &Path, id: &str) -> PathBuf {
+    data.join("modules").join(format!("{id}-state.json"))
+}
+
+/// Genera il plugin di un modulo nella cartella dati (`modules/plutonio-mod-<id>`), versione `1.6.N` che cresce
+/// solo quando cambia il contenuto. Errore se il modulo non ha ancora un plugin (moduli delle 1.6.x).
+pub fn generate(store: &Store, id: &str) -> Result<Generated> {
+    let m = module(id).ok_or_else(|| AppError::new(ErrorCode::NotFound, "Modulo sconosciuto."))?;
+    if m["plugin"].is_null() {
+        return Err(AppError::new(ErrorCode::ValidationFailed, format!("Il modulo «{}» arriva con la versione {}.", m["label"].as_str().unwrap_or(id), m["release"].as_str().unwrap_or("successiva"))));
+    }
+    let data = store.data_dir().to_path_buf();
+    let (cands, missing) = candidates(store, &m)?;
+    let probe = render(&m, &cands, "0.0.0")?;
+    if probe.listing_chars > MAX_LISTING {
+        return Err(AppError::new(ErrorCode::ValidationFailed, format!("Il modulo aggiungerebbe {} caratteri all'elenco (tetto {MAX_LISTING}).", probe.listing_chars)));
+    }
+    let hash = sha256_hex(probe.files.iter().map(|(p, c)| format!("{p}\n{c}")).collect::<Vec<_>>().join("\n--\n").as_bytes());
+    let st: Value = std::fs::read_to_string(state_path(&data, id)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
+    let n = st["n"].as_u64().unwrap_or(0);
+    let dir = plugin_dir(&data, id);
+    if st["hash"].as_str() == Some(hash.as_str()) && dir.join(".claude-plugin/plugin.json").is_file() {
+        return Ok(Generated { version: format!("1.6.{n}"), changed: false, refused: probe.refused, missing, listing_chars: probe.listing_chars });
+    }
+    let n = n + 1;
+    let version = format!("1.6.{n}");
+    let out = render(&m, &cands, &version)?;
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).map_err(AppError::io)?;
+    }
+    for (rel, text) in &out.files {
+        let p = dir.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap_or(&dir)).map_err(AppError::io)?;
+        std::fs::write(&p, text).map_err(AppError::io)?;
+    }
+    let files: serde_json::Map<String, Value> = out.files.iter().map(|(p, c)| (p.clone(), json!(sha256_hex(c.as_bytes())))).collect();
+    std::fs::write(state_path(&data, id), json!({"n": n, "hash": hash, "files": files, "refused": out.refused, "missing": missing, "listing_chars": out.listing_chars}).to_string()).map_err(AppError::io)?;
+    Ok(Generated { version, changed: true, refused: out.refused, missing, listing_chars: out.listing_chars })
+}

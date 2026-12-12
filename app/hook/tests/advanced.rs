@@ -79,6 +79,7 @@ fn t93_h7_controllo_agenti() {
     let d = setup(true);
     let start = run("H7", &json!({"hook_event_name": "SubagentStart", "session_id": "s", "agent_type": "plutonio:designer"}).to_string(), d.path(), NOW);
     assert!(text(&start.stdout).contains("Stato reale") && text(&start.stdout).chars().count() <= H7_MAX);
+    assert!(run("H7", &json!({"hook_event_name": "SubagentStart", "session_id": "s", "agent_type": "plutonio-mod-design-web:designer"}).to_string(), d.path(), NOW).stdout.is_some(), "specialisti dei moduli");
     // Agenti di altri: silenzio.
     assert_eq!(run("H7", &json!({"hook_event_name": "SubagentStart", "session_id": "s", "agent_type": "Explore"}).to_string(), d.path(), NOW).stdout, None);
     let good = run("H7", &json!({"hook_event_name": "SubagentStop", "session_id": "s", "agent_type": "plutonio:revisore", "last_assistant_message": "Esito: ok\nProblemi: nessuno"}).to_string(), d.path(), NOW);

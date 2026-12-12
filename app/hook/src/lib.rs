@@ -423,7 +423,8 @@ fn h6(ev: &Value, data: &Path) -> Outcome {
 
 fn plutonio_agent(ev: &Value) -> String {
     let t = ev["agent_type"].as_str().unwrap_or("");
-    if t.starts_with("plutonio:") { safe_agent(t) } else { String::new() }
+    // Specialisti dello Standard (`plutonio:`) e dei moduli Avanzati (`plutonio-mod-<id>:`).
+    if t.starts_with("plutonio:") || (t.starts_with("plutonio-mod-") && t.contains(':')) { safe_agent(t) } else { String::new() }
 }
 
 fn safe_agent(s: &str) -> String {
