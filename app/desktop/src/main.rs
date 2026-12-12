@@ -94,7 +94,7 @@ fn model_getter() -> Getter {
     })
 }
 
-fn open_core(runtime: Option<PathBuf>, mcp_exe: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
+fn open_core(runtime: Option<PathBuf>, mcp_exe: Option<PathBuf>, hook_exe: Option<PathBuf>) -> Result<EcoHost<BrainHost<TaskHost>>, AppError> {
     let dir = data_dir()?;
     let mut app = App::open(&dir)?;
     // Operazioni su Claude Code rimaste a metà dall'ultima volta: si chiudono come non riuscite.
@@ -114,6 +114,8 @@ fn open_core(runtime: Option<PathBuf>, mcp_exe: Option<PathBuf>) -> Result<EcoHo
     }));
     // Fase 9 (tappa 9.9, D-38): connettore locale `plutonio-brain`, registrato in Claude Code da «Prepara tutto».
     install.brain_server = mcp_exe.map(|exe| (exe, runtime.clone()));
+    // 1.5.0 (D-61): programma degli hook, avviato da Claude Code (mai da Plutonio) per il plugin `plutonio-hooks`.
+    install.hook_exe = hook_exe;
     let tasks = TaskHost::new(install, tasks);
     let model = tasks.model();
     let runtime_ok = runtime.is_some();
@@ -138,7 +140,8 @@ fn main() {
                 .or_else(|| app.path().resolve(plutonio_embed::runtime_library_name(), BaseDirectory::Resource).ok())
                 .filter(|p| p.is_file());
             let mcp_exe = app.path().resolve("plutonio-mcp.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
-            app.manage(Core { ui: FairMutex::new(open_core(runtime.clone(), mcp_exe.clone())), work: FairMutex::new(open_core(runtime, mcp_exe)) });
+            let hook_exe = app.path().resolve("plutonio-hook.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
+            app.manage(Core { ui: FairMutex::new(open_core(runtime.clone(), mcp_exe.clone(), hook_exe.clone())), work: FairMutex::new(open_core(runtime, mcp_exe, hook_exe)) });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![ipc])

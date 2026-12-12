@@ -22,6 +22,7 @@ pub mod cleanup;
 pub mod incident;
 pub mod existing;
 pub mod health;
+pub mod hooks;
 pub mod github_read;
 pub mod prepare;
 pub mod routes;

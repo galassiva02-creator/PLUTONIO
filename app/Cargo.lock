@@ -3221,12 +3221,14 @@ name = "plutonio-ecosystem"
 version = "1.4.0"
 dependencies = [
  "jsonschema",
+ "plutonio-adapter-claude",
  "plutonio-adapter-skills",
  "plutonio-brain",
  "plutonio-builder",
  "plutonio-core",
  "plutonio-dist",
  "plutonio-fetch",
+ "plutonio-hook",
  "plutonio-import",
  "plutonio-installer",
  "plutonio-keyprotect",
