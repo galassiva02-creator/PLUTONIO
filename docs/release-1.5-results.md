@@ -29,7 +29,17 @@ Blueprint: `specs/release-1.5-blueprint.md`, approvato da Valerio il 2026-12-12 
 - **RTK e V-2 sul PC con lo script** (`-Step rtk`, `-Step v2`), lanciato da Valerio, invece che da un pulsante dell'app: `rtk init -g` fa domande (telemetria, proxy) a cui si risponde a mano. L'hook di RTK compare nella scheda Hook come «settings.json personale» e si accetta lì.
 - **Peso dei singoli hook** (millisecondi all'avvio) non nella scheda: si legge dalle misure `r15 -Step measure`; da aggiungere dopo la Misura se serve.
 
-## Sul PC (da fare, in quest'ordine)
+## Sul PC (NZXT, 2026-12-12 22:12–23:12 UTC)
+
+- `build_windows.ps1` a 0a5b6df: verde (installatore 1.5.0, 14,6 MB; passo `hook` ok). Al primo giro la prova `p5_09_lifecycle_real_claude_code` (Claude Code vero in profilo separato) si è fermata senza uscita; fermata con Ctrl+C, al secondo giro tutte le prove sono passate (240 s). Da tenere d'occhio.
+- `r15 -Step update` **16/16**: 1.5.0 installata, `plutonio-hook.exe` 1.5.0 risponde, schema 9, 9.848 componenti e 3 progetti conservati, Claude Code invariato; installatore 1.4.0 conservato in `.tmp\r15\rollback`.
+- «Ripara» (premuto da me): `plutonio-hooks` 1.5.1 installato, regole di permesso aggiunte. Scheda Hook: 28 hook all'avvio, 11 di Plutonio, 5 plugin da decidere.
+- `r15 -Step v2` 7/7: superpowers e gstack disinstallati, security-guidance e impeccable spenti.
+- `r15 -Step rtk` 7/7: RTK 1.3.0 da winget, `rtk init -g` (hook `rtk hook claude` su PreToolUse Bash, `RTK.md` e riga `@RTK.md` nel `CLAUDE.md` personale), telemetria e lettura delegata rifiutate, proxy non offerto.
+- Scheda Hook (da me, su scelta di Valerio): graphify **accettato**, RTK («settings.json personale») **accettato**; nulla più da decidere. Limite: l'elenco «Che cosa eseguono» non si apre dal controllo in sottofondo, quindi i comandi di graphify non sono stati letti prima di accettare.
+- `r15 -Step after` (T-92) **19/20**: plutonio-hooks 1.5.1 valido e acceso, `hooks.json` senza BOM, H1 con `claude --init-only` in **2 ms**, custode `ask` sul file della regola e `deny` sulla cancellazione della cartella dati, silenzio su `git status`, regole di permesso presenti, V-2 applicata, RTK presente, nucleo dell'orchestratore 2.948 caratteri con `grilling`, dati integri. L'unico rosso era un falso allarme: `extraKnownMarketplaces` con gli **stessi 5 nomi in ordine diverso** (riscritto dopo `rtk init` e il riavvio di Claude Code). Lo script ora confronta ignorando l'ordine delle chiavi e stampa i nomi delle chiavi cambiate. **T-92 superata.**
+
+## Passi sul PC (ordine usato)
 
 1. `git pull`, `build_windows.ps1`, chiudere Plutonio, `r15_windows.ps1 -Step update`.
 2. «Ripara» in Plutonio (lo premo io): genera e installa `plutonio-hooks`, aggiunge le regole di permesso.

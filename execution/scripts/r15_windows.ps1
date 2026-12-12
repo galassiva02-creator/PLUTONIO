@@ -144,12 +144,17 @@ function SaveSettings($name) {
     if (Test-Path $s) { Copy-Item -LiteralPath $s -Destination (Join-Path $out $name) -Force; return $true }
     return $false
 }
-# settings.json senza le chiavi che la 1.5.0 può cambiare.
+function Canon($v) {
+    if ($v -is [System.Management.Automation.PSCustomObject]) { $o = [ordered]@{}; foreach ($n in ($v.PSObject.Properties.Name | Sort-Object)) { $o[$n] = Canon $v.$n }; return [pscustomobject]$o }
+    if ($v -is [System.Collections.IEnumerable] -and $v -isnot [string]) { return ,@($v | ForEach-Object { Canon $_ }) }
+    return $v
+}
+# settings.json senza le chiavi che la 1.5.0 può cambiare (ordine delle chiavi ignorato).
 function SettingsRest($path) {
     if (-not (Test-Path $path)) { return $null }
     $j = Get-Content $path -Raw | ConvertFrom-Json
     foreach ($k in @('enabledPlugins', 'pluginConfigs', 'permissions', 'hooks')) { $j.PSObject.Properties.Remove($k) }
-    return ($j | ConvertTo-Json -Depth 20 -Compress)
+    return ((Canon $j) | ConvertTo-Json -Depth 20 -Compress)
 }
 function HookExe {
     $e = UninstallEntry
@@ -322,7 +327,7 @@ if ($Step -eq 'after') {
     if ($was) {
         # Solo i nomi delle chiavi cambiate, mai i valori.
         $a = Get-Content $wasFile -Raw | ConvertFrom-Json; $b = Get-Content $sj -Raw | ConvertFrom-Json
-        $names = @(@($a.PSObject.Properties.Name) + @($b.PSObject.Properties.Name) | Sort-Object -Unique | Where-Object { $_ -notin @('enabledPlugins', 'pluginConfigs', 'permissions', 'hooks') -and (($a.$_ | ConvertTo-Json -Depth 20 -Compress) -ne ($b.$_ | ConvertTo-Json -Depth 20 -Compress)) })
+        $names = @(@($a.PSObject.Properties.Name) + @($b.PSObject.Properties.Name) | Sort-Object -Unique | Where-Object { $_ -notin @('enabledPlugins', 'pluginConfigs', 'permissions', 'hooks') -and (((Canon $a.$_) | ConvertTo-Json -Depth 20 -Compress) -ne ((Canon $b.$_) | ConvertTo-Json -Depth 20 -Compress)) })
         Check 'settings.json cambiato solo in enabledPlugins, pluginConfigs, permissions e hooks' ($names.Count -eq 0) $(if ($names.Count) { 'altre chiavi cambiate: ' + ($names -join ', ') } else { '' })
     } else { Check 'copia di settings.json di -Step update presente' $false '' }
     $db = InspectCopy 'finale'
