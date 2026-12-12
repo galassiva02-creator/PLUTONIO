@@ -122,6 +122,13 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-66 | Confronto | stesso PC finto prima e dopo il passaggio da `routes.rs` | testo del ponte e delle regole | identico byte per byte | cloud |
 | T-67 | Manifesto firmato | base con manifesto | firma buona / cambiata / file cambiato | letta / rifiutata / rifiutata | cloud |
 | T-68 | Sul PC | commit letti (`-Step pin`), copia dei dati, aggiornamento alla 1.2.0 | Panoramica e `-Step after` | livello, commit e licenza visibili; impronte di Claude Code invariate | PC, col sì |
+| T-69 | SK-01 contatore | cartella di prova con plugin accesi e spenti, skill personali, `disable-model-invocation`, descrizioni oltre 1.536 caratteri | contatore | stessi numeri del conteggio a mano; spenti e solo-a-comando non contati; tagli a 1.536 | cloud |
+| T-70 | Soglie | 6.400 / 6.401 / 8.000 / 8.001 caratteri; riferimento 1 milione | contatore | verde / giallo / giallo / rosso; soglie ×5 | cloud |
+| T-71 | Proposte | plugin pesante, doppioni, voce ESCLUSA installata, voce Standard, `plutonio`, plugin di claude.ai | proposte | ordine fisso; mai Standard né `plutonio`; claude.ai solo «da spegnere tu» | cloud |
+| T-72 | Spegni / Riaccendi | plugin installato in un profilo separato | `claude plugin disable` poi `enable` | spento poi acceso; nelle impostazioni cambia solo `enabledPlugins` | cloud con `claude` vero |
+| T-73 | Panoramica | dati di prova | scheda «Spazio in Claude Code», caselle, «Spegni i selezionati», «Riaccendi» | colori, ripartizione, azioni e registro corretti | e2e |
+| T-74 | Controllo dopo aggiornamento | controllo salvato con un'altra versione, meno di 60 minuti fa | apertura della Panoramica | controllo rapido rifatto subito | cloud + e2e |
+| T-75 | Sul PC | `r13 -Step count`, aggiornamento, spegnimenti scelti da Valerio, `-Step after` | contatore, `/context`, impronte | contatore vicino a `/context`; Claude Code cambia solo per i plugin spenti | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
 

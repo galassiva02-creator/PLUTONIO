@@ -193,6 +193,8 @@ impl InstallHost {
             "install_existing_list" => Ok(json!({"items": crate::existing::list(self.inner.app().store())?})),
             "install_existing_preview" => crate::existing::preview_remove(self.inner.app().store(), arg(args, "id")),
             "install_existing_remove" => crate::existing::remove(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), arg(args, "id"), args["confirmed"] == true),
+            // 1.3.0 (D-59): spegnere o riaccendere un plugin che non è di Plutonio, solo in ambito utente.
+            "install_plugin_toggle" => crate::toggle::set_enabled(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "plugin"), args["enable"] == true, args["confirmed"] == true),
             "install_existing_restore" => crate::existing::restore(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), arg(args, "id")),
             "install_connector_check" => crate::connector::check(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name")),
             "install_connector_remove" => crate::connector::remove(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name"), args["confirmed"] == true),

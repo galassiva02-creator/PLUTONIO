@@ -204,7 +204,7 @@ switch (a[0]) {
     if (a[0] === "update") { const old = e.version; e.version = version(id) ?? old; out({ command: "update", outcome: "ok", updateOutcome: old === e.version ? "up_to_date" : "updated", oldVersion: old, newVersion: e.version }, "updated"); }
     out({ command: a[0], outcome: "ok", plugin: id, scope }, "ok");
   }
-  case "list": console.log(JSON.stringify(Object.values(st.installed))); process.exit(0);
+  case "list": console.log(JSON.stringify(Object.values(st.installed).map((e) => ({ ...e, installPath: e.installPath ?? (e.id.endsWith("@plutonio-local") ? pluginDir(e.id) : undefined) })))); process.exit(0);
   case "details": {
     const id = a[1];
     if (!st.installed[id + "|user|"]) { console.log("Plugin not found"); process.exit(1); }
@@ -1513,6 +1513,52 @@ try {
     await panel.getByTestId(`cleanup-restore-${rep.id}`).click();
     await page.getByText("Ho rimesso tutto com'era", { exact: false }).first().waitFor();
     expect(existsSync(join(left, ".claude-plugin", "plugin.json")), "cartella non rimessa");
+  });
+
+  await check("T-73 Spazio in Claude Code: contatore, proposta, «Spegni i selezionati» e «Riaccendi»", async () => {
+    // Un plugin pesante, non di Plutonio, nel profilo di prova: 30 skill da 400 caratteri.
+    const heavy = join(installProfile, "altro", "pesante");
+    for (let i = 0; i < 30; i++) {
+      mkdirSync(join(heavy, "skills", `s${i}`), { recursive: true });
+      writeFileSync(join(heavy, "skills", `s${i}`, "SKILL.md"), `---\nname: s${i}\ndescription: ${"d".repeat(400)}\n---\ncorpo\n`);
+    }
+    const sp = join(installProfile, "fake-state.json");
+    const st = JSON.parse(readFileSync(sp, "utf8"));
+    st.installed["pesante@altro|user|"] = { id: "pesante@altro", version: "1.0.0", scope: "user", enabled: true, installPath: heavy };
+    writeFileSync(sp, JSON.stringify(st));
+    await nav("Inizio");
+    await page.getByTestId("health-full").waitFor();
+    await ipc("setup_health_check", {});
+    for (let i = 0; i < 200 && (await ipc("setup_health_last")).running; i++) await ipc("setup_health_tick", {}).catch(() => {});
+    await page.reload();
+    const card = page.getByTestId("space-card");
+    await card.waitFor({ timeout: 30000 });
+    await card.getByTestId("space-status").getByText("Troppo pieno").waitFor();
+    const space = (await ipc("setup_health_last")).report.space;
+    expect(space.rows.descriptions.value >= 12000, "contatore: " + JSON.stringify(space.rows));
+    expect(space.proposals.some((p) => p.plugin === "pesante@altro" && p.who === "plutonio"), "proposta mancante: " + JSON.stringify(space.proposals));
+    await card.getByTestId("space-proposals").getByText("pesante@altro").waitFor();
+    await card.getByTestId("space-proposals").locator("li", { hasText: "pesante@altro" }).getByTestId("space-pick").check();
+    await card.getByTestId("space-disable").click();
+    await card.getByTestId("space-off").getByText("pesante@altro").waitFor({ timeout: 60000 });
+    expect(profileSettings().enabledPlugins?.["pesante@altro"] === false, "non spento nelle impostazioni");
+    await shot("63-spazio");
+    await card.getByTestId("space-off").getByTestId("space-enable").click();
+    await card.getByTestId("space-proposals").getByText("pesante@altro").waitFor({ timeout: 60000 });
+    expect(profileSettings().enabledPlugins?.["pesante@altro"] === true, "non riacceso");
+    const log = (await ipc("audit_list", { limit: 50, offset: 0 })).items.map((e) => e.action);
+    expect(log.includes("plugin.disabled") && log.includes("plugin.enabled"), "registro senza spegnimento o riaccensione");
+  });
+
+  await check("T-74 Dopo un aggiornamento la Panoramica rifà subito il controllo", async () => {
+    const last = join(data, "health", "last.json");
+    const r = JSON.parse(readFileSync(last, "utf8"));
+    r.version = "0.0.1";
+    r.checked_at = new Date().toISOString();
+    writeFileSync(last, JSON.stringify(r));
+    await page.reload();
+    await page.getByTestId("health-progress").waitFor({ timeout: 15000 });
+    await page.getByTestId("health-progress").waitFor({ state: "detached", timeout: 120000 });
   });
 
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {

@@ -246,6 +246,8 @@ pub struct Listed {
     pub enabled: bool,
     pub project_path: Option<String>,
     pub read_from_folder: Option<String>,
+    /// Cartella del plugin (`installPath`), se Claude Code la dà: serve al contatore dello spazio (1.3.0).
+    pub install_path: Option<String>,
 }
 
 pub fn parse_list(stdout: &str) -> Option<Vec<Listed>> {
@@ -261,6 +263,7 @@ pub fn parse_list(stdout: &str) -> Option<Vec<Listed>> {
                     enabled: p.get("enabled").and_then(Value::as_bool).unwrap_or(false),
                     project_path: p.get("projectPath").and_then(Value::as_str).map(str::to_string),
                     read_from_folder: p.get("readFromFolder").and_then(Value::as_str).map(str::to_string),
+                    install_path: p.get("installPath").and_then(Value::as_str).map(str::to_string),
                 })
             })
             .collect(),
@@ -301,7 +304,7 @@ pub fn list_installed(cli: Option<&dyn PluginCli>, target: &CliTarget, config: O
     let plugins: Vec<Value> = list
         .iter()
         .map(|p| json!({
-            "id": p.id, "version": p.version, "scope": p.scope, "enabled": p.enabled, "project_path": p.project_path,
+            "id": p.id, "version": p.version, "scope": p.scope, "enabled": p.enabled, "project_path": p.project_path, "install_path": p.install_path,
             "managed_by_plutonio": p.id.ends_with(&suffix),
             "provenance": if p.id.ends_with(&suffix) { "plutonio" } else { "unknown" },
         }))

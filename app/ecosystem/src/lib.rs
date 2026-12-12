@@ -26,6 +26,7 @@ pub mod github_read;
 pub mod prepare;
 pub mod routes;
 pub mod routing;
+pub mod space;
 pub mod probe;
 use plutonio_multipc::setup::SetupProbe;
 
@@ -280,6 +281,12 @@ impl<B: Below> EcoHost<B> {
                 let files: Vec<String> = args["files"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
                 cleanup::apply(&mut OpsOf(&mut self.inner), args["confirmed"] == true, args["data"] == true, &files)
             }
+            // ---- 1.3.0 (D-59): spegnere e riaccendere ciò che occupa spazio in Claude Code ----
+            "setup_space_disable" => {
+                let plugins: Vec<String> = args["plugins"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
+                space::disable(&mut OpsOf(&mut self.inner), &plugins, args["confirmed"] == true)
+            }
+            "setup_space_enable" => space::enable(&mut OpsOf(&mut self.inner), arg(args, "plugin")),
             "setup_cleanup_restore" => cleanup::restore(&mut OpsOf(&mut self.inner), arg(args, "report_id"), args["confirmed"] == true),
             "setup_prepare_tick" => {
                 let mut p = self.prepare.take().ok_or_else(|| AppError::new(ErrorCode::NotFound, "Non c'è una preparazione in corso: premi «Prepara tutto»."))?;
@@ -319,6 +326,8 @@ impl<B: Below> EcoHost<B> {
             }
             "setup_health_last" => Ok(json!({
                 "report": health::last(self.inner.store()),
+                // 1.3.0 (FR-050): se il rapporto è di un'altra versione, la Panoramica rifà subito il controllo.
+                "version": env!("CARGO_PKG_VERSION"),
                 "running": self.health.as_ref().is_some_and(|h| !h.done()),
                 "status": self.health.as_ref().filter(|h| !h.done()).map(|h| h.status()),
             })),

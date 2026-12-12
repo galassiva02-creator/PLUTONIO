@@ -55,6 +55,24 @@ export interface HealthReport {
   auto_fixable: number;
   needs_you: number;
   areas: HealthArea[];
+  /** Versione di Plutonio che ha fatto il controllo (dalla 1.3.0). */
+  version?: string;
+  /** Contatore dello spazio in Claude Code (1.3.0, FR-048). */
+  space?: SpaceReport | null;
+}
+
+export type SpaceColor = "green" | "yellow" | "red";
+export interface SpaceRow { value: number; color?: SpaceColor; raw?: number; count?: number; green?: number; yellow?: number }
+export interface SpaceSource { id: string; origin: string; enabled: boolean; skills: number; chars: number; share: number; agents: number; commands: number }
+export interface SpaceProposal { plugin: string; category: "heavy" | "duplicate" | "level"; reason: string; who: "plutonio" | "you"; skills: number; chars: number; share: number; level?: string | null; used_30d?: number | null; lose: string[] }
+export interface SpaceReport {
+  reference_tokens: number;
+  status: SpaceColor;
+  rows: Record<"descriptions" | "skills" | "agents" | "session_start" | "user_prompt" | "always_loaded" | "commands", SpaceRow>;
+  breakdown: SpaceSource[];
+  duplicates: { skill: string; sources: string[] }[];
+  proposals: SpaceProposal[];
+  modules?: { module: string; entries: number; chars: number; unmeasured: number }[];
 }
 interface HealthRun { running: boolean; full: boolean; phase: string; step: number; steps: number; report: HealthReport | null }
 
@@ -114,6 +132,8 @@ async function follow(shell: Shell) {
     setHs({ run: null });
   }
 }
+
+let staleVersion = false;
 
 async function startCheck(shell: Shell, full: boolean) {
   if (hs.repairing) return;
@@ -199,8 +219,10 @@ export function useHealth(shell: Shell, autoStart: boolean) {
   useEffect(() => {
     // Il primo caricamento si fa una volta sola; dopo, le schermate leggono lo stato condiviso.
     if (!firstLoad) {
-      firstLoad = call<{ report: HealthReport | null; running: boolean }>("setup_health_last")
+      firstLoad = call<{ report: HealthReport | null; running: boolean; version?: string }>("setup_health_last")
         .then((r) => {
+          // 1.3.0 (FR-050): un controllo fatto da un'altra versione di Plutonio non vale più.
+          if (r.report && r.version && r.report.version !== r.version) staleVersion = true;
           setHs({ report: r.report, loaded: true });
           if (r.running) follow(shellRef.current);
         })
@@ -210,7 +232,10 @@ export function useHealth(shell: Shell, autoStart: boolean) {
       firstLoad.then(() => {
         if (following || hs.repairing) return;
         const age = hs.report ? Date.now() - new Date(hs.report.checked_at).getTime() : Infinity;
-        if (!(age < 60 * 60 * 1000)) startCheck(shellRef.current, false);
+        if (staleVersion || !(age < 60 * 60 * 1000)) {
+          staleVersion = false;
+          startCheck(shellRef.current, false);
+        }
       });
     }
   }, [autoStart]);
