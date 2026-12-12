@@ -211,3 +211,11 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Regola S-08:** una voce installabile senza commit intero o con licenza `unknown` non si installa né si aggiorna; quelle già installate non si toccano.
 - **Commit:** letti sul PC in sola lettura con il token D-41 (`r12_windows.ps1 -Step pin`), perché dal cloud l'API di GitHub per i repository di terzi risponde 403 (2026-12-12).
 
+
+## D-59 — Blueprint della 1.3.0 «Contatore dello spazio e snellimento» approvato (2026-12-12)
+
+- **Approvato da:** Valerio, 2026-12-12 13:59 UTC (scheda «Sì, approvo e inizia»). Blueprint: `specs/release-1.3-blueprint.md`. Codice della 1.3.0 solo entro il suo perimetro.
+- **Contatore:** in sola lettura, senza avviare Claude: `description` + `when_to_use` delle skill accese tagliati a 1.536 caratteri; riferimento 200.000 token (elenco = 1% del contesto, verde ≤ 6.400 caratteri, rosso > 8.000; fonte code.claude.com/docs/en/skills, verificata il 2026-12-12).
+- **V-1:** lo spegnimento si conferma da un elenco con caselle e un solo «Spegni i selezionati»; solo `claude plugin disable/enable` in ambito user; ogni voce ha «Riaccendi». Mai spenti da Plutonio: voci Standard, plugin `plutonio`, plugin arrivati da claude.ai (li spegne Valerio, approvazione 9).
+- **V-2:** niente `skillOverrides` nella 1.3.0: Plutonio non scrive in `settings.json` di Claude Code.
+- **Nessuna rimozione nuova** nella 1.3.0: si toglie (caso B del D-40) solo dopo il registro d'uso della 1.5.0.

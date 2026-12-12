@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.3.0 — Contatore dello spazio e snellimento
 
-**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** BOZZA, in attesa dell'approvazione di Valerio.
+**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** APPROVATO da Valerio il 2026-12-12 13:59 UTC (D-59), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 2 del piano `nuova-architettura/12-piano-di-implementazione.md` («Passo 2 — Dimagrimento»), approvato il 2026-12-12 (risposta 6). Approvazione 9 del registro `nuova-architettura/approvazioni-valerio.md`: per i plugin di claude.ai Plutonio propone uno per uno e decide Valerio; il contatore usa come riferimento 200.000 token finché Valerio non conferma il modello da 1 milione. Valgono le decisioni D-40 (caso B: un sì per ogni rimozione), D-54, D-55, D-56 e D-58.
 **Materiale letto (2026-12-12):** `12-piano-di-implementazione.md` passo 2; `09-memoria-e-contesto.md` §5.3; `04-pacchetto-standard.md` §8 e §15; `05-pacchetto-avanzato.md` §2; `07-sistema-hook.md` §9; il codice di `app/installer/src/existing.rs`, `app/ecosystem/src/health.rs`, `app/core/src/consent.rs` (`entry_gate`); gli esiti della 1.2 su NZXT (`docs/release-1.2-results.md`).
 
