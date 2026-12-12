@@ -444,6 +444,10 @@ fn t49_t58_t59_retire_incident_and_cleanup() {
     assert!(cache.is_dir(), "voce F non confermata: resta");
     assert!(foreign.join("README.md").is_file(), "elenchi non di Plutonio mai toccati");
     assert_eq!(count(&h, "SELECT count(*) FROM audit_event WHERE action = 'cleanup.applied'"), 1);
+    assert_eq!(count(&h, "SELECT count(*) FROM audit_event WHERE action = 'cleanup.previewed'"), 1, "il pannello annota l'anteprima");
+    let n = send(&mut h, "setup_cleanup_preview", json!({"count_only": true})).unwrap();
+    assert_eq!(n["total"], 1, "resta la sola voce F non scelta: {n:#}");
+    assert_eq!(count(&h, "SELECT count(*) FROM audit_event WHERE action = 'cleanup.previewed'"), 1, "la Panoramica non scrive nel registro");
     assert_eq!(send(&mut h, "setup_cleanup_preview", json!({})).unwrap()["reports"][0]["id"], rid);
 
     // «Rimetti com'era».

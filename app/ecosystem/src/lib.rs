@@ -252,7 +252,7 @@ impl<B: Below> EcoHost<B> {
                 Ok(status)
             }
             "setup_cleanup_preview" => {
-                let mut r = cleanup::preview(&mut OpsOf(&mut self.inner))?;
+                let mut r = cleanup::preview(&mut OpsOf(&mut self.inner), args["count_only"] != true)?;
                 r["reports"] = json!(cleanup::reports(self.inner.store()));
                 Ok(r)
             }

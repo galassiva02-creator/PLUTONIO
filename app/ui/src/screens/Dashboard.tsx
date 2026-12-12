@@ -47,7 +47,7 @@ export function Dashboard({ shell }: { shell: Shell }) {
       grab(call<{ runs: TaskRun[] }>("task_list", { limit: 20 }).then((r) => r.runs)),
       grab(call<{ automations: Automation[] }>("automation_list").then((r) => r.automations)),
       grab(call<{ proposals: unknown[] }>("brain_proposal_list", { state: "pending" }).then((r) => r.proposals)),
-      grab(call<{ total: number }>("setup_cleanup_preview").then((r) => r.total)),
+      grab(call<{ total: number }>("setup_cleanup_preview", { count_only: true }).then((r) => r.total)),
     ]);
     setD({ app, setup, installs, connectors, audit, eco, recent, tasks, automations, proposals, cleanup });
   }, []);

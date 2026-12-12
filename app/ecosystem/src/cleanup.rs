@@ -74,8 +74,9 @@ fn subdirs(dir: &Path) -> Vec<String> {
     out
 }
 
-/// Anteprima a gruppi, in sola lettura.
-pub fn preview(ops: &mut dyn Ops) -> Result<Value> {
+/// Anteprima a gruppi, in sola lettura sui dati. Con `record` si annota `cleanup.previewed` nel registro
+/// (il pannello «Pulizia»); la Panoramica chiede solo il numero e non scrive nulla.
+pub fn preview(ops: &mut dyn Ops, record: bool) -> Result<Value> {
     let base: Value = serde_json::from_str(align::BASE_JSON).map_err(|e| AppError::new(ErrorCode::Internal, format!("Base dell'ecosistema illeggibile: {e}")))?;
     let ids: BTreeSet<String> = base["entries"].as_array().into_iter().flatten().filter_map(|e| e["id"].as_str().map(str::to_string)).collect();
     let store = ops.store();
@@ -180,6 +181,9 @@ pub fn preview(ops: &mut dyn Ops) -> Result<Value> {
     }
     let count = |g: &str| items.iter().filter(|i| i["group"] == g).count();
     let summary = json!({"A": count("A"), "B": count("B"), "C": count("C"), "D": count("D"), "E": count("E"), "F": count("F")});
+    if record {
+        log(store, "cleanup.previewed", "preview", Outcome::Ok, json!({"summary": summary}))?;
+    }
     Ok(json!({"items": items, "total": items.len(), "summary": summary, "notes": note}))
 }
 
@@ -222,7 +226,7 @@ pub fn apply(ops: &mut dyn Ops, confirmed: bool, data: bool, files: &[String]) -
     if !confirmed {
         return Err(AppError::new(ErrorCode::ApprovalRequired, "La Pulizia cambia dati e cartelle: serve il tuo sì."));
     }
-    let pv = preview(ops)?;
+    let pv = preview(ops, false)?;
     let items: Vec<Value> = pv["items"].as_array().cloned().unwrap_or_default();
     let chosen_files: Vec<&Value> = items.iter().filter(|i| i["per_item"] == true && files.iter().any(|f| Some(f.as_str()) == i["id"].as_str())).collect();
     let chosen_data: Vec<&Value> = if data { items.iter().filter(|i| i["per_item"] == false).collect() } else { vec![] };
