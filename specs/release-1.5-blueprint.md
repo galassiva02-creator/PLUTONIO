@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.5.0 — Hook di Plutonio e registro degli hook
 
-**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** BOZZA, aspetta il sì di Valerio.
+**Versione:** 0.1 · **Data:** 2026-12-12 · **Stato:** APPROVATO da Valerio il 2026-12-12 19:41 UTC (D-61), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 4 del piano `nuova-architettura/12-piano-di-implementazione.md` («Passo 4 — `plutonio-hooks` Standard e registro»), approvato il 2026-12-12 (risposta 6). Valgono D-54 (regola sugli hook, sostituisce G-03), D-56 (plugin della base con hook «in attesa» fino al registro di questa versione), D-40 (caso A e caso B), le risposte 10, 11, 12 e 14 del registro `nuova-architettura/approvazioni-valerio.md` (custode «medio», regole di permesso, registro d'uso solo nomi, riassunti in locale) e la scelta del 2026-12-12 16:34 UTC (Misura dopo la 1.7.0; H6–H11 nella 1.6.0 scritti ma spenti).
 **Materiale letto (2026-12-12):** `07-sistema-hook.md` §5, §6, §8, §11, §14; `12-piano-di-implementazione.md` passo 4; `04-pacchetto-standard.md` §4.9 (RTK); `architecture/schemas/routing.schema.json`; le misure `r15` sul PC NZXT (§2); gli esiti della 1.4.0 (`docs/release-1.4-results.md`, T-81 e T-82).
 

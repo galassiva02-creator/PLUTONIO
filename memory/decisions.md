@@ -231,3 +231,16 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-4:** l'orchestratore dell'app non legge ancora `routing.json` (3b rimandato).
 - **Fine del limite D-55:** «Ripara» e «Prepara tutto» tornano a rigenerare plugin `plutonio` e regola.
 - **Scostamento dal piano:** RTK rimandato alla 1.5.0 (ha hook: «in attesa» per D-56). `mattpocock-skills` e `frontend-design` arrivano già da claude.ai su NZXT: non si reinstallano.
+
+
+## D-61 — Blueprint della 1.5.0 «Hook di Plutonio e registro degli hook» approvato (2026-12-12)
+
+- **Approvato da:** Valerio, 2026-12-12 19:41 UTC (scheda «Sì, approvo con le consigliate»). Blueprint: `specs/release-1.5-blueprint.md`. Codice della 1.5.0 solo entro il suo perimetro.
+- **Programma `plutonio-hook.exe`** (crate `app/hook`): lo avvia Claude Code come hook in forma exec, non Plutonio; niente rete, nessun processo, nessun modello; scrive solo nella cartella dati di Plutonio; uscita sempre 0; mai `allow`; fail-open tranne i gestori di H2 sui file di Plutonio (`onFailure: "block"`, risposta 11).
+- **Plugin generato `plutonio-hooks`** (solo `hooks/hooks.json`, senza BOM, separato da `plutonio`) con H1 `avvio`, H2 `custode`, H3 `memoria-compattazione`, H4 `registro-uso`, H5 `indizio-richiesta`; interruttore per hook in `hooks-state.json`. È nella base dalla 1.5.0: «Ripara» lo installa (D-40).
+- **Registro degli hook** `hooks-registry.json` con schema; **inventario** degli hook di terzi; **accettazione per plugin** (fine del D-56 per le voci accettate).
+- **Regole di permesso** (risposta 11): `deny` su `~/.ssh/**` e `~/.aws/**`, `ask` su `git push`, con copia di `settings.json`.
+- **`grilling` nel Full Workflow:** l'orchestratore, nella sessione principale, fa al massimo 5 domande con `mattpocock-skills:grilling` prima del pianificatore (lavori oltre 5 passi o su richiesta); ripiego a 3 domande senza la skill.
+- **V-1:** RTK sì (`winget install rtk-ai.rtk`, `rtk init -g` con copia di `settings.json` e `CLAUDE.md`, niente proxy né pipeline, telemetria spenta): unico hook di terzi accettato in automatico nello Standard.
+- **V-2:** superpowers e gstack si tolgono (caso B, reversibile); security-guidance e impeccable si spengono fino alla 1.6.0 (poi solo per progetto, risposta 14).
+- **Misure preliminari (r15, 2026-12-12):** hook `.exe` 29 ms, campo `tool_input.skill`, filtri `if` con `//` e `~/` efficaci, 17 hook di terzi all'avvio (2,3 s).

@@ -122,7 +122,7 @@ Segnaposto riconosciuti come esempi e non come credenziali: valori fatti solo di
 | R-03 | Stesso tipo e stesso nome, testo diverso, entrambi fuori da un plugin | `conflicts_with` (un solo nome può vincere; AGENTS, SKILLS, MCP) | `conflict` |
 | R-04 | Trigger sovrapposti: descrizioni con molte parole significative in comune | nessuna relazione, solo `info` con l'altro componente | `info` |
 | C-01 | Istruzioni opposte sulla stessa azione di un elenco chiuso | `conflicts_with`, dedotta, confidenza 0,6 | `conflict` |
-| C-02 | Hook sullo stesso evento e con lo stesso filtro in componenti diversi | nessuna relazione: Claude Code li esegue entrambi in parallelo (HOOKS) | `info` |
+| C-02 | Hook sullo stesso evento e con lo stesso filtro in componenti diversi | nessuna relazione: Claude Code li esegue entrambi in parallelo (HOOKS) | `info`· dalla 1.5.0 (D-61) è anche una voce dell'inventario degli hook nella Panoramica, con accettazione per plugin |
 
 Le skill, gli agent e i server dentro un plugin hanno lo spazio dei nomi del plugin, quindi il solo nome uguale non è un conflitto (SKILLS, AGENTS, MCP).
 

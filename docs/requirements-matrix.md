@@ -87,6 +87,10 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-051 | P1 | Plugin `plutonio` corto: orchestratore ≤ 3.000 caratteri, tabelle per settore da `routing.json`, regola ≤ 1.500 caratteri | Ecosistema | 1.4 | Progettato (D-60) | T-76 |
 | FR-052 | P1 | Agenti `pianificatore`, `revisore` e quattro specialisti Standard con skill precaricate presenti sul PC | Ecosistema | 1.4 | Progettato (D-60) | T-77, T-78, T-79 |
 | FR-053 | P1 | Standard completato senza doppioni (web-design-guidelines; Context7 col sì) e prova della Panoramica a due righe (app / Claude Code) | Ecosistema / UI | 1.4 | Progettato (D-60) | T-82 |
+| FR-055 | P1 | Programma `plutonio-hook.exe` e plugin generato `plutonio-hooks` con H1–H5, interruttore per hook | Hook / Ecosistema | 1.5 | Progettato (D-61) | T-83, T-84, T-87, T-88 |
+| FR-056 | P1 | Custode H2: conferma su file di Plutonio e comandi pericolosi, diniego su cancellazione del Second Brain e «scarica ed esegui»; regole di permesso approvate | Hook / Installatore | 1.5 | Progettato (D-61) | T-85, T-90 |
+| FR-057 | P1 | Registro degli hook, inventario degli hook di terzi, accettazione per plugin, scheda «Hook» nella Panoramica | Ecosistema / UI | 1.5 | Progettato (D-61) | T-89 |
+| FR-058 | P2 | Domande con `grilling` all'inizio del Full Workflow; RTK nello Standard | Ecosistema | 1.5 | Progettato (D-61) | T-91, T-92 |
 | FR-054 | P2 | Spegnere e togliere plugin di Plutonio senza riga d'installazione e plugin di altri marketplace; tabella «Installati» stabile | Installatore / UI | 1.4 | Progettato (D-60) | T-80 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
@@ -115,6 +119,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-18 | Nei passi «dati» (1.2.0) Claude Code non cambia: testo generato identico e impronte di plugin, regole e impostazioni uguali prima e dopo | `specs/release-1.2-blueprint.md` §4 | Ecosistema | 1.2 | T-66, T-68 |
 | NFR-19 | Il contatore non avvia Claude, non usa l'abbonamento e non cambia nulla; nella 1.3.0 Claude Code cambia solo in `enabledPlugins` per i plugin che Valerio sceglie di spegnere | `specs/release-1.3-blueprint.md` §3–§4 | Ecosistema | 1.3 | T-69, T-72, T-75 |
 | NFR-20 | Nessun testo generato contiene nomi propri; il plugin `plutonio` passa `claude plugin validate --strict`; nessun agente ha lo strumento `Skill` | `specs/release-1.4-blueprint.md` §3 | Ecosistema | 1.4 | T-76, T-78, T-79 |
+| NFR-21 | `plutonio-hook.exe` non apre rete né processi, non usa modelli, non restituisce mai `allow`, non scrive testi delle richieste nel registro; risponde in meno di 100 ms | `specs/release-1.5-blueprint.md` §3 | Hook | 1.5 | T-85, T-86, T-92 |
 
 ## 4. Copertura
 
@@ -131,5 +136,6 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 3. **Roadmap:** §10 ha le fasi 0–7, §30 le fasi 0–8 con ordine diverso (adapter Claude prima dell'Installer; Orchestrator prima del Second Brain completo). Questa matrice adotta §30.
 4. **FR-018 e FR-020** sono P1 nel §19 ma il §11 (MVP) chiede già rollback, storico e ricerca full-text: qui la parte base è portata nell'MVP e la parte avanzata resta P1.
 - Aggiunti il 2026-12-12 (Plutonio 1.3.0, blueprint `specs/release-1.3-blueprint.md`, D-59): FR-048…FR-050, NFR-19, con i casi T-69…T-75.
+- Aggiunti il 2026-12-12 (Plutonio 1.5.0, blueprint `specs/release-1.5-blueprint.md`, D-61): FR-055…FR-058, NFR-21, con i casi T-83…T-92.
 - Aggiunti il 2026-12-12 (Plutonio 1.4.0, blueprint `specs/release-1.4-blueprint.md`, D-60): FR-051…FR-054, NFR-20, con i casi T-76…T-82.
 - Aggiunti il 2026-12-12 (Plutonio 1.2.0, blueprint `specs/release-1.2-blueprint.md`, D-58): FR-045…FR-047, NFR-18, con i casi T-61…T-68.

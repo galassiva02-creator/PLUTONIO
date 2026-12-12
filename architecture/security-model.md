@@ -194,3 +194,13 @@ Rischio residuo: **medio**. Un plugin nominato nella base, senza parti eseguibil
 6. **Imparare**: evento `security.incident` nel registro delle attività (una volta sola, testo mascherato), sezione nel documento dei risultati, regole e prove nuove (NFR-16, T-59).
 
 Applicazione all'incidente del 2026-12-12: `docs/release-1.1-results.md`, sezione «Incidente del 2026-12-12».
+
+
+## Aggiornamento 1.5.0 (2026-12-12): hook di Plutonio (D-61)
+
+- **Nuovo confine:** `plutonio-hook.exe` gira come hook di Claude Code, con i permessi dell'utente, a ogni evento registrato. Lo avvia Claude Code, non Plutonio. Limiti fissi: niente rete, nessun processo figlio, nessun modello; legge solo l'evento, `hooks-state.json`, `routing.json` e il file di stato dell'app; scrive solo nella cartella dati di Plutonio (`hooks-log/`, stato di sessione). Prove T-85, T-86.
+- **Decisioni ammesse:** `ask` e `deny`, mai `allow`; niente `updatedInput` né `PermissionRequest`. I permessi di Claude Code restano la protezione vera.
+- **Guasto:** fail-open ovunque, tranne i gestori di H2 sui file di Plutonio (`onFailure: "block"`).
+- **Riservatezza:** il registro d'uso contiene solo nomi (skill, agenti, strumenti dei connettori) e identificativi delle regole, mai testi delle richieste, contenuti di file o comandi interi; rotazione a 30 giorni. Il riassunto di H3 resta in locale 7 giorni.
+- **Terzi:** ogni plugin con hook è inventariato (che cosa esegue) e va accettato per plugin; RTK è l'unico hook di terzi accettato nello Standard (V-1), perché riscrive i comandi del terminale.
+- **Regole di permesso** scritte in `~/.claude/settings.json` solo quelle approvate (deny `~/.ssh/**`, `~/.aws/**`; ask `git push`), con copia del file e ripristino.
