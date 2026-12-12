@@ -339,3 +339,6 @@ progress { width: 100%; height: 10px; accent-color: var(--oxide); }
 .dot-yellow { background: var(--amber); }
 .dot-red { background: var(--rust); }
 ul.plain { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+
+/* 1.4.0: riga tolta da Claude Code, resta al suo posto in grigio finché non si cambia schermata. */
+tr.row-gone td { color: var(--muted, #888); opacity: 0.6; }

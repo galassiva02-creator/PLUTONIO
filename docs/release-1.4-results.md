@@ -33,6 +33,12 @@ Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 
   - Panoramica, area Orchestratore: due prove, «nell'app» (la prova pratica di prima) e il controllo «in Claude Code» (plugin installato alla versione dell'ultima generazione 1.4, cartella completa: nucleo entro 3.000 caratteri, tabelle, sei agenti), senza avviare Claude. Regola mancante, plugin spento o vecchio: «Ripara» li sistema da sola. Skill che mancano agli agenti: segnalate.
   - Prove: `ecosystem/tests/prepare_all.rs` e `health.rs` aggiornate al ponte di nuovo attivo; nuova verifica degli strumenti di Context7 in T-78.
 
+- **1.4.5 (T-80)** — correzioni nate dal PC il 2026-12-12:
+  - Plugin `@plutonio-local` senza installazione in Plutonio («orfani», caso `remotion-upgrade`): «Spegni»/«Riaccendi» passano dai comandi diretti `claude plugin disable|enable` (`toggle::check_in`); il riquadro «Altro in Claude Code» li elenca, quindi «Togli da Claude Code» li toglie con il sì. Il plugin `plutonio` mai.
+  - Plugin di altri elenchi con ambito non dichiarato (caso ECC): se la cartella del plugin sta dentro il profilo di Claude Code l'ambito è `user`, e il pulsante «Togli da Claude Code» compare.
+  - Tabella «Installati» stabile: l'ordine resta quello del primo caricamento e una riga rimossa resta al suo posto, in grigio con «Tolto» e senza pulsanti, finché non si cambia schermata.
+  - Prove: `installer/tests/t80_fixes.rs` (2/2), T-72 invariata, e2e P5-14 con la riga «Tolto».
+
 ## Scostamenti dal blueprint
 
 - **Ponytail (V-2):** le regole si prendono dalla cartella del plugin `ponytail` già installato (anche spento), insieme al file `LICENSE` del repository, che si copia intero negli agenti come chiede la licenza MIT. Se manca la skill o la licenza MIT, gli agenti si scrivono senza le regole. Dal cloud il repository non è leggibile, quindi il testo vero si vede solo sul PC.

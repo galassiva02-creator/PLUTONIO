@@ -925,6 +925,11 @@ try {
     await flow().getByTestId("install-state").getByText("Rimosso").waitFor({ timeout: 30000 });
     await flow().getByText("File lasciati dove sono perché modificati a mano").waitFor();
     await flow().getByTestId("install-close").click();
+    // T-80 (1.4.0): la riga tolta resta al suo posto, in grigio con «Tolto», finché non si cambia schermata.
+    await page.getByTestId(`installed-${PLUGIN}`).getByText("Tolto").waitFor();
+    expect((await page.getByTestId(`installed-${PLUGIN}`).getByRole("button").count()) === 0, "la riga tolta ha ancora pulsanti");
+    await nav("Catalogo");
+    await nav("Installati");
     await page.getByTestId("installed-empty").waitFor();
     expect(readFileSync(skill, "utf8") === "cambiato a mano", "il file modificato a mano è stato cancellato");
     expect(!existsSync(join(data, "claude-marketplace", "plugins", PLUGIN, "README.md")), "file di Plutonio non rimossi");

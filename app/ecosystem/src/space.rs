@@ -490,8 +490,13 @@ fn one(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool) -> plutonio_co
     if id.ends_with("@plutonio-local") {
         // Installato da Plutonio: si passa dal ciclo di vita dell'installatore, così l'installazione resta coerente.
         let (from, action) = if enable { ("disabled", "enable") } else { ("installed", "disable") };
-        let current = installation_of(ops.store(), &name, from)
-            .ok_or_else(|| AppError::new(ErrorCode::NotFound, format!("Non trovo l'installazione di «{name}» in Plutonio.")))?;
+        let Some(current) = installation_of(ops.store(), &name, from) else {
+            // Orfano: in Claude Code ma senza installazione in Plutonio (1.4.0 §6, T-80) → comandi diretti.
+            if name == "plutonio" || installation_of(ops.store(), &name, if enable { "installed" } else { "disabled" }).is_some() {
+                return Err(AppError::new(ErrorCode::NotFound, format!("Non trovo l'installazione di «{name}» in Plutonio.")));
+            }
+            return ops.call("install_plugin_toggle", json!({"plugin": id, "enable": enable, "confirmed": !enable}));
+        };
         let p = ops.call("install_prepare", json!({"action": action, "installation_id": current}))?;
         let new_id = p["installation_id"].as_str().unwrap_or_default().to_string();
         let r = ops.call("install_run", json!({"installation_id": new_id, "confirmed_plan_hash": p["plan_hash"]}))?;
