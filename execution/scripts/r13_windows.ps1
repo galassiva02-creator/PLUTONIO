@@ -161,7 +161,7 @@ if ($Step -eq 'update') {
         Copy-Item -LiteralPath $prev.FullName -Destination $rb -Force
         Check "installatore $prevVer conservato per tornare indietro" (Test-Path (Join-Path $rb $prev.Name)) "$rb\$($prev.Name)"
     } else {
-        Check 'installatore precedente conservato per tornare indietro' $true "versione installata $prevVer: installatore non più nella cartella, si ricompila dal suo commit se serve"
+        Check 'installatore precedente conservato per tornare indietro' $true "versione installata ${prevVer}: installatore non più nella cartella, si ricompila dal suo commit se serve"
     }
     if (@(Get-Process -Name 'plutonio-desktop' -ErrorAction SilentlyContinue).Count -gt 0) { Check 'Plutonio chiuso prima dell''aggiornamento' $false 'chiudere Plutonio e rilanciare'; Finish }
     Check 'Plutonio chiuso prima dell''aggiornamento' $true
