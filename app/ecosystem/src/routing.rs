@@ -69,6 +69,10 @@ pub fn validate(doc: &Value) -> Vec<String> {
     {
         e.push("lanes.full: max_questions ≤ 3, max_parallel_readers ≤ 3, max_review_rounds ≤ 2 e planner_if con condizioni ammesse".into());
     }
+    let g = &f["grilling"];
+    if !g.is_null() && (!g["skill"].as_str().is_some_and(|s| s.contains(':')) || !g["max_questions"].as_u64().is_some_and(|n| (1..=5).contains(&n))) {
+        e.push("lanes.full.grilling: skill «plugin:skill» e max_questions da 1 a 5".into());
+    }
     let risks = doc["risk_rules"].as_array().cloned().unwrap_or_default();
     if risks.is_empty() {
         e.push("risk_rules è vuoto".into());

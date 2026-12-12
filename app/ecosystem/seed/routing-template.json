@@ -23,7 +23,15 @@
         "settori>=2",
         "passi>5",
         "dipendenze"
-      ]
+      ],
+      "grilling": {
+        "skill": "mattpocock-skills:grilling",
+        "max_questions": 5,
+        "when": [
+          "passi>5",
+          "richiesta"
+        ]
+      }
     }
   },
   "risk_rules": [

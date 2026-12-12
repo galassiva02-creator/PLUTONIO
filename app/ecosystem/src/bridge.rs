@@ -399,6 +399,15 @@ pub fn render(doc: &Value, label: &dyn Fn(&str) -> Option<String>, present: &std
     } else {
         ("", " Il Second Brain (`plutonio-brain`) non è collegato: continua e dillo.")
     };
+    // 1.5.0 §6: con `lanes.full.grilling` e la skill presente, domande una per volta prima del piano; senza, come prima.
+    let g = &doc["lanes"]["full"]["grilling"];
+    let questions = match g["skill"].as_str().and_then(|k| resolve_skill(k, k.rsplit(':').next().unwrap_or(k), present)) {
+        Some(skill) => format!(
+            "Con più di 5 passi o se la persona lo chiede, prima del piano apri `{skill}` qui (non in un agente): al più {} domande, una per volta, su scopo, vincoli, che cosa resta fuori, come si giudica riuscito e rischi; «vai» salta. Le risposte vanno al pianificatore. Negli altri casi al più 3 domande, insieme, solo se cambiano il risultato.",
+            g["max_questions"].as_u64().unwrap_or(5)
+        ),
+        None => "Al più 3 domande, insieme, solo se cambiano il risultato.".to_string(),
+    };
     let core = format!(
         "---\nname: orchestratore\ndescription: Porta d'ingresso di Plutonio. Classifica ogni richiesta di lavoro (settore, complessità, rischio), sceglie corsia rapida o lavoro completo e indica quali agenti, skill e connettori usare.\n---\n\n\
 # Orchestratore di Plutonio\n\n\
@@ -415,7 +424,7 @@ Settori: {sectors}. Conta file e passi e guarda il rischio.{brain_first}\n\n\
 Se valgono tutte: un settore o nessuno; al più un file con una modifica piccola; nulla da fermare; risultato per la persona; nessun piano chiesto; pochi passi. Lavora direttamente, al più 1 domanda e 1 agente; apri la tabella solo se serve un componente. Nel dubbio parti da qui e passa al lavoro completo, dicendolo, se compare un secondo file o settore, una prova fallisce due volte, l'operazione diventa delicata o il risultato è per altri.\n\n\
 ## Lavoro completo\n\n\
 1. Leggi `${{CLAUDE_SKILL_DIR}}/references/<settore>.md` (al più due) e `references/generale.md`.\n\
-2. Al più 3 domande, insieme, solo se cambiano il risultato.\n\
+2. {questions}\n\
 3. Con più specialisti o settori, più di 5 passi o dipendenze, chiedi il piano a `plutonio:pianificatore`; altrimenti scrivi tu 5 righe.\n\
 4. Affida i passi a `plutonio:sviluppatore`, `plutonio:frontend`, `plutonio:ricercatore` o `plutonio:debugger` con un brief: obiettivo, contesto (percorsi), vincoli, componenti della tabella, come si verifica. In parallelo solo chi legge o cerca, al più 3; chi scrive, uno alla volta.\n\
 5. Fai girare le prove, poi dai a `plutonio:revisore` richiesta, file toccati ed esito. Al più 2 giri, poi spiega che cosa resta.\n\
@@ -945,5 +954,27 @@ mod tests {
         assert_eq!(write_rule(cfg, true).unwrap(), "foreign");
         assert!(!remove_rule(cfg).unwrap());
         assert_eq!(std::fs::read_to_string(cfg.join(RULE_FILE)).unwrap(), "le mie regole");
+    }
+
+    /// T-91: `grilling` nel lavoro completo: con la skill presente il nucleo la apre nella sessione principale,
+    /// una domanda per volta, entro i tetti; senza la skill resta il ripiego delle 3 domande.
+    #[test]
+    fn t91_grilling_nel_lavoro_completo() {
+        let doc = full_doc();
+        assert_eq!(doc["lanes"]["full"]["grilling"]["skill"], "mattpocock-skills:grilling");
+        let conns: Vec<String> = ["figma", "elevenlabs", "hostinger", "plutonio-brain"].iter().map(|s| s.to_string()).collect();
+        let with = render(&doc, &label, &present(&["mattpocock-skills:grilling"]), &conns, &[], None, "1.5.0");
+        let core = get(&with.files, "skills/orchestratore/SKILL.md");
+        assert!(core.contains("`mattpocock-skills:grilling` qui (non in un agente)") && core.contains("al più 5 domande, una per volta"), "{core}");
+        assert!(core.chars().count() <= CORE_MAX, "nucleo di {} caratteri", core.chars().count());
+        let without = render(&doc, &label, &present(&[]), &conns, &[], None, "1.5.0");
+        let core = get(&without.files, "skills/orchestratore/SKILL.md");
+        assert!(!core.contains("grilling") && core.contains("2. Al più 3 domande, insieme"), "{core}");
+        // Stessa skill da un'altra fonte (skill personale `grilling`).
+        let other = render(&doc, &label, &present(&["grilling"]), &conns, &[], None, "1.5.0");
+        assert!(get(&other.files, "skills/orchestratore/SKILL.md").contains("apri `grilling` qui"));
+        let mut bad = doc.clone();
+        bad["lanes"]["full"]["grilling"]["max_questions"] = serde_json::json!(9);
+        assert!(crate::routing::validate(&bad).iter().any(|e| e.contains("grilling")));
     }
 }
