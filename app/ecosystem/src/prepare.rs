@@ -446,7 +446,8 @@ impl Prepare {
                     self.bridge = Bridge::Done;
                     return Ok(());
                 }
-                let (version, _) = bridge::generate(ops.store())?;
+                let side = bridge::claude_side(ops);
+                let version = bridge::generate(ops.store(), &side.present, side.ponytail.as_deref())?.version;
                 if bridge::installed(ops.store())?.is_some_and(|(_, v)| v == version) {
                     item(&mut self.log, id, NAME, "install", "skipped", "Già installato e aggiornato.");
                     self.bridge = Bridge::Done;

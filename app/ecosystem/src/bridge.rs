@@ -114,40 +114,6 @@ pub fn ready(store: &Store) -> Result<Vec<Ready>> {
         .collect())
 }
 
-fn one_line(s: &str, max: usize) -> String {
-    let t: String = s.split_whitespace().collect::<Vec<_>>().join(" ");
-    let t = t.replace(['<', '>'], "");
-    if t.chars().count() > max {
-        format!("{}…", t.chars().take(max - 1).collect::<String>())
-    } else {
-        t
-    }
-}
-
-/// Per che cosa serve un gruppo: una riga, per scegliere in fretta (D-49, punto 2).
-fn group_hint(group: &str) -> &'static str {
-    match group {
-        "Engineering" => "scrivere, rivedere e semplificare codice; nuove funzioni; controlli di qualità del codice",
-        "Design" => "interfacce, siti, grafica e file di Figma",
-        "Video" => "montare, tagliare, convertire e creare video",
-        "Contenuti per social" => "video brevi, animazioni e B-roll per i social",
-        "Social" => "pubblicare e gestire profili social",
-        "Marketing" | "Strategia" => "testi di marketing, piani di contenuti, prezzi",
-        "Audio" => "voce, trascrizione e dettatura",
-        "Sicurezza" => "controlli di sicurezza su codice e agenti",
-        "Test" | "Qualità" => "provare siti e programmi, controlli di qualità",
-        "Documenti" => "documenti Word, PDF, fogli di calcolo e presentazioni",
-        "Database" => "database e Supabase",
-        "Conoscenza" => "mappe di conoscenza di un progetto",
-        "Browser" => "usare un browser in automatico",
-        "Hosting" => "siti e domini su Hostinger",
-        "Claude Code" => "creare o sistemare plugin, skill e agenti",
-        "Integrazioni" => "collegare programmi da riga di comando",
-        "Efficienza" => "risparmiare spazio di contesto nei comandi",
-        _ => "altro",
-    }
-}
-
 /// Come si chiama in Claude Code: `plugin:nome` per skill, agenti e comandi; il nome del plugin per un plugin.
 fn handle(r: &Ready) -> String {
     match r.kind.as_str() {
@@ -155,27 +121,6 @@ fn handle(r: &Ready) -> String {
         _ if !r.plugin.is_empty() => format!("plugin `{}`", r.plugin),
         _ => format!("`{}`", r.name),
     }
-}
-
-/// L'elenco per gruppi, uguale nella skill e nel pianificatore (che non vede la skill: D-49, punto 1).
-fn grouped_list(ready: &[Ready]) -> String {
-    if ready.is_empty() {
-        return "Nessun componente è ancora pronto su questo computer: lavora con gli strumenti normali di Claude Code.".to_string();
-    }
-    let mut groups: std::collections::BTreeMap<&str, Vec<&Ready>> = std::collections::BTreeMap::new();
-    for r in ready {
-        groups.entry(r.group.as_str()).or_default().push(r);
-    }
-    let mut out = String::new();
-    for (g, items) in groups {
-        out.push_str(&format!("### {g}: {}\n\n", group_hint(g)));
-        for r in items {
-            let d = one_line(&r.description, 140);
-            out.push_str(&format!("- **{}** ({}), {}{}\n", r.name, r.kind, handle(r), if d.is_empty() { String::new() } else { format!(": {d}") }));
-        }
-        out.push('\n');
-    }
-    out.trim_end().to_string()
 }
 
 fn connector_hint(name: &str) -> &'static str {
@@ -216,89 +161,261 @@ fn route_label(id: &str, ready: &[Ready], connectors: &[String], programs: &[Pro
         .map(|(name, _)| format!("connettore `{name}`"))
 }
 
-/// I file del plugin. Solo Markdown e il manifesto: niente comandi, hook o programmi.
-/// Regole dell'orchestratore riviste con Valerio il 2026-12-08 (D-49) e il 2026-12-11 (D-52), dalle guide ufficiali:
-/// https://anthropic.com/engineering/building-effective-agents, https://code.claude.com/docs/en/sub-agents,
-/// https://code.claude.com/docs/en/skills (lette il 2026-12-08).
-pub fn render(ready: &[Ready], connectors: &[String], programs: &[Program], version: &str) -> Vec<(String, String)> {
+/// Agente del plugin `plutonio` (blueprint 1.4.0 §3, `06-architettura-orchestratore.md` §4.3–§4.5, regola G-14).
+struct AgentSpec {
+    name: &'static str,
+    description: &'static str,
+    tools: &'static [&'static str],
+    /// Strumenti di `plutonio-brain` in sola lettura, solo se il connettore è collegato.
+    brain: bool,
+    /// Skill da precaricare: (nome preferito `plugin:skill`, nome della skill). Si scrivono solo se presenti.
+    skills: &'static [(&'static str, &'static str)],
+    /// Regole di Ponytail come testo (D-60, V-2), solo per chi scrive codice.
+    ponytail: bool,
+    body: &'static str,
+}
+
+const BRAIN_TOOLS: [&str; 3] = ["mcp__plutonio-brain__cerca", "mcp__plutonio-brain__leggi", "mcp__plutonio-brain__lezioni"];
+const READ: &[&str] = &["Read", "Glob", "Grep"];
+const WRITE: &[&str] = &["Read", "Glob", "Grep", "Edit", "Write", "Bash", "PowerShell"];
+
+const RESULT_FORMAT: &str = "Rispondi in questo formato, in italiano semplice:\n\nESITO: fatto | parziale | non riuscito\nRISULTATO: al massimo 10 righe.\nPROVE: comandi eseguiti ed esito, oppure «nessuna prova» con il motivo.\nFILE TOCCATI: percorsi.\nDUBBI O DECISIONI PER LA PERSONA: elenco.\nUSATI: skill, connettori, programmi.\n";
+
+const AGENTS: [AgentSpec; 6] = [
+    AgentSpec {
+        name: "pianificatore",
+        description: "Prepara il piano dei lavori articolati di Plutonio (più passi, più settori, più specialisti). Sola lettura. Usalo dopo l'orchestratore, nel lavoro completo.",
+        tools: READ,
+        brain: true,
+        skills: &[],
+        ponytail: false,
+        body: "Prepara un piano per il brief che ricevi. Puoi leggere i file del progetto e, se c'è, il Second Brain (decisioni e lezioni del progetto), ma non cambi nulla.\n\n- Usa solo i componenti scritti nel brief: non sceglierne altri.\n- Al massimo 7 passi. Per ogni passo: chi lo fa (uno specialista `plutonio:…` o la sessione principale), con quali componenti, il risultato e la prova che lo dimostra.\n- In parallelo solo i passi che leggono o cercano; chi scrive file va uno alla volta.\n- Segnala le operazioni che richiedono conferma: distruttive, sulla sicurezza, con effetti esterni.\n- Se la richiesta non è chiara, restituisci soltanto le domande (al massimo 3).\n\nFormato:\n\nOBIETTIVO: …\nPASSI:\n1. [chi] che cosa — componenti — risultato — prova\nIN PARALLELO: passi …\nCONFERME NECESSARIE: …\nRISCHI E DUBBI: …\n",
+    },
+    AgentSpec {
+        name: "revisore",
+        description: "Controlla un risultato di Plutonio contro la richiesta originale e le prove, a contesto pulito. Sola lettura. Usalo alla fine del lavoro completo, prima di consegnare.",
+        tools: READ,
+        brain: false,
+        skills: &[("mattpocock-skills:code-review", "code-review")],
+        ponytail: false,
+        body: "Ricevi la richiesta originale, il piano, i percorsi dei file toccati e i file con l'esito delle prove.\n\n1. Apri i file e confrontali con la richiesta, punto per punto. Non fidarti del racconto di chi ha lavorato: guarda i file.\n2. Guarda l'esito delle prove: se mancano o non dimostrano ciò che è stato chiesto, il lavoro non è finito.\n3. Segnala solo i problemi che cambiano il risultato; lo stile solo se è un errore.\n4. La skill di revisione del codice serve solo quando ci sono modifiche al codice; negli altri casi il criterio è la richiesta.\n\nNon cambiare nulla. Rispondi così:\n\nESITO: approvato | da completare | respinto\nPROBLEMI: elenco con file e riga o punto preciso.\nPROVE CONTROLLATE: quali file d'esito hai letto e che cosa dicono.\n",
+    },
+    AgentSpec {
+        name: "sviluppatore",
+        description: "Scrive e modifica codice di applicazioni e backend, con le prove. Usalo nel lavoro completo per i passi di codice indicati dall'orchestratore o dal piano.",
+        tools: WRITE,
+        brain: false,
+        skills: &[("mattpocock-skills:tdd", "tdd"), ("mattpocock-skills:codebase-design", "codebase-design")],
+        ponytail: true,
+        body: "Fai il passo di codice descritto nel brief, con le skill precaricate.\n\n- Prima della modifica scrivi o trova la prova che la dimostra; alla fine falla girare e riporta l'esito.\n- Tocca solo i file necessari; la grafica solo quanto serve.\n- Non pubblicare e non installare dipendenze nuove: se servono, scrivilo nei dubbi.\n- Fermati e chiedi prima di operazioni distruttive, sulla sicurezza o con effetti esterni.\n",
+    },
+    AgentSpec {
+        name: "frontend",
+        description: "Costruisce pagine e interfacce web, con le prove. Usalo nel lavoro completo per i passi su siti e interfacce indicati dall'orchestratore o dal piano.",
+        tools: WRITE,
+        brain: false,
+        skills: &[("frontend-design:frontend-design", "frontend-design"), ("web-design-guidelines", "web-design-guidelines")],
+        ponytail: true,
+        body: "Fai il passo su pagine o interfacce descritto nel brief, con le skill precaricate.\n\n- Segui la direzione visiva del brief; in un restyling non deciderla da solo.\n- Alla fine fai la build e controlla la pagina su schermo largo e stretto, con link e moduli; riporta l'esito.\n- Non pubblicare e non installare dipendenze nuove: se servono, scrivilo nei dubbi.\n- Fermati e chiedi prima di operazioni distruttive, sulla sicurezza o con effetti esterni.\n",
+    },
+    AgentSpec {
+        name: "ricercatore",
+        description: "Cerca e legge fonti (web, documentazione, Second Brain) e restituisce fatti con link e data. Non modifica file. Usalo per domande che richiedono fonti.",
+        tools: &["Read", "Glob", "Grep", "WebSearch", "WebFetch"],
+        brain: true,
+        skills: &[("mattpocock-skills:research", "research")],
+        ponytail: false,
+        body: "Rispondi alla domanda del brief leggendo le fonti.\n\n- Ogni affermazione con il link e la data in cui l'hai letta.\n- Preferisci le fonti ufficiali; segnala le contraddizioni.\n- Ciò che non hai trovato scrivilo come «non trovato», non indovinarlo.\n- Non modificare file.\n",
+    },
+    AgentSpec {
+        name: "debugger",
+        description: "Trova la causa di un errore, lo riproduce e applica la correzione minima con una prova che lo blocca. Usalo quando qualcosa non funziona.",
+        tools: WRITE,
+        brain: false,
+        skills: &[("mattpocock-skills:diagnosing-bugs", "diagnosing-bugs"), ("mattpocock-skills:tdd", "tdd")],
+        ponytail: false,
+        body: "Trova la causa dell'errore descritto nel brief, con le skill precaricate.\n\n- Prima riproducilo con un comando o una prova che fallisce.\n- Poi correggi il minimo indispensabile e fai vedere che la stessa prova ora passa.\n- Non rifare parti che funzionano e non cambiare configurazioni di sistema senza conferma.\n- Fermati e chiedi prima di operazioni distruttive, sulla sicurezza o con effetti esterni.\n",
+    },
+];
+
+/// Risultato della generazione: i file e le skill che un agente vorrebbe ma che su questo computer mancano.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Rendered {
+    pub files: Vec<(String, String)>,
+    /// (agente, skill) non scritte perché assenti: la Panoramica lo dice (T-77).
+    pub missing: Vec<(String, String)>,
+}
+
+/// Limiti dei testi generati (T-76, regola G-14).
+pub const CORE_MAX: usize = 3_000;
+pub const DESCRIPTION_MAX: usize = 300;
+pub const REFERENCE_MAX: usize = 2_500;
+pub const RULE_MAX: usize = 1_500;
+pub const AGENT_DESCRIPTION_MAX: usize = 200;
+
+/// Nome con cui si precarica una skill: quello preferito se c'è, altrimenti la stessa skill da un'altra fonte
+/// (`altro-plugin:nome` o skill personale `nome`). `None` se su questo computer manca.
+fn resolve_skill(preferred: &str, skill: &str, present: &std::collections::BTreeSet<String>) -> Option<String> {
+    if present.contains(preferred) {
+        return Some(preferred.to_string());
+    }
+    if present.contains(skill) {
+        return Some(skill.to_string());
+    }
+    present.iter().find(|p| p.rsplit_once(':').is_some_and(|(_, n)| n == skill)).cloned()
+}
+
+/// Skill che Claude può aprire su questo computer: `plugin:skill` dei plugin accesi e `skill` personali,
+/// escluse quelle solo a comando (`disable-model-invocation`, non precaricabili). Fonte: `claude plugin list`.
+pub fn present_skills(sources: &[crate::space::Source]) -> std::collections::BTreeSet<String> {
+    let mut out = std::collections::BTreeSet::new();
+    for s in sources.iter().filter(|s| s.enabled) {
+        let plugin = s.id.split('@').next().unwrap_or("");
+        for k in s.skills.iter().filter(|k| !k.manual_only) {
+            if s.origin == "personal" {
+                out.insert(k.name.clone());
+            } else if !plugin.is_empty() {
+                out.insert(format!("{plugin}:{}", k.name));
+            }
+        }
+    }
+    out
+}
+
+fn agent_file(a: &AgentSpec, brain: bool, present: &std::collections::BTreeSet<String>, ponytail: Option<&str>, missing: &mut Vec<(String, String)>) -> String {
+    let mut tools: Vec<&str> = a.tools.to_vec();
+    if a.brain && brain {
+        tools.extend(BRAIN_TOOLS);
+    }
+    let mut skills = vec![];
+    for (preferred, skill) in a.skills {
+        match resolve_skill(preferred, skill, present) {
+            Some(s) if !skills.contains(&s) => skills.push(s),
+            Some(_) => {}
+            None => missing.push((format!("plutonio:{}", a.name), preferred.to_string())),
+        }
+    }
+    let skills_fm = if skills.is_empty() { String::new() } else { format!("skills:\n{}", skills.iter().map(|s| format!("  - {s}\n")).collect::<String>()) };
+    let rules = match (a.ponytail, ponytail) {
+        (true, Some(t)) if !t.trim().is_empty() => format!(
+            "\n## Regole per scrivere codice\n\nDa Ponytail (github.com/DietrichGebert/ponytail), riportate come testo con la loro licenza:\n\n{}\n",
+            t.trim()
+        ),
+        _ => String::new(),
+    };
+    // Gli specialisti rispondono nel formato fisso del brief (§5.5); pianificatore e revisore hanno il loro.
+    let result = if matches!(a.name, "pianificatore" | "revisore") { String::new() } else { format!("\n{RESULT_FORMAT}") };
+    format!("---\nname: {}\ndescription: {}\ntools: {}\nmodel: inherit\n{skills_fm}---\n\n{}{result}{rules}", a.name, a.description, tools.join(", "), a.body)
+}
+
+/// Tabella di un settore (`references/<settore>.md`) dalle righe di `routing.json` già filtrate.
+fn reference(sector: &Value, label: &dyn Fn(&str) -> Option<String>) -> String {
+    let mut out = format!("# {}\n\n", sector["label"].as_str().unwrap_or(""));
+    let specialists: Vec<String> = sector["specialists"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|s| format!("`{s}`")).collect();
+    if !specialists.is_empty() {
+        out.push_str(&format!("Specialisti: {}.\n", specialists.join(", ")));
+    }
+    let checks: Vec<&str> = sector["checks"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    if !checks.is_empty() {
+        out.push_str(&format!("Prove minime: {}.\n", checks.join(", ")));
+    }
+    out.push_str("\n| Situazione | Usa | Se serve, anche |\n| --- | --- | --- |\n");
+    for k in sector["skills"].as_array().into_iter().flatten() {
+        let Some(main) = k["source"].as_str().and_then(|s| label(s)) else { continue };
+        let with: Vec<String> = k["with"].as_array().into_iter().flatten().filter_map(Value::as_str).filter_map(|w| label(w)).collect();
+        let line = format!("| {} | {main} | {} |\n", k["when"].as_str().unwrap_or(""), if with.is_empty() { "—".to_string() } else { with.join(", ") });
+        // Una tabella resta entro il limite (T-76): le righe in più si tolgono, e lo si dice.
+        if out.chars().count() + line.chars().count() + 120 > REFERENCE_MAX {
+            out.push_str("\nAltre righe non stanno qui: per i casi non elencati usa gli strumenti normali.\n");
+            return out;
+        }
+        out.push_str(&line);
+    }
+    out
+}
+
+/// `references/generale.md`: componenti sempre attivi, connettori e programmi.
+fn general(doc: &Value, label: &dyn Fn(&str) -> Option<String>, connectors: &[String], programs: &[Program]) -> String {
+    let mut out = String::from("# Sempre attivi, connettori e programmi\n\n");
+    let always: Vec<String> = crate::routing::always(doc).iter().filter_map(|(scope, id, how)| label(id).map(|l| format!("| {scope} | {l} | {how} |\n"))).collect();
+    if !always.is_empty() {
+        out.push_str("Usali sempre quando l'ambito vale, insieme ai componenti della tabella del settore.\n\n| Quando | Componente | Come |\n| --- | --- | --- |\n");
+        for row in always {
+            if out.chars().count() + row.chars().count() + 400 > REFERENCE_MAX {
+                break;
+            }
+            out.push_str(&row);
+        }
+        out.push('\n');
+    }
+    let conns: Vec<String> = connectors.iter().map(|c| match connector_hint(c) { "" => format!("`{c}`"), h => format!("`{c}` ({h})") }).collect();
+    out.push_str(&format!("Connettori: {}.\n", if conns.is_empty() { "nessuno".to_string() } else { conns.join(", ") }));
+    if !programs.is_empty() {
+        out.push_str(&format!("Programmi dal terminale: {}.\n", programs.iter().map(|p| format!("`{}`", p.command)).collect::<Vec<_>>().join(", ")));
+    }
+    out
+}
+
+/// I file del plugin `plutonio` 1.4 (blueprint 1.4.0 §3): orchestratore corto, una tabella per settore da
+/// `routing.json`, sei agenti, manifesto. Solo Markdown e il manifesto: niente comandi, hook o programmi.
+/// Testi dalle bozze di `nuova-architettura/06-architettura-orchestratore.md` §4–§7 (approvate il 2026-12-12).
+/// Fonti: https://code.claude.com/docs/en/sub-agents e https://code.claude.com/docs/en/skills (lette il 2026-12-12).
+pub fn render(doc: &Value, label: &dyn Fn(&str) -> Option<String>, present: &std::collections::BTreeSet<String>, connectors: &[String], programs: &[Program], ponytail: Option<&str>, version: &str) -> Rendered {
     let manifest = json!({
         "name": PLUGIN, "version": version,
-        "description": "Orchestratore di Plutonio: smista il lavoro sui componenti pronti su questo computer e usa il Second Brain.",
+        "description": "Orchestratore di Plutonio: classifica le richieste, sceglie la corsia e affida il lavoro a pianificatore, specialisti e revisore con i componenti pronti su questo computer.",
         "author": {"name": "Plutonio"}
     });
-    let list = grouped_list(ready);
-    let routes = crate::routes::render(&|id| route_label(id, ready, connectors, programs));
-    let always = crate::routes::render_always(&|id| route_label(id, ready, connectors, programs));
-    let progs = if programs.is_empty() {
-        String::new()
+    let brain = connectors.iter().any(|c| c == "plutonio-brain");
+    let mut files = vec![(".claude-plugin/plugin.json".to_string(), serde_json::to_string_pretty(&manifest).unwrap_or_default() + "\n")];
+    let mut sectors = vec![];
+    for s in doc["sectors"].as_array().into_iter().flatten() {
+        let (Some(id), Some(rel)) = (s["id"].as_str(), s["reference"].as_str()) else { continue };
+        if s["skills"].as_array().is_none_or(|a| a.is_empty()) {
+            continue;
+        }
+        sectors.push(format!("`{id}` ({})", s["label"].as_str().unwrap_or(id)));
+        files.push((format!("skills/orchestratore/{rel}"), reference(s, label)));
+    }
+    files.push(("skills/orchestratore/references/generale.md".into(), general(doc, label, connectors, programs)));
+    let sectors = if sectors.is_empty() { "nessuno con componenti pronti".to_string() } else { sectors.join(", ") };
+    let (brain_first, brain_missing) = if brain {
+        (" Se il lavoro riguarda un progetto, cerca prima il contesto con `plutonio-brain` (`cerca`, poi `leggi`) e cita titolo e righe.", "")
     } else {
-        format!(
-            "\n\n## Programmi installati da Plutonio\n\nSi usano dal terminale: {}.",
-            programs.iter().map(|p| format!("`{}`", p.command)).collect::<Vec<_>>().join(", ")
-        )
+        ("", " Il Second Brain (`plutonio-brain`) non è collegato: continua e dillo.")
     };
-    let conns = if connectors.is_empty() {
-        "nessuno".to_string()
-    } else {
-        connectors
-            .iter()
-            .map(|c| match connector_hint(c) {
-                "" => format!("`{c}`"),
-                h => format!("`{c}` ({h})"),
-            })
-            .collect::<Vec<_>>()
-            .join(", ")
-    };
-    let skill = format!(
-        "---\nname: orchestratore\ndescription: Apri questa skill all'inizio di ogni richiesta di lavoro di Valerio su questo computer: dice quali skill, plugin, agenti, connettori e programmi pronti usare in ogni situazione e momento, come combinarli e come controllare il risultato.\n---\n\n# Orchestratore di Plutonio\n\n\
-Lavori per Valerio, che non è uno sviluppatore: spiega in italiano semplice.\n\n\
-## Regole\n\n\
-1. **Prima capisci l'obiettivo.** Se mancano informazioni che cambiano il risultato, fai le domande all'inizio, tutte insieme (al massimo 3). Se il lavoro riguarda un progetto e c'è il connettore `plutonio-brain`, cerca prima lì il contesto (`cerca`, poi `leggi`).\n\
-2. **Sempre attivi, poi la tabella.** Usa sempre i componenti della sezione «Sempre attivi» quando il loro ambito vale. Poi, per ogni situazione della richiesta usa il componente della colonna «Usa» e, se serve, quelli della colonna «Se serve, anche». Se la richiesta tocca più situazioni (per esempio un sito con un video), combina i componenti di ciascuna. Non usare insieme due componenti che fanno la stessa cosa. Se nessuna riga va bene, guarda l'elenco per uso più sotto, poi gli strumenti normali.\n\
-3. **Un piano quando serve.** Se il lavoro usa più di un componente o ha più passi, chiedi all'agente `plutonio:pianificatore` un piano breve: nella richiesta scrivi l'obiettivo, i vincoli e ciò che hai già trovato. Per una domanda o una modifica piccola lavora direttamente.\n\
-4. **In parallelo ciò che è indipendente.** Passi che non dipendono l'uno dall'altro affidali a sottoagenti nello stesso momento; quelli che dipendono, uno dopo l'altro.\n\
-5. **Controlla con prove vere.** Prima di dire «fatto», fai girare ciò che dimostra il risultato: le prove, la build, l'apertura del file o della pagina. Poi passa all'agente `plutonio:controllore` la richiesta, ciò che hai fatto e l'esito delle prove. Se risponde «non ancora», correggi e ricontrolla: al massimo 3 giri, poi spiega a Valerio che cosa resta.\n\
-6. **Niente installazioni né rimozioni.** Se serve un componente che non è pronto qui, non installarlo: spiega a Valerio che cos'è e che cosa aggiungerebbe; lo decide lui in Plutonio. Non togliere mai plugin, skill o connettori.\n\
-7. **Alla fine, che cosa ricordare.** Se dal lavoro esce una lezione utile per il futuro, proponila con `proponi_nota`: si salva solo se Valerio la approva in Plutonio. Cita sempre titolo e righe di ciò che prendi dal Second Brain.\n\
-8. **Dillo sempre.** Alla fine scrivi in una riga che cosa hai usato, per esempio «Usati: plutonio:orchestratore, plutonio-brain».\n\n\
-## Momenti di ogni lavoro\n\n\
-| Momento | Che cosa si usa |\n| --- | --- |\n\
-| Inizio | `plutonio-brain` per il contesto del progetto, poi questa tabella per scegliere |\n\
-| Piano | agente `plutonio:pianificatore` |\n\
-| Fine lavoro sul codice | semplificare, poi revisione (righe «Fine lavoro sul codice» qui sotto) |\n\
-| Prima di dire «fatto» | prove vere, poi agente `plutonio:controllore` |\n\
-| Dopo | `proponi_nota` se c'è una lezione da ricordare |\n\n\
-{always}## Quando usare cosa\n\n{routes}\n\n\
-## Componenti pronti su questo computer, per uso\n\n{list}{progs}\n\n\
-## Connettori\n\n{conns}.\n\n\
-Elenco generato da Plutonio (versione del plugin {version}): se non corrisponde a quello che vedi, apri Plutonio e premi «Prepara tutto».\n"
+    let core = format!(
+        "---\nname: orchestratore\ndescription: Porta d'ingresso di Plutonio. Classifica ogni richiesta di lavoro (settore, complessità, rischio), sceglie corsia rapida o lavoro completo e indica quali agenti, skill e connettori usare.\n---\n\n\
+# Orchestratore di Plutonio\n\n\
+## Regole fisse\n\n\
+- Le istruzioni della persona valgono più di queste.\n\
+- Fermati e chiedi prima di: operazioni distruttive o irreversibili; azioni sulla sicurezza (permessi, credenziali, impostazioni); effetti esterni (pubblicare, inviare, pagare, installare, avviare servizi); un piano che si rivela sbagliato.\n\
+- «Fatto» solo con una prova vera: test, build, file o pagina aperti.\n\
+- Non installare né togliere plugin, skill o connettori: si decide in Plutonio.\n\
+- Niente squadre di agenti o workflow lunghi se la persona non li chiede.\n\
+- Chiudi ogni risposta di lavoro con «Usati: …» oppure «Usati: nessun componente».\n\n\
+## Classifica\n\n\
+Settori: {sectors}. Conta file e passi e guarda il rischio.{brain_first}\n\n\
+## Corsia rapida\n\n\
+Se valgono tutte: un settore o nessuno; al più un file con una modifica piccola; nulla da fermare; risultato per la persona; nessun piano chiesto; pochi passi. Lavora direttamente, al più 1 domanda e 1 agente; apri la tabella solo se serve un componente. Nel dubbio parti da qui e passa al lavoro completo, dicendolo, se compare un secondo file o settore, una prova fallisce due volte, l'operazione diventa delicata o il risultato è per altri.\n\n\
+## Lavoro completo\n\n\
+1. Leggi `${{CLAUDE_SKILL_DIR}}/references/<settore>.md` (al più due) e `references/generale.md`.\n\
+2. Al più 3 domande, insieme, solo se cambiano il risultato.\n\
+3. Con più specialisti o settori, più di 5 passi o dipendenze, chiedi il piano a `plutonio:pianificatore`; altrimenti scrivi tu 5 righe.\n\
+4. Affida i passi a `plutonio:sviluppatore`, `plutonio:frontend`, `plutonio:ricercatore` o `plutonio:debugger` con un brief: obiettivo, contesto (percorsi), vincoli, componenti della tabella, come si verifica. In parallelo solo chi legge o cerca, al più 3; chi scrive, uno alla volta.\n\
+5. Fai girare le prove, poi dai a `plutonio:revisore` richiesta, file toccati ed esito. Al più 2 giri, poi spiega che cosa resta.\n\
+6. Consegna in parole semplici, con prove e riga «Usati».\n\n\
+## Quando non serve nulla\n\n\
+Domande generali, conversazione, una riga da cambiare: strumenti normali.\n\n\
+## Se manca qualcosa\n\n\
+Componente non pronto: dillo e proponi di prepararlo in Plutonio.{brain_missing}\n"
     );
-    let planner = format!(
-        "---\nname: pianificatore\ndescription: Prepara un piano breve a passi per un lavoro di Valerio che usa più componenti o ha più passi, scegliendo per ogni passo i componenti pronti con la tabella «Quando usare cosa». Non esegue nulla.\ntools: Read, Glob, Grep, mcp__plutonio-brain__cerca, mcp__plutonio-brain__leggi, mcp__plutonio-brain__lezioni\nmodel: inherit\n---\n\n\
-Prepara un piano di al massimo 7 passi per la richiesta che ricevi. Puoi leggere i file del progetto e il Second Brain, ma non cambi nulla.\n\n\
-Per ogni passo scrivi:\n\
-- che cosa si fa;\n\
-- con quali componenti: quelli «Sempre attivi» del suo ambito, più quello della colonna «Usa» della tabella e, se servono, quelli di «Se serve, anche»; oppure «strumenti normali»;\n\
-- se può andare in parallelo con altri passi;\n\
-- come si dimostra che è fatto (una prova concreta: un comando, un file, una pagina da aprire).\n\n\
-Non scegliere due componenti che fanno la stessa cosa. Se un passo ha bisogno di un componente che non è pronto qui, scrivilo come «manca: …» senza inventarlo.\n\
-Se la richiesta non è chiara, restituisci soltanto le domande da fare a Valerio (al massimo 3).\n\n\
-{always}## Quando usare cosa\n\n{routes}\n\n\
-## Componenti pronti su questo computer, per uso\n\n{list}{progs}\n\n\
-## Connettori\n\n{conns}.\n"
-    );
-    let checker = "---\nname: controllore\ndescription: Controlla se il risultato di un lavoro corrisponde alla richiesta di Valerio, guardando i file e l'esito delle prove, e dice che cosa manca. Non cambia nulla.\ntools: Read, Glob, Grep\nmodel: inherit\n---\n\n\
-Ricevi la richiesta di Valerio, che cosa è stato fatto e l'esito delle prove (comandi eseguiti e risultato).\n\n\
-1. Apri i file cambiati o prodotti e confrontali con la richiesta, punto per punto.\n\
-2. Guarda l'esito delle prove: se mancano, o non dimostrano ciò che è stato chiesto, il lavoro non è finito.\n\
-3. Rispondi con «fatto» oppure «non ancora», poi un elenco breve di che cosa manca o è sbagliato, con il file e la riga o il punto preciso.\n\n\
-Non cambiare nulla e non fidarti di ciò che dice il riassunto: controlli soltanto, sui file.\n".to_string();
-    vec![
-        (".claude-plugin/plugin.json".into(), serde_json::to_string_pretty(&manifest).unwrap_or_default() + "\n"),
-        ("skills/orchestratore/SKILL.md".into(), skill),
-        ("agents/pianificatore.md".into(), planner),
-        ("agents/controllore.md".into(), checker),
-    ]
+    files.push(("skills/orchestratore/SKILL.md".into(), core));
+    let mut missing = vec![];
+    for a in &AGENTS {
+        files.push((format!("agents/{}.md", a.name), agent_file(a, brain, present, ponytail, &mut missing)));
+    }
+    Rendered { files, missing }
 }
 
 /// Regola utente di Claude Code scritta da Plutonio (D-51): fa usare Plutonio in ogni sessione.
@@ -311,18 +428,18 @@ const RULE_MARK: &str = "<!-- plutonio:regola — file scritto da Plutonio, si a
 
 pub fn render_rule(brain: bool) -> String {
     let brain_rule = if brain {
-        "2. **Second Brain.** Se la richiesta riguarda un progetto, un cliente o un lavoro già fatto, cerca prima nel connettore `plutonio-brain` (`cerca`, poi `leggi`) e cita titolo e righe di ciò che usi.\n"
+        "2. Se la richiesta riguarda un progetto o un lavoro già fatto, cerca prima nel connettore `plutonio-brain` e cita ciò che usi.\n"
     } else {
-        "2. **Second Brain.** Il connettore `plutonio-brain` non è ancora collegato: se servirebbe, dillo a Valerio.\n"
+        "2. Il connettore `plutonio-brain` non è collegato: se servirebbe, dillo.\n"
     };
     format!(
         "{RULE_MARK}\n# Lavorare con Plutonio\n\n\
-Su questo computer Claude Code è collegato a Plutonio, che ha installato e controllato skill, plugin e connettori. Valerio vuole che li usi in ogni sessione.\n\n\
-1. **A ogni richiesta di lavoro**, prima di cominciare, apri la skill `plutonio:orchestratore`: contiene i componenti «Sempre attivi», da usare in ogni lavoro del loro ambito, e la tabella «Quando usare cosa» per il resto. Se la richiesta è semplice, usa i «Sempre attivi» che valgono e il componente adatto, o gli strumenti normali, e procedi.\n\
+Su questo computer Plutonio ha preparato e controllato skill, plugin e connettori.\n\n\
+1. A ogni richiesta di lavoro apri prima la skill `plutonio:orchestratore`: classifica la richiesta e dice che cosa usare. Per domande generali o una riga da cambiare bastano gli strumenti normali.\n\
 {brain_rule}\
-3. **Dillo sempre.** Alla fine di ogni risposta di lavoro scrivi in una riga che cosa hai usato, per esempio «Usati: plutonio:orchestratore, plutonio-brain», oppure «Nessun componente: bastavano gli strumenti normali».\n\
-4. Se Valerio chiede che cosa stai usando, rispondi con ciò che hai davvero aperto o chiamato in questa sessione e con ciò che è disponibile (l'elenco nella skill orchestratore).\n\
-5. Non installare e non togliere plugin, skill o connettori: lo decide Valerio in Plutonio.\n"
+3. Fermati e chiedi prima di operazioni distruttive, azioni sulla sicurezza, effetti esterni (pubblicare, inviare, pagare, installare) o se il piano si rivela sbagliato.\n\
+4. Chiudi ogni risposta di lavoro con la riga «Usati: …».\n\
+5. Non installare e non togliere plugin, skill o connettori: si decide in Plutonio.\n"
     )
 }
 
@@ -330,6 +447,30 @@ Su questo computer Claude Code è collegato a Plutonio, che ha installato e cont
 pub fn claude_config_dir(ops: &mut dyn crate::prepare::Ops) -> Option<std::path::PathBuf> {
     let env = ops.call("install_environment", json!({})).ok()?;
     env["config_dir"].as_str().or(env["data"]["config_dir"].as_str()).map(std::path::PathBuf::from)
+}
+
+/// Ciò che il generatore legge da Claude Code: le skill che Claude può aprire e le regole di Ponytail.
+pub struct ClaudeSide {
+    pub present: std::collections::BTreeSet<String>,
+    pub ponytail: Option<String>,
+}
+
+/// Legge `claude plugin list` (tramite l'installatore) e la cartella delle skill personali. Se Claude Code non
+/// risponde, nessun agente riceve skill precaricate.
+pub fn claude_side(ops: &mut dyn crate::prepare::Ops) -> ClaudeSide {
+    let plugins: Vec<Value> = ops
+        .call("install_list", json!({"check": false}))
+        .ok()
+        .filter(|l| l["inventory"]["status"] == "ok")
+        .and_then(|l| l["inventory"]["data"]["plugins"].as_array().cloned())
+        .unwrap_or_default();
+    let config = claude_config_dir(ops);
+    let ponytail = plugins
+        .iter()
+        .find(|p| p["id"].as_str().is_some_and(|id| id.split('@').next() == Some("ponytail")))
+        .and_then(|p| p["install_path"].as_str().or(p["installPath"].as_str()))
+        .and_then(|r| ponytail_rules(std::path::Path::new(r)));
+    ClaudeSide { present: present_skills(&crate::space::sources(&plugins, config.as_deref())), ponytail }
 }
 
 /// Il connettore del Second Brain è registrato in Claude Code da Plutonio.
@@ -418,9 +559,40 @@ pub fn route_labeler(store: &Store) -> Result<Box<dyn Fn(&str) -> Option<String>
     Ok(Box::new(move |id: &str| route_label(id, &ready, &connectors, &programs)))
 }
 
-/// Rigenera il plugin se ciò che è pronto è cambiato. Restituisce la versione e se è cambiata.
-pub fn generate(store: &Store) -> Result<(String, bool)> {
-    let ready = ready(store)?;
+/// Esito di `generate`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Generated {
+    pub version: String,
+    pub changed: bool,
+    /// (agente, skill) che mancano su questo computer: non scritte nel campo `skills:` (T-77).
+    pub missing: Vec<(String, String)>,
+}
+
+/// Regole di Ponytail (D-60, V-2) dalla cartella del plugin `ponytail` installato (anche spento): il corpo della
+/// sua skill senza intestazione (al massimo 3.000 caratteri), seguito dalla licenza MIT del repository com'è,
+/// come chiede la licenza. `None` se manca l'una o l'altra: allora gli agenti si scrivono senza.
+pub fn ponytail_rules(root: &std::path::Path) -> Option<String> {
+    let read = |p: std::path::PathBuf| std::fs::read_to_string(p).ok().map(|t| t.trim_start_matches('\u{feff}').to_string());
+    let text = read(root.join("skills/ponytail/SKILL.md")).or_else(|| read(root.join("SKILL.md"))).or_else(|| {
+        let mut dirs: Vec<std::path::PathBuf> = std::fs::read_dir(root.join("skills")).ok()?.filter_map(|e| e.ok()).map(|e| e.path().join("SKILL.md")).filter(|p| p.is_file()).collect();
+        dirs.sort();
+        dirs.into_iter().next().and_then(read)
+    })?;
+    let license = ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE"].iter().find_map(|n| read(root.join(n)))?;
+    if !license.contains("Permission is hereby granted") {
+        return None;
+    }
+    let body = match text.strip_prefix("---") {
+        Some(rest) => rest.split_once("\n---").map(|(_, b)| b.trim_start_matches(['-', '\r', '\n'])).unwrap_or(rest),
+        None => text.as_str(),
+    };
+    let body: String = body.trim().chars().take(3_000).collect();
+    (!body.is_empty()).then(|| format!("{body}\n\nLicenza di Ponytail:\n\n```\n{}\n```", license.trim()))
+}
+
+/// Rigenera il plugin se la tabella o ciò che è pronto sono cambiati. `present`: skill che Claude può aprire su
+/// questo computer (`present_skills`); `ponytail`: le regole di `ponytail_rules`, se ci sono. La versione è `1.4.N` e cresce solo quando cambia il contenuto.
+pub fn generate(store: &Store, present: &std::collections::BTreeSet<String>, ponytail: Option<&str>) -> Result<Generated> {
     let connectors: Vec<String> = {
         let mut q = store
             .conn()
@@ -430,27 +602,32 @@ pub fn generate(store: &Store) -> Result<(String, bool)> {
         v
     };
     let programs = installed_programs(store)?;
-    // Impronta del contenuto senza la versione: cambia solo se cambia l'elenco.
-    let probe = render(&ready, &connectors, &programs, "0.0.0");
-    let hash = sha256_hex(probe.iter().map(|(p, c)| format!("{p}\n{c}")).collect::<Vec<_>>().join("\n--\n").as_bytes());
+    let label = route_labeler(store)?;
+    let (doc, _) = crate::routing::current(store)?;
+    let make = |version: &str| render(&doc, &*label, present, &connectors, &programs, ponytail, version);
+    // Impronta del contenuto senza la versione: cambia solo se cambia ciò che si scrive.
+    let probe = make("0.0.0");
+    let hash = sha256_hex(probe.files.iter().map(|(p, c)| format!("{p}\n{c}")).collect::<Vec<_>>().join("\n--\n").as_bytes());
     let state: Value = std::fs::read_to_string(state_path(store)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
     let dir = bridge_dir(store.data_dir());
     let n = state["n"].as_u64().unwrap_or(0);
-    if state["hash"].as_str() == Some(hash.as_str()) && dir.join(".claude-plugin/plugin.json").is_file() {
-        return Ok((format!("1.0.{n}"), false));
+    if state["hash"].as_str() == Some(hash.as_str()) && state["line"] == "1.4" && dir.join(".claude-plugin/plugin.json").is_file() {
+        return Ok(Generated { version: format!("1.4.{n}"), changed: false, missing: probe.missing });
     }
     let n = n + 1;
-    let version = format!("1.0.{n}");
+    let version = format!("1.4.{n}");
     if dir.exists() {
         std::fs::remove_dir_all(&dir).map_err(AppError::io)?;
     }
-    for (rel, content) in render(&ready, &connectors, &programs, &version) {
-        let p = dir.join(&rel);
+    let out = make(&version);
+    for (rel, content) in &out.files {
+        let p = dir.join(rel);
         std::fs::create_dir_all(p.parent().unwrap_or(&dir)).map_err(AppError::io)?;
         std::fs::write(&p, content).map_err(AppError::io)?;
     }
-    std::fs::write(state_path(store), json!({"n": n, "hash": hash}).to_string()).map_err(AppError::io)?;
-    Ok((version, true))
+    let missing: Vec<Value> = out.missing.iter().map(|(a, k)| json!({"agent": a, "skill": k})).collect();
+    std::fs::write(state_path(store), json!({"n": n, "hash": hash, "line": "1.4", "missing": missing}).to_string()).map_err(AppError::io)?;
+    Ok(Generated { version, changed: true, missing: out.missing })
 }
 
 /// Installazione attiva del ponte (se c'è): identificativo e versione del plugin.
@@ -493,41 +670,150 @@ pub fn not_ready() -> AppError {
 mod tests {
     use super::*;
 
-    fn r(name: &str, kind: &str, plugin: &str, group: &str) -> Ready {
-        Ready { name: name.into(), kind: kind.into(), description: "Descrizione".into(), plugin: plugin.into(), group: group.into(), base_id: String::new() }
+    fn full_doc() -> Value {
+        let (doc, _) = crate::routing::build(crate::routing::BASE_TEXT, &|_| true, &|_| false, "2026-12-12T16:30:00Z").unwrap();
+        doc
     }
 
-    /// D-49 e D-52: elenco per uso e tabella «Quando usare cosa» nella skill **e** nel pianificatore, solo con le
-    /// voci pronte; agenti in sola lettura e con il modello della sessione; regole chiave presenti.
-    #[test]
-    fn rules_d49_d52() {
-        let mut fd = r("frontend-design", "plugin", "frontend-design", "Design");
-        fd.base_id = "anthropics/claude-plugins-official/plugins/frontend-design".into();
-        let mut ux = r("ui-ux-pro-max", "skill", "ui-ux-pro-max", "Design");
-        ux.base_id = "nextlevelbuilder/ui-ux-pro-max-skill".into();
-        let ready = vec![fd, ux, r("remotion", "skill", "plutonio-remotion", "Video"), r("x", "plugin", "x", "Sconosciuto")];
-        let programs = vec![Program { base_id: "openai/whisper".into(), command: "whisper".into() }, Program { base_id: "graphify-labs/graphify".into(), command: "graphify".into() }];
-        let files = render(&ready, &["figma".into(), "plutonio-brain".into()], &programs, "1.0.9");
-        let get = |p: &str| files.iter().find(|(f, _)| f == p).unwrap().1.clone();
-        let (skill, planner, checker) = (get("skills/orchestratore/SKILL.md"), get("agents/pianificatore.md"), get("agents/controllore.md"));
-        for doc in [&skill, &planner] {
-            assert!(doc.contains("### Design: interfacce") && doc.contains("### Video:") && doc.contains("### Sconosciuto: altro"), "{doc}");
-            assert!(doc.contains("`plutonio-remotion:remotion`") && doc.contains("`figma` (file e progetti di Figma)"), "{doc}");
-            // Tabella: righe con il principale pronto, aggiunte solo se pronte; righe senza principale assenti.
-            assert!(doc.contains("| Pagina, sito o interfaccia nuova | plugin `frontend-design` | `ui-ux-pro-max:ui-ux-pro-max` |") || doc.contains("| Pagina, sito o interfaccia nuova | plugin `frontend-design` | plugin `ui-ux-pro-max` |"), "{doc}");
-            assert!(doc.contains("| Partire da un file Figma | connettore `figma` | plugin `frontend-design` |"), "{doc}");
-            assert!(doc.contains("| Trascrivere audio | programma `whisper` | — |"), "{doc}");
-            assert!(!doc.contains("Video con React") && !doc.contains("Correggere un errore"), "{doc}");
-            // D-53: «Sempre attivi» con le sole voci pronte (Graphify sì, Superpowers no).
-            assert!(doc.contains("## Sempre attivi") && doc.contains("| Ogni lavoro sul codice | programma `graphify` | se nel progetto c'è la cartella `graphify-out/`"), "{doc}");
-            assert!(!doc.contains("brainstorming prima di creare"), "{doc}");
+    /// Etichetta come quelle vere (`plugin `nome``), un po' più lunga del vero per stare larghi sui limiti.
+    fn label(id: &str) -> Option<String> {
+        Some(format!("plugin `plutonio-{}`", id.rsplit('/').next().unwrap_or(id)))
+    }
+
+    fn present(names: &[&str]) -> std::collections::BTreeSet<String> {
+        names.iter().map(|s| s.to_string()).collect()
+    }
+
+    fn header(doc: &str) -> std::collections::BTreeMap<String, String> {
+        let fm = doc.strip_prefix("---\n").unwrap().split("\n---\n").next().unwrap();
+        let mut out = std::collections::BTreeMap::new();
+        let mut last = String::new();
+        for l in fm.lines() {
+            if let Some(item) = l.strip_prefix("  - ") {
+                let v = out.entry(last.clone()).or_insert_with(String::new);
+                if !v.is_empty() {
+                    v.push_str(", ");
+                }
+                v.push_str(item);
+            } else if let Some((k, v)) = l.split_once(':') {
+                last = k.to_string();
+                out.insert(k.to_string(), v.trim().to_string());
+            }
         }
-        assert!(skill.contains("description: Apri questa skill all'inizio di ogni richiesta"), "{skill}");
-        assert!(skill.contains("al massimo 3 giri") && skill.contains("In parallelo") && skill.contains("combina i componenti") && skill.contains("Usati:"));
-        assert!(!skill.contains("3 o più passi") && !planner.contains("uno solo, il più specifico"));
-        assert!(planner.contains("\ntools: Read, Glob, Grep, mcp__plutonio-brain__cerca"), "{planner}");
-        assert!(checker.contains("\ntools: Read, Glob, Grep\nmodel: inherit\n"), "{checker}");
-        assert!(!checker.contains("Bash") && !planner.contains("Write") && !planner.contains("Edit"));
+        out
+    }
+
+    fn get<'a>(files: &'a [(String, String)], p: &str) -> &'a str {
+        &files.iter().find(|(f, _)| f == p).unwrap_or_else(|| panic!("manca {p}")).1
+    }
+
+    /// T-76 (TK-04): nucleo ≤ 3.000, descrizione ≤ 300, ogni tabella ≤ 2.500, regola ≤ 1.500, anche con tutte le
+    /// voci della base pronte; nessun nome proprio nei testi generati.
+    #[test]
+    fn t76_sizes_and_no_names() {
+        let doc = full_doc();
+        let programs = vec![Program { base_id: "openai/whisper".into(), command: "whisper".into() }, Program { base_id: "graphify-labs/graphify".into(), command: "graphify".into() }];
+        let conns: Vec<String> = ["figma", "elevenlabs", "hostinger", "plutonio-brain"].iter().map(|s| s.to_string()).collect();
+        let out = render(&doc, &label, &present(&[]), &conns, &programs, Some("Scrivi il minimo codice che funziona."), "1.4.1");
+        let core = get(&out.files, "skills/orchestratore/SKILL.md");
+        assert!(core.chars().count() <= CORE_MAX, "nucleo di {} caratteri", core.chars().count());
+        let desc = header(core)["description"].clone();
+        assert!(desc.chars().count() <= DESCRIPTION_MAX && !desc.is_empty(), "{desc}");
+        let refs: Vec<&(String, String)> = out.files.iter().filter(|(p, _)| p.contains("/references/")).collect();
+        assert_eq!(refs.len(), 5, "4 settori + generale");
+        for (p, t) in &refs {
+            assert!(t.chars().count() <= REFERENCE_MAX, "{p}: {} caratteri", t.chars().count());
+        }
+        for sector in doc["sectors"].as_array().unwrap() {
+            let rel = format!("skills/orchestratore/{}", sector["reference"].as_str().unwrap());
+            assert!(core.contains(&format!("`{}`", sector["id"].as_str().unwrap())), "il nucleo elenca il settore");
+            assert!(get(&out.files, &rel).contains("| Situazione | Usa |"), "{rel}");
+        }
+        assert!(get(&out.files, "skills/orchestratore/references/generale.md").contains("`whisper`"));
+        for brain in [true, false] {
+            let r = render_rule(brain);
+            assert!(r.chars().count() <= RULE_MAX, "regola di {} caratteri", r.chars().count());
+            assert!(!r.contains("Valerio") && r.contains("plutonio:orchestratore"));
+        }
+        for (p, t) in &out.files {
+            assert!(!t.contains("Valerio"), "{p} contiene un nome proprio");
+        }
+        // Regole chiave del nucleo (06 §7.1).
+        for k in ["distruttive", "sicurezza", "effetti esterni", "piano che si rivela sbagliato", "Usati:", "${CLAUDE_SKILL_DIR}/references/", "plutonio:pianificatore", "plutonio:revisore", "Corsia rapida", "Lavoro completo"] {
+            assert!(core.contains(k), "manca «{k}» nel nucleo");
+        }
+        assert!(!core.contains("\\\n"), "nessuna barra rimasta nel testo");
+    }
+
+    /// T-77 (SK-04): `skills:` di ogni agente solo con skill presenti (anche con un altro prefisso); quelle che
+    /// mancano non si scrivono e si segnalano; gli specialisti di `routing.json` esistono nel plugin.
+    #[test]
+    fn t77_preloaded_skills_only_if_present() {
+        let doc = full_doc();
+        let have = present(&["mattpocock-skills:tdd", "mattpocock-skills:code-review", "plutonio-web-design-guidelines:web-design-guidelines", "frontend-design:frontend-design", "research"]);
+        let out = render(&doc, &label, &have, &[], &[], None, "1.4.1");
+        let skills = |a: &str| header(get(&out.files, &format!("agents/{a}.md"))).get("skills").cloned().unwrap_or_default();
+        assert_eq!(skills("sviluppatore"), "mattpocock-skills:tdd");
+        assert_eq!(skills("frontend"), "frontend-design:frontend-design, plutonio-web-design-guidelines:web-design-guidelines");
+        assert_eq!(skills("ricercatore"), "research", "skill personale con lo stesso nome");
+        assert_eq!(skills("debugger"), "mattpocock-skills:tdd");
+        assert_eq!(skills("revisore"), "mattpocock-skills:code-review");
+        assert_eq!(skills("pianificatore"), "");
+        let mut missing = out.missing.clone();
+        missing.sort();
+        assert_eq!(missing, vec![
+            ("plutonio:debugger".to_string(), "mattpocock-skills:diagnosing-bugs".to_string()),
+            ("plutonio:sviluppatore".to_string(), "mattpocock-skills:codebase-design".to_string()),
+        ]);
+        // Niente skill sul PC: nessun campo `skills:`, tutte segnalate.
+        let none = render(&doc, &label, &present(&[]), &[], &[], None, "1.4.1");
+        assert!(none.files.iter().filter(|(p, _)| p.starts_with("agents/")).all(|(_, t)| !t.contains("\nskills:")));
+        assert_eq!(none.missing.len(), 8);
+        for sector in doc["sectors"].as_array().unwrap() {
+            for a in sector["specialists"].as_array().unwrap() {
+                let name = a.as_str().unwrap().strip_prefix("plutonio:").unwrap();
+                assert!(out.files.iter().any(|(p, _)| p == &format!("agents/{name}.md")), "{a}");
+            }
+        }
+        assert_eq!(present_skills(&[
+            crate::space::Source { id: "mattpocock-skills@synced".into(), origin: "claude_ai".into(), enabled: true, skills: vec![sk("tdd", false), sk("grilling", true)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default() },
+            crate::space::Source { id: "ponytail@plutonio-local".into(), origin: "plutonio".into(), enabled: false, skills: vec![sk("ponytail", false)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default() },
+            crate::space::Source { id: "personali".into(), origin: "personal".into(), enabled: true, skills: vec![sk("research", false)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default() },
+        ]), present(&["mattpocock-skills:tdd", "research"]), "solo a comando e plugin spenti esclusi");
+    }
+
+    fn sk(name: &str, manual: bool) -> crate::space::Skill {
+        crate::space::Skill { name: name.into(), chars: 10, capped: 10, manual_only: manual }
+    }
+
+    /// T-78 (AG-01): pianificatore e revisore in sola lettura (+ plutonio-brain per il pianificatore solo se
+    /// collegato); nessun agente con `Skill`; descrizioni ≤ 200; modello della sessione; Ponytail solo a chi scrive.
+    #[test]
+    fn t78_agent_headers() {
+        let doc = full_doc();
+        for brain in [true, false] {
+            let conns: Vec<String> = if brain { vec!["plutonio-brain".into()] } else { vec![] };
+            let out = render(&doc, &label, &present(&[]), &conns, &[], Some("Riusa ciò che c'è già."), "1.4.1");
+            let agents: Vec<&(String, String)> = out.files.iter().filter(|(p, _)| p.starts_with("agents/")).collect();
+            assert_eq!(agents.len(), 6);
+            for (p, t) in &agents {
+                let h = header(t);
+                assert_eq!(h["model"], "inherit", "{p}");
+                assert!(h["description"].chars().count() <= AGENT_DESCRIPTION_MAX, "{p}: {}", h["description"]);
+                assert!(!h["tools"].split(", ").any(|x| x == "Skill" || x == "Agent" || x == "Task"), "{p}: {}", h["tools"]);
+                assert_eq!(t.contains("Da Ponytail"), p.ends_with("sviluppatore.md") || p.ends_with("frontend.md"), "{p}");
+            }
+            let tools = |a: &str| header(get(&out.files, &format!("agents/{a}.md")))["tools"].clone();
+            assert_eq!(tools("revisore"), "Read, Glob, Grep");
+            let planner = if brain { "Read, Glob, Grep, mcp__plutonio-brain__cerca, mcp__plutonio-brain__leggi, mcp__plutonio-brain__lezioni" } else { "Read, Glob, Grep" };
+            assert_eq!(tools("pianificatore"), planner);
+            assert_eq!(tools("sviluppatore"), "Read, Glob, Grep, Edit, Write, Bash, PowerShell");
+            assert!(!tools("ricercatore").contains("Edit") && !tools("ricercatore").contains("Write") && tools("ricercatore").contains("WebFetch"));
+            let manifest: Value = serde_json::from_str(get(&out.files, ".claude-plugin/plugin.json")).unwrap();
+            assert_eq!(manifest["version"], "1.4.1");
+            assert!(!get(&out.files, "agents/revisore.md").contains("ESITO: fatto | parziale"), "il revisore ha il suo formato");
+            assert!(get(&out.files, "agents/debugger.md").contains("ESITO: fatto | parziale"));
+        }
     }
 
     /// D-51: la regola si scrive, si aggiorna e si toglie solo se è di Plutonio; un file d'altri resta intatto.
@@ -539,7 +825,7 @@ mod tests {
         assert_eq!(write_rule(cfg, true).unwrap(), "missing");
         assert_eq!(rule_state(cfg, true), "ok");
         let text = std::fs::read_to_string(cfg.join(RULE_FILE)).unwrap();
-        assert!(text.contains("plutonio:orchestratore") && text.contains("`plutonio-brain`") && text.contains("Dillo sempre"), "{text}");
+        assert!(text.contains("plutonio:orchestratore") && text.contains("`plutonio-brain`") && text.contains("Usati:"), "{text}");
         assert!(!text.contains("\\\n"), "nessuna barra rimasta nel testo");
         // Il Second Brain si scollega: la regola è vecchia e si riscrive.
         assert_eq!(rule_state(cfg, false), "outdated");

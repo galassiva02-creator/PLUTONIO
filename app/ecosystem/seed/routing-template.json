@@ -74,7 +74,10 @@
         "test"
       ],
       "default_lane": "full",
-      "specialists": [],
+      "specialists": [
+        "plutonio:sviluppatore",
+        "plutonio:debugger"
+      ],
       "skills": [
         {
           "name": "anthropics/claude-plugins-official/plugins/feature-dev",
@@ -171,7 +174,9 @@
         "animazione"
       ],
       "default_lane": "full",
-      "specialists": [],
+      "specialists": [
+        "plutonio:frontend"
+      ],
       "skills": [
         {
           "name": "anthropics/claude-plugins-official/plugins/frontend-design",
@@ -428,7 +433,7 @@
     {
       "scope": "Ogni lavoro sul codice",
       "source": "graphify-labs/graphify",
-      "how": "se nel progetto c'è la cartella `graphify-out/`, prima di cercare o leggere i file chiedi al grafo con `graphify query \"domanda\"`; se manca e il progetto è grande, proponi a Valerio di crearla"
+      "how": "se nel progetto c'è la cartella `graphify-out/`, prima di cercare o leggere i file chiedi al grafo con `graphify query \"domanda\"`; se manca e il progetto è grande, proponi di crearla"
     },
     {
       "scope": "Ogni lavoro sul codice",

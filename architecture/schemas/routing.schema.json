@@ -217,7 +217,11 @@
             "items": {
               "enum": [
                 "plutonio:pianificatore",
-                "plutonio:controllore"
+                "plutonio:revisore",
+                "plutonio:sviluppatore",
+                "plutonio:frontend",
+                "plutonio:ricercatore",
+                "plutonio:debugger"
               ]
             }
           },

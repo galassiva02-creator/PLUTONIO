@@ -16,11 +16,13 @@ use serde_json::{json, Value};
 pub const TEMPLATE: &str = include_str!("../seed/routing-template.json");
 pub const FILE: &str = "routing.json";
 const BASE: &str = include_str!("../../core/seed/ecosystem-base.json");
+/// La base inclusa nell'app (per le prove del ponte).
+pub const BASE_TEXT: &str = BASE;
 const LANES: [&str; 2] = ["quick", "full"];
 const PLANNER_IF: [&str; 4] = ["specialisti>=2", "settori>=2", "passi>5", "dipendenze"];
 const STOPS: [&str; 3] = ["distruttiva", "sicurezza", "esterna"];
 /// Agenti del plugin `plutonio` generato (bridge.rs).
-pub const AGENTS: [&str; 2] = ["plutonio:pianificatore", "plutonio:controllore"];
+pub const AGENTS: [&str; 6] = ["plutonio:pianificatore", "plutonio:revisore", "plutonio:sviluppatore", "plutonio:frontend", "plutonio:ricercatore", "plutonio:debugger"];
 
 pub fn template() -> Value {
     serde_json::from_str(TEMPLATE).expect("routing-template.json valido")
@@ -259,14 +261,19 @@ fn manual_only_ids(store: &Store) -> Result<std::collections::BTreeSet<String>> 
     Ok(per.into_iter().filter(|(_, (n, m))| *n > 0 && n == m).map(|(id, _)| id).collect())
 }
 
-/// Rigenera `routing.json` nella cartella dei dati di Plutonio con ciò che è pronto su questo computer.
-/// Non tocca Claude Code. Restituisce un riassunto (settori, righe, voci tolte).
-pub fn write(store: &Store) -> Result<Value> {
+/// La tabella con ciò che è pronto su questo computer, senza scriverla (la usano `write` e il ponte, 1.4.0).
+pub fn current(store: &Store) -> Result<(Value, Vec<Value>)> {
     let label = crate::bridge::route_labeler(store)?;
     let manual = manual_only_ids(store)?;
     let now = plutonio_core::audit_log::now_utc(store.conn())?;
     let now = if now.ends_with('Z') { now } else { format!("{now}Z") };
-    let (doc, omitted) = build(BASE, &|id| label(id).is_some(), &|id| manual.contains(id), &now)?;
+    build(BASE, &|id| label(id).is_some(), &|id| manual.contains(id), &now)
+}
+
+/// Rigenera `routing.json` nella cartella dei dati di Plutonio con ciò che è pronto su questo computer.
+/// Non tocca Claude Code. Restituisce un riassunto (settori, righe, voci tolte).
+pub fn write(store: &Store) -> Result<Value> {
+    let (doc, omitted) = current(store)?;
     let path = store.data_dir().join(FILE);
     let text = serde_json::to_string_pretty(&doc).map_err(|e| AppError::new(ErrorCode::Internal, e.to_string()))?;
     std::fs::write(&path, format!("{text}\n")).map_err(AppError::io)?;

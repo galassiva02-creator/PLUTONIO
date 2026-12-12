@@ -1,0 +1,30 @@
+# Plutonio 1.4.0 «Nuovo plugin `plutonio`» — prove
+
+Blueprint: `specs/release-1.4-blueprint.md`, approvato da Valerio il 2026-12-12 16:08 UTC (D-60, scelte V-1…V-4 consigliate). Lavoro in cloud il **2026-12-12** sul ramo `claude/project-thread-kd3who`. Nessun `claude -p`, nessun uso dell'abbonamento.
+
+## Riepilogo
+
+| Prova | Comando | Esito (2026-12-12) |
+|---|---|---|
+| Prove Rust (escluso `plutonio-desktop`) | `cd app && cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **354/354** alla tappa 1.4.2 (prima: 350/350) |
+| Schemi JSON | `python3 execution/validation/validate_schemas.py` | **262/262** |
+| Anteprima dei testi generati | `cd app && cargo run -p plutonio-ecosystem --example bridge_preview -- <cartella>` | nucleo 2.653 caratteri, tabelle 346–1.573, agenti 944–1.246, regola 909 |
+
+## Tappa per tappa
+
+- **1.4.1** — D-60 in `memory/decisions.md`; FR-051…FR-054, NFR-20; casi T-76…T-82; regola G-14 in `architecture/generation-rules.md`.
+- **1.4.2 (T-76, T-77, T-78)** — `app/ecosystem/src/bridge.rs`, generatore nuovo:
+  - `skills/orchestratore/SKILL.md`: nucleo dalle bozze di `06-architettura-orchestratore.md` §7.1 (regole fisse con le 4 condizioni d'arresto, classifica, corsia rapida Q1–Q6 con la regola del dubbio, lavoro completo in 6 passi, quando non serve nulla, se manca qualcosa). Sotto i 3.000 caratteri anche con tutte le voci della base pronte.
+  - `skills/orchestratore/references/<settore>.md` da `routing.json` (`routing::current`, stessa tabella che la 1.2.0 scrive nei dati): specialisti del settore, prove minime, righe con i soli componenti pronti; oltre i 2.500 caratteri le righe in più si tolgono e lo si dice. `references/generale.md`: sempre attivi, connettori, programmi.
+  - Sei agenti (`pianificatore`, `revisore` al posto di `controllore`, `sviluppatore`, `frontend`, `ricercatore`, `debugger`), tutti `model: inherit`, nessuno con `Skill`; `skills:` scritto solo per le skill che Claude può aprire su questo computer (plugin accesi e skill personali, escluse quelle solo a comando), accettando la stessa skill con un altro prefisso; quelle che mancano finiscono nell'elenco `missing` (anche in `bridge/state.json`) per la Panoramica.
+  - Regola `rules/plutonio.md` corta (909 caratteri) con le 4 condizioni d'arresto.
+  - Nessun nome proprio nei testi generati (anche la riga di Graphify nella tabella: «proponi di crearla»).
+  - Versione del plugin `1.4.N`, cresce solo quando cambia il contenuto; la cartella si riscrive da zero, quindi `controllore.md` sparisce.
+  - `routing-template.json` e `routing.schema.json`: specialisti dei settori (codice → sviluppatore, debugger; design e siti → frontend) e i sei agenti ammessi.
+  - Prove: T-76, T-77, T-78 in `bridge.rs`; `ecosystem/tests/bridge14.rs` (versione e riscrittura su database vero, regole di Ponytail solo con licenza MIT). T-66 aggiornata per la sola frase senza nome proprio.
+
+## Scostamenti dal blueprint
+
+- **Ponytail (V-2):** le regole si prendono dalla cartella del plugin `ponytail` già installato (anche spento), insieme al file `LICENSE` del repository, che si copia intero negli agenti come chiede la licenza MIT. Se manca la skill o la licenza MIT, gli agenti si scrivono senza le regole. Dal cloud il repository non è leggibile, quindi il testo vero si vede solo sul PC.
+- **Context7:** i nomi degli strumenti (`mcp__context7__…`) restano `unknown` finché il connettore non è registrato; il generatore per ora non li scrive. Si fissano alla tappa 1.4.4, dopo il sì per il connettore.
+- **«Ripara» e «Prepara tutto»** non usano ancora il generatore nuovo: si collegano alla tappa 1.4.4 insieme al percorso dedicato dell'installatore (1.4.3).
