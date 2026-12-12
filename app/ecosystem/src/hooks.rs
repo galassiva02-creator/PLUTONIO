@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 pub const REGISTRY: &str = include_str!("../seed/hooks-registry.json");
 pub const PLUGIN: &str = "plutonio-hooks";
-pub use plutonio_hook::{CONTEXT_FILE, HOOKS, STATE_FILE};
+pub use plutonio_hook::{CONTEXT_FILE, DEFAULT_OFF, HOOKS, STATE_FILE};
 /// File del registro scritto nei dati di Plutonio (copia del registro con lo stato calcolato).
 pub const REGISTRY_FILE: &str = "hooks-registry.json";
 const GEN_STATE: &str = "hooks-plugin-state.json";
@@ -54,8 +54,14 @@ pub fn render(exe: &Path, data: &Path, protected: &[PathBuf], version: &str) -> 
     let exe_s = exe.to_string_lossy().to_string();
     let data_s = data.to_string_lossy().to_string();
     let mut events: serde_json::Map<String, Value> = serde_json::Map::new();
+    let on = state(data);
     for h in registry()["hooks"].as_array().into_iter().flatten() {
         let id = h["id"].as_str().unwrap_or("");
+        // Gli hook avanzati spenti (H6–H11, 1.6.0) restano nel registro e nella scheda, ma non entrano in
+        // `hooks.json`: niente processo a ogni evento finché non li accendi (vale dalla sessione dopo il «Ripara»).
+        if !plutonio_hook::default_on(id) && on.get(id) != Some(&json!(true)) {
+            continue;
+        }
         let base = |extra: Value| {
             let mut v = json!({"type": "command", "command": exe_s, "args": ["run", id, "--data", data_s], "timeout": h["timeout_s"]});
             if h["async"] == true {
@@ -102,10 +108,10 @@ pub fn render(exe: &Path, data: &Path, protected: &[PathBuf], version: &str) -> 
     ]
 }
 
-/// Interruttori attuali (tutti accesi se il file manca).
+/// Interruttori attuali (stato di serie se il file manca: Standard acceso, H6–H11 spenti).
 pub fn state(data: &Path) -> serde_json::Map<String, Value> {
     let v: Value = std::fs::read_to_string(data.join(STATE_FILE)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
-    HOOKS.iter().map(|h| (h.to_string(), json!(v[*h].as_bool().unwrap_or(true)))).collect()
+    HOOKS.iter().map(|h| (h.to_string(), json!(v[*h].as_bool().unwrap_or(plutonio_hook::default_on(h))))).collect()
 }
 
 /// Accende o spegne un hook (livello 1: vale subito, anche a sessione aperta).
@@ -159,11 +165,20 @@ pub fn context(doc: &Value, label: &dyn Fn(&str) -> Option<String>, config_dir: 
     }).collect();
     let risks: Vec<Value> = doc["risk_rules"].as_array().into_iter().flatten().map(|r| json!({"label": r["stop_condition"], "terms": r["hint_terms"]})).collect();
     let protected: Vec<String> = config_dir.map(|c| vec![c.join(crate::bridge::RULE_FILE).to_string_lossy().to_string()]).unwrap_or_default();
+    let mut agent_start = vec![format!("Stato reale da Plutonio {version}: {}.", if modules.is_empty() { "nessun modulo Avanzato acceso".to_string() } else { format!("moduli accesi {}", modules.join(", ")) })];
+    agent_start.push("Usa solo i componenti che hai davvero; chiudi con il formato richiesto da chi ti ha affidato il lavoro.".into());
     json!({
         "start": {"lines": lines, "after_compact": "Dopo il riassunto: per i lavori continua a usare `plutonio:orchestratore` e chiudi con la riga «Usati»."},
         "protected": protected, "sectors": sectors, "risks": risks,
+        // 1.6.0 (H7, H8, H11; spenti di serie).
+        "agents": {"start": agent_start, "reviewer_markers": ["ESITO:", "PROBLEMI:", "PROVE CONTROLLATE:"]},
+        "quality": doc["quality"].as_array().cloned().unwrap_or_default(),
+        "programs": BASE_PROGRAMS,
     })
 }
+
+/// Nomi dei programmi della base che H11 riconosce in un errore «non trovato» (canali ufficiali, D-36).
+pub const BASE_PROGRAMS: [&str; 11] = ["ffmpeg", "uv", "uvx", "node", "npm", "npx", "git", "python", "rtk", "graphify", "typescript-language-server"];
 
 /// Esito della generazione.
 pub struct Generated {
@@ -358,7 +373,7 @@ pub fn panel(plugins: &[Value], config_dir: Option<&Path>, data: &Path) -> Value
         .flatten()
         .map(|h| {
             let id = h["id"].as_str().unwrap_or("");
-            json!({"id": id, "name": h["name"], "description": h["description"], "enabled": st.get(id).cloned().unwrap_or(json!(true)), "last": last.get(id).cloned().unwrap_or(Value::Null)})
+            json!({"id": id, "name": h["name"], "description": h["description"], "package": h["package"], "default_enabled": h["default_enabled"], "enabled": st.get(id).cloned().unwrap_or(json!(plutonio_hook::default_on(id))), "last": last.get(id).cloned().unwrap_or(Value::Null)})
         })
         .collect();
     json!({"own": own, "generated": generated_version(data), "inventory": inventory(plugins, config_dir, data), "permissions": crate::permissions::status(config_dir, data)})

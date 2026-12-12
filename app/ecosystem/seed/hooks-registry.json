@@ -5,12 +5,31 @@
       "id": "H1",
       "name": "avvio",
       "description": "All'inizio di ogni sessione dice a Claude se Plutonio è a posto e quali moduli sono accesi.",
-      "events": [{"event": "SessionStart", "matcher": "startup|resume|clear|compact"}],
+      "events": [
+        {
+          "event": "SessionStart",
+          "matcher": "startup|resume|clear|compact"
+        }
+      ],
       "function": "run H1",
       "priority": 10,
       "package": "standard",
-      "dependencies": ["hooks-context.json"],
-      "permissions": {"reads": ["hooks-context.json", "hooks-state.json"], "writes": ["hooks-log"], "network": false, "processes": false, "decisions": []},
+      "default_enabled": true,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
       "version": "1.0.0",
       "provenance": "plutonio",
       "verification": "Prova a secco con dati finti; con `claude --init-only` la riga «Hooks: SessionStart … finished» nel registro di debug; voce in /hooks con [plugin:plutonio-hooks].",
@@ -23,12 +42,40 @@
       "id": "H2",
       "name": "custode",
       "description": "Chiede conferma prima che Claude tocchi i file di Plutonio o esegua cancellazioni senza ritorno; blocca solo «scarica ed esegui» e la cancellazione dei dati di Plutonio.",
-      "events": [{"event": "PreToolUse", "matcher": "Edit|Write|MultiEdit|NotebookEdit", "if": "plutonio-files"}, {"event": "PreToolUse", "matcher": "Bash|PowerShell"}],
+      "events": [
+        {
+          "event": "PreToolUse",
+          "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+          "if": "plutonio-files"
+        },
+        {
+          "event": "PreToolUse",
+          "matcher": "Bash|PowerShell"
+        }
+      ],
       "function": "run H2",
       "priority": 10,
       "package": "standard",
-      "dependencies": ["hooks-context.json", "Claude Code >= 2.1.295"],
-      "permissions": {"reads": ["hooks-context.json", "hooks-state.json"], "writes": ["hooks-log"], "network": false, "processes": false, "decisions": ["ask", "deny"]},
+      "default_enabled": true,
+      "dependencies": [
+        "hooks-context.json",
+        "Claude Code >= 2.1.295"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": [
+          "ask",
+          "deny"
+        ]
+      },
       "version": "1.0.0",
       "provenance": "plutonio",
       "verification": "Prova a secco: un comando che deve dare ask, uno che deve tacere; la richiesta di conferma porta [plugin:plutonio-hooks].",
@@ -41,12 +88,39 @@
       "id": "H3",
       "name": "memoria-compattazione",
       "description": "Quando la conversazione viene riassunta, fa conservare il piano e le decisioni e li rimette dopo.",
-      "events": [{"event": "PreCompact", "matcher": "manual|auto"}, {"event": "PostCompact"}, {"event": "SessionStart", "matcher": "compact"}],
+      "events": [
+        {
+          "event": "PreCompact",
+          "matcher": "manual|auto"
+        },
+        {
+          "event": "PostCompact"
+        },
+        {
+          "event": "SessionStart",
+          "matcher": "compact"
+        }
+      ],
       "function": "run H3",
       "priority": 20,
       "package": "standard",
-      "dependencies": ["cartella dati di Plutonio"],
-      "permissions": {"reads": ["hooks-sessions", "hooks-state.json"], "writes": ["hooks-sessions", "hooks-log"], "network": false, "processes": false, "decisions": []},
+      "default_enabled": true,
+      "dependencies": [
+        "cartella dati di Plutonio"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-sessions",
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-sessions",
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
       "version": "1.0.0",
       "provenance": "plutonio",
       "verification": "Prova a secco dei tre eventi; testo sotto il tetto di 600 caratteri; scadenza dopo 7 giorni.",
@@ -59,12 +133,30 @@
       "id": "H4",
       "name": "registro-uso",
       "description": "Annota in locale solo i nomi delle skill, degli agenti e dei connettori usati, mai i testi.",
-      "events": [{"event": "PostToolUse", "matcher": "Skill|Agent|mcp__.*"}],
+      "events": [
+        {
+          "event": "PostToolUse",
+          "matcher": "Skill|Agent|mcp__.*"
+        }
+      ],
       "function": "run H4",
       "priority": 90,
       "package": "standard",
-      "dependencies": ["cartella dati di Plutonio"],
-      "permissions": {"reads": ["hooks-state.json"], "writes": ["hooks-log"], "network": false, "processes": false, "decisions": []},
+      "default_enabled": true,
+      "dependencies": [
+        "cartella dati di Plutonio"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
       "version": "1.0.0",
       "provenance": "plutonio",
       "verification": "Prova a secco; una riga per uso nel registro, senza testi.",
@@ -77,17 +169,265 @@
       "id": "H5",
       "name": "indizio-richiesta",
       "description": "A ogni richiesta suggerisce a Claude il settore probabile, la corsia e 1-3 componenti da usare, solo se il segnale è netto.",
-      "events": [{"event": "UserPromptSubmit"}],
+      "events": [
+        {
+          "event": "UserPromptSubmit"
+        }
+      ],
       "function": "run H5",
       "priority": 30,
       "package": "standard",
-      "dependencies": ["hooks-context.json (da routing.json)"],
-      "permissions": {"reads": ["hooks-context.json", "hooks-state.json", "hooks-sessions"], "writes": ["hooks-sessions", "hooks-log"], "network": false, "processes": false, "decisions": []},
+      "default_enabled": true,
+      "dependencies": [
+        "hooks-context.json (da routing.json)"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json",
+          "hooks-sessions"
+        ],
+        "writes": [
+          "hooks-sessions",
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
       "version": "1.0.0",
       "provenance": "plutonio",
       "verification": "Prova a secco: una richiesta che deve dare l'indizio, una corta o con / che deve tacere; tetto di 300 caratteri.",
       "disable": "Interruttore nella scheda Hook; «Spegni» su plutonio-hooks.",
       "timeout_s": 3,
+      "async": false,
+      "on_failure": null
+    },
+    {
+      "id": "H6",
+      "name": "verifica-fine",
+      "description": "Alla fine di un lavoro, se il piano su file ha verifiche aperte, lo ricorda una volta; altrimenti tace.",
+      "events": [
+        {
+          "event": "Stop"
+        }
+      ],
+      "function": "run H6",
+      "priority": 40,
+      "package": "avanzato",
+      "default_enabled": false,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json",
+          "hooks-sessions"
+        ],
+        "writes": [
+          "hooks-sessions",
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
+      "version": "1.0.0",
+      "provenance": "plutonio",
+      "verification": "Prova a secco: senza piano tace; con verifiche aperte una riga sotto 400 caratteri, una volta per sessione; mai con stop_hook_active.",
+      "disable": "Spento di serie (1.6.0): si accende solo dopo la Misura, col sì di Valerio, dalla scheda Hook; vale dalla sessione dopo il «Ripara».",
+      "timeout_s": 5,
+      "async": false,
+      "on_failure": null
+    },
+    {
+      "id": "H7",
+      "name": "controllo-agenti",
+      "description": "All'avvio di uno specialista di Plutonio dà lo stato reale in poche righe; alla fine controlla la forma dell'esito del revisore.",
+      "events": [
+        {
+          "event": "SubagentStart",
+          "matcher": "^plutonio:"
+        },
+        {
+          "event": "SubagentStop",
+          "matcher": "^plutonio:"
+        }
+      ],
+      "function": "run H7",
+      "priority": 40,
+      "package": "avanzato",
+      "default_enabled": false,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
+      "version": "1.0.0",
+      "provenance": "plutonio",
+      "verification": "Prova a secco: testo sotto 400 caratteri per gli specialisti plutonio:, silenzio per gli altri agenti; promemoria se l'esito del revisore non ha la forma prevista.",
+      "disable": "Spento di serie (1.6.0): si accende solo dopo la Misura, col sì di Valerio, dalla scheda Hook; vale dalla sessione dopo il «Ripara».",
+      "timeout_s": 5,
+      "async": false,
+      "on_failure": null
+    },
+    {
+      "id": "H8",
+      "name": "qualita-dopo-modifica",
+      "description": "Dopo una modifica, nei progetti che hanno dichiarato un controllo, lo ricorda una volta. Non avvia programmi.",
+      "events": [
+        {
+          "event": "PostToolUse",
+          "matcher": "Edit|Write|MultiEdit"
+        }
+      ],
+      "function": "run H8",
+      "priority": 60,
+      "package": "avanzato",
+      "default_enabled": false,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json",
+          "hooks-sessions"
+        ],
+        "writes": [
+          "hooks-sessions",
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
+      "version": "1.0.0",
+      "provenance": "plutonio",
+      "verification": "Prova a secco: ricorda il comando dichiarato una volta per sessione, solo dentro la cartella del progetto; nessun programma avviato.",
+      "disable": "Spento di serie (1.6.0): si accende solo dopo la Misura, col sì di Valerio, dalla scheda Hook; vale dalla sessione dopo il «Ripara».",
+      "timeout_s": 5,
+      "async": false,
+      "on_failure": null
+    },
+    {
+      "id": "H9",
+      "name": "avviso",
+      "description": "Annota nel registro locale il tipo di notifica di Claude Code (mai il testo).",
+      "events": [
+        {
+          "event": "Notification"
+        }
+      ],
+      "function": "run H9",
+      "priority": 90,
+      "package": "avanzato",
+      "default_enabled": false,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
+      "version": "1.0.0",
+      "provenance": "plutonio",
+      "verification": "Prova a secco: una riga nel registro con il solo tipo di notifica.",
+      "disable": "Spento di serie (1.6.0): si accende solo dopo la Misura, col sì di Valerio, dalla scheda Hook; vale dalla sessione dopo il «Ripara».",
+      "timeout_s": 5,
+      "async": true,
+      "on_failure": null
+    },
+    {
+      "id": "H10",
+      "name": "guardia-configurazione",
+      "description": "Annota quale fonte di configurazione è cambiata o è stata letta (solo nomi, mai valori o percorsi).",
+      "events": [
+        {
+          "event": "ConfigChange"
+        },
+        {
+          "event": "InstructionsLoaded"
+        }
+      ],
+      "function": "run H10",
+      "priority": 90,
+      "package": "avanzato",
+      "default_enabled": false,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
+      "version": "1.0.0",
+      "provenance": "plutonio",
+      "verification": "Prova a secco: una riga nel registro con il solo nome della fonte; non blocca mai.",
+      "disable": "Spento di serie (1.6.0): si accende solo dopo la Misura, col sì di Valerio, dalla scheda Hook; vale dalla sessione dopo il «Ripara».",
+      "timeout_s": 5,
+      "async": true,
+      "on_failure": null
+    },
+    {
+      "id": "H11",
+      "name": "errori-strumenti",
+      "description": "Se un comando fallisce perché manca un programma della base, lo dice in una riga invece di far riprovare Claude.",
+      "events": [
+        {
+          "event": "PostToolUseFailure",
+          "matcher": "Bash|PowerShell"
+        }
+      ],
+      "function": "run H11",
+      "priority": 60,
+      "package": "avanzato",
+      "default_enabled": false,
+      "dependencies": [
+        "hooks-context.json"
+      ],
+      "permissions": {
+        "reads": [
+          "hooks-context.json",
+          "hooks-state.json"
+        ],
+        "writes": [
+          "hooks-log"
+        ],
+        "network": false,
+        "processes": false,
+        "decisions": []
+      },
+      "version": "1.0.0",
+      "provenance": "plutonio",
+      "verification": "Prova a secco: riconosce «non riconosciuto» o «command not found» solo per i programmi della base; riga sotto 300 caratteri.",
+      "disable": "Spento di serie (1.6.0): si accende solo dopo la Misura, col sì di Valerio, dalla scheda Hook; vale dalla sessione dopo il «Ripara».",
+      "timeout_s": 5,
       "async": false,
       "on_failure": null
     }

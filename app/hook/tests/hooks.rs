@@ -154,7 +154,7 @@ fn t84_interruttore_e_hook_sconosciuto() {
     std::fs::write(d.path().join("hooks-state.json"), "{rotto").unwrap();
     assert!(run("H1", &ev(json!({"hook_event_name": "SessionStart", "session_id": "s", "source": "startup"})), d.path(), NOW).stdout.is_some());
     assert_eq!(run("H2", "non è json", d.path(), NOW).outcome, "errore");
-    assert_eq!(run("H9", "{}", d.path(), NOW).outcome, "errore");
+    assert_eq!(run("H99", "{}", d.path(), NOW).outcome, "errore");
     assert!(log_text(d.path()).contains("\"outcome\":\"errore\""));
 }
 
