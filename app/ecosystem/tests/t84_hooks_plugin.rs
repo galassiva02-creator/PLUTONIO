@@ -141,3 +141,13 @@ fn t84_con_claude_code_vero() {
     assert_eq!(r, json!({"state": "removed", "was_installed": true}));
     assert_eq!(hooks_plugin::installed(&env).unwrap(), None);
 }
+
+#[test]
+fn registro_valido_per_lo_schema() {
+    let schema: Value = serde_json::from_str(include_str!("../../../architecture/schemas/hooks-registry.schema.json")).unwrap();
+    let v = jsonschema::validator_for(&schema).unwrap();
+    let reg = hooks::registry();
+    assert!(v.is_valid(&reg), "{:?}", v.iter_errors(&reg).map(|e| e.to_string()).collect::<Vec<_>>());
+    let ids: Vec<&str> = reg["hooks"].as_array().unwrap().iter().map(|h| h["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, plutonio_hook::HOOKS.to_vec());
+}

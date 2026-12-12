@@ -1,0 +1,205 @@
+{
+  "why": "Il programma degli hook non usa la rete (NFR-21).",
+  "doc": {
+    "schema_version": "1.0",
+    "hooks": [
+      {
+        "id": "H1",
+        "name": "avvio",
+        "description": "All'inizio di ogni sessione dice a Claude se Plutonio è a posto e quali moduli sono accesi.",
+        "events": [
+          {
+            "event": "SessionStart",
+            "matcher": "startup|resume|clear|compact"
+          }
+        ],
+        "function": "run H1",
+        "priority": 10,
+        "package": "standard",
+        "dependencies": [
+          "hooks-context.json"
+        ],
+        "permissions": {
+          "reads": [
+            "hooks-context.json",
+            "hooks-state.json"
+          ],
+          "writes": [
+            "hooks-log"
+          ],
+          "network": true,
+          "processes": false,
+          "decisions": []
+        },
+        "version": "1.0.0",
+        "provenance": "plutonio",
+        "verification": "Prova a secco con dati finti; con `claude --init-only` la riga «Hooks: SessionStart … finished» nel registro di debug; voce in /hooks con [plugin:plutonio-hooks].",
+        "disable": "Interruttore nella scheda Hook; «Spegni» su plutonio-hooks; regola plutonio.md resta come rete di sicurezza.",
+        "timeout_s": 5,
+        "async": false,
+        "on_failure": null
+      },
+      {
+        "id": "H2",
+        "name": "custode",
+        "description": "Chiede conferma prima che Claude tocchi i file di Plutonio o esegua cancellazioni senza ritorno; blocca solo «scarica ed esegui» e la cancellazione dei dati di Plutonio.",
+        "events": [
+          {
+            "event": "PreToolUse",
+            "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+            "if": "plutonio-files"
+          },
+          {
+            "event": "PreToolUse",
+            "matcher": "Bash|PowerShell"
+          }
+        ],
+        "function": "run H2",
+        "priority": 10,
+        "package": "standard",
+        "dependencies": [
+          "hooks-context.json",
+          "Claude Code >= 2.1.295"
+        ],
+        "permissions": {
+          "reads": [
+            "hooks-context.json",
+            "hooks-state.json"
+          ],
+          "writes": [
+            "hooks-log"
+          ],
+          "network": false,
+          "processes": false,
+          "decisions": [
+            "ask",
+            "deny"
+          ]
+        },
+        "version": "1.0.0",
+        "provenance": "plutonio",
+        "verification": "Prova a secco: un comando che deve dare ask, uno che deve tacere; la richiesta di conferma porta [plugin:plutonio-hooks].",
+        "disable": "Interruttore nella scheda Hook; «Spegni» su plutonio-hooks.",
+        "timeout_s": 5,
+        "async": false,
+        "on_failure": "block"
+      },
+      {
+        "id": "H3",
+        "name": "memoria-compattazione",
+        "description": "Quando la conversazione viene riassunta, fa conservare il piano e le decisioni e li rimette dopo.",
+        "events": [
+          {
+            "event": "PreCompact",
+            "matcher": "manual|auto"
+          },
+          {
+            "event": "PostCompact"
+          },
+          {
+            "event": "SessionStart",
+            "matcher": "compact"
+          }
+        ],
+        "function": "run H3",
+        "priority": 20,
+        "package": "standard",
+        "dependencies": [
+          "cartella dati di Plutonio"
+        ],
+        "permissions": {
+          "reads": [
+            "hooks-sessions",
+            "hooks-state.json"
+          ],
+          "writes": [
+            "hooks-sessions",
+            "hooks-log"
+          ],
+          "network": false,
+          "processes": false,
+          "decisions": []
+        },
+        "version": "1.0.0",
+        "provenance": "plutonio",
+        "verification": "Prova a secco dei tre eventi; testo sotto il tetto di 600 caratteri; scadenza dopo 7 giorni.",
+        "disable": "Interruttore nella scheda Hook; «Spegni» su plutonio-hooks.",
+        "timeout_s": 5,
+        "async": false,
+        "on_failure": null
+      },
+      {
+        "id": "H4",
+        "name": "registro-uso",
+        "description": "Annota in locale solo i nomi delle skill, degli agenti e dei connettori usati, mai i testi.",
+        "events": [
+          {
+            "event": "PostToolUse",
+            "matcher": "Skill|Agent|mcp__.*"
+          }
+        ],
+        "function": "run H4",
+        "priority": 90,
+        "package": "standard",
+        "dependencies": [
+          "cartella dati di Plutonio"
+        ],
+        "permissions": {
+          "reads": [
+            "hooks-state.json"
+          ],
+          "writes": [
+            "hooks-log"
+          ],
+          "network": false,
+          "processes": false,
+          "decisions": []
+        },
+        "version": "1.0.0",
+        "provenance": "plutonio",
+        "verification": "Prova a secco; una riga per uso nel registro, senza testi.",
+        "disable": "Interruttore nella scheda Hook; «Spegni» su plutonio-hooks.",
+        "timeout_s": 5,
+        "async": true,
+        "on_failure": null
+      },
+      {
+        "id": "H5",
+        "name": "indizio-richiesta",
+        "description": "A ogni richiesta suggerisce a Claude il settore probabile, la corsia e 1-3 componenti da usare, solo se il segnale è netto.",
+        "events": [
+          {
+            "event": "UserPromptSubmit"
+          }
+        ],
+        "function": "run H5",
+        "priority": 30,
+        "package": "standard",
+        "dependencies": [
+          "hooks-context.json (da routing.json)"
+        ],
+        "permissions": {
+          "reads": [
+            "hooks-context.json",
+            "hooks-state.json",
+            "hooks-sessions"
+          ],
+          "writes": [
+            "hooks-sessions",
+            "hooks-log"
+          ],
+          "network": false,
+          "processes": false,
+          "decisions": []
+        },
+        "version": "1.0.0",
+        "provenance": "plutonio",
+        "verification": "Prova a secco: una richiesta che deve dare l'indizio, una corta o con / che deve tacere; tetto di 300 caratteri.",
+        "disable": "Interruttore nella scheda Hook; «Spegni» su plutonio-hooks.",
+        "timeout_s": 3,
+        "async": false,
+        "on_failure": null
+      }
+    ]
+  }
+}
