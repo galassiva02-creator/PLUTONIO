@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://plutonio.local/schemas/ecosystem-base/0.1.0",
+  "$id": "https://plutonio.local/schemas/ecosystem-base/2.0.0",
   "title": "Plutonio Ecosystem Base",
-  "description": "Base dell'ecosistema (Fase 9, blueprint §5): una scheda per ogni componente del manuale iniziale. Una scheda non dice mai che il componente è installato o funzionante: 'pronto' e 'da_configurare' si calcolano su ogni PC e non possono comparire qui.",
+  "description": "Base dell'ecosistema (Fase 9, blueprint §5): una scheda per ogni componente del manuale iniziale. Una scheda non dice mai che il componente è installato o funzionante: 'pronto' e 'da_configurare' si calcolano su ogni PC e non possono comparire qui. Schema 2.0 (Plutonio 1.2.0, D-58): settore, livello, modulo, parti eseguibili, peso, uso della licenza, telemetria, affidabilità della fonte e versione da cui una voce nuova si installa (rollout).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.1"
+      "const": "2.0"
     },
     "generated_at": {
       "type": "string",
@@ -56,7 +56,14 @@
         "license",
         "readiness",
         "readiness_reason",
-        "manual_ref"
+        "manual_ref",
+        "sector",
+        "level",
+        "executes",
+        "weight",
+        "license_use",
+        "telemetry",
+        "trust_tier"
       ],
       "properties": {
         "id": {
@@ -95,7 +102,7 @@
             },
             "commit": {
               "type": "string",
-              "pattern": "^([0-9a-f]{7,40}|unknown)$"
+              "pattern": "^([0-9a-f]{40}|unknown)$"
             },
             "checked_at": {
               "type": "string",
@@ -194,7 +201,7 @@
         },
         "manual_ref": {
           "type": "string",
-          "pattern": "^(§[0-9]+(\\.[0-9]+)*|richiesta di Valerio [0-9]{4}-[0-9]{2}-[0-9]{2})"
+          "pattern": "^(§[0-9]+(\\.[0-9]+)*|richiesta di Valerio [0-9]{4}-[0-9]{2}-[0-9]{2}|nuova-architettura/[0-9]{2}-[a-z0-9-]+\\.md)"
         },
         "notes": {
           "type": "string"
@@ -365,8 +372,198 @@
           "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
           "description": "Data in cui i componenti nominati sono stati letti alla fonte, al commit fissato."
+        },
+        "sector": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Settore del catalogo della nuova architettura (02-catalogo-completo.md §3)."
+        },
+        "level": {
+          "enum": [
+            "STANDARD",
+            "AVANZATO",
+            "SPECIALISTICO",
+            "ESCLUSO",
+            "RIFERIMENTO"
+          ]
+        },
+        "module": {
+          "enum": [
+            "design-web",
+            "sviluppo",
+            "marketing-seo",
+            "video-audio",
+            "ricerca-dati",
+            "automazioni",
+            "sicurezza"
+          ]
+        },
+        "level_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalog_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin_catalog": {
+          "const": true,
+          "description": "Voce entrata dal catalogo con la 1.2.0: scheda finché non arriva il suo rollout."
+        },
+        "rollout": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "Versione di Plutonio da cui la voce si installa davvero (blueprint 1.2.0 §4, D-58 V-1)."
+        },
+        "executes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hooks",
+            "mcp",
+            "programs",
+            "network",
+            "measured"
+          ],
+          "properties": {
+            "hooks": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "mcp": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "programs": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "network": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "measured": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            },
+            "details": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "weight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skills_visible",
+            "description_chars",
+            "measured"
+          ],
+          "properties": {
+            "skills_visible": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "description_chars": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "measured": {
+              "type": "boolean"
+            }
+          }
+        },
+        "license_use": {
+          "enum": [
+            "commercial",
+            "personal_only",
+            "unknown"
+          ]
+        },
+        "telemetry": {
+          "enum": [
+            "none",
+            "opt_out",
+            "on",
+            "unknown"
+          ]
+        },
+        "trust_tier": {
+          "enum": [
+            "ufficiale",
+            "noto",
+            "comunità",
+            "unknown"
+          ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "AVANZATO"
+              }
+            },
+            "required": [
+              "level"
+            ]
+          },
+          "then": {
+            "required": [
+              "module"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "license_use": {
+                "const": "personal_only"
+              }
+            },
+            "required": [
+              "license_use"
+            ]
+          },
+          "then": {
+            "required": [
+              "level_note"
+            ],
+            "properties": {
+              "level_note": {
+                "pattern": "Valerio"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

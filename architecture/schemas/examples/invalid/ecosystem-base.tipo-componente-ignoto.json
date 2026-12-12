@@ -1,7 +1,7 @@
 {
   "_expect_error": "tipo di componente non ammesso",
   "doc": {
-    "schema_version": "0.1",
+    "schema_version": "2.0",
     "generated_at": "2026-12-08T00:30:00Z",
     "sources": [
       "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
@@ -16,7 +16,7 @@
         "source": {
           "kind": "github",
           "url": "https://github.com/mattpocock/skills",
-          "commit": "3744ea9",
+          "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
           "checked_at": "2026-12-07"
         },
         "technical_type": "skill_pack",
@@ -41,7 +41,24 @@
             "name": "x",
             "path": "hooks"
           }
-        ]
+        ],
+        "sector": "metodo",
+        "level": "STANDARD",
+        "executes": {
+          "hooks": "no",
+          "mcp": "no",
+          "programs": "unknown",
+          "network": "unknown",
+          "measured": false
+        },
+        "weight": {
+          "skills_visible": null,
+          "description_chars": null,
+          "measured": false
+        },
+        "license_use": "commercial",
+        "telemetry": "unknown",
+        "trust_tier": "comunità"
       },
       {
         "id": "obra/superpowers",
@@ -50,7 +67,7 @@
         "source": {
           "kind": "github",
           "url": "https://github.com/obra/superpowers",
-          "commit": "22f0b46",
+          "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
           "checked_at": "2026-12-07"
         },
         "technical_type": "plugin",
@@ -68,7 +85,24 @@
         "readiness": "da_verificare",
         "readiness_reason": "Contiene un hook che esegue script a ogni sessione: serve una verifica prima dell'uso",
         "manual_ref": "§5.1",
-        "notes": "Rischi annotati il 2026-12-07: medio (hook SessionStart esegue script)."
+        "notes": "Rischi annotati il 2026-12-07: medio (hook SessionStart esegue script).",
+        "sector": "metodo",
+        "level": "STANDARD",
+        "executes": {
+          "hooks": "no",
+          "mcp": "no",
+          "programs": "unknown",
+          "network": "unknown",
+          "measured": false
+        },
+        "weight": {
+          "skills_visible": null,
+          "description_chars": null,
+          "measured": false
+        },
+        "license_use": "commercial",
+        "telemetry": "unknown",
+        "trust_tier": "comunità"
       }
     ]
   }

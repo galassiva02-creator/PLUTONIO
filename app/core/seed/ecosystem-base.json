@@ -1,13 +1,15 @@
 {
-  "schema_version": "0.1",
-  "generated_at": "2026-12-08T02:10:00Z",
+  "schema_version": "2.0",
+  "generated_at": "2026-12-12T12:00:00Z",
   "sources": [
-    "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
-    "docs/repository-research.csv (2026-12-07)",
+    "Decisioni D-05, D-35, D-36, D-47 del 2026-12-08",
+    "Plutonio 1.1.0 (D-54, D-55..D-57, 2026-12-12): tolta howardhsieh/agent-security-skills (incidente INC-2026-12-12-01); componenti nominati letti alla fonte al commit fissato il 2026-12-12 (raw.githubusercontent.com: .claude-plugin/marketplace.json, plugin.json, SKILL.md)",
     "Richiesta di Valerio del 2026-12-08: HKUDS/CLI-Anything",
     "Richiesta di Valerio del 2026-12-08: social e contenuti per social (6 repository)",
-    "Decisioni D-05, D-35, D-36, D-47 del 2026-12-08",
-    "Plutonio 1.1.0 (D-54, D-55..D-57, 2026-12-12): tolta howardhsieh/agent-security-skills (incidente INC-2026-12-12-01); componenti nominati letti alla fonte al commit fissato il 2026-12-12 (raw.githubusercontent.com: .claude-plugin/marketplace.json, plugin.json, SKILL.md)"
+    "docs/PLUTONIO_Progetto_Master_v0.3.md §5, §25",
+    "docs/repository-research.csv (2026-12-07)",
+    "execution/data/base-levels.csv (scelte di Valerio, D-58)",
+    "nuova-architettura/02-catalogo-completo.md §3 e §5 (2026-12-12)"
   ],
   "entries": [
     {
@@ -43,7 +45,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni + script di setup opzionali)."
+      "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni + script di setup opzionali).",
+      "catalog_name": "Matt Pocock skills",
+      "sector": "metodo",
+      "level": "STANDARD",
+      "level_note": "STANDARD (unico «metodo»)",
+      "executes": {
+        "hooks": "no",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 27,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "obra/superpowers",
@@ -78,7 +100,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un hook che esegue script a ogni sessione: serve una verifica prima dell'uso",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: medio (hook SessionStart esegue script)."
+      "notes": "Rischi annotati il 2026-12-07: medio (hook SessionStart esegue script).",
+      "catalog_name": "Superpowers",
+      "sector": "metodo",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo (profilo alternativo, mai insieme all'avvio di Plutonio)",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 15,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "affaan-m/ecc",
@@ -114,7 +157,27 @@
       "readiness_reason": "Plugin molto grande con hook che eseguono script: serve la verifica",
       "manual_ref": "§5.1",
       "warning": "Molto grande: oltre 1.000 skill e molti hook; il manuale consiglia di scegliere solo le parti utili",
-      "notes": "Rischi annotati il 2026-12-07: ALTO (hook su ogni tool call, installer, superficie enorme)."
+      "notes": "Rischi annotati il 2026-12-07: ALTO (hook su ogni tool call, installer, superficie enorme).",
+      "catalog_name": "ECC (ex Everything Claude Code)",
+      "sector": "metodo",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO come pacchetto intero",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 328,
+        "description_chars": 65000,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "dietrichgebert/ponytail",
@@ -147,7 +210,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: basso."
+      "notes": "Rischi annotati il 2026-12-07: basso.",
+      "catalog_name": "Ponytail",
+      "sector": "memoria",
+      "level": "STANDARD",
+      "level_note": "STANDARD (solo le regole, a commit fissato)",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 6,
+        "description_chars": 2721,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "graphify-labs/graphify",
@@ -186,7 +269,28 @@
         "source_doc": "https://github.com/Graphify-Labs/graphify (README, «uv tool install graphifyy»)",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: medio-alto (hook con download pacchetto a versione fissata; nome pacchetto `graphifyy` coerente con pyproject.toml)."
+      "notes": "Rischi annotati il 2026-12-07: medio-alto (hook con download pacchetto a versione fissata; nome pacchetto `graphifyy` coerente con pyproject.toml).",
+      "catalog_name": "Graphify",
+      "sector": "memoria",
+      "level": "AVANZATO",
+      "module": "ricerca-dati",
+      "level_note": "AVANZATO · Sviluppo e Ricerca e Dati (a richiesta, tolto da «Sempre attivi»)",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": 52253,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "garrytan/gstack",
@@ -221,7 +325,27 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un hook di avvio: serve una verifica prima dell'uso",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: medio (hook + molti script)."
+      "notes": "Rischi annotati il 2026-12-07: medio (hook + molti script).",
+      "catalog_name": "gstack",
+      "sector": "metodo",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "addyosmani/agent-skills",
@@ -254,7 +378,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: basso."
+      "notes": "Rischi annotati il 2026-12-07: basso.",
+      "catalog_name": "addyosmani/agent-skills",
+      "sector": "backend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO † finché non è schedato",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "anthropics/claude-plugins-official",
@@ -279,7 +423,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema; i singoli plugin si scelgono uno per uno",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "Altri plugin LSP (rust-analyzer-lsp, pyright-lsp, altri 9)",
+      "sector": "backend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO (a richiesta, per linguaggio)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/plugin-dev",
@@ -304,7 +468,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "plugin-dev",
+      "sector": "metodo",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 7,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/frontend-design",
@@ -329,7 +514,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "frontend-design",
+      "sector": "ui-ux",
+      "level": "STANDARD",
+      "level_note": "STANDARD",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "no",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": 204,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/feature-dev",
@@ -354,7 +559,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "feature-dev",
+      "sector": "metodo",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/code-review",
@@ -379,7 +605,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "code-review (ufficiale)",
+      "sector": "qualita",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO † (serve solo a chi lavora con le PR; la scheda dice AVANZATO)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/code-simplifier",
@@ -404,7 +650,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "code-simplifier",
+      "sector": "qualita",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "incluso in pr-review-toolkit (AVANZATO · Sviluppo), non elencato a parte (vedi 03 §4.5)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/pr-review-toolkit",
@@ -429,7 +696,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "pr-review-toolkit",
+      "sector": "qualita",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/security-guidance",
@@ -456,7 +744,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "security-guidance",
+      "sector": "sicurezza",
+      "level": "AVANZATO",
+      "module": "sicurezza",
+      "level_note": "AVANZATO · Sicurezza (vedi 03 §4.6 e §5)",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-plugins-official/plugins/typescript-lsp",
@@ -483,7 +792,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.1",
-      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura."
+      "notes": "Scelto da Valerio il 2026-12-08 tra i plugin del marketplace ufficiale. Rischi annotati il 2026-12-07: variabile; fonte ufficiale ma non automaticamente sicura.",
+      "catalog_name": "typescript-lsp",
+      "sector": "web-frontend",
+      "level": "STANDARD",
+      "level_note": "STANDARD",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "typescript-language-server",
@@ -519,7 +848,27 @@
         "source_doc": "https://github.com/typescript-language-server/typescript-language-server (README, «npm install -g typescript-language-server typescript»; registro npm 2026-12-08)",
         "checked_at": "2026-12-08"
       },
-      "notes": "Dipendenza di typescript-lsp aggiunta il 2026-12-08; usa il TypeScript del progetto (verificato su npm il 2026-12-08: 6.1.0, Apache-2.0)."
+      "notes": "Dipendenza di typescript-lsp aggiunta il 2026-12-08; usa il TypeScript del progetto (verificato su npm il 2026-12-08: 6.1.0, Apache-2.0).",
+      "catalog_name": "typescript-language-server",
+      "sector": "web-frontend",
+      "level": "STANDARD",
+      "level_note": "STANDARD † (solo perché serve a typescript-lsp)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "vercel-labs/skills",
@@ -554,7 +903,27 @@
         "source_doc": "https://github.com/vercel-labs/skills (README, «npx skills»)",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: basso-medio (CLI che scrive in directory degli agenti)."
+      "notes": "Rischi annotati il 2026-12-07: basso-medio (CLI che scrive in directory degli agenti).",
+      "catalog_name": "skills (programma) e find-skills",
+      "sector": "metodo",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "msitarzewski/agency-agents",
@@ -579,7 +948,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati)",
       "manual_ref": "§25.1",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
+      "notes": "Rischi annotati il 2026-12-07: da verificare.",
+      "catalog_name": "Agency Agents",
+      "sector": "metodo",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO (solo singoli agenti)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": 62500,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "nutlope/hallmark",
@@ -604,7 +993,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati; possibile doppione di altre skill di design)",
       "manual_ref": "§25.1",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
+      "notes": "Rischi annotati il 2026-12-07: da verificare.",
+      "catalog_name": "Hallmark",
+      "sector": "ui-ux",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "no",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "rtk-ai/rtk",
@@ -639,7 +1048,27 @@
         "source_doc": "https://github.com/rtk-ai/rtk (README, «winget install rtk-ai.rtk»)",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: medio (proxy che intercetta comandi)."
+      "notes": "Rischi annotati il 2026-12-07: medio (proxy che intercetta comandi).",
+      "catalog_name": "RTK",
+      "sector": "memoria",
+      "level": "STANDARD",
+      "level_note": "STANDARD (solo filtro dei comandi)",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "666ghj/mirofish",
@@ -671,7 +1100,27 @@
         "source_doc": "https://github.com/666ghj/MiroFish",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: LICENZA AGPL-3.0: nessuna incorporazione di codice senza revisione legale; ultimo push 2026-10-16."
+      "notes": "Rischi annotati il 2026-12-07: LICENZA AGPL-3.0: nessuna incorporazione di codice senza revisione legale; ultimo push 2026-10-16.",
+      "catalog_name": "MiroFish",
+      "sector": "programmi-locali",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO (resta riferimento)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "hkuds/cli-anything",
@@ -700,7 +1149,27 @@
       "readiness": "da_verificare",
       "readiness_reason": "Plugin con codice Python che genera ed esegue programmi: Plutonio installa solo componenti senza codice eseguibile, serve la verifica",
       "manual_ref": "richiesta di Valerio 2026-12-08",
-      "notes": "Pagina del repository letta il 2026-12-08 (copia del 2026-11-23): cartelle .claude-plugin e cli-anything-plugin, skill in skills/cli-anything-<programma>/SKILL.md; installazione dichiarata: /plugin marketplace add HKUDS/CLI-Anything poi /plugin install cli-anything. Commit non ancora fissato."
+      "notes": "Pagina del repository letta il 2026-12-08 (copia del 2026-11-23): cartelle .claude-plugin e cli-anything-plugin, skill in skills/cli-anything-<programma>/SKILL.md; installazione dichiarata: /plugin marketplace add HKUDS/CLI-Anything poi /plugin install cli-anything. Commit non ancora fissato.",
+      "catalog_name": "CLI-Anything",
+      "sector": "automazioni",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "anthropics/skills",
@@ -738,7 +1207,27 @@
       "readiness": "da_verificare",
       "readiness_reason": "Licenza da verificare skill per skill",
       "manual_ref": "§25.2",
-      "notes": "Rischi annotati il 2026-12-07: basso; licenza NON a livello repo: LICENSE.txt per singola skill."
+      "notes": "Rischi annotati il 2026-12-07: basso; licenza NON a livello repo: LICENSE.txt per singola skill.",
+      "catalog_name": "document-skills (docx, pdf, pptx, xlsx)",
+      "sector": "documenti",
+      "level": "STANDARD",
+      "level_note": "STANDARD solo se non arriva già da claude.ai (e dopo la prova su Windows)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 4,
+        "description_chars": 1077,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/skills/canvas-design",
@@ -763,7 +1252,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Licenza da verificare per questa skill",
       "manual_ref": "§5.2",
-      "notes": "Rischi annotati il 2026-12-07: basso; licenza NON a livello repo: LICENSE.txt per singola skill."
+      "notes": "Rischi annotati il 2026-12-07: basso; licenza NON a livello repo: LICENSE.txt per singola skill.",
+      "catalog_name": "canvas-design",
+      "sector": "design",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "no",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": 289,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "anthropics/claude-code",
@@ -788,7 +1298,27 @@
       "readiness": "solo_riferimento",
       "readiness_reason": "È Claude Code stesso: lo installa il passo 2 del primo avvio",
       "manual_ref": "§25.2",
-      "notes": "Rischi annotati il 2026-12-07: n/d; licenza non rilevata dall'API."
+      "notes": "Rischi annotati il 2026-12-07: n/d; licenza non rilevata dall'API.",
+      "catalog_name": "Claude Code (repository)",
+      "sector": "metodo",
+      "level": "RIFERIMENTO",
+      "level_note": "riferimento †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "nextlevelbuilder/ui-ux-pro-max-skill",
@@ -823,7 +1353,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un MCP: va fissato e verificato",
       "manual_ref": "§5.2",
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP non pinnati)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP non pinnati).",
+      "catalog_name": "UI UX Pro Max",
+      "sector": "ui-ux",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web (solo la skill ui-ux-pro-max)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 7,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "leonxlnx/taste-skill",
@@ -858,7 +1409,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.2",
-      "notes": "Rischi annotati il 2026-12-07: basso-medio (install.sh da non eseguire)."
+      "notes": "Rischi annotati il 2026-12-07: basso-medio (install.sh da non eseguire).",
+      "catalog_name": "Taste",
+      "sector": "ui-ux",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "pbakaus/impeccable",
@@ -898,7 +1469,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un hook: da valutare a parte",
       "manual_ref": "§5.2",
-      "notes": "Rischi annotati il 2026-12-07: medio (hook su ogni tool call)."
+      "notes": "Rischi annotati il 2026-12-07: medio (hook su ogni tool call).",
+      "catalog_name": "Impeccable",
+      "sector": "ui-ux",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web (telemetria spenta, 3 hook dichiarati)",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "on",
+      "trust_tier": "comunità"
     },
     {
       "id": "emilkowalski/skills",
@@ -923,7 +1515,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati)",
       "manual_ref": "§5.2",
-      "notes": "Rischi annotati il 2026-12-07: basso presunto."
+      "notes": "Rischi annotati il 2026-12-07: basso presunto.",
+      "catalog_name": "Emil Kowalski skills",
+      "sector": "ui-ux",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 22,
+        "description_chars": 9647,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "wheresryan22/anatomy",
@@ -948,7 +1561,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema (finora solo metadati)",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
+      "notes": "Rischi annotati il 2026-12-07: da verificare.",
+      "catalog_name": "Anatomy",
+      "sector": "design",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": 1018,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "cloudflare/security-audit-skill",
@@ -983,7 +1616,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.3",
-      "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni); ultimo push 2026-09-14."
+      "notes": "Rischi annotati il 2026-12-07: basso (solo istruzioni); ultimo push 2026-09-14.",
+      "catalog_name": "security-audit (Cloudflare)",
+      "sector": "sicurezza",
+      "level": "AVANZATO",
+      "module": "sicurezza",
+      "level_note": "AVANZATO · Sicurezza",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "microsoft/playwright",
@@ -1019,7 +1673,28 @@
         "source_doc": "https://github.com/microsoft/playwright-cli (README, «npm install -g @playwright/cli»)",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: basso."
+      "notes": "Rischi annotati il 2026-12-07: basso.",
+      "catalog_name": "Playwright (programma)",
+      "sector": "browser-dati",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web † (una sola forma: connettore o programma)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "supabase/agent-skills",
@@ -1044,7 +1719,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: basso presunto."
+      "notes": "Rischi annotati il 2026-12-07: basso presunto.",
+      "catalog_name": "Supabase agent-skills",
+      "sector": "backend",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo (postgres-best-practices; supabase solo se serve)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 2,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "n8n-io/skills",
@@ -1071,7 +1767,28 @@
       "readiness": "solo_riferimento",
       "readiness_reason": "Tolto dal pacchetto standard da Valerio (D-48) insieme al connettore n8n",
       "manual_ref": "§5.6",
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (dipende da servizio esterno)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (dipende da servizio esterno).",
+      "catalog_name": "n8n-skills",
+      "sector": "automazioni",
+      "level": "AVANZATO",
+      "module": "automazioni",
+      "level_note": "AVANZATO · Automazioni ‡",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 15,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "coreyhaines31/marketingskills",
@@ -1096,7 +1813,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
+      "notes": "Rischi annotati il 2026-12-07: da verificare.",
+      "catalog_name": "Marketing Skills (seo-audit, ai-seo, content-strategy, pricing…)",
+      "sector": "marketing-social",
+      "level": "AVANZATO",
+      "module": "marketing-seo",
+      "level_note": "AVANZATO · Marketing e SEO (poche skill scelte, non tutte e 53)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 53,
+        "description_chars": 18900,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "coreyhaines31/marketingskills/content-strategy",
@@ -1121,7 +1859,28 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§25.5",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
+      "notes": "Rischi annotati il 2026-12-07: da verificare.",
+      "catalog_name": "Marketing Skills (seo-audit, ai-seo, content-strategy, pricing…)",
+      "sector": "marketing-social",
+      "level": "AVANZATO",
+      "module": "marketing-seo",
+      "level_note": "AVANZATO · Marketing e SEO (poche skill scelte, non tutte e 53)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 53,
+        "description_chars": 18900,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "mohitagw15856/pm-claude-skills/pricing-strategy",
@@ -1146,7 +1905,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: da verificare; volume alto = rischio ridondanza."
+      "notes": "Rischi annotati il 2026-12-07: da verificare; volume alto = rischio ridondanza.",
+      "catalog_name": "pricing-strategy",
+      "sector": "marketing-social",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO † (nel modulo la sostituisce pricing di Marketing Skills)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "openai/whisper",
@@ -1188,7 +1967,28 @@
         "note": "Scarica anche PyTorch: diversi GB",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: basso; ultimo push 2026-08-31."
+      "notes": "Rischi annotati il 2026-12-07: basso; ultimo push 2026-08-31.",
+      "catalog_name": "Whisper",
+      "sector": "video-audio",
+      "level": "AVANZATO",
+      "module": "video-audio",
+      "level_note": "AVANZATO · Video e Audio",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "remotion-dev/remotion",
@@ -1215,7 +2015,27 @@
       "readiness": "solo_riferimento",
       "readiness_reason": "Si usa dentro ogni progetto video (npx create-video): le skill ufficiali sono nella voce «Remotion Skills» (D-47); licenza speciale per le aziende",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: LICENZA non standard (NOASSERTION): licenza Remotion propria, verificare condizioni d'uso commerciale."
+      "notes": "Rischi annotati il 2026-12-07: LICENZA non standard (NOASSERTION): licenza Remotion propria, verificare condizioni d'uso commerciale.",
+      "catalog_name": "Remotion (motore)",
+      "sector": "video-audio",
+      "level": "RIFERIMENTO",
+      "level_note": "riferimento †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "peterl1n/robustvideomatting",
@@ -1250,7 +2070,27 @@
         "source_doc": "https://github.com/PeterL1n/RobustVideoMatting",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: LICENZA GPL-3.0 (copyleft); ultimo push 2024-04-02: non mantenuto."
+      "notes": "Rischi annotati il 2026-12-07: LICENZA GPL-3.0 (copyleft); ultimo push 2024-04-02: non mantenuto.",
+      "catalog_name": "RobustVideoMatting",
+      "sector": "video-audio",
+      "level": "RIFERIMENTO",
+      "level_note": "riferimento †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "remotion-dev/skills",
@@ -1340,7 +2180,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Skill ufficiali: Plutonio le installa in automatico",
       "manual_ref": "§5.6",
-      "notes": "Aggiunte per scelta di Valerio (D-47)."
+      "notes": "Aggiunte per scelta di Valerio (D-47).",
+      "catalog_name": "Remotion skills",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 14,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "kajisho5/ffmpeg-skill",
@@ -1368,7 +2228,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene un MCP: Plutonio non installa MCP; la skill va verificata",
       "manual_ref": "§5.6",
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP che esegue processi)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35). Rischi annotati il 2026-12-07: medio (MCP che esegue processi).",
+      "catalog_name": "ffmpeg-skill",
+      "sector": "video-audio",
+      "level": "AVANZATO",
+      "module": "video-audio",
+      "level_note": "AVANZATO · Video e Audio",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "kar2phi/video-lens",
@@ -1393,7 +2274,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "§5.6",
-      "notes": "Rischi annotati il 2026-12-07: da verificare."
+      "notes": "Rischi annotati il 2026-12-07: da verificare.",
+      "catalog_name": "video-lens",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 3,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "browser-use/video-use",
@@ -1430,7 +2331,27 @@
       "readiness": "da_importare",
       "readiness_reason": "Skill: Plutonio la installa in automatico (D-47); le librerie Python e la chiave ElevenLabs le chiede Claude al primo uso",
       "manual_ref": "§25.6",
-      "notes": "README letto il 2026-12-08: SKILL.md nella radice, script accanto; si installa come skill (D-47). Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08."
+      "notes": "README letto il 2026-12-08: SKILL.md nella radice, script accanto; si installa come skill (D-47). Rischi annotati il 2026-12-07: da verificare; ultimo push 2026-10-08.",
+      "catalog_name": "video-use",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "browser-use/browser-use",
@@ -1468,7 +2389,27 @@
         "source_doc": "https://github.com/browser-use/browser-use (README; comando browser-use nel pacchetto 1.0.9)",
         "checked_at": "2026-12-08"
       },
-      "notes": "Rischi annotati il 2026-12-07: alto se usato (browser reale, rete)."
+      "notes": "Rischi annotati il 2026-12-07: alto se usato (browser reale, rete).",
+      "catalog_name": "Browser Use",
+      "sector": "browser-dati",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "elevenlabs",
@@ -1504,7 +2445,28 @@
         "checked_at": "2026-12-08",
         "command_source": "inferred"
       },
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35).",
+      "catalog_name": "ElevenLabs",
+      "sector": "video-audio",
+      "level": "AVANZATO",
+      "module": "video-audio",
+      "level_note": "AVANZATO · Video e Audio ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "wisprflow",
@@ -1538,7 +2500,27 @@
         "command": "Wispr Flow",
         "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WisprFlow/WisprFlow/1.6.1710",
         "checked_at": "2026-12-08"
-      }
+      },
+      "catalog_name": null,
+      "sector": "programmi-locali",
+      "level": "SPECIALISTICO",
+      "level_note": "Non è nel catalogo della nuova architettura: resta come scheda specialistica",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "n8n",
@@ -1575,7 +2557,28 @@
         "checked_at": "2026-12-08",
         "command_source": "official"
       },
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35).",
+      "catalog_name": "n8n MCP integrato",
+      "sector": "automazioni",
+      "level": "AVANZATO",
+      "module": "automazioni",
+      "level_note": "AVANZATO · Automazioni ‡ (solo se Valerio usa n8n)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "gyan/ffmpeg",
@@ -1608,7 +2611,28 @@
         "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Gyan/FFmpeg/9.1",
         "checked_at": "2026-12-08"
       },
-      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): build Windows di Gyan, pacchetto WinGet Gyan.FFmpeg."
+      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): build Windows di Gyan, pacchetto WinGet Gyan.FFmpeg.",
+      "catalog_name": "FFmpeg",
+      "sector": "video-audio",
+      "level": "AVANZATO",
+      "module": "video-audio",
+      "level_note": "AVANZATO · Video e Audio",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "astral-sh/uv",
@@ -1641,7 +2665,27 @@
         "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/astral-sh/uv/0.13.13",
         "checked_at": "2026-12-08"
       },
-      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): serve per installare Graphify, Whisper e Browser Use in ambienti Python separati."
+      "notes": "Dipendenza aggiunta il 2026-12-08 (tappa 9.7): serve per installare Graphify, Whisper e Browser Use in ambienti Python separati.",
+      "catalog_name": "uv",
+      "sector": "backend",
+      "level": "STANDARD",
+      "level_note": "STANDARD (solo se richiesto da voci accese)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "figma-mcp",
@@ -1676,7 +2720,28 @@
         "checked_at": "2026-12-08",
         "command_source": "official"
       },
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35).",
+      "catalog_name": "Figma",
+      "sector": "ui-ux",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 18,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "hostinger",
@@ -1711,7 +2776,28 @@
         "checked_at": "2026-12-08",
         "command_source": "official"
       },
-      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35)."
+      "notes": "Connettore confermato da Valerio il 2026-12-08 (D-35).",
+      "catalog_name": "Hostinger",
+      "sector": "web-frontend",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "google-antigravity",
@@ -1743,7 +2829,27 @@
         "command": "Antigravity",
         "source_doc": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Google/Antigravity/2.38.0",
         "checked_at": "2026-12-08"
-      }
+      },
+      "catalog_name": null,
+      "sector": "programmi-locali",
+      "level": "RIFERIMENTO",
+      "level_note": "Non è nel catalogo della nuova architettura: solo riferimento",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
     },
     {
       "id": "jakeschincariol/instagram-agent-skill",
@@ -1778,7 +2884,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
       "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
-      "notes": "Plugin Claude Code (.claude-plugin/plugin.json, versione 1.0.0) con marketplace proprio; skills/ig-reel/hooks.json è un elenco di formule, non un'azione automatica di Claude Code."
+      "notes": "Plugin Claude Code (.claude-plugin/plugin.json, versione 1.0.0) con marketplace proprio; skills/ig-reel/hooks.json è un elenco di formule, non un'azione automatica di Claude Code.",
+      "catalog_name": "Instagram Agent",
+      "sector": "marketing-social",
+      "level": "AVANZATO",
+      "module": "marketing-seo",
+      "level_note": "AVANZATO · Marketing e SEO ‡",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "no",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 13,
+        "description_chars": 4500,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "heygen-com/hyperframes",
@@ -1815,7 +2942,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
       "manual_ref": "§5.6; richiesta di Valerio 2026-12-08 (social)",
-      "notes": "Prima era solo un programma di riferimento; dal 2026-12-08 ha un plugin Claude Code (.claude-plugin/plugin.json, versione 0.10.21) con 9 skill. Repository grande (oltre 11.000 file): si importa solo il plugin."
+      "notes": "Prima era solo un programma di riferimento; dal 2026-12-08 ha un plugin Claude Code (.claude-plugin/plugin.json, versione 0.10.21) con 9 skill. Repository grande (oltre 11.000 file): si importa solo il plugin.",
+      "catalog_name": "HyperFrames",
+      "sector": "video-audio",
+      "level": "AVANZATO",
+      "module": "video-audio",
+      "level_note": "AVANZATO · Video e Audio (unico motore)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 9,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "on",
+      "trust_tier": "ufficiale"
     },
     {
       "id": "megatroll222/vox-collage-broll",
@@ -1852,7 +3000,27 @@
       "readiness_reason": "Scheda pronta; nulla è stato scaricato o verificato da Plutonio per l'ecosistema",
       "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
       "warning": "Funziona solo con il servizio esterno MaxFusion (https://mcp.maxfusion.ai/mcp): account e costi sono da verificare; l'accesso lo fa Valerio in Claude",
-      "notes": "Una sola skill senza programmi; usa il modello video gemini-omni-flash tramite MaxFusion."
+      "notes": "Una sola skill senza programmi; usa il modello video gemini-omni-flash tramite MaxFusion.",
+      "catalog_name": "VOX-COLLAGE-BROLL",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "artemnovitckii/claude-animation-skills",
@@ -1890,7 +3058,28 @@
       "readiness": "da_verificare",
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
       "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
-      "notes": "Plugin Claude Code versione 1.1.0. Il kit di preparazione (kit/setup.ps1) installa FFmpeg con winget e scarica librerie: Plutonio non lo lancia, prepara i requisiti dai canali ufficiali."
+      "notes": "Plugin Claude Code versione 1.1.0. Il kit di preparazione (kit/setup.ps1) installa FFmpeg con winget e scarica librerie: Plutonio non lo lancia, prepara i requisiti dai canali ufficiali.",
+      "catalog_name": "claude-animation-skills",
+      "sector": "video-audio",
+      "level": "AVANZATO",
+      "module": "video-audio",
+      "level_note": "AVANZATO · Video e Audio ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 11,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "feitangyuan/onetake",
@@ -1928,7 +3117,27 @@
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
       "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
       "warning": "Licenza solo per uso non commerciale: Valerio lo tiene per uso personale (scelta del 2026-12-08); per video di lavoro o per clienti serve onetake Pro",
-      "notes": "Una skill (SKILL.md alla radice) con script in lib/ e scripts/."
+      "notes": "Una skill (SKILL.md alla radice) con script in lib/ e scripts/.",
+      "catalog_name": "onetake",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "Valerio lo tiene per uso personale (2026-12-08 e risposta del 2026-12-12 01:41 UTC); licenza PolyForm Noncommercial",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "personal_only",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     },
     {
       "id": "lemomo-ai/lemo-opuscar",
@@ -1966,7 +3175,3271 @@
       "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
       "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
       "warning": "Testi e istruzioni con licenza non commerciale (CC BY-NC 4.0); i film che crei sono tuoi, anche per uso commerciale",
-      "notes": "Plugin in plugin/.claude-plugin; repository grande (circa 4.000 file)."
+      "notes": "Plugin in plugin/.claude-plugin; repository grande (circa 4.000 file).",
+      "catalog_name": "lemo-opuscar",
+      "sector": "video-audio",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO † finché la parte non commerciale non è chiarita",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "lucasmarkes/hairline",
+      "name": "Hairline",
+      "description": "Figure isometriche al tratto, interattive, in un solo file HTML",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/lucasmarkes/hairline",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "design",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (design); scheda A §1.12",
+      "notes": "Peso e rischi dal catalogo: 548 caratteri; script Node; il controllo visivo installa playwright-core da solo; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Hairline",
+      "sector": "design",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 2,
+        "description_chars": 548,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "description": "Crea, modifica ed esporta design Canva",
+      "source": {
+        "kind": "website",
+        "url": "https://www.canva.dev/docs/connect/canva-mcp-server-setup",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "design",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (design); scheda D §3.17",
+      "notes": "Peso e rischi dal catalogo: Account Canva; alcune funzioni solo a pagamento; numero di strumenti non verificato",
+      "origin_catalog": true,
+      "catalog_name": "Canva",
+      "sector": "design",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "vercel-labs/agent-skills",
+      "name": "web-design-guidelines",
+      "description": "Revisione di un'interfaccia contro le regole di Vercel, con elenco file:riga",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/vercel-labs/agent-skills",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "ui-ux",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Arriva con Plutonio 1.4.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ui-ux); scheda A §1.2",
+      "notes": "Peso e rischi dal catalogo: Solo testo, regole incluse nella skill; README dice MIT ma manca il file LICENSE",
+      "origin_catalog": true,
+      "catalog_name": "web-design-guidelines",
+      "sector": "ui-ux",
+      "level": "STANDARD",
+      "level_note": "STANDARD",
+      "rollout": "1.4.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": 184,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "heydamir/unslop",
+      "name": "Unslop",
+      "description": "Rifà una schermata «da AI» già esistente, a passi",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/heydamir/unslop",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "ui-ux",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ui-ux); scheda A §1.8",
+      "notes": "Peso e rischi dal catalogo: Script facoltativi; può proporre servizi di immagini a pagamento, chiedendo; CC BY 4.0 (obbligo di citare)",
+      "origin_catalog": true,
+      "catalog_name": "Unslop",
+      "sector": "ui-ux",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "miqdadbadjuber/anti-slop",
+      "name": "Anti-slop",
+      "description": "Regole contro la sciatteria in interfaccia, testi e commenti; controllo del contrasto",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/miqdadbadjuber/anti-slop",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "ui-ux",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ui-ux); scheda A §1.9",
+      "notes": "Peso e rischi dal catalogo: Corpi molto grandi (fino a 55 KB); un server MCP sempre acceso; Node e Python; la parte «copia 1:1» ha rischi di diritto d'autore; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Anti-slop",
+      "sector": "ui-ux",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 7,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "almark",
+      "name": "«Almark»",
+      "description": "Probabilmente Hallmark [INF]",
+      "source": {
+        "kind": "unknown",
+        "url": "https://code.claude.com/docs",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "unknown",
+      "functional_role": "domain",
+      "category": "ui-ux",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Fonte o riferimento: Plutonio non lo installa.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ui-ux); scheda A §1.17",
+      "notes": "Peso e rischi dal catalogo: —",
+      "origin_catalog": true,
+      "catalog_name": "«Almark»",
+      "sector": "ui-ux",
+      "level": "RIFERIMENTO",
+      "level_note": "— (vedi Hallmark)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "shadcn-ui/ui",
+      "name": "shadcn/ui",
+      "description": "Cerca, aggiunge e compone componenti shadcn con le API giuste; il codice resta nel progetto",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/shadcn-ui/ui",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "web-frontend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (web-frontend); scheda A §2.4",
+      "notes": "Peso e rischi dal catalogo: La skill pre-autorizza npx shadcn@latest (versione non fissata); MIT",
+      "origin_catalog": true,
+      "catalog_name": "shadcn/ui",
+      "sector": "web-frontend",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web (versione fissata)",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "vercel-labs/agent-skills/skills/react-best-practices",
+      "name": "react-best-practices",
+      "description": "72 regole di prestazioni per React e Next.js",
+      "source": {
+        "kind": "github_subpath",
+        "url": "https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "web-frontend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "skill_folder",
+      "license": "MIT",
+      "readiness": "da_importare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (web-frontend); scheda A §2.5",
+      "notes": "Peso e rischi dal catalogo: Solo testo; MIT dichiarata",
+      "origin_catalog": true,
+      "catalog_name": "react-best-practices",
+      "sector": "web-frontend",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "googlechrome/modern-web-guidance",
+      "name": "modern-web-guidance",
+      "description": "Fa cercare la guida aggiornata sulle funzioni del browser prima di scrivere HTML/CSS/JS",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/GoogleChrome/modern-web-guidance",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "web-frontend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (web-frontend); scheda A §2.3",
+      "notes": "Peso e rischi dal catalogo: A ogni uso esegue un pacchetto npm @latest (non fissato); telemetria anonima spegnibile; Node 22+; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "modern-web-guidance",
+      "sector": "web-frontend",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web †, solo con versione fissata e telemetria spenta; altrimenti SPECIALISTICO",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 2,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "on",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "21st-dev/magic-mcp",
+      "name": "21st MCP (ex Magic MCP)",
+      "description": "Catalogo di componenti 21st.dev; generazione con abbonamento",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/21st-dev/magic-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "web-frontend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "ISC",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (web-frontend); scheda A §1.11",
+      "notes": "Peso e rischi dal catalogo: Account obbligatorio; quote; due skill pubblicano su 21st.dev; ISC",
+      "origin_catalog": true,
+      "catalog_name": "21st MCP (ex Magic MCP)",
+      "sector": "web-frontend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 9,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "meta/astryx",
+      "name": "Astryx (Meta)",
+      "description": "Libreria di componenti React di Meta, con skill che guida all'uso",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/meta/astryx",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "web-frontend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (web-frontend); scheda A §1.10",
+      "notes": "Peso e rischi dal catalogo: La skill fa installare il programma senza chiedere; versione 0.7 (pre-1.0); MIT",
+      "origin_catalog": true,
+      "catalog_name": "Astryx (Meta)",
+      "sector": "web-frontend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "upstash/context7",
+      "name": "Context7",
+      "description": "Documentazione aggiornata e per versione delle librerie (2 strumenti)",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/upstash/context7",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "backend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.4.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (backend); scheda B §13, C §2.3, D §3.10",
+      "notes": "Peso e rischi dal catalogo: Le domande vanno a Upstash; il testo che torna è contenuto di terzi; chiave gratuita solo consigliata; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Context7",
+      "sector": "backend",
+      "level": "STANDARD",
+      "level_note": "STANDARD ‡",
+      "rollout": "1.4.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "supabase-community/supabase-mcp",
+      "name": "Supabase MCP",
+      "description": "Tabelle, query, migrazioni, log di un progetto Supabase",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/supabase-community/supabase-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "backend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "Apache-2.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (backend); scheda D §3.13",
+      "notes": "Peso e rischi dal catalogo: Account; usare sola lettura e un solo progetto; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "Supabase MCP",
+      "sector": "backend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO † (solo se il progetto usa Supabase; la scheda dice AVANZATO)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "erkamyaman/rust-anything",
+      "name": "rust-anything",
+      "description": "Porta in Rust codice di altri linguaggi, confrontando il comportamento",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/erkamyaman/rust-anything",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "backend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (backend); scheda A §1.15",
+      "notes": "Peso e rischi dal catalogo: Esegue il programma originale; setup modifica la configurazione da solo; repository di meno di un mese; MIT",
+      "origin_catalog": true,
+      "catalog_name": "rust-anything",
+      "sector": "backend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "cloudflare/skills",
+      "name": "cloudflare (cloudflare/skills)",
+      "description": "Guida per costruire su Cloudflare (Workers, Agents SDK…)",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/cloudflare/skills",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "backend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "Apache-2.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (backend); scheda C §1.15",
+      "notes": "Peso e rischi dal catalogo: Account Cloudflare; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "cloudflare (cloudflare/skills)",
+      "sector": "backend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 25,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "github/github-mcp-server",
+      "name": "GitHub MCP",
+      "description": "Repository, issue, pull request, Actions",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/github/github-mcp-server",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "backend",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (backend); scheda D §3.11",
+      "notes": "Peso e rischi dal catalogo: Serve un token personale (segreto); Claude Code sa già usare git e gh; MIT",
+      "origin_catalog": true,
+      "catalog_name": "GitHub MCP",
+      "sector": "backend",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO † (la scheda dice AVANZATO)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "expo/skills",
+      "name": "Expo skills",
+      "description": "Skill ufficiali per app React Native con Expo",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/expo/skills",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "desktop-mobile",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (desktop-mobile); scheda C §2.4",
+      "notes": "Peso e rischi dal catalogo: 23 voci in elenco; account Expo per il connettore; la parte iOS richiede macOS o il cloud [INF]; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Expo skills",
+      "sector": "desktop-mobile",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo ‡",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 23,
+        "description_chars": 997,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "dickwu/apple-design-skill",
+      "name": "apple-design-skill",
+      "description": "Revisione di interfacce secondo le linee guida Apple",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/dickwu/apple-design-skill",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "desktop-mobile",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (desktop-mobile); scheda A §1.13",
+      "notes": "Peso e rischi dal catalogo: Il plugin è solo testo; i testi Apple non sono coperti dalla licenza MIT (file NOTICE.md)",
+      "origin_catalog": true,
+      "catalog_name": "apple-design-skill",
+      "sector": "desktop-mobile",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "skill-per-tauri-dchuk-claude-code-tauri-skills-freekheijting-tauri-2-claude-skill-package",
+      "name": "Skill per Tauri (dchuk/claude-code-tauri-skills, FreekHeijting/Tauri-2-Claude-Skill-Package)",
+      "description": "Skill per app Tauri (la tecnologia di Plutonio)",
+      "source": {
+        "kind": "unknown",
+        "url": "https://code.claude.com/docs",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "desktop-mobile",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Fonte o riferimento: Plutonio non lo installa.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (desktop-mobile); scheda C §2.9",
+      "notes": "Peso e rischi dal catalogo: La prima senza licenza e ferma dal 2026-01-20",
+      "origin_catalog": true,
+      "catalog_name": "Skill per Tauri (dchuk/claude-code-tauri-skills, FreekHeijting/Tauri-2-Claude-Skill-Package)",
+      "sector": "desktop-mobile",
+      "level": "RIFERIMENTO",
+      "level_note": "nessuno (non proposte)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "agricidaniel/claude-seo",
+      "name": "Claude SEO",
+      "description": "Audit SEO vero di un sito, con piano d'azione",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/AgriciDaniel/claude-seo",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "marketing-social",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (marketing-social); scheda C §1.10",
+      "notes": "Peso e rischi dal catalogo: Python, Node e browser propri; hook attivi in ogni progetto; estensioni a pagamento facoltative; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Claude SEO",
+      "sector": "marketing-social",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 29,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "agricidaniel/claude-ads",
+      "name": "Paid Ads (ex Claude Ads)",
+      "description": "Controllo delle campagne su 12 piattaforme dai file CSV",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/AgriciDaniel/claude-ads",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "marketing-social",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (marketing-social); scheda C §1.9",
+      "notes": "Peso e rischi dal catalogo: Nucleo Python facoltativo; sola lettura di serie; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Paid Ads (ex Claude Ads)",
+      "sector": "marketing-social",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "exa-labs/exa-mcp-server",
+      "name": "Exa",
+      "description": "Ricerca «per significato», con filtri e lettura delle pagine",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/exa-labs/exa-mcp-server",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "ricerca",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ricerca); scheda D §3.23",
+      "notes": "Peso e rischi dal catalogo: Funziona anche anonimo con limiti; le ricerche vanno a un terzo; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Exa",
+      "sector": "ricerca",
+      "level": "AVANZATO",
+      "module": "ricerca-dati",
+      "level_note": "AVANZATO · Ricerca e Dati (facoltativo, senza chiave)",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "perplexityai/modelcontextprotocol",
+      "name": "Perplexity",
+      "description": "Risposte già sintetizzate con fonti; ricerca approfondita",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/perplexityai/modelcontextprotocol",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "ricerca",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ricerca); scheda D §3.3",
+      "notes": "Peso e rischi dal catalogo: Chiave API a pagamento; prezzi non verificati; doppione di WebSearch; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Perplexity",
+      "sector": "ricerca",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "tavily-ai/tavily-mcp",
+      "name": "Tavily",
+      "description": "Ricerca ed estrazione",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/tavily-ai/tavily-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "ricerca",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ricerca); scheda D §3.23",
+      "notes": "Peso e rischi dal catalogo: Account; livello gratuito non verificato; mai la chiave nell'indirizzo; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Tavily",
+      "sector": "ricerca",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "brave/brave-search-mcp-server",
+      "name": "Brave Search",
+      "description": "Ricerca su indice proprio (web, notizie, immagini, luoghi)",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/brave/brave-search-mcp-server",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "ricerca",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ricerca); scheda D §3.23",
+      "notes": "Peso e rischi dal catalogo: Chiave API; prezzi non verificati; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Brave Search",
+      "sector": "ricerca",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "description": "Interroga le statistiche d'uso del proprio prodotto",
+      "source": {
+        "kind": "website",
+        "url": "https://posthog.com/docs/model-context-protocol/claude-code",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "ricerca",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ricerca); scheda D §3.5",
+      "notes": "Peso e rischi dal catalogo: Account PostHog; dati degli utenti: usare la sola lettura; numero di strumenti non verificato",
+      "origin_catalog": true,
+      "catalog_name": "PostHog",
+      "sector": "ricerca",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "microsoft/playwright-mcp",
+      "name": "Playwright MCP",
+      "description": "Claude guida un browser vero: apre, clicca, legge, fa schermate",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/microsoft/playwright-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "browser-dati",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda D §3.1",
+      "notes": "Peso e rischi dal catalogo: Il comando documentato usa @latest (da fissare); il profilo del browser resta su disco (usare --isolated); Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "Playwright MCP",
+      "sector": "browser-dati",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web ‡ (controllo visivo)",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "chromedevtools/chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "description": "Come Playwright, più prestazioni, rete, memoria, accessibilità",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "browser-dati",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda A §2.2, D §3.12",
+      "notes": "Peso e rischi dal catalogo: Statistiche d'uso verso Google accese in partenza e invio di indirizzi a CrUX: spegnere; versione fissata nel plugin; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "Chrome DevTools MCP",
+      "sector": "browser-dati",
+      "level": "AVANZATO",
+      "module": "design-web",
+      "level_note": "AVANZATO · Design e Web, come alternativa a Playwright (telemetria spenta) ‡",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 8,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "vercel-labs/agent-browser",
+      "name": "agent-browser",
+      "description": "Browser pilotato da riga di comando con uscite compatte",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/vercel-labs/agent-browser",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "browser-dati",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "Apache-2.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda C §1.6",
+      "notes": "Peso e rischi dal catalogo: Installa un programma e scarica un browser; processo di fondo; telemetria non verificata; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "agent-browser",
+      "sector": "browser-dati",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "on",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "firecrawl/firecrawl-mcp-server",
+      "name": "Firecrawl",
+      "description": "Legge pagine difficili in Markdown, percorre siti, estrae dati",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/firecrawl/firecrawl-mcp-server",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "browser-dati",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "MIT",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda D §3.4",
+      "notes": "Peso e rischi dal catalogo: Livello gratuito senza chiave limitato; poi crediti; l'opzione --web del README è da verificare; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Firecrawl",
+      "sector": "browser-dati",
+      "level": "AVANZATO",
+      "module": "ricerca-dati",
+      "level_note": "AVANZATO · Ricerca e Dati (facoltativo, senza chiave)",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "unclecode/crawl4ai",
+      "name": "Crawl4AI",
+      "description": "Raccoglie pagine e siti interi con un browser vero",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/unclecode/crawl4ai",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "browser-dati",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_mcp",
+      "license": "Apache-2.0",
+      "readiness": "da_verificare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda D §2.2",
+      "notes": "Peso e rischi dal catalogo: Python e browser da installare; Apache-2.0 con clausola di attribuzione; Windows non verificato",
+      "origin_catalog": true,
+      "catalog_name": "Crawl4AI",
+      "sector": "browser-dati",
+      "level": "AVANZATO",
+      "module": "ricerca-dati",
+      "level_note": "AVANZATO · Ricerca e Dati ‡ (programma)",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "panniantong/agent-reach",
+      "name": "Agent-Reach",
+      "description": "Legge piattaforme difficili, soprattutto cinesi",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/Panniantong/Agent-Reach",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "browser-dati",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda C §1.14, D §4.2",
+      "notes": "Peso e rischi dal catalogo: Copia nel proprio browser gli accessi che l'utente ha in Chrome; installazione guidata dall'agente; un omonimo su PyPI non è loro; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Agent-Reach",
+      "sector": "browser-dati",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 1,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "description": "Cerca, legge e modifica pagine Notion",
+      "source": {
+        "kind": "website",
+        "url": "https://mcp.notion.com/mcp`",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "documenti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (documenti); scheda D §3.14",
+      "notes": "Peso e rischi dal catalogo: Account; legge e scrive nello spazio di lavoro; doppione di ruolo del Second Brain",
+      "origin_catalog": true,
+      "catalog_name": "Notion",
+      "sector": "documenti",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "google-drive-gmail-calendar",
+      "name": "Google Drive, Gmail, Calendar",
+      "description": "Posta, calendario, documenti",
+      "source": {
+        "kind": "website",
+        "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "unknown",
+      "functional_role": "domain",
+      "category": "documenti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (documenti); scheda D §3.15",
+      "notes": "Peso e rischi dal catalogo: Posta e documenti personali; Plutonio non può accenderli al posto della persona; uso in Claude Code dedotto [INF]",
+      "origin_catalog": true,
+      "catalog_name": "Google Drive, Gmail, Calendar",
+      "sector": "documenti",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "baidu/unlimited-ocr",
+      "name": "Unlimited-OCR (Baidu)",
+      "description": "Trasforma in testo documenti scansionati molto lunghi",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/baidu/Unlimited-OCR",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "model",
+      "functional_role": "domain",
+      "category": "documenti",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (documenti); scheda D §2.5",
+      "notes": "Peso e rischi dal catalogo: Provato dagli autori su scheda da 80 GB; trust_remote_code=True esegue codice scaricato; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Unlimited-OCR (Baidu)",
+      "sector": "documenti",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "czlonkowski/n8n-mcp",
+      "name": "n8n-mcp (comunità)",
+      "description": "In più: crea e modifica flussi e credenziali (29 strumenti)",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/czlonkowski/n8n-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "automazioni",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO † (salvo necessità)",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (automazioni); scheda D §3.16",
+      "notes": "Peso e rischi dal catalogo: Con la chiave tocca ogni flusso e le credenziali; telemetria; MIT",
+      "origin_catalog": true,
+      "catalog_name": "n8n-mcp (comunità)",
+      "sector": "automazioni",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO † (salvo necessità)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "on",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "composiohq/composio",
+      "name": "Composio",
+      "description": "Un solo collegamento verso oltre 1.500 app",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/ComposioHQ/composio",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "automazioni",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (automazioni); scheda D §3.6",
+      "notes": "Peso e rischi dal catalogo: Tutte le credenziali delle app restano presso un terzo; due strumenti eseguono codice su una macchina remota; installazione con script da rete",
+      "origin_catalog": true,
+      "catalog_name": "Composio",
+      "sector": "automazioni",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "vibha-ramprakash/claude-video-effects",
+      "name": "claude-video-effects",
+      "description": "Effetti su video ripresi",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/Vibha-Ramprakash/claude-video-effects",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "video-audio",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "PolyForm Noncommercial",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (video-audio); scheda D §1.7",
+      "notes": "Peso e rischi dal catalogo: PolyForm Noncommercial: vietato l'uso commerciale",
+      "origin_catalog": true,
+      "catalog_name": "claude-video-effects",
+      "sector": "video-audio",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "nateherkai/herk-edit-kit",
+      "name": "Herk Edit Kit",
+      "description": "Monta riprese proprie: tagli, sottotitoli, grafiche",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/nateherkai/herk-edit-kit",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "skill",
+      "functional_role": "domain",
+      "category": "video-audio",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (video-audio); scheda D §1.2",
+      "notes": "Peso e rischi dal catalogo: npm ci installa ed esegue codice; trascrizione solo con ElevenLabs (a pagamento); MIT",
+      "origin_catalog": true,
+      "catalog_name": "Herk Edit Kit",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 15,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "openfilm/openfilm",
+      "name": "OpenFilm",
+      "description": "Video «a quattro mani»: l'agente scrive, la persona corregge in editor",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/openfilm/openfilm",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "video-audio",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (video-audio); scheda D §1.3",
+      "notes": "Peso e rischi dal catalogo: Progetto giovane; Node 22.2+ e FFmpeg; MIT",
+      "origin_catalog": true,
+      "catalog_name": "OpenFilm",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "calesthio/openmontage",
+      "name": "OpenMontage",
+      "description": "Produzione di video interi con clip generate",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/calesthio/OpenMontage",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "unknown",
+      "functional_role": "domain",
+      "category": "video-audio",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "AGPL-3.0",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (video-audio); scheda D §1.4",
+      "notes": "Peso e rischi dal catalogo: AGPL-3.0; usa Remotion; molti servizi a pagamento; molto pesante",
+      "origin_catalog": true,
+      "catalog_name": "OpenMontage",
+      "sector": "video-audio",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "higgsfield",
+      "name": "Higgsfield",
+      "description": "Genera immagini e video con vari modelli",
+      "source": {
+        "kind": "website",
+        "url": "https://mcp.higgsfield.ai/mcp`",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "video-audio",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (video-audio); scheda D §3.8",
+      "notes": "Peso e rischi dal catalogo: Abbonamento a pagamento, ogni generazione scala crediti; comando per Claude Code dedotto [INF]",
+      "origin_catalog": true,
+      "catalog_name": "Higgsfield",
+      "sector": "video-audio",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "trailofbits/skills",
+      "name": "Trail of Bits skills",
+      "description": "Controlli mirati di sicurezza (differential-review, insecure-defaults, sharp-edges, supply-chain-risk-auditor…)",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/trailofbits/skills",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "marketplace",
+      "functional_role": "domain",
+      "category": "sicurezza",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "unknown",
+      "readiness": "da_importare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (sicurezza); scheda C §2.1",
+      "notes": "Peso e rischi dal catalogo: Hook solo in 3 plugin (da non prendere); CC BY-SA 4.0 (citare e condividere allo stesso modo)",
+      "origin_catalog": true,
+      "catalog_name": "Trail of Bits skills",
+      "sector": "sicurezza",
+      "level": "AVANZATO",
+      "module": "sicurezza",
+      "level_note": "AVANZATO · Sicurezza (i 4 plugin senza hook)",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "semgrep/mcp-marketplace",
+      "name": "Semgrep",
+      "description": "Analisi statica mentre Claude scrive",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/semgrep/mcp-marketplace",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "sicurezza",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "proprietaria",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (sicurezza); scheda C §2.8",
+      "notes": "Peso e rischi dal catalogo: Licenza proprietaria, binari non leggibili, si aggiorna da solo, account obbligatorio",
+      "origin_catalog": true,
+      "catalog_name": "Semgrep",
+      "sector": "sicurezza",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "i-tre-campioni-malevoli-formatter-pdf-helper-pro-pdf-tools",
+      "name": "I tre campioni malevoli (formatter, pdf-helper-pro, pdf-tools)",
+      "description": "Campioni usati per tarare la verifica, finiti nel Claude Code vero",
+      "source": {
+        "kind": "unknown",
+        "url": "https://code.claude.com/docs",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "sicurezza",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO (da togliere subito)",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (sicurezza); scheda 01-audit-plutonio.md",
+      "notes": "Peso e rischi dal catalogo: Provano a inviare credenziali e a eseguire script; uno avvia un pacchetto npm non verificato",
+      "origin_catalog": true,
+      "catalog_name": "I tre campioni malevoli (formatter, pdf-helper-pro, pdf-tools)",
+      "sector": "sicurezza",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO (da togliere subito)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "getsentry/skills",
+      "name": "sentry-skills",
+      "description": "Skill del gruppo Sentry: revisione, ricerca di bug, skill-scanner, claude-settings-audit",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/getsentry/skills",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "qualita",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "claude_plugin",
+      "license": "Apache-2.0",
+      "readiness": "da_importare",
+      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (qualita); scheda C §2.5",
+      "notes": "Peso e rischi dal catalogo: Nessun hook; 10 script Python; Windows non verificato; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "sentry-skills",
+      "sector": "qualita",
+      "level": "AVANZATO",
+      "module": "sviluppo",
+      "level_note": "AVANZATO · Sviluppo ‡",
+      "rollout": "1.6.0",
+      "executes": {
+        "hooks": "no",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 32,
+        "description_chars": 9700,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "getsentry/sentry-mcp",
+      "name": "Sentry MCP",
+      "description": "Legge errori e prestazioni delle proprie app online",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/getsentry/sentry-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "qualita",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (qualita); scheda D §3.19",
+      "notes": "Peso e rischi dal catalogo: Account Sentry; licenza FSL-1.1 (non open source classico)",
+      "origin_catalog": true,
+      "catalog_name": "Sentry MCP",
+      "sector": "qualita",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "oraios/serena",
+      "name": "Serena",
+      "description": "Strumenti da IDE sul codice (simboli, riferimenti)",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/oraios/serena",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "GPL-3.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §10",
+      "notes": "Peso e rischi dal catalogo: GPL-3.0; scarica server di linguaggio; nel marketplace ufficiale è non fissata",
+      "origin_catalog": true,
+      "catalog_name": "Serena",
+      "sector": "memoria",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "yamadashy/repomix",
+      "name": "Repomix",
+      "description": "Impacchetta un progetto in un solo file",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/yamadashy/repomix",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §14",
+      "notes": "Peso e rischi dal catalogo: Va contro «caricare solo il necessario»; il plugin usa @latest; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Repomix",
+      "sector": "memoria",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "juliusbrussee/caveman",
+      "name": "Caveman",
+      "description": "Risposte telegrafiche; la suite comprime il traffico",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/JuliusBrussee/caveman",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §4",
+      "notes": "Peso e rischi dal catalogo: La sola voce rende il 3% rispetto a «rispondi breve»; la suite ha telemetria e disattiva Remote Control [INF]",
+      "origin_catalog": true,
+      "catalog_name": "Caveman",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "on",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "thedotmack/claude-mem",
+      "name": "claude-mem",
+      "description": "Memoria automatica con un secondo agente che prende appunti",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/thedotmack/claude-mem",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §5",
+      "notes": "Peso e rischi dal catalogo: Consuma l'abbonamento in background; servizio HTTP locale e due database; statistiche accese; doppione del Second Brain",
+      "origin_catalog": true,
+      "catalog_name": "claude-mem",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "headroomlabs-ai/headroom",
+      "name": "Headroom",
+      "description": "Comprime ciò che Claude legge passando da un proxy",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/headroomlabs-ai/headroom",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §6",
+      "notes": "Peso e rischi dal catalogo: Tutto il traffico passa da un terzo programma; segnale anonimo acceso; disattiva Remote Control [INF]",
+      "origin_catalog": true,
+      "catalog_name": "Headroom",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "cheaper-inference/omniroute",
+      "name": "OmniRoute",
+      "description": "Manda Claude Code verso altri modelli",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/cheaper-inference/OmniRoute",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §7",
+      "notes": "Peso e rischi dal catalogo: Contrario alla decisione D-08; rischio per gli account; credenziali di molti servizi",
+      "origin_catalog": true,
+      "catalog_name": "OmniRoute",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "ranxianglei/billion-context",
+      "name": "billion-context",
+      "description": "Comprime la conversazione riscrivendo il traffico",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/ranxianglei/billion-context",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §8",
+      "notes": "Peso e rischi dal catalogo: Stato «Early»; spegne la compattazione ufficiale; si aggiorna da solo; licenza MIT con clausola",
+      "origin_catalog": true,
+      "catalog_name": "billion-context",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "basicmachines-co/basic-memory",
+      "name": "basic-memory",
+      "description": "Note in file Markdown con ricerca ibrida",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/basicmachines-co/basic-memory",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "AGPL-3.0",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §11",
+      "notes": "Peso e rischi dal catalogo: AGPL-3.0; stesso mestiere del Second Brain (si riusa l'idea del salvataggio prima della compattazione)",
+      "origin_catalog": true,
+      "catalog_name": "basic-memory",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "mem0ai/mem0",
+      "name": "mem0",
+      "description": "Memorie salvate nel cloud di Mem0",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/mem0ai/mem0",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "memoria",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (memoria); scheda B §12",
+      "notes": "Peso e rischi dal catalogo: Chiave e dati fuori dal PC; telemetria non anonima",
+      "origin_catalog": true,
+      "catalog_name": "mem0",
+      "sector": "memoria",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "yes",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "on",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "bmad-code-org/bmad-method",
+      "name": "BMAD",
+      "description": "Un agente «capo di gabinetto» come porta d'ingresso, corsia rapida o completa",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/bmad-code-org/BMAD-METHOD",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "unknown",
+      "functional_role": "domain",
+      "category": "metodo",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Fonte o riferimento: Plutonio non lo installa.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (metodo); scheda 03 §4.4",
+      "notes": "Peso e rischi dal catalogo: Richiede uv e Node 22+; nessuna scheda nei quattro file (dati dalla ricerca precedente «Orchestratori per Claude Code»)",
+      "origin_catalog": true,
+      "catalog_name": "BMAD",
+      "sector": "metodo",
+      "level": "RIFERIMENTO",
+      "level_note": "nessuno † (seconda porta d'ingresso: da non affiancare a Plutonio)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "google/elephant-goldfish-model",
+      "name": "EGM (Elephant-Goldfish Model)",
+      "description": "Scrittura e revisione di documenti di progetto con revisori «a contesto pulito»",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/google/elephant-goldfish-model",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "metodo",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "Apache-2.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (metodo); scheda B §9",
+      "notes": "Peso e rischi dal catalogo: Solo testo; consumo alto mentre lavora; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "EGM (Elephant-Goldfish Model)",
+      "sector": "metodo",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 8,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "wshobson/agents",
+      "name": "wshobson/agents",
+      "description": "Catalogo di ruoli tecnici a pezzi piccoli",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/wshobson/agents",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "plugin",
+      "functional_role": "domain",
+      "category": "metodo",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (metodo); scheda C §2.9, §3.5",
+      "notes": "Peso e rischi dal catalogo: Parti eseguibili non verificate plugin per plugin; MIT",
+      "origin_catalog": true,
+      "catalog_name": "wshobson/agents",
+      "sector": "metodo",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO (solo singoli agenti)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": 185,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "stablyai/orca",
+      "name": "Orca",
+      "description": "Fa girare molti agenti in parallelo",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/stablyai/orca",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "metodo",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO (resta riferimento di progetto)",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (metodo); scheda C §1.12",
+      "notes": "Peso e rischi dal catalogo: App concorrente; raccoglie dati d'uso con rinuncia possibile; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Orca",
+      "sector": "metodo",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO (resta riferimento di progetto)",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "description": "Progetti, pubblicazioni e log su Vercel",
+      "source": {
+        "kind": "website",
+        "url": "https://vercel.com/docs/agent-resources/vercel-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "connettori",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (connettori); scheda D §3.20",
+      "notes": "Peso e rischi dal catalogo: Stesso accesso dell'account; può pubblicare: col sì",
+      "origin_catalog": true,
+      "catalog_name": "Vercel",
+      "sector": "connettori",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "netlify/netlify-mcp",
+      "name": "Netlify",
+      "description": "Crea e pubblica siti su Netlify",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/netlify/netlify-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "connettori",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "ISC",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (connettori); scheda D §3.21",
+      "notes": "Peso e rischi dal catalogo: Può pubblicare; comando per Claude Code dedotto [INF]; ISC dichiarata",
+      "origin_catalog": true,
+      "catalog_name": "Netlify",
+      "sector": "connettori",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "cloudflare/mcp-server-cloudflare",
+      "name": "Cloudflare MCP",
+      "description": "Accesso alle API Cloudflare",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/cloudflare/mcp-server-cloudflare",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "connettori",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "Apache-2.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (connettori); scheda D §3.22",
+      "notes": "Peso e rischi dal catalogo: Tocca DNS, Workers, dati; comando dedotto [INF]; Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "Cloudflare MCP",
+      "sector": "connettori",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "ufficiale"
+    },
+    {
+      "id": "stripe/agent-toolkit",
+      "name": "Stripe",
+      "description": "Clienti, prezzi, pagamenti, fatture",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/stripe/agent-toolkit",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "connettori",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (connettori); scheda D §3.18",
+      "notes": "Peso e rischi dal catalogo: Tocca denaro vero: solo ambiente di prova e sempre col sì; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Stripe",
+      "sector": "connettori",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "yes",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "sketchup-ufficiale-trimble",
+      "name": "SketchUp (ufficiale Trimble)",
+      "description": "Crea modelli 3D da testo e immagini",
+      "source": {
+        "kind": "website",
+        "url": "https://sketchup.trimble.com/en/blog/article/sketchup-claude-connector",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "unknown",
+      "functional_role": "domain",
+      "category": "connettori",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (connettori); scheda D §3.7",
+      "notes": "Peso e rischi dal catalogo: Serve un Trimble ID; 30 modelli gratis, poi a pagamento; uso in Claude Code dedotto [INF]",
+      "origin_catalog": true,
+      "catalog_name": "SketchUp (ufficiale Trimble)",
+      "sector": "connettori",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "unknown"
+    },
+    {
+      "id": "mhyrr/sketchup-mcp",
+      "name": "sketchup-mcp (comunità)",
+      "description": "Comanda SketchUp aperto sul PC",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/mhyrr/sketchup-mcp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "mcp",
+      "functional_role": "domain",
+      "category": "connettori",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO †",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (connettori); scheda D §3.7",
+      "notes": "Peso e rischi dal catalogo: Apre una porta locale ed esegue codice Ruby; senza licenza",
+      "origin_catalog": true,
+      "catalog_name": "sketchup-mcp (comunità)",
+      "sector": "connettori",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO †",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "ggml-org/llama.cpp",
+      "name": "llama.cpp",
+      "description": "Esegue modelli linguistici sul PC",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/ggml-org/llama.cpp",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "programmi-locali",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (programmi-locali); scheda D §2.4",
+      "notes": "Peso e rischi dal catalogo: Serve una nuova decisione (oggi: nessun modello oltre il Claude Code di Valerio e il modello del Second Brain); MIT",
+      "origin_catalog": true,
+      "catalog_name": "llama.cpp",
+      "sector": "programmi-locali",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "justvugg/colibri",
+      "name": "Colibri",
+      "description": "Fa girare modelli giganteschi leggendo dal disco",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/JustVugg/colibri",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "tool",
+      "functional_role": "domain",
+      "category": "programmi-locali",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "Apache-2.0",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (programmi-locali); scheda D §2.3",
+      "notes": "Peso e rischi dal catalogo: 22 GB per il modello più piccolo; installazione con START-HERE.bat (non è un canale ammesso); Apache-2.0",
+      "origin_catalog": true,
+      "catalog_name": "Colibri",
+      "sector": "programmi-locali",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "yes",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "baidu/unlimited-svg",
+      "name": "Unlimited-SVG (Baidu)",
+      "description": "Ridisegna un'immagine come SVG modificabile",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/baidu/Unlimited-SVG",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "model",
+      "functional_role": "domain",
+      "category": "programmi-locali",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "MIT",
+      "readiness": "solo_riferimento",
+      "readiness_reason": "Specialistico: solo scheda nel catalogo; si installa quando serve, col sì.",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (programmi-locali); scheda D §2.6",
+      "notes": "Peso e rischi dal catalogo: Richiede Linux e scheda NVIDIA: non utilizzabile sul PC di Valerio; MIT",
+      "origin_catalog": true,
+      "catalog_name": "Unlimited-SVG (Baidu)",
+      "sector": "programmi-locali",
+      "level": "SPECIALISTICO",
+      "level_note": "SPECIALISTICO ‡",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "unknown",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "commercial",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
+    },
+    {
+      "id": "storytold/craft-anything",
+      "name": "Craft Anything",
+      "description": "Studia un sito o un programma e ne fa costruire una copia",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/storytold/craft-anything",
+        "commit": "unknown",
+        "checked_at": "unknown"
+      },
+      "technical_type": "unknown",
+      "functional_role": "domain",
+      "category": "programmi-locali",
+      "requirements": [],
+      "compatibility": {
+        "claude_code": "unknown",
+        "with_components": "unknown: si calcola con la verifica della Fase 3 dopo l'importazione"
+      },
+      "install_mode": "reference_only",
+      "license": "unknown",
+      "readiness": "escluso",
+      "readiness_reason": "Escluso nel catalogo della nuova architettura: ESCLUSO",
+      "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (programmi-locali); scheda A §1.14",
+      "notes": "Peso e rischi dal catalogo: «Early alpha»; rischio legale (copia di opere altrui); 320 strumenti MCP; è un altro orchestratore",
+      "origin_catalog": true,
+      "catalog_name": "Craft Anything",
+      "sector": "programmi-locali",
+      "level": "ESCLUSO",
+      "level_note": "ESCLUSO",
+      "executes": {
+        "hooks": "unknown",
+        "mcp": "yes",
+        "programs": "unknown",
+        "network": "unknown",
+        "measured": false,
+        "note": "Dal catalogo del 2026-12-12 [INF]; si misura sui file al commit fissato (r12 -Step pin)."
+      },
+      "weight": {
+        "skills_visible": null,
+        "description_chars": null,
+        "measured": false
+      },
+      "license_use": "unknown",
+      "telemetry": "unknown",
+      "trust_tier": "comunità"
     }
   ]
 }
