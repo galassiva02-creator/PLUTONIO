@@ -296,7 +296,8 @@ if ($Step -eq 'after') {
     New-Item -ItemType Directory -Force -Path $outsideDir | Out-Null
     $plugins = PluginList
     $hp = $plugins | Where-Object { $_.id -eq 'plutonio-hooks@plutonio-local' } | Select-Object -First 1
-    Check 'plutonio-hooks installato e acceso, linea 1.6' ($hp -and "$($hp.version)" -like '1.6.*' -and $hp.enabled -eq $true) $(if ($hp) { "versione $($hp.version), acceso=$($hp.enabled)" } else { 'non nell''elenco: premere «Ripara»' })
+    # La linea del plugin degli hook resta 1.5.N (come plutonio resta 1.4.N): cambia solo il numero finale.
+    Check 'plutonio-hooks installato e acceso, rigenerato' ($hp -and "$($hp.version)" -like '1.5.*' -and $hp.enabled -eq $true) $(if ($hp) { "versione $($hp.version), acceso=$($hp.enabled)" } else { 'non nell''elenco: premere «Ripara»' })
     $hj = Join-Path $market 'plugins\plutonio-hooks\hooks\hooks.json'
     $hooksText = $(if (Test-Path $hj) { Get-Content $hj -Raw } else { '' })
     $adv = @('"Stop"', '"SubagentStart"', '"SubagentStop"', '"Notification"', '"ConfigChange"', '"InstructionsLoaded"', '"PostToolUseFailure"') | Where-Object { $hooksText.Contains($_) }
