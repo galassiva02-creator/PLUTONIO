@@ -1,0 +1,49 @@
+# Plutonio 1.8.0 — Restyling completo, ottimizzazione e test: prove
+
+Blueprint: `specs/release-1.8-blueprint.md` (approvato da Valerio il 2026-12-13 19:23 UTC, D-68).
+Punto di partenza e di ripristino: `main` 1.7.6 (`3192ad8`). Il tag Git non si può creare da qui (rifiutato dal proxy), quindi il punto di ripristino è il commit di `main`: per tornare indietro basta reinstallare la build di quel commit.
+
+## Che cosa cambia
+
+### Aspetto e organizzazione
+- Barra in alto con menu a pillole (sette voci), pulsanti tondi per stato, Diagnostica e Impostazioni; fondo grigio chiaro con sfumatura calda; schede bianche molto arrotondate, icone in cerchi, pulsanti neri a pillola, numeri grandi e sottili, fascia scura in basso nella Panoramica.
+- Panoramica nuova: punteggio delle aree che funzionano, indicatore a semicerchio, otto riquadri con dati veri (Claude Code, Orchestratore, Second Brain, Plugin, Skill, Connettori, Aggiornamenti, Errori), fascia «Da fare» e «Attività recenti».
+- Sezioni: Panoramica · Claude Code (Configurazione, Installati, Moduli, Hook, Spazio, Pulizia, Base e inventario) · Libreria (Catalogo, Importa, Fonti, Raccolte, Crea con Claude) · Orchestratore (Compiti, Controlli automatici, Altri programmi) · Second Brain · Verifiche · Impostazioni (Generali e copie, Computer collegati, Progetti, Registro attività, Diagnostica). Nessuna funzione tolta: le schede che stavano in fondo alla Panoramica o in Installati hanno ora la loro scheda.
+- Liste lunghe: ricerca (senza badare agli accenti) in Installati, «Altro in Claude Code» (in un pannello apribile), Pulizia in blocco, piano di «Prepara tutto» (con filtro per stato e ordine alfabetico).
+- Spazio: un plugin spento compare una volta sola, con «spento per tutti, acceso in N progetti» (prima la voce generale e quelle per progetto sembravano doppioni).
+- Schermate caricate solo quando servono (pacchetto iniziale più piccolo).
+
+### Operazioni sicure
+- Gestore delle operazioni nell'interfaccia (`ui/src/ops.ts`): ogni operazione ha un gruppo (Claude Code, Second Brain, Libreria, Orchestratore, Ecosistema, Dati). Due operazioni dello stesso gruppo non partono insieme: la seconda dice «Non avviata: c'è già «X» in corso». Gruppi diversi vanno in parallelo.
+- Blocco anche nel core (`ecosystem/src/cc_lock.rs`): due cambi a Claude Code non partono insieme nemmeno se arrivano da due finestre o dai due motori dell'app; «Ripara»/«Prepara tutto» tengono il blocco fino alla fine; il blocco si libera anche dopo un errore.
+- Doppio clic e invii ripetuti: la stessa richiesta in corso, o ripetuta entro 700 ms, non parte una seconda volta.
+- Letture con limite di tempo (60 s, esclusi i lavori lunghi), connessione persa spiegata, risposte vecchie scartate (ricerche, catalogo, Panoramica, Second Brain).
+- «Prepara tutto» continua anche cambiando sezione e riprende la vista quando si torna; «Ferma» lo ferma.
+- Notifiche uniformi a quattro stati, in basso a destra; quelle uguali non si impilano; i dettagli tecnici vanno nella Diagnostica (segreti mascherati), con «Copia» e «Svuota».
+- I controlli automatici non si sovrappongono.
+
+## Prove eseguite (2026-12-13, cloud Linux)
+
+| Prova | Esito |
+|---|---|
+| e2e prima delle modifiche (base 1.7.6) | 62/62 |
+| e2e dopo le modifiche (`node e2e/run.mjs`) | **68/68** (62 di prima adattate al nuovo menu + T-133…T-138) |
+| `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **430/430** (comprese T-134 nel core, 3 prove, e 2 prove di `cc_lock`) |
+| `validate_schemas.py` | 269/269 |
+| `check_ui_text.py` | 0 problemi in 37 file |
+| `npx tsc --noEmit`, `npm run build` | riusciti |
+
+T-139 (aggiornamento sul PC con `r18_windows.ps1`) non è ancora eseguita: si fa su NZXT dopo l'unione.
+
+## Problemi trovati dalle prove e corretti
+1. **Tre clic rapidi su «Crea copia» creavano due copie di sicurezza** (il terzo clic arrivava appena finita la prima richiesta). Corretto con la finestra di 700 ms; T-133.
+2. Notifica di errore di «Ripara» enorme che copriva il menu: ora il testo è breve, al massimo quattro righe, il resto in «Vedi i dettagli»; le notifiche hanno un'altezza massima.
+3. Doppio messaggio «Configurazione finita» (notifica e messaggio di pagina): ne resta uno.
+4. Pagina spostata di lato quando una scheda si portava in vista (effetto della sfumatura): corretto il contenitore.
+5. A 820 px le tabelle larghe di «Prepara tutto» facevano scorrere la pagina di lato: ora scorrono solo le tabelle.
+6. Due notifiche identiche una sopra l'altra dopo due «Ripara»: quella nuova sostituisce la vecchia (controllato sulla schermata 72).
+
+## Restano aperti
+- La prova sul PC (T-139) e un giro a occhio di Valerio sulle schermate vere.
+- La Panoramica legge ancora i dati come prima (stesse chiamate); non è stata misurata la velocità sul PC.
+- Il limite di 700 ms vale per la stessa richiesta con gli stessi dati: due copie volute a meno di un secondo di distanza diventano una.

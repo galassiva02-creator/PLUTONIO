@@ -1,9 +1,10 @@
 // Schermata «Quick Setup» (prima «Prepara tutto») (Fase 9, regola D-40): la configurazione standard in un solo gesto.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { call } from "../api";
 import { when } from "../it";
 import type { Shell } from "../App";
-import { HealthSummary, useHealth } from "./ui";
+import { HealthSummary, Icon, useHealth } from "./ui";
+import { opStart, pageFail } from "../ops";
 
 type LogItem = { expected_id: string; name: string; what: string; outcome: string; detail: string };
 type Status = { phase: string; done: boolean; ok?: number; skipped?: number; waiting?: number; failed?: number; blocked?: number; log: LogItem[] };
@@ -61,12 +62,48 @@ const GATE: Record<string, string> = { rollout: "In arrivo con una versione succ
 const OUTCOME: Record<string, string> = { ok: "Fatto", skipped: "Già a posto", waiting: "In attesa", failed: "Non riuscito", blocked: "Bloccato dai controlli" };
 const WHAT: Record<string, string> = { import: "Presa da GitHub", audit: "Controllo", approve: "Approvazione", install: "Installazione", connector: "Connettore", program: "Programma", manual: "A mano", routing: "Tabella" };
 
+// 1.8.0 (FR-084): «Prepara tutto» avanza un passo alla volta (mai due richieste insieme) e continua anche se
+// si cambia schermata; è un'operazione del gruppo Claude Code, con la sua notifica.
+let prep: Status | null = null;
+let looping = false;
+let stopAsked = false;
+const prepListeners = new Set<() => void>();
+const setPrep = (s: Status | null) => { prep = s; prepListeners.forEach((l) => l()); };
+
+async function prepareLoop(after: () => void) {
+  if (looping) return;
+  const op = opStart("prepare", "Prepara tutto", "claude");
+  if (!op) return;
+  looping = true;
+  stopAsked = false;
+  try {
+    for (let i = 0; i < 20000; i++) {
+      if (stopAsked) { op.cancel("Configurazione automatica fermata."); return; }
+      const s = await call<Status>("setup_prepare_tick");
+      setPrep(s);
+      op.progress(PHASE[s.phase] ?? "Sto preparando…");
+      if (s.done) {
+        const text = `Configurazione finita: ${s.ok ?? 0} fatti, ${s.skipped ?? 0} già a posto, ${s.failed ?? 0} non riusciti.`;
+        op.done(text);
+        after();
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  } catch (e) {
+    if (stopAsked) op.cancel("Configurazione automatica fermata.");
+    else { op.fail(e); pageFail(e); }
+  } finally {
+    looping = false;
+  }
+}
+
 export function Setup({ shell }: { shell: Shell }) {
   const { fail, say } = shell;
   const [plan, setPlan] = useState<Plan | null>(null);
   const [consent, setConsent] = useState<Consent | null>(null);
-  const [status, setStatus] = useState<Status | null>(null);
-  const timer = useRef<number | null>(null);
+  const status = useSyncExternalStore((l) => { prepListeners.add(l); return () => { prepListeners.delete(l); }; }, () => prep);
+  const setStatus = setPrep;
   const [report, setReport] = useState<Report | null>(null);
   const [probeMissing, setProbeMissing] = useState<string | null>(null);
 
@@ -74,38 +111,21 @@ export function Setup({ shell }: { shell: Shell }) {
     call<Plan>("align_plan").then(setPlan).catch(fail);
     call<Consent>("consent_status").then(setConsent).catch(fail);
     call<{ report: Report | null }>("setup_report").then((r) => setReport(r.report)).catch(fail);
-    call<Status>("setup_prepare_status").then((s) => setStatus(s.phase === "none" ? null : s)).catch(fail);
-  }, [fail]);
+    call<Status>("setup_prepare_status").then((s) => {
+      setStatus(s.phase === "none" ? null : s);
+      // Una preparazione rimasta a metà (per esempio dopo aver ricaricato la finestra) riprende da sola.
+      if (s.phase !== "none" && !s.done && !looping && !stopAsked) prepareLoop(() => {});
+    }).catch(fail);
+  }, [fail, setStatus]);
   useEffect(load, [load]);
 
-  const stopTimer = () => {
-    if (timer.current !== null) window.clearInterval(timer.current);
-    timer.current = null;
-  };
-  useEffect(() => stopTimer, []);
-
-  const tick = useCallback(async () => {
-    try {
-      const s = await call<Status>("setup_prepare_tick");
-      setStatus(s);
-      if (s.done) {
-        stopTimer();
-        say(`Configurazione finita: ${s.ok ?? 0} fatti, ${s.skipped ?? 0} già a posto, ${s.failed ?? 0} non riusciti.`);
-        load();
-      }
-    } catch (e) {
-      stopTimer();
-      fail(e);
-    }
-  }, [fail, say, load]);
-
   async function prepareAll() {
+    if (looping) return;
     try {
       const s = await call<Status>("setup_prepare_all");
       setStatus(s);
-      stopTimer();
-      timer.current = window.setInterval(tick, 700);
       setConsent(await call<Consent>("consent_status"));
+      prepareLoop(load);
     } catch (e) {
       fail(e);
     }
@@ -132,7 +152,7 @@ export function Setup({ shell }: { shell: Shell }) {
 
   async function stop() {
     try {
-      stopTimer();
+      stopAsked = true;
       await call("consent_revoke");
       say("Configurazione automatica fermata. Quello che è già installato resta com'è.");
       load();
@@ -153,7 +173,7 @@ export function Setup({ shell }: { shell: Shell }) {
 
   const health = useHealth(shell, false);
   const configured = health.report?.areas.find((a) => a.id === "standard_package")?.status === "working";
-  const running = timer.current !== null || (status !== null && !status.done && status.phase !== "none");
+  const running = looping || (status !== null && !status.done && status.phase !== "none");
 
   return (
     <section aria-labelledby="setup-title">
@@ -231,11 +251,40 @@ export function Setup({ shell }: { shell: Shell }) {
       <ProgramsPanel shell={shell} plan={plan} reload={load} />
 
       <h2>Componenti previsti</h2>
-      {plan && (
+      {plan && <PlanTable plan={plan} exclude={exclude} />}
+      </details>
+    </section>
+  );
+}
+
+/** 1.8.0 (FR-083): l'elenco dei componenti previsti in ordine alfabetico, con ricerca e filtro per stato. */
+function PlanTable({ plan, exclude }: { plan: Plan; exclude: (it: PlanItem, excluded: boolean) => void }) {
+  const [text, setText] = useState("");
+  const [ready, setReady] = useState("");
+  const q = text.trim().toLowerCase();
+  const states = [...new Set(plan.items.map((it) => it.readiness))];
+  const items = plan.items
+    .filter((it) => (!ready || it.readiness === ready) && (!q || `${it.name} ${it.id} ${it.reason}`.toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name, "it", { sensitivity: "base" }));
+  return (
+    <>
+      <div className="list-tools">
+        <label className="search-field">
+          <span className="sr">Cerca tra i componenti previsti</span>
+          <Icon name="search" size={16} />
+          <input type="search" placeholder={`Cerca tra ${plan.items.length} componenti`} value={text} onChange={(e) => setText(e.target.value)} data-testid="setup-plan-search" />
+        </label>
+        <select value={ready} onChange={(e) => setReady(e.target.value)} aria-label="Filtra per stato" data-testid="setup-plan-filter" style={{ width: "auto" }}>
+          <option value="">Tutti gli stati</option>
+          {states.map((st) => <option key={st} value={st}>{READY[st] ?? st}</option>)}
+        </select>
+        <span className="muted small" data-testid="setup-plan-count">{items.length === plan.items.length ? `${items.length} componenti` : `${items.length} su ${plan.items.length}`}</span>
+      </div>
+      {items.length === 0 ? <p className="empty">Nessun componente corrisponde alla ricerca.</p> : (
         <table className="grid" data-testid="setup-plan">
           <thead><tr><th>Nome</th><th>Livello e versione</th><th>Su questo computer</th><th>Perché</th><th></th></tr></thead>
           <tbody>
-            {plan.items.map((it) => (
+            {items.map((it) => (
               <tr key={it.id} data-testid={`setup-item-${it.id}`}>
                 <td>{it.name}{it.warning && <span className="row-sub">Attenzione: {it.warning}</span>}</td>
                 <td><EntryFacts it={it} /></td>
@@ -251,8 +300,7 @@ export function Setup({ shell }: { shell: Shell }) {
           </tbody>
         </table>
       )}
-      </details>
-    </section>
+    </>
   );
 }
 

@@ -112,6 +112,13 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-078 | P2 | Inventario di hook, connettori, plugin e regole di permesso con impronta corta, nella Panoramica | Ecosistema, Interfaccia | 1.7 | Progettato (D-67) | T-126, T-128 |
 | FR-079 | P1 | Ecosistema: base firmata, moduli accesi per tutto Claude Code e inventario condivisi; «Allinea» rigenera `plutonio`, `plutonio-hooks` e la regola con i percorsi del PC | Più computer | 1.7 | Progettato (D-67) | T-125, T-36, T-130 |
 | FR-080 | P2 | Guida a schede per componente e tutorial in 12 passi, scritti dopo le prove, nel pacchetto di installazione | Documenti | 1.7 | Progettato (D-67) | T-130 |
+| FR-081 | P1 | Panoramica sintetica con indicatori reali: Claude Code, Orchestratore, Second Brain, plugin, skill, connettori, aggiornamenti, errori; «Da fare» e attività recenti | Interfaccia | 1.8 | Fatto (D-68) | T-132, T-138 |
+| FR-082 | P1 | Sette sezioni riordinate (Panoramica, Claude Code, Libreria, Orchestratore, Second Brain, Verifiche, Impostazioni); le funzioni di prima restano raggiungibili | Interfaccia | 1.8 | Fatto (D-68) | T-132, e2e esistenti |
+| FR-083 | P2 | Ricerca e filtri sulle liste lunghe; elenchi lunghi in pannelli apribili; plugin spenti mostrati una volta sola («spento per tutti, acceso in N progetti») | Interfaccia, Ecosistema | 1.8 | Fatto (D-68) | T-132 |
+| FR-084 | P1 | Gestore delle operazioni con gruppi: due modifiche a Claude Code non partono insieme, né nell'interfaccia né nel core (`cc_lock`); doppio clic e invii ripetuti danno una sola richiesta | Interfaccia, Ecosistema | 1.8 | Fatto (D-68) | T-133, T-134, `ecosystem/tests/t134_cc_lock.rs` |
+| FR-085 | P2 | Notifiche a quattro stati (in corso, completata, non riuscita, annullata/non avviata) e sezione Diagnostica con i dettagli tecnici, segreti mascherati | Interfaccia | 1.8 | Fatto (D-68) | T-135, T-136 |
+| FR-086 | P1 | Risposte vecchie scartate, limite di tempo per le letture, connessione persa spiegata; le operazioni continuano cambiando pagina | Interfaccia | 1.8 | Fatto (D-68) | T-135, T-136, T-137 |
+| FR-087 | P2 | Viste per desktop, notebook e tablet senza scorrimento orizzontale | Interfaccia | 1.8 | Fatto (D-68) | T-138 |
 | FR-066 | P2 | Le voci che si accendono solo dai Moduli non contano come interventi della Panoramica né di «Ripara» | Ecosistema, Interfaccia | 1.6 | Progettato (D-63) | T-105, T-106 |
 | FR-054 | P2 | Spegnere e togliere plugin di Plutonio senza riga d'installazione e plugin di altri marketplace; tabella «Installati» stabile | Installatore / UI | 1.4 | Progettato (D-60) | T-80 |
 

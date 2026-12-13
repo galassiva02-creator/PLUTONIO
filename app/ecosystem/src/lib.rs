@@ -20,6 +20,7 @@ use std::sync::Arc;
 pub mod base_update;
 pub mod bridge;
 pub mod bulk;
+pub mod cc_lock;
 pub mod inventory;
 pub mod cleanup;
 pub mod incident;
@@ -103,6 +104,8 @@ pub struct EcoHost<B: Below> {
     existing: Option<existing::Check>,
     /// Controllo dello stato reale dell'ecosistema (piano R.UI §4-bis).
     health: Option<health::Check>,
+    /// 1.8.0 (FR-084): blocco di Claude Code tenuto da «Ripara» o «Prepara tutto» finché il lavoro non finisce.
+    job_lock: Option<cc_lock::Guard>,
 }
 
 fn arg<'a>(args: &'a Value, key: &str) -> &'a str {
@@ -115,7 +118,7 @@ fn bad(msg: &str) -> AppError {
 
 impl<B: Below> EcoHost<B> {
     pub fn new(inner: B, env: Option<Env>) -> Self {
-        let host = EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None, health: None };
+        let host = EcoHost { inner, env, clock: Arc::new(|s: &Store| now_utc(s.conn())), probe: None, prepare: None, existing: None, health: None, job_lock: None };
         host.startup();
         host
     }
@@ -148,10 +151,23 @@ impl<B: Below> EcoHost<B> {
 
     pub fn handle(&mut self, request: &Value) -> Result<Value> {
         let command = request.get("command").and_then(Value::as_str).unwrap_or("");
+        // 1.8.0 (FR-084): un solo cambiamento a Claude Code alla volta, anche fra le due istanze dell'app.
+        let _guard = if cc_lock::is_mutating(command) {
+            match cc_lock::acquire(self.inner.store().data_dir(), command) {
+                Ok(g) => Some(g),
+                Err(e) => {
+                    self.inner.log("WARN", &format!("{command}: {e}"));
+                    return Err(e);
+                }
+            }
+        } else {
+            None
+        };
         if !PREFIXES.iter().any(|p| command.starts_with(p)) {
             return self.inner.handle(request);
         }
         let result = validate_request(request).and_then(|_| self.eco(command, &request["args"]));
+        self.release_job_lock();
         if let Err(e) = &result {
             self.inner.log("WARN", &format!("{command}: {e} {}", e.details));
         }
@@ -170,6 +186,13 @@ impl<B: Below> EcoHost<B> {
             }
             "folder" => Ok(Box::new(plutonio_multipc::FolderRemote::new(location))),
             _ => Err(bad("Scegli GitHub oppure una cartella condivisa.")),
+        }
+    }
+
+    /// Lascia il blocco di Claude Code quando «Ripara» / «Prepara tutto» sono finiti o annullati.
+    fn release_job_lock(&mut self) {
+        if self.job_lock.is_some() && self.prepare.as_ref().is_none_or(|p| p.done()) {
+            self.job_lock = None;
         }
     }
 
@@ -270,6 +293,9 @@ impl<B: Below> EcoHost<B> {
                 // Il gesto della persona: vale come consenso permanente (D-40), poi il lavoro avanza con i tick.
                 let consent = plutonio_core::consent::grant(self.inner.store_mut())?;
                 if self.prepare.as_ref().is_none_or(|p| p.done()) {
+                    // 1.8.0: se un'altra operazione sta cambiando Claude Code, non si parte.
+                    self.job_lock = None;
+                    self.job_lock = Some(cc_lock::acquire(self.inner.store().data_dir(), "setup_prepare_all")?);
                     self.prepare = Some(prepare::Prepare::default());
                 }
                 let mut status = self.prepare.as_ref().map(|p| p.status()).unwrap_or_default();
@@ -280,6 +306,9 @@ impl<B: Below> EcoHost<B> {
                 // «Ripara» 1.1.0 (D-55): connettori e controlli, nessuna installazione nuova; avanza con setup_prepare_tick.
                 let consent = plutonio_core::consent::grant(self.inner.store_mut())?;
                 if self.prepare.as_ref().is_none_or(|p| p.done()) {
+                    // 1.8.0: se un'altra operazione sta cambiando Claude Code, non si parte.
+                    self.job_lock = None;
+                    self.job_lock = Some(cc_lock::acquire(self.inner.store().data_dir(), "setup_repair")?);
                     self.prepare = Some(prepare::Prepare::repair());
                 }
                 let mut status = self.prepare.as_ref().map(|p| p.status()).unwrap_or_default();

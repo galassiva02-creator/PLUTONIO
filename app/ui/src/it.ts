@@ -1,6 +1,6 @@
 // Testi dell'interfaccia in italiano. Tenerli qui permette di aggiungere altre lingue.
 export const t = {
-  nav: { setup: "Quick Setup", create: "Crea e importa", library: "Fonti, catalogo e installati", checks: "Verifiche", brain: "Second Brain", settings: "Impostazioni e dati" } as Record<string, string>,
+  nav: { home: "Panoramica", claude: "Claude Code", library: "Libreria", orchestrator: "Orchestratore", brain: "Second Brain", checks: "Verifiche", settings: "Impostazioni" } as Record<string, string>,
   unknown: "non noto",
   origin: {
     extracted: "letto nella fonte",
