@@ -40,6 +40,10 @@ pub struct Source {
     pub agent_chars: usize,
     pub commands: usize,
     pub hooks: BTreeMap<String, usize>,
+    /// 1.8.0: ambito dell'elenco di Claude Code (`user`, `local`, `project`…) e cartella del progetto, così
+    /// l'interfaccia mostra una voce sola per plugin («spento per tutti, acceso in N progetti»).
+    pub scope: String,
+    pub project: Option<String>,
 }
 
 fn read(path: &Path) -> Option<String> {
@@ -181,6 +185,8 @@ pub fn sources(plugins: &[Value], config_dir: Option<&Path>) -> Vec<Source> {
             agent_chars,
             commands,
             hooks,
+            scope: scope.to_string(),
+            project: p["project_path"].as_str().or(p["projectPath"].as_str()).map(str::to_string),
         });
     }
     if let Some(c) = config_dir {
@@ -196,6 +202,8 @@ pub fn sources(plugins: &[Value], config_dir: Option<&Path>) -> Vec<Source> {
             agent_chars,
             commands: md_files(&c.join("commands")).len(),
             hooks: hooks_of(&settings),
+            scope: "user".into(),
+            project: None,
         });
     }
     out
@@ -282,7 +290,7 @@ pub fn count(sources: &[Source], always_chars: usize, reference_tokens: u64) -> 
             json!({
                 "id": s.id, "origin": s.origin, "enabled": s.enabled, "skills": l.len(), "chars": c,
                 "share": if capped > 0 && s.enabled { (c as f64 * 1000.0 / capped as f64).round() / 10.0 } else { 0.0 },
-                "agents": s.agents, "commands": s.commands, "hooks": s.hooks,
+                "agents": s.agents, "commands": s.commands, "hooks": s.hooks, "scope": s.scope, "project": s.project,
                 "skill_names": l.iter().map(|k| k.name.clone()).collect::<Vec<_>>(),
             })
         })

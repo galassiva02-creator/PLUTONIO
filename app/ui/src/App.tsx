@@ -1,31 +1,39 @@
-// Guscio dell'app (piano R.UI, D-42): dashboard all'avvio e sei sezioni nel menu, ognuna con le sue schede.
-// Le destinazioni di prima («catalog», «tasks», «projects»…) restano valide: portano alla sezione e alla scheda giuste.
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+// Guscio dell'app (1.8.0, D-68): menu a pillole in alto, Panoramica all'avvio e sei sezioni con le loro schede.
+// Le destinazioni di prima («catalog», «tasks», «projects»…) restano valide e portano alla scheda giusta.
+// Le sezioni si caricano solo quando si aprono (codice diviso), le notifiche sono uniche per tutta l'app.
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { t } from "./it";
-import type { AppError } from "./types";
 import { Dashboard } from "./screens/Dashboard";
-import { Catalog } from "./screens/Catalog";
-import { Projects } from "./screens/Projects";
-import { DataSettings } from "./screens/DataSettings";
-import { Audit } from "./screens/Audit";
-import { ImportScreen } from "./screens/Import";
-import { Tasks } from "./screens/Tasks";
-import { Sources } from "./screens/Sources";
-import { Checks } from "./screens/Checks";
-import { Builder } from "./screens/Builder";
-import { Installed } from "./screens/Installed";
-import { Brain } from "./screens/Brain";
-import { Programs } from "./screens/Programs";
-import { Collections } from "./screens/Collections";
-import { Automations } from "./screens/Automations";
-import { Setup } from "./screens/Setup";
-import { EcosystemPanel } from "./screens/EcosystemPanel";
-import { Icon, type IconName } from "./screens/ui";
+import { Icon, useHealth, type IconName } from "./screens/ui";
 import { call } from "./api";
 import type { TickResult } from "./types";
+import { clearPageToasts, pageFail, pageOk, useGroupBusy } from "./ops";
+import { Toasts } from "./screens/Toasts";
 
-/** Destinazioni interne (le stesse della 0.9.0, più la dashboard e i computer collegati). */
-export type Screen = "home" | "setup" | "builder" | "import" | "sources" | "catalog" | "installed" | "programs" | "collections" | "checks" | "projects" | "tasks" | "automations" | "brain" | "data" | "audit" | "computers";
+const Catalog = lazy(() => import("./screens/Catalog").then((m) => ({ default: m.Catalog })));
+const Projects = lazy(() => import("./screens/Projects").then((m) => ({ default: m.Projects })));
+const DataSettings = lazy(() => import("./screens/DataSettings").then((m) => ({ default: m.DataSettings })));
+const Audit = lazy(() => import("./screens/Audit").then((m) => ({ default: m.Audit })));
+const ImportScreen = lazy(() => import("./screens/Import").then((m) => ({ default: m.ImportScreen })));
+const Tasks = lazy(() => import("./screens/Tasks").then((m) => ({ default: m.Tasks })));
+const Sources = lazy(() => import("./screens/Sources").then((m) => ({ default: m.Sources })));
+const Checks = lazy(() => import("./screens/Checks").then((m) => ({ default: m.Checks })));
+const Builder = lazy(() => import("./screens/Builder").then((m) => ({ default: m.Builder })));
+const Installed = lazy(() => import("./screens/Installed").then((m) => ({ default: m.Installed })));
+const Brain = lazy(() => import("./screens/Brain").then((m) => ({ default: m.Brain })));
+const Programs = lazy(() => import("./screens/Programs").then((m) => ({ default: m.Programs })));
+const Collections = lazy(() => import("./screens/Collections").then((m) => ({ default: m.Collections })));
+const Automations = lazy(() => import("./screens/Automations").then((m) => ({ default: m.Automations })));
+const Setup = lazy(() => import("./screens/Setup").then((m) => ({ default: m.Setup })));
+const EcosystemPanel = lazy(() => import("./screens/EcosystemPanel").then((m) => ({ default: m.EcosystemPanel })));
+const Diagnostics = lazy(() => import("./screens/Diagnostics").then((m) => ({ default: m.Diagnostics })));
+const ClaudeTabs = lazy(() => import("./screens/ClaudeTabs").then((m) => ({ default: m.ClaudeTab })));
+
+/** Destinazioni interne: quelle della 0.9.0, più le schede della 1.8.0. */
+export type Screen =
+  | "home" | "setup" | "builder" | "import" | "sources" | "catalog" | "installed" | "programs" | "collections" | "checks"
+  | "projects" | "tasks" | "automations" | "brain" | "data" | "audit" | "computers"
+  | "modules" | "hooks" | "space" | "cleanup" | "base" | "diagnostics";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -34,37 +42,45 @@ export interface Shell {
   fail: (e: unknown) => void;
 }
 
-/** Le sei sezioni del menu, nell'ordine chiesto da Valerio. */
-export type Section = "setup" | "create" | "library" | "checks" | "brain" | "settings";
+/** Le sezioni del menu (1.8.0 §1.3). */
+export type Section = "home" | "claude" | "library" | "orchestrator" | "brain" | "checks" | "settings";
 const SECTIONS: { id: Section; icon: IconName }[] = [
-  { id: "setup", icon: "rocket" },
-  { id: "create", icon: "plus" },
+  { id: "home", icon: "home" },
+  { id: "claude", icon: "rocket" },
   { id: "library", icon: "layers" },
-  { id: "checks", icon: "shield" },
+  { id: "orchestrator", icon: "flow" },
   { id: "brain", icon: "brain" },
+  { id: "checks", icon: "shield" },
   { id: "settings", icon: "gear" },
 ];
 
 /** Schede di ogni sezione. */
 const TABS: Record<Section, { id: Screen; label: string }[]> = {
-  setup: [],
-  create: [{ id: "builder", label: "Descrivi che cosa ti serve" }, { id: "import", label: "Importa" }, { id: "collections", label: "Raccolte" }],
-  library: [{ id: "catalog", label: "Catalogo" }, { id: "installed", label: "Installati" }, { id: "sources", label: "Fonti" }],
-  checks: [],
+  home: [],
+  claude: [
+    { id: "setup", label: "Configurazione" }, { id: "installed", label: "Installati" }, { id: "modules", label: "Moduli" },
+    { id: "hooks", label: "Hook" }, { id: "space", label: "Spazio" }, { id: "cleanup", label: "Pulizia" }, { id: "base", label: "Base e inventario" },
+  ],
+  library: [
+    { id: "catalog", label: "Catalogo" }, { id: "import", label: "Importa" }, { id: "sources", label: "Fonti" },
+    { id: "collections", label: "Raccolte" }, { id: "builder", label: "Crea con Claude" },
+  ],
+  orchestrator: [{ id: "tasks", label: "Compiti" }, { id: "automations", label: "Controlli automatici" }, { id: "programs", label: "Altri programmi" }],
   brain: [],
+  checks: [],
   settings: [
     { id: "data", label: "Generali e copie di sicurezza" }, { id: "computers", label: "Computer collegati" }, { id: "projects", label: "Progetti" },
-    { id: "audit", label: "Registro attività" }, { id: "tasks", label: "Processi interni" },
+    { id: "audit", label: "Registro attività" }, { id: "diagnostics", label: "Diagnostica" },
   ],
 };
 
-/** Da destinazione a sezione (e scheda). Compiti, automazioni e altri programmi stanno in «Processi interni». */
-export function sectionOf(s: Screen): Section | null {
+/** Da destinazione a sezione. */
+export function sectionOf(s: Screen): Section {
   switch (s) {
-    case "home": return null;
-    case "setup": return "setup";
-    case "builder": case "import": case "collections": return "create";
-    case "catalog": case "installed": case "sources": return "library";
+    case "home": return "home";
+    case "setup": case "installed": case "modules": case "hooks": case "space": case "cleanup": case "base": return "claude";
+    case "builder": case "import": case "collections": case "catalog": case "sources": return "library";
+    case "tasks": case "automations": case "programs": return "orchestrator";
     case "checks": return "checks";
     case "brain": return "brain";
     default: return "settings";
@@ -72,47 +88,48 @@ export function sectionOf(s: Screen): Section | null {
 }
 
 const TICK_OUTCOME: Record<string, string> = {
-  ok: "fatta", failed: "non riuscita", stopped_budget: "fermata: ha raggiunto il limite di spesa", stopped_plan_changed: "fermata perché il piano è cambiato: guarda «Impostazioni e dati › Processi interni»",
+  ok: "fatta", failed: "non riuscita", stopped_budget: "fermata: ha raggiunto il limite di spesa", stopped_plan_changed: "fermata perché il piano è cambiato: guarda «Orchestratore › Controlli automatici»",
   stopped_offline: "fermata: manca la connessione a Internet", running: "partita",
 };
 
+const LAST_SCREEN = "plutonio.screen";
+
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [notice, setNotice] = useState<Notice>(null);
-  const [compact, setCompact] = useState<boolean>(() => localStorage.getItem("plutonio.menu") === "compact");
   const [catalogSource, setCatalogSource] = useState<string>("");
   const [catalogOutcome, setCatalogOutcome] = useState<string>("");
   const [openSource, setOpenSource] = useState<string | null>(null);
 
-  const say = useCallback((text: string) => setNotice({ kind: "ok", text }), []);
-  const fail = useCallback((e: unknown) => {
-    const err = e as AppError;
-    setNotice({ kind: "error", text: err?.message ?? "È successo un errore imprevisto." });
-  }, []);
+  const say = useCallback((text: string) => pageOk(text), []);
+  const fail = useCallback((e: unknown) => pageFail(e), []);
   const go = useCallback((s: Screen) => {
-    setNotice(null);
+    clearPageToasts();
     if (s === "catalog") setCatalogOutcome("");
     setScreen(s);
+    try { sessionStorage.setItem(LAST_SCREEN, s); } catch { /* nessuna memoria: pazienza */ }
+    document.querySelector(".stage")?.scrollTo({ top: 0 });
   }, []);
   // Automazioni (Fase 8): processo interno, solo mentre l'app è aperta; un giro all'avvio e poi ogni minuto.
+  // Un giro alla volta: se il precedente non ha ancora risposto, il successivo si salta.
   useEffect(() => {
-    const tick = () =>
+    let inFlight = false;
+    const tick = () => {
+      if (inFlight) return;
+      inFlight = true;
       call<TickResult>("automation_tick")
         .then((r) => {
           const n = r.notices[0];
-          if (n) setNotice({ kind: n.outcome === "ok" ? "ok" : "error", text: `Controllo automatico «${n.label ?? n.kind}»: ${TICK_OUTCOME[n.outcome] ?? n.outcome}${r.notices.length > 1 ? ` (e altri ${r.notices.length - 1})` : ""}.` });
+          if (!n) return;
+          const text = `Controllo automatico «${n.label ?? n.kind}»: ${TICK_OUTCOME[n.outcome] ?? n.outcome}${r.notices.length > 1 ? ` (e altri ${r.notices.length - 1})` : ""}.`;
+          if (n.outcome === "ok" || n.outcome === "running") pageOk(text); else pageFail({ code: "internal", message: text, details: { notices: r.notices }, retryable: false });
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => { inFlight = false; });
+    };
     tick();
     const id = window.setInterval(tick, 60_000);
     return () => window.clearInterval(id);
   }, []);
-  const toggleMenu = () => {
-    setCompact((c) => {
-      localStorage.setItem("plutonio.menu", c ? "full" : "compact");
-      return !c;
-    });
-  };
   const shell: Shell = { go, say, fail };
   const showSource = useCallback((id: string | null) => {
     setOpenSource(id);
@@ -121,21 +138,19 @@ export function App() {
   const showCatalog = useCallback((sourceId: string) => {
     setCatalogSource(sourceId);
     setCatalogOutcome("");
-    setNotice(null);
+    clearPageToasts();
     setScreen("catalog");
   }, []);
   const showOutcome = useCallback((outcome: string) => {
     setCatalogSource("");
     setCatalogOutcome(outcome);
-    setNotice(null);
+    clearPageToasts();
     setScreen("catalog");
   }, []);
 
   const section = sectionOf(screen);
-  const tabs = section ? TABS[section] : [];
-  const firstOf = (s: Section): Screen => (TABS[s][0]?.id ?? s) as Screen;
-  // Le tre schermate dei processi interni condividono una scheda.
-  const tabOf = (s: Screen): Screen => (s === "automations" || s === "programs" ? "tasks" : s);
+  const tabs = TABS[section];
+  const firstOf = (s: Section): Screen => (s === "home" ? "home" : (TABS[s][0]?.id ?? s) as Screen);
 
   let body: ReactNode = null;
   switch (screen) {
@@ -153,66 +168,70 @@ export function App() {
     case "computers": body = <section aria-labelledby="computers-title"><h1 id="computers-title">Computer collegati</h1><EcosystemPanel shell={shell} /></section>; break;
     case "projects": body = <Projects shell={shell} />; break;
     case "audit": body = <Audit shell={shell} />; break;
-    case "tasks": case "automations": case "programs": body = <Internal shell={shell} screen={screen} />; break;
+    case "diagnostics": body = <Diagnostics shell={shell} />; break;
+    case "tasks": body = <Tasks shell={shell} />; break;
+    case "automations": body = <Automations shell={shell} />; break;
+    case "programs": body = <Programs shell={shell} />; break;
+    case "modules": case "hooks": case "space": case "cleanup": case "base": body = <ClaudeTabs shell={shell} tab={screen} />; break;
   }
 
   return (
-    <div className={`shell${compact ? " shell-compact" : ""}`}>
-      <nav className="rail" aria-label="Sezioni">
+    <div className="shell">
+      <div className="aura" aria-hidden="true" />
+      <header className="topbar">
         <button type="button" className="brand" onClick={() => go("home")} aria-current={screen === "home" ? "page" : undefined} title="Torna alla panoramica" aria-label="Torna alla panoramica">
-          <span className="brand-mark" aria-hidden="true">Pu</span>
-          <span className="brand-name">Plutonio<span className="brand-sub">Panoramica</span></span>
+          <span className="brand-mark" aria-hidden="true"><Icon name="atom" size={20} /></span>
+          <span className="brand-name">Plutonio</span>
         </button>
-        <ul data-testid="menu">
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <button type="button" className="rail-link" aria-current={section === s.id ? "page" : undefined} onClick={() => go(firstOf(s.id))} title={t.nav[s.id]}>
-                <Icon name={s.icon} />
-                <span className="rail-label">{t.nav[s.id]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="rail-toggle" onClick={toggleMenu} aria-expanded={!compact} data-testid="menu-toggle">
-          <Icon name={compact ? "expand" : "collapse"} />
-          <span className="rail-label">{compact ? "Allarga il menu" : "Riduci il menu"}</span>
-        </button>
-        <p className="rail-foot">I tuoi dati restano su questo computer. Plutonio installa da solo ciò che è previsto e ti chiede il permesso solo per aggiungere qualcosa di nuovo o per togliere qualcosa.</p>
-      </nav>
-      <main className="stage">
-        {section && tabs.length > 0 && (
+        <nav className="pills" aria-label="Sezioni">
+          <ul data-testid="menu">
+            {SECTIONS.map((s) => (
+              <li key={s.id}>
+                <button type="button" className="pill" aria-current={section === s.id ? "page" : undefined} onClick={() => go(firstOf(s.id))} title={t.nav[s.id]}>
+                  <Icon name={s.icon} size={16} />
+                  <span className="pill-label">{t.nav[s.id]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <TopActions shell={shell} />
+      </header>
+      <main className="stage" id="stage">
+        {tabs.length > 0 && (
           <div className="tabs" role="tablist" aria-label={t.nav[section]}>
             {tabs.map((tab) => (
-              <button key={tab.id} type="button" role="tab" className="tab" aria-selected={tabOf(screen) === tab.id} onClick={() => go(tab.id)}>{tab.label}</button>
+              <button key={tab.id} type="button" role="tab" className="tab" aria-selected={screen === tab.id} onClick={() => go(tab.id)}>{tab.label}</button>
             ))}
           </div>
         )}
-        {notice && (
-          <div className={`notice notice-${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
-            <span>{notice.text}</span>
-            <button type="button" className="quiet" onClick={() => setNotice(null)}>Chiudi</button>
-          </div>
-        )}
-        {body}
+        <Suspense fallback={<p className="loading" role="status">Apro la sezione…</p>}>
+          <div className="screen" key={screen}>{body}</div>
+        </Suspense>
       </main>
+      <Toasts />
     </div>
   );
 }
 
-/** «Processi interni»: compiti e automazioni li gestisce l'orchestratore; qui si guardano e si decide solo quando serve. */
-function Internal({ shell, screen }: { shell: Shell; screen: Screen }) {
-  const parts: { id: Screen; label: string }[] = [{ id: "tasks", label: "Compiti" }, { id: "automations", label: "Controlli automatici" }, { id: "programs", label: "Altri programmi" }];
+/** In alto a destra: stato in una parola, «Ripara» quando serve, Diagnostica. Sempre a portata di mano. */
+function TopActions({ shell }: { shell: Shell }) {
+  const h = useHealth(shell, false);
+  const claudeBusy = useGroupBusy("claude");
+  const s = h.report?.status ?? "unchecked";
+  const word = { working: "Tutto funziona", warning: "Da sistemare", broken: "Non funziona", unchecked: "Da controllare" }[s];
   return (
-    <div>
-      <p className="lead">Questi lavori li svolge Plutonio da solo con l'orchestratore. Di solito non serve aprirli: la panoramica ti avvisa quando qualcosa aspetta una tua decisione.</p>
-      <div className="segmented" role="tablist" aria-label="Processi interni">
-        {parts.map((p) => (
-          <button key={p.id} type="button" role="tab" aria-selected={screen === p.id} onClick={() => shell.go(p.id)}>{p.label}</button>
-        ))}
-      </div>
-      {screen === "tasks" && <Tasks shell={shell} />}
-      {screen === "automations" && <Automations shell={shell} />}
-      {screen === "programs" && <Programs shell={shell} />}
+    <div className="top-actions">
+      {claudeBusy && <span className="busy-chip" data-testid="busy-claude" title="Operazione in corso su Claude Code"><span className="spinner" aria-hidden="true" />{claudeBusy}</span>}
+      <button type="button" className={`round status-${s}`} onClick={() => shell.go("home")} title={word} aria-label={`Stato: ${word}`}>
+        <Icon name={s === "working" ? "check" : s === "unchecked" ? "dot" : "alert"} size={16} />
+      </button>
+      <button type="button" className="round" onClick={() => shell.go("diagnostics")} title="Diagnostica" aria-label="Apri la Diagnostica">
+        <Icon name="pulse" size={16} />
+      </button>
+      <button type="button" className="round" onClick={() => shell.go("data")} title="Impostazioni" aria-label="Apri le Impostazioni">
+        <Icon name="gear" size={16} />
+      </button>
     </div>
   );
 }

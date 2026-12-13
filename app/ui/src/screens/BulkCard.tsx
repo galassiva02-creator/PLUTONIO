@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { call } from "../api";
 import type { Shell } from "../App";
 import { when } from "../it";
+import { SearchBox, useSearch } from "./ui";
 
 type Item = { key: string; kind: string; name: string; origin: string; level?: string | null; enabled?: boolean };
 type Kept = { name: string; why: string };
@@ -72,6 +73,7 @@ export function BulkCard({ shell }: { shell: Shell }) {
   };
 
   const names = list ? list.items.filter((i) => picked.includes(i.key)).map((i) => i.name) : [];
+  const search = useSearch(list?.items ?? [], (i) => `${i.name} ${i.kind} ${i.origin}`);
   return (
     <article className="tile" data-testid="bulk-card">
       <header className="card-head"><h3>Pulizia in blocco</h3></header>
@@ -84,9 +86,10 @@ export function BulkCard({ shell }: { shell: Shell }) {
         <>
           {list.items.length === 0 ? <p className="muted" data-testid="bulk-empty">Niente da togliere.</p> : (
             <>
+              {search.enabled && <SearchBox value={search.q} onChange={search.setQ} total={list.items.length} shown={search.shown.length} placeholder="Cerca un plugin o una skill" testId="bulk-search" />}
               <p className="small"><button type="button" className="link" onClick={all}>Scegli tutti</button> · <button type="button" className="link" onClick={() => setPicked([])}>Nessuno</button></p>
               <ul className="plain" data-testid="bulk-items">
-                {list.items.map((i) => (
+                {search.shown.map((i) => (
                   <li key={i.key}>
                     <label>
                       <input type="checkbox" checked={picked.includes(i.key)} onChange={() => toggle(i.key)} data-testid="bulk-pick" />{" "}

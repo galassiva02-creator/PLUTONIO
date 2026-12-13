@@ -25,6 +25,22 @@ function rowsOf(s: SpaceReport): [string, string, SpaceColor | undefined][] {
   ];
 }
 
+/** Una riga per plugin spento per tutti; `onIn` = progetti in cui è acceso. */
+export function groupOff(rows: SpaceReport["breakdown"]): (SpaceReport["breakdown"][number] & { onIn: number })[] {
+  const out = new Map<string, SpaceReport["breakdown"][number] & { onIn: number }>();
+  const shown = rows.filter((b) => b.origin !== "claude_ai" && b.origin !== "builtin");
+  const userOn = new Set(shown.filter((b) => b.enabled && (b.scope ?? "user") === "user").map((b) => b.id));
+  for (const b of shown) {
+    if (userOn.has(b.id)) continue;
+    const cur = out.get(b.id) ?? { ...b, enabled: false, onIn: 0 };
+    if (b.enabled && b.scope && b.scope !== "user") cur.onIn += 1;
+    cur.skills = Math.max(cur.skills, b.skills);
+    out.set(b.id, cur);
+  }
+  // Come prima della 1.8.0, compare solo ciò che Claude Code elenca come spento almeno una volta.
+  return [...out.values()].filter((b) => shown.some((r) => r.id === b.id && !r.enabled));
+}
+
 export function SpaceCard({ h, shell }: { h: ReturnType<typeof useHealth>; shell: Shell }) {
   const s = h.report?.space;
   const [picked, setPicked] = useState<string[]>([]);
@@ -32,7 +48,9 @@ export function SpaceCard({ h, shell }: { h: ReturnType<typeof useHealth>; shell
   if (!s) return null;
   const mine = s.proposals.filter((p) => p.who === "plutonio");
   const yours = s.proposals.filter((p) => p.who === "you");
-  const off = s.breakdown.filter((b) => !b.enabled && b.origin !== "claude_ai" && b.origin !== "builtin");
+  // 1.8.0: Claude Code elenca lo stesso plugin una volta per tutti e una volta per ogni progetto in cui è stato
+  // acceso o spento: qui si mostra una riga sola per plugin, con i progetti in cui è acceso.
+  const off = groupOff(s.breakdown);
   const top = s.breakdown.filter((b) => b.enabled && b.chars > 0).slice(0, 8);
 
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -144,8 +162,8 @@ export function SpaceCard({ h, shell }: { h: ReturnType<typeof useHealth>; shell
           <strong>Spenti</strong>
           <ul className="plain">
             {off.map((b) => (
-              <li key={b.id}>
-                {b.id} <span className="muted small">{b.skills} skill</span>{" "}
+              <li key={b.id} data-testid="space-off-item">
+                {b.id} <span className="muted small">{b.skills} skill · spento per tutti{b.onIn > 0 ? `, acceso in ${b.onIn === 1 ? "1 progetto" : `${b.onIn} progetti`}` : ""}</span>{" "}
                 <button type="button" className="link" onClick={() => enable(b.id)} disabled={busy} data-testid="space-enable">Riaccendi</button>
               </li>
             ))}

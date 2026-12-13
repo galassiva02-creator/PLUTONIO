@@ -3,6 +3,7 @@
 // Tutto resta su questo computer; a Claude vanno solo i pezzi scelti per una domanda, con il consenso del progetto.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
+import { useLatest } from "../ops";
 import { when } from "../it";
 import type { Shell } from "../App";
 import type { Project } from "../types";
@@ -49,6 +50,7 @@ const mb = (b: number) => `${Math.round(b / 1_000_000)} MB`;
 const usd = (n: number) => `${n.toFixed(3).replace(".", ",")} $`;
 
 export function Brain({ shell }: { shell: Shell }) {
+  const latestSearch = useLatest();
   const { fail, say } = shell;
   const [projects, setProjects] = useState<Project[]>([]);
   const [pid, setPid] = useState("");
@@ -126,7 +128,8 @@ export function Brain({ shell }: { shell: Shell }) {
   async function search(e?: React.FormEvent) {
     e?.preventDefault();
     if (!query.trim()) return;
-    try { setFound(await call<SearchResult>("brain_search", { project_id: pid, query, limit: 10 })); } catch (err) { fail(err); }
+    // 1.8.0: solo l'ultima ricerca conta; una risposta più vecchia arrivata dopo non la sovrascrive.
+    try { setFound(await latestSearch(call<SearchResult>("brain_search", { project_id: pid, query, limit: 10 }))); } catch (err) { fail(err); }
   }
   async function openItem(itemId: string) {
     setMore(null);

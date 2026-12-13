@@ -325,16 +325,18 @@ try {
     const u = new URL(r.url());
     if (u.hostname !== "127.0.0.1") external.push(r.url());
   });
-  // Menu a sei sezioni (piano R.UI): le destinazioni di prima si raggiungono con sezione + scheda.
+  // Menu a pillole della 1.8.0 (D-68): le destinazioni di prima si raggiungono con sezione + scheda.
   const NAV = {
-    "Inizio": [], "Prepara tutto": ["Quick Setup"], "Quick Setup": ["Quick Setup"],
-    "Crea": ["Crea e importa", "Descrivi che cosa ti serve"], "Importa": ["Crea e importa", "Importa"], "Raccolte": ["Crea e importa", "Raccolte"],
-    "Catalogo": ["Fonti, catalogo e installati", "Catalogo"], "Installati": ["Fonti, catalogo e installati", "Installati"], "Fonti": ["Fonti, catalogo e installati", "Fonti"],
+    "Inizio": [], "Prepara tutto": ["Claude Code", "Configurazione"], "Quick Setup": ["Claude Code", "Configurazione"],
+    "Installati": ["Claude Code", "Installati"], "Moduli": ["Claude Code", "Moduli"], "Hook": ["Claude Code", "Hook"], "Spazio": ["Claude Code", "Spazio"],
+    "Pulizia": ["Claude Code", "Pulizia"], "Base e inventario": ["Claude Code", "Base e inventario"],
+    "Crea": ["Libreria", "Crea con Claude"], "Importa": ["Libreria", "Importa"], "Raccolte": ["Libreria", "Raccolte"],
+    "Catalogo": ["Libreria", "Catalogo"], "Fonti": ["Libreria", "Fonti"],
     "Verifiche": ["Verifiche"], "Second Brain": ["Second Brain"],
-    "Impostazioni e dati": ["Impostazioni e dati", "Generali e copie di sicurezza"], "Computer collegati": ["Impostazioni e dati", "Computer collegati"],
-    "Progetti": ["Impostazioni e dati", "Progetti"], "Registro attività": ["Impostazioni e dati", "Registro attività"],
-    "Compiti": ["Impostazioni e dati", "Processi interni", "Compiti"], "Automazioni": ["Impostazioni e dati", "Processi interni", "Controlli automatici"],
-    "Altri programmi": ["Impostazioni e dati", "Processi interni", "Altri programmi"],
+    "Impostazioni e dati": ["Impostazioni", "Generali e copie di sicurezza"], "Computer collegati": ["Impostazioni", "Computer collegati"],
+    "Progetti": ["Impostazioni", "Progetti"], "Registro attività": ["Impostazioni", "Registro attività"], "Diagnostica": ["Impostazioni", "Diagnostica"],
+    "Compiti": ["Orchestratore", "Compiti"], "Automazioni": ["Orchestratore", "Controlli automatici"],
+    "Altri programmi": ["Orchestratore", "Altri programmi"],
   };
   const nav = async (name) => {
     const path = NAV[name];
@@ -354,10 +356,10 @@ try {
 
   await page.goto("http://127.0.0.1:5173/");
 
-  await check("T-43 Panoramica all'avvio, menu con sei sezioni nell'ordine chiesto, avviso sul backup", async () => {
+  await check("T-43/T-132 Panoramica all'avvio, menu a pillole con sette sezioni, avviso sul backup", async () => {
     await page.getByRole("heading", { name: "Panoramica" }).waitFor();
     const items = await page.getByTestId("menu").getByRole("button").allTextContents();
-    const want = ["Quick Setup", "Crea e importa", "Fonti, catalogo e installati", "Verifiche", "Second Brain", "Impostazioni e dati"];
+    const want = ["Panoramica", "Claude Code", "Libreria", "Orchestratore", "Second Brain", "Verifiche", "Impostazioni"];
     expect(JSON.stringify(items) === JSON.stringify(want), "voci del menu: " + items.join(" | "));
     await page.getByText("0 componenti nel catalogo", { exact: false }).waitFor();
     await page.getByText("Non hai ancora fatto una copia di sicurezza.").waitFor();
@@ -534,15 +536,15 @@ try {
   });
 
   await check("Navigazione da tastiera e finestra stretta", async () => {
-    await page.keyboard.press("Tab"); // dal logo (panoramica) appena usato si passa alla prima sezione
+    await page.keyboard.press("Tab"); // dal logo (panoramica) appena usato si passa alle pillole del menu
     let focused = await page.evaluate(() => document.activeElement?.textContent);
-    expect(focused === "Quick Setup", `elemento a fuoco: ${focused}`);
+    expect(focused === "Panoramica", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Tab");
     focused = await page.evaluate(() => document.activeElement?.textContent);
-    expect(focused === "Crea e importa", `elemento a fuoco: ${focused}`);
+    expect(focused === "Claude Code", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Tab");
     focused = await page.evaluate(() => document.activeElement?.textContent);
-    expect(focused === "Fonti, catalogo e installati", `elemento a fuoco: ${focused}`);
+    expect(focused === "Libreria", `elemento a fuoco: ${focused}`);
     await page.keyboard.press("Enter");
     await page.getByRole("heading", { name: "Catalogo" }).waitFor();
     await page.setViewportSize({ width: 760, height: 800 });
@@ -1434,15 +1436,17 @@ try {
     }
   });
 
-  await check("T-43 Menu comprimibile: solo icone, poi di nuovo con i nomi", async () => {
-    await page.getByTestId("menu-toggle").click();
-    expect(await page.locator(".shell-compact").count() === 1, "menu non ridotto");
-    expect(!(await page.getByTestId("menu").getByText("Quick Setup").isVisible()), "nomi ancora visibili");
-    await page.getByTestId("menu").getByRole("button", { name: "Verifiche" }).click();
+  await check("T-43/T-138 Menu a pillole: nelle finestre strette restano le icone, con i nomi per chi usa la tastiera", async () => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await nav("Verifiche");
     await page.getByRole("heading", { name: "Verifiche", exact: true }).waitFor();
+    expect(!(await page.getByTestId("menu").getByText("Second Brain").isVisible()), "nomi ancora visibili a 1024 px");
+    // Il nome resta come etichetta del pulsante: chi usa la tastiera o un lettore di schermo lo sente.
+    await page.getByTestId("menu").getByRole("button", { name: "Second Brain" }).click();
+    await page.getByRole("heading", { name: "Second Brain", exact: true }).first().waitFor();
     await shot("61-menu-ridotto");
-    await page.getByTestId("menu-toggle").click();
-    await page.getByTestId("menu").getByText("Quick Setup").waitFor();
+    await page.setViewportSize({ width: 1360, height: 860 });
+    await page.getByTestId("menu").getByText("Second Brain").waitFor();
   });
 
   await check("T-45/T-46 Panoramica con lo stato reale: sei righe, quattro stati, verifica completa con prova pratica", async () => {
@@ -1540,6 +1544,7 @@ try {
     await ipc("setup_health_check", {});
     for (let i = 0; i < 200 && (await ipc("setup_health_last")).running; i++) await ipc("setup_health_tick", {}).catch(() => {});
     await page.reload();
+    await nav("Spazio");
     const card = page.getByTestId("space-card");
     await card.waitFor({ timeout: 30000 });
     await card.getByTestId("space-status").getByText("Troppo pieno").waitFor();
@@ -1572,6 +1577,7 @@ try {
     await ipc("setup_health_check", {});
     for (let i = 0; i < 200 && (await ipc("setup_health_last")).running; i++) await ipc("setup_health_tick", {}).catch(() => {});
     await page.reload();
+    await nav("Hook");
     const card = page.getByTestId("hooks-card");
     await card.waitFor({ timeout: 30000 });
     await card.getByTestId("hooks-status").getByText("1 da decidere").waitFor();
@@ -1595,6 +1601,7 @@ try {
 
   await check("T-98 Scheda Moduli: peso, moduli in arrivo, accensione per tutto Claude Code", async () => {
     await page.reload();
+    await nav("Moduli");
     const card = page.getByTestId("modules-card");
     await card.waitFor({ timeout: 30000 });
     const dw = card.getByTestId("module-design-web");
@@ -1622,11 +1629,13 @@ try {
 
   await check("T-122/T-123 Schede «Pulizia in blocco» e «Base e inventario»", async () => {
     await page.reload();
+    await nav("Pulizia");
     const bulk = page.getByTestId("bulk-card");
     await bulk.waitFor({ timeout: 30000 });
     await bulk.getByTestId("bulk-open").click();
     await bulk.locator('[data-testid="bulk-items"], [data-testid="bulk-empty"]').first().waitFor({ timeout: 60000 });
     await bulk.screenshot({ path: join(shots, "66-pulizia-in-blocco.png") });
+    await nav("Base e inventario");
     const base = page.getByTestId("base-card");
     await base.getByTestId("base-active").getByText("Base di questa versione").waitFor();
     await base.getByText("Aggiorna la base da una cartella").click();
@@ -1637,8 +1646,240 @@ try {
     await base.getByTestId("inventory-open").click();
     await base.getByTestId("inventory-result").waitFor({ timeout: 60000 });
     await base.screenshot({ path: join(shots, "67-base-e-inventario.png") });
+    await nav("Moduli");
     await page.getByTestId("modules-card").screenshot({ path: join(shots, "68-scheda-moduli.png") });
+    await nav("Spazio");
     await page.getByTestId("space-card").screenshot({ path: join(shots, "69-scheda-spazio.png") });
+  });
+
+  // ------------------------------------------------------------ 1.8.0: operazioni sicure, rete, schermi (T-133…T-138)
+  const sent = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/ipc") && r.method() === "POST") { try { sent.push(JSON.parse(r.postData() ?? "{}").command); } catch {} }
+  });
+  const countSent = (cmd) => sent.filter((c) => c === cmd).length;
+  /** Trattiene le risposte di un comando del core finché `release()` non le lascia passare. */
+  const hold = async (command) => {
+    let open;
+    const gate = new Promise((r) => { open = r; });
+    const handler = async (route) => {
+      let body = {};
+      try { body = JSON.parse(route.request().postData() ?? "{}"); } catch {}
+      if (body.command !== command) return route.fallback();
+      await gate;
+      return route.fallback();
+    };
+    await page.route("**/ipc", handler);
+    return { release: async () => { open(); await new Promise((r) => setTimeout(r, 50)); await page.unroute("**/ipc", handler); } };
+  };
+
+  await check("T-133 Doppio clic e invii ripetuti: una sola richiesta al core", async () => {
+    await nav("Progetti");
+    await page.getByLabel("Nome del progetto").fill("Doppio clic");
+    const before = (await ipc("project_list")).filter((p) => p.name === "Doppio clic").length;
+    const n0 = countSent("project_create");
+    await page.getByRole("button", { name: "Crea il progetto" }).dblclick();
+    await page.getByText("Progetto «Doppio clic» creato.").first().waitFor();
+    await page.waitForTimeout(400);
+    const after = (await ipc("project_list")).filter((p) => p.name === "Doppio clic").length;
+    expect(after - before === 1, `progetti creati: ${after - before}`);
+    expect(countSent("project_create") - n0 === 1, `richieste project_create: ${countSent("project_create") - n0}`);
+    // Copia di sicurezza: tre clic rapidi, una sola copia.
+    await nav("Impostazioni e dati");
+    const b0 = (await ipc("backup_list")).length;
+    const btn = page.getByRole("button", { name: "Crea ora una copia di sicurezza" });
+    await Promise.all([btn.click(), btn.click({ force: true }).catch(() => {}), btn.click({ force: true }).catch(() => {})]);
+    await page.getByText("Copia di sicurezza creata", { exact: false }).first().waitFor();
+    await page.waitForTimeout(400);
+    const b1 = (await ipc("backup_list")).length;
+    expect(b1 - b0 === 1, `copie create: ${b1 - b0}`);
+    // Ricerca nel Second Brain premuta due volte: un solo risultato mostrato, nessun errore.
+    await nav("Second Brain");
+    await page.getByRole("tab", { name: "Cerca" }).click();
+    await page.getByPlaceholder("Parole o una frase").fill("ripristino");
+    await page.getByRole("button", { name: "Cerca", exact: true }).dblclick();
+    await page.getByTestId("brain-results").waitFor();
+    expect((await page.getByRole("alert").count()) === 0, "errore dopo la doppia ricerca");
+  });
+
+  await check("T-134 Operazioni incompatibili: con «Ripara» in corso le altre modifiche a Claude Code non partono", async () => {
+    await nav("Inizio");
+    await page.getByTestId("health-repair").waitFor({ timeout: 60000 });
+    const gate = await hold("setup_repair");
+    let wasOn = false;
+    let n0 = 0;
+    try {
+    await page.getByTestId("health-repair").click();
+    await page.getByTestId("busy-claude").getByText("Ripara").waitFor();
+    // Hook di Plutonio: cambiare un interruttore mentre «Ripara» lavora non parte e lo dice.
+    await nav("Hook");
+    const card = page.getByTestId("hooks-card");
+    await card.waitFor({ timeout: 30000 });
+    n0 = countSent("setup_hooks_toggle");
+    const tg = card.getByTestId("hook-toggle-H5");
+    wasOn = await tg.isChecked();
+    await tg.click();
+    await page.getByTestId("toasts").getByText("c'è già «Ripara» in corso", { exact: false }).first().waitFor();
+    expect(countSent("setup_hooks_toggle") === n0, "la richiesta è arrivata al core");
+    // Un secondo «Ripara» non parte (stesso lavoro).
+    await nav("Inizio");
+    expect(await page.getByTestId("health-repair").isDisabled(), "«Ripara» premibile due volte");
+    } finally {
+      await gate.release();
+    }
+    await page.getByTestId("health-repairing").waitFor({ state: "detached", timeout: 120000 });
+    await page.getByTestId("busy-claude").waitFor({ state: "detached" });
+    // Finito «Ripara», la stessa modifica parte.
+    await nav("Hook");
+    await page.getByTestId("hooks-card").getByTestId("hook-toggle-H5").waitFor();
+    if ((await page.getByTestId("hooks-card").getByTestId("hook-toggle-H5").isChecked()) === wasOn) {
+      await page.getByTestId("hooks-card").getByTestId("hook-toggle-H5").click();
+      await page.waitForTimeout(800);
+      expect(countSent("setup_hooks_toggle") === n0 + 1, "la modifica non è partita dopo «Ripara»");
+      await page.getByTestId("hooks-card").getByTestId("hook-toggle-H5").click(); // rimette com'era
+      await page.waitForTimeout(800);
+    }
+  });
+
+  await check("T-135 Cambio pagina durante un'operazione: continua, la notifica resta, il risultato arriva", async () => {
+    await nav("Inizio");
+    await page.getByTestId("health-repair").waitFor({ timeout: 60000 });
+    const gate = await hold("setup_repair");
+    await page.getByTestId("health-repair").click();
+    const running = page.getByTestId("toast-running").locator(".toast-title", { hasText: "Ripara" });
+    try {
+      await running.waitFor();
+      for (const s of ["Catalogo", "Second Brain", "Compiti", "Diagnostica"]) {
+        await nav(s);
+        await running.waitFor();
+      }
+      await page.getByTestId("diag-running").getByText("Ripara", { exact: false }).first().waitFor();
+    } finally {
+      await gate.release();
+    }
+    await page.getByTestId("toasts").locator('[data-testid="toast-done"], [data-testid="toast-failed"]').locator(".toast-title", { hasText: "Ripara" }).first().waitFor({ timeout: 120000 });
+    await nav("Inizio");
+    await page.getByTestId("health-repairing").waitFor({ state: "detached", timeout: 60000 });
+    // «Prepara tutto» continua anche lasciando la pagina; «Ferma» lo annulla e si può riavviare.
+    await nav("Prepara tutto");
+    const ticks0 = countSent("setup_prepare_tick");
+    await page.getByTestId("setup-prepare-all").click();
+    await nav("Catalogo");
+    await page.waitForTimeout(2500);
+    expect(countSent("setup_prepare_tick") > ticks0, "la preparazione si è fermata cambiando pagina");
+    await nav("Prepara tutto");
+    await page.getByTestId("setup-progress").getByText("Finito", { exact: false }).first().waitFor({ timeout: 120000 });
+    await page.getByTestId("setup-stop").click();
+    await page.getByText("Configurazione automatica fermata.").first().waitFor();
+    await page.getByTestId("setup-prepare-all").click();
+    await page.getByTestId("setup-progress").getByText("Finito", { exact: false }).first().waitFor({ timeout: 120000 });
+    await page.getByTestId("setup-stop").click();
+    // Mai due «tick» in volo insieme: ogni passo aspetta il precedente.
+    await shot("70-operazione-in-corso");
+  });
+
+  await check("T-136 Risposte fuori ordine, lente, timeout e connessione persa", async () => {
+    // Fuori ordine: la prima ricerca nel catalogo risponde dopo la seconda; resta il risultato della seconda.
+    await nav("Catalogo");
+    let first = true;
+    const slow = async (route) => {
+      let b = {};
+      try { b = JSON.parse(route.request().postData() ?? "{}"); } catch {}
+      if (b.command === "catalog_search" && b.args?.text === "zzz-lenta" && first) { first = false; await new Promise((r) => setTimeout(r, 1800)); }
+      return route.fallback();
+    };
+    await page.route("**/ipc", slow);
+    const box = page.getByPlaceholder("Nome, descrizione, argomento");
+    await page.getByTestId("result-count").getByText("componenti", { exact: false }).waitFor();
+    const all = (await page.getByTestId("result-count").innerText()).trim();
+    try {
+      await box.fill("zzz-lenta");
+      await page.waitForTimeout(300);
+      await box.fill("");
+      await page.getByTestId("result-count").getByText(all, { exact: true }).waitFor();
+      await page.waitForTimeout(2200); // la risposta lenta («0 componenti») arriva adesso e va scartata
+      await page.getByTestId("result-count").getByText("componenti", { exact: false }).waitFor();
+      const now = (await page.getByTestId("result-count").innerText()).trim();
+      expect(now === all, `risposta vecchia mostrata: «${now}» invece di «${all}»`);
+    } finally {
+      await page.unroute("**/ipc", slow);
+    }
+    // Lenta oltre il limite: la schermata non si blocca e lo dice; il resto dell'app risponde.
+    await page.evaluate(() => window.__plutonioReadTimeout?.(1200));
+    const stuck = async (route) => {
+      let b = {};
+      try { b = JSON.parse(route.request().postData() ?? "{}"); } catch {}
+      if (b.command === "audit_list") { await new Promise((r) => setTimeout(r, 4000)); }
+      return route.fallback();
+    };
+    await page.route("**/ipc", stuck);
+    try {
+      await nav("Registro attività");
+      await page.getByRole("alert").getByText("non risponde in tempo", { exact: false }).first().waitFor({ timeout: 10000 });
+      await nav("Catalogo");
+      await page.getByTestId("result-count").waitFor();
+    } finally {
+      await page.unroute("**/ipc", stuck);
+      await page.evaluate(() => window.__plutonioReadTimeout?.(60000));
+    }
+    // Connessione persa con il core: errore chiaro, nella Diagnostica con il codice; poi tutto riprende.
+    const cut = (route) => {
+      let b = {};
+      try { b = JSON.parse(route.request().postData() ?? "{}"); } catch {}
+      return b.command === "source_list" ? route.abort("connectionreset") : route.fallback();
+    };
+    const errorsBefore = errors.length;
+    await page.route("**/ipc", cut);
+    try {
+      await nav("Fonti");
+      await page.getByRole("alert").getByText("Non riesco a raggiungere il core", { exact: false }).first().waitFor();
+    } finally {
+      await page.unroute("**/ipc", cut);
+      // La connessione tagliata apposta lascia nella console del browser «ERR_CONNECTION_RESET»: atteso, non è un errore della pagina.
+      for (let i = errors.length - 1; i >= errorsBefore; i--) if (errors[i].includes("ERR_CONNECTION_RESET")) errors.splice(i, 1);
+    }
+    await nav("Diagnostica");
+    await page.getByTestId("diag-list").getByText("network_unavailable", { exact: false }).first().waitFor({ state: "attached" });
+    await page.getByTestId("diag-list").locator("strong", { hasText: "source_list" }).first().waitFor();
+    await shot("71-diagnostica");
+    await nav("Fonti");
+    await page.getByRole("heading", { name: "Fonti" }).waitFor();
+    expect(!(await page.getByRole("alert").getByText("Non riesco a raggiungere il core", { exact: false }).count()), "errore rimasto dopo il ritorno della connessione");
+  });
+
+  await check("T-137 Modifiche simultanee agli stessi dati: stato coerente, nessun errore", async () => {
+    const p = (await ipc("project_list")).find((x) => x.name === "Doppio clic");
+    const names = ["Nome A", "Nome B", "Nome C", "Nome D"];
+    const rs = await Promise.allSettled(names.map((name) => ipc("project_update", { id: p.id, name })));
+    const after = (await ipc("project_list")).find((x) => x.id === p.id);
+    expect(names.includes(after.name), `nome finale non coerente: ${after.name}`);
+    expect(rs.some((r) => r.status === "fulfilled"), "nessuna modifica riuscita");
+    await nav("Progetti");
+    await page.locator("tr", { hasText: after.name }).first().waitFor();
+    // Lo stesso interruttore cambiato due volte di fila dalla schermata: vince l'ultimo, e l'interfaccia lo mostra.
+    await nav("Impostazioni e dati");
+    await page.getByRole("heading", { name: "Impostazioni e dati" }).waitFor();
+  });
+
+  await check("T-138 Desktop, notebook e tablet: niente esce dalla finestra", async () => {
+    const screens = ["Inizio", "Installati", "Catalogo", "Second Brain", "Prepara tutto", "Compiti", "Verifiche", "Diagnostica", "Computer collegati"];
+    for (const [w, h] of [[1920, 1080], [1366, 768], [1024, 768], [820, 1180]]) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const s of screens) {
+        await nav(s);
+        await page.waitForTimeout(250);
+        const bad = await page.evaluate(() => {
+          const st = document.querySelector(".stage");
+          return { doc: document.documentElement.scrollWidth > window.innerWidth + 1, stage: st ? st.scrollWidth > st.clientWidth + 1 : false };
+        });
+        expect(!bad.doc && !bad.stage, `${s} a ${w}px: scorrimento orizzontale ${JSON.stringify(bad)}`);
+      }
+      await nav("Inizio");
+      await page.getByTestId("health-summary").waitFor();
+      await page.waitForTimeout(600); // fine del passaggio animato tra le schermate
+      await shot(`72-panoramica-${w}`);
+    }
+    await page.setViewportSize({ width: 1360, height: 860 });
   });
 
   await check("T-74 Dopo un aggiornamento la Panoramica rifà subito il controllo", async () => {

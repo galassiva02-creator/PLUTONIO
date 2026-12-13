@@ -3,11 +3,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { when } from "../it";
+import { opStart } from "../ops";
 import type { Shell, Screen } from "../App";
 
-export type IconName = "rocket" | "plus" | "layers" | "shield" | "brain" | "gear" | "collapse" | "expand" | "check" | "alert" | "x" | "dot" | "refresh" | "wrench" | "arrow";
+export type IconName = "home" | "flow" | "atom" | "pulse" | "search" | "chevron" | "bolt" | "box" | "plug" | "spark" | "cloud" | "warning" | "monitor" | "up" | "rocket" | "plus" | "layers" | "shield" | "brain" | "gear" | "collapse" | "expand" | "check" | "alert" | "x" | "dot" | "refresh" | "wrench" | "arrow";
 
 const PATHS: Record<IconName, string> = {
+  home: "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1v-7.5Z",
+  flow: "M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM8 7h5a3 3 0 0 1 3 3v5M6 9v6a2 2 0 0 0 2 2h8",
+  atom: "M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M12 4c4.4 0 8 3.6 8 8s-3.6 8-8 8-8-3.6-8-8 3.6-8 8-8ZM5.1 8c2.2-3.8 7.1-5.1 10.9-2.9M18.9 16c-2.2 3.8-7.1 5.1-10.9 2.9",
+  pulse: "M3 12h4l2-5 4 10 2-5h6",
+  search: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm9 15-4.3-4.3",
+  chevron: "M8 10l4 4 4-4",
+  bolt: "M13 3 5 14h6l-1 7 8-11h-6l1-7Z",
+  box: "M12 3 4 7v10l8 4 8-4V7l-8-4Zm-8 4 8 4 8-4M12 11v10",
+  plug: "M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-10 0V8Zm5 8v5",
+  spark: "M12 3v4m0 10v4M3 12h4m10 0h4M6.3 6.3l2.8 2.8m5.8 5.8 2.8 2.8m0-11.4-2.8 2.8m-5.8 5.8-2.8 2.8",
+  cloud: "M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18Z",
+  warning: "M12 8v5m0 3v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+  monitor: "M4 5h16v11H4zM9 20h6m-3-4v4",
+  up: "M7 17 17 7M9 7h8v8",
   rocket: "M5 15c-1.5 1.5-2 4-2 4s2.5-.5 4-2m3-9 4-4c2-2 5-2 5-2s0 3-2 5l-4 4m-7-3 3-3h3m4 4v3l-3 3m-4-4 4 4",
   plus: "M12 5v14M5 12h14",
   layers: "M12 3 3 8l9 5 9-5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
@@ -104,7 +119,7 @@ export interface HooksPanel {
 
 export type SpaceColor = "green" | "yellow" | "red";
 export interface SpaceRow { value: number; color?: SpaceColor; raw?: number; count?: number; green?: number; yellow?: number }
-export interface SpaceSource { id: string; origin: string; enabled: boolean; skills: number; chars: number; share: number; agents: number; commands: number }
+export interface SpaceSource { id: string; origin: string; enabled: boolean; skills: number; chars: number; share: number; agents: number; commands: number; scope?: string; project?: string | null }
 export interface SpaceProposal { plugin: string; category: "heavy" | "duplicate" | "level"; reason: string; who: "plutonio" | "you"; skills: number; chars: number; share: number; level?: string | null; used_30d?: number | null; lose: string[] }
 export interface SpaceReport {
   reference_tokens: number;
@@ -202,13 +217,21 @@ async function startCheck(shell: Shell, full: boolean) {
 /** «Ripara» (1.1.0, D-55): ripara i connettori e rifà i controlli, senza installare nulla; poi ricontrolla. */
 async function runRepair(shell: Shell) {
   if (hs.repairing || following) return;
-  const { say, fail } = shell;
-  setHs({ repairing: "Avvio la riparazione…" });
+  // 1.8.0: «Ripara» è un'operazione del gruppo Claude Code: non parte se un'altra lo sta già cambiando.
+  const op = opStart("repair", "Ripara", "claude");
+  if (!op) return;
+  const { say } = shell;
+  const fail = (e: unknown) => op.fail(e);
+  const setRepairing = (text: string | null) => {
+    setHs({ repairing: text });
+    if (text) op.progress(text);
+  };
+  setRepairing("Avvio la riparazione…");
   try {
     type Step = { done: boolean; phase: string; log?: { name: string; outcome: string; detail: string }[] };
     let s = await call<Step>("setup_repair");
     for (let i = 0; i < 5000 && !s.done; i++) {
-      setHs({ repairing: REPAIR_PHASE[s.phase] ?? "Sto riparando…" });
+      setRepairing(REPAIR_PHASE[s.phase] ?? "Sto riparando…");
       await new Promise((r) => setTimeout(r, 200));
       s = await call<Step>("setup_prepare_tick");
     }
@@ -220,7 +243,7 @@ async function runRepair(shell: Shell) {
     // perché «Prepara tutto» non lo fa. Premere «Ripara» è la conferma nell'app (D-27).
     const needsModel = hs.report?.areas.some((a) => a.problems.some((p) => p.fix === "brain_model" && p.auto_fix));
     if (needsModel) {
-      setHs({ repairing: "Scarico il modello locale per la ricerca per significato (circa 490 MB)…" });
+      setRepairing("Scarico il modello locale per la ricerca per significato (circa 490 MB)…");
       try {
         await call("brain_model_download", { confirmed: true });
         for (let i = 0; i < 20000; i++) {
@@ -230,13 +253,15 @@ async function runRepair(shell: Shell) {
             if (j.error) say(`Il modello non si è scaricato: ${j.error.message ?? "errore"}.`);
             break;
           }
-          setHs({ repairing: `Scarico il modello locale: ${Math.round(j.progress_bytes / 1_000_000)} MB…` });
+          setRepairing(`Scarico il modello locale: ${Math.round(j.progress_bytes / 1_000_000)} MB…`);
         }
       } catch (e) {
         say(`Il modello non si è scaricato: ${e instanceof Error ? e.message : String(e)}.`);
       }
     }
     say(`Riparazione finita: ora ricontrollo.${notDone}`);
+    if (failed.length) op.fail({ code: "internal", message: `Riparazione finita, ma ${failed.length === 1 ? "una voce non è riuscita" : `${failed.length} voci non sono riuscite`}: i motivi sono nei dettagli.`, details: { failed }, retryable: true });
+    else op.done("Riparazione finita: ricontrollo lo stato.");
     setHs({ repairing: null });
     await startCheck(shell, false);
   } catch (e) {
@@ -369,4 +394,29 @@ export function HealthRows({ h, shell }: { h: ReturnType<typeof useHealth>; shel
       ))}
     </div>
   );
+}
+
+// ------------------------------------------------------------------ 1.8.0 (FR-083): ricerca negli elenchi lunghi
+
+/** Casella di ricerca con la lente; mostra «N su M» quando filtra. */
+export function SearchBox({ value, onChange, total, shown, placeholder, testId }: { value: string; onChange: (v: string) => void; total: number; shown: number; placeholder: string; testId?: string }) {
+  return (
+    <div className="list-tools">
+      <label className="search-field">
+        <span className="sr">{placeholder}</span>
+        <Icon name="search" size={16} />
+        <input type="search" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} />
+      </label>
+      <span className="muted small">{shown === total ? `${total} ${total === 1 ? "voce" : "voci"}` : `${shown} su ${total}`}</span>
+    </div>
+  );
+}
+
+/** Filtra per testo (senza maiuscole e accenti); mostra la ricerca solo da `min` voci in su. */
+export function useSearch<T>(items: T[], text: (x: T) => string, min = 8) {
+  const [q, setQ] = useState("");
+  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const needle = norm(q.trim());
+  const shown = needle ? items.filter((x) => norm(text(x)).includes(needle)) : items;
+  return { q, setQ, shown, enabled: items.length >= min };
 }

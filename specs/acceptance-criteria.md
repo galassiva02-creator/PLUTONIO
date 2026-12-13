@@ -184,6 +184,14 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-129 | sicurezza di Vale-Lab | `r17 -Step check` su Vale-Lab | Vale-Lab prima di installare | rapporto in sola lettura: campioni, plugin, hook, connettori | PC, col sì |
 | T-130 | FR-076, FR-079, FR-080 sul secondo PC | installazione dal pacchetto, collegamento, «Allinea», pulizia, `-Step after` | Vale-Lab | inventario uguale a NZXT salvo le parti locali | PC, col sì |
 | T-131 | 1.7.1, Panoramica | plugin dei moduli accesi solo nei progetti (spenti per tutti, file diversi) e Superpowers (Avanzato, modulo Sviluppo) | `ecosystem/tests/health.rs` | nessun problema per loro; un plugin qualsiasi spento resta segnalato | cloud |
+| T-132 | FR-081…FR-083 | interfaccia | menu a sette voci, Panoramica con gli indicatori, schede spostate nelle nuove sezioni, ricerca nelle liste | e2e (T-43 e prove delle schede spostate) | cloud, e2e |
+| T-133 | FR-084 | doppio clic e invii ripetuti | doppio clic su «Crea progetto», tre clic su «Crea copia», doppia ricerca nel Second Brain | una sola richiesta, una sola copia, nessun errore | cloud, e2e |
+| T-134 | FR-084 | operazioni incompatibili | «Ripara» trattenuto, poi interruttore di un hook e secondo «Ripara»; nel core: Ripara contro modifica, modifica contro Ripara, modifica fallita | la seconda non parte e lo dice; dopo la fine parte; il blocco si libera anche dopo un errore | cloud, e2e e `cargo test` |
+| T-135 | FR-085, FR-086 | cambio pagina, ferma, riavvia | «Ripara» e «Prepara tutto» in corso mentre si cambia sezione, poi «Ferma» e di nuovo «Prepara tutto» | il lavoro continua, la notifica resta, il risultato arriva; si ferma e riparte | cloud, e2e |
+| T-136 | FR-086 | risposte fuori ordine, lente, timeout, connessione persa | ricerca con risposta vecchia in ritardo, lettura oltre il limite di tempo, connessione tagliata | vale l'ultima risposta; errore chiaro; voce nella Diagnostica; poi tutto riprende | cloud, e2e |
+| T-137 | FR-086 | modifiche simultanee | quattro rinomine dello stesso progetto insieme | nome finale coerente, nessun errore | cloud, e2e |
+| T-138 | FR-087 | viste | nove schermate a 1920, 1366, 1024 e 820 px | nessuno scorrimento orizzontale; schermate salvate | cloud, e2e |
+| T-139 | 1.8.0 sul PC | `r18 -Step update`, giro delle sezioni, `-Step after` | NZXT | 1.8.0 installata, dati integri, plugin come prima, Claude Code cambiato solo come previsto | PC, col sì |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

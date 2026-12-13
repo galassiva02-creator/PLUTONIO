@@ -895,9 +895,9 @@ mod tests {
             }
         }
         assert_eq!(present_skills(&[
-            crate::space::Source { id: "mattpocock-skills@synced".into(), origin: "claude_ai".into(), enabled: true, skills: vec![sk("tdd", false), sk("grilling", true)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default() },
-            crate::space::Source { id: "ponytail@plutonio-local".into(), origin: "plutonio".into(), enabled: false, skills: vec![sk("ponytail", false)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default() },
-            crate::space::Source { id: "personali".into(), origin: "personal".into(), enabled: true, skills: vec![sk("research", false)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default() },
+            crate::space::Source { id: "mattpocock-skills@synced".into(), origin: "claude_ai".into(), enabled: true, skills: vec![sk("tdd", false), sk("grilling", true)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default(), scope: "user".into(), project: None },
+            crate::space::Source { id: "ponytail@plutonio-local".into(), origin: "plutonio".into(), enabled: false, skills: vec![sk("ponytail", false)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default(), scope: "user".into(), project: None },
+            crate::space::Source { id: "personali".into(), origin: "personal".into(), enabled: true, skills: vec![sk("research", false)], agents: 0, agent_chars: 0, commands: 0, hooks: Default::default(), scope: "user".into(), project: None },
         ]), present(&["mattpocock-skills:tdd", "research"]), "solo a comando e plugin spenti esclusi");
     }
 

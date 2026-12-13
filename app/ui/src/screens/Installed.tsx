@@ -5,7 +5,7 @@ import { t, when } from "../it";
 import type { InstallEnvironment, InstallHealth, InstallList, InstalledItem } from "../types";
 import type { Shell } from "../App";
 import { InstallFlow, type InstallRequest } from "./InstallFlow";
-import { CleanupPanel } from "./Cleanup";
+import { Icon, SearchBox, useSearch } from "./ui";
 
 export function Installed({ shell }: { shell: Shell }) {
   const [list, setList] = useState<InstallList | null>(null);
@@ -52,6 +52,13 @@ export function Installed({ shell }: { shell: Shell }) {
   })();
   const others = list?.inventory.data.plugins?.filter((p) => !p.managed_by_plutonio) ?? [];
   const loose = list?.inventory.data.loose_skills ?? [];
+  const search = useSearch(rows, (r) => `${r.item.plugin_name} ${r.item.scope ?? ""}`);
+  type Other = { kind: "Plugin" | "Skill"; key: string; name: string; sub: string };
+  const otherItems: Other[] = [
+    ...others.map((p) => ({ kind: "Plugin" as const, key: `${p.id}:${p.scope}:${p.project_path ?? ""}`, name: p.id, sub: `versione ${p.version}, ${p.enabled ? "attivo" : "disattivato"}, ${p.scope === "user" ? "tutti i progetti" : p.project_path ?? "un solo progetto"}` })),
+    ...loose.map((sk) => ({ kind: "Skill" as const, key: `${sk.where}:${sk.name}`, name: sk.name, sub: sk.where === "user" ? "nella cartella di Claude Code, per tutti i progetti" : sk.where })),
+  ];
+  const otherSearch = useSearch(otherItems, (o) => `${o.kind} ${o.name} ${o.sub}`);
 
   return (
     <section aria-labelledby="installed-title">
@@ -67,11 +74,12 @@ export function Installed({ shell }: { shell: Shell }) {
       {list && rows.length === 0 && (
         <p className="empty" data-testid="installed-empty">Non hai ancora installato nulla. Puoi installare un plugin creato con «Crea e importa» oppure un componente approvato dal «Catalogo».</p>
       )}
+      {list && search.enabled && <SearchBox value={search.q} onChange={search.setQ} total={rows.length} shown={search.shown.length} placeholder="Cerca tra gli installati" testId="installed-search" />}
       {list && rows.length > 0 && (
         <table className="grid" data-testid="installed-table">
           <thead><tr><th>Plugin</th><th>Dove</th><th>Versione</th><th>Stato</th><th>Ultimo controllo</th><th></th></tr></thead>
           <tbody>
-            {rows.map(({ item: i, removed }) => removed ? (
+            {search.shown.map(({ item: i, removed }) => removed ? (
               <tr key={`tolto-${i.installation_id}`} className="row-gone" data-testid={`installed-${i.plugin_name}`}>
                 <td><strong>{i.plugin_name}</strong><span className="row-sub">tolto da Claude Code</span></td>
                 <td>{i.scope === "user" ? "Tutti i progetti" : `Solo nel progetto «${i.project_name ?? "?"}»`}</td>
@@ -112,14 +120,19 @@ export function Installed({ shell }: { shell: Shell }) {
       <ExistingPanel shell={shell} />
       {list && list.inventory.status !== "ok" && <p className="muted" data-testid="inventory-unverified">Non riesco a leggere l'elenco: {list.inventory.errors[0]?.message ?? "motivo non noto"}</p>}
       {list && list.inventory.status === "ok" && others.length === 0 && loose.length === 0 && <p className="muted">Nient'altro.</p>}
-      {(others.length > 0 || loose.length > 0) && (
-        <ul className="files" data-testid="inventory-others">
-          {others.map((p) => <li key={`${p.id}:${p.scope}:${p.project_path ?? ""}`}><strong>Plugin</strong> {p.id}<span className="row-sub">versione {p.version}, {p.enabled ? "attivo" : "disattivato"}, {p.scope === "user" ? "tutti i progetti" : p.project_path ?? "un solo progetto"}</span></li>)}
-          {loose.map((s) => <li key={`${s.where}:${s.name}`}><strong>Skill</strong> {s.name}<span className="row-sub">{s.where === "user" ? "nella cartella di Claude Code, per tutti i progetti" : s.where}</span></li>)}
-        </ul>
+      {otherItems.length > 0 && (
+        <details className="listbox" open={otherItems.length <= 12} data-testid="inventory-others-box">
+          <summary><span>Plugin e skill di altri <span className="count">· {otherItems.length}</span></span><Icon name="chevron" size={18} /></summary>
+          <div className="listbox-body">
+            {otherSearch.enabled && <SearchBox value={otherSearch.q} onChange={otherSearch.setQ} total={otherItems.length} shown={otherSearch.shown.length} placeholder="Cerca per nome" testId="inventory-search" />}
+            <ul className="files" data-testid="inventory-others">
+              {otherSearch.shown.map((o) => <li key={o.key}><strong>{o.kind}</strong> {o.name}<span className="row-sub">{o.sub}</span></li>)}
+            </ul>
+          </div>
+        </details>
       )}
 
-      <CleanupPanel shell={shell} />
+      <p className="muted small">Resti di versioni vecchie e pulizia in blocco: <button type="button" className="link" onClick={() => shell.go("cleanup")}>apri la Pulizia</button>.</p>
 
       {flow && <InstallFlow shell={shell} request={flow} onClose={(changed) => {
         setFlow(null);
