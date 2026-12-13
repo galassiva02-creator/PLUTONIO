@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.9.0 — Plutonio in ogni progetto (anche nei progetti di claude.ai)
 
-**Versione:** 0.1 · **Data:** 2026-12-13 · **Stato:** BOZZA, aspetta il sì di Valerio.
+**Versione:** 0.2 · **Data:** 2026-12-13 · **Stato:** SCELTA di Valerio il 2026-12-13 17:25 UTC: **solo la Strada A** (thread sul computer). La Strada B resta descritta qui sotto solo come riferimento, **non si fa**.
 **Origine:** richiesta di Valerio del 13 dicembre 2026, 17:20 UTC: «voglio che Plutonio funzioni in qualsiasi progetto […] anche su progetti preesistenti nella sezione Code […] e non con una nuova chat».
 Valgono D-34 (scrittura solo sul repository privato dell'ecosistema, token a grana fine solo per quello), D-40 e D-54 (consenso permanente solo per le voci nominate della base), D-56 (nessun hook senza registro), H6–H11 spenti fino alla Misura. Non tocca il restyling grafico, che è la 1.8.0 (altro thread, prove T-132…T-139): questa è la versione successiva.
 
