@@ -200,6 +200,7 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-145 | 1.8.4, core | Letture brevi in una corsia propria | `ecosystem/src/lib.rs` (quick_commands_are_plain_reads) | le letture dei Moduli non aspettano dietro le richieste che chiamano Claude Code; nessuna lettura breve cambia qualcosa | NZXT |
 | T-146 | 1.8.4, interfaccia | Caricamento visibile delle schede | prova nel browser (`.tmp\prova-1.8.4`) | rotellina e «Sto caricando …» invece della scheda vuota; errore con «Riprova»; fermo con movimento ridotto | NZXT |
 | T-147 | 1.8.5, orchestratore | Domande al primo messaggio | `ecosystem/src/bridge.rs` (t91_grilling_nel_lavoro_completo) | con la skill di grilling presente, la sezione «Domande prima di partire» vale dal primo messaggio di lavoro e in ogni lavoro completo, al più 5 domande una per volta; senza skill, 3 domande insieme | NZXT |
+| T-148 | 1.8.6, Panoramica | «Ripara» dopo un aggiornamento | `ecosystem/tests/health.rs` (t46_full_check_runs_the_practical_test_and_never_applies) | plugin `plutonio` generato da una versione precedente → «Orchestratore in Claude Code da aggiornare» con «Ripara»; dopo la rigenerazione a contenuto uguale, nessuna reinstallazione e stato «funziona» | NZXT |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

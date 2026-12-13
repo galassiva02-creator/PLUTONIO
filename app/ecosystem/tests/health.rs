@@ -221,6 +221,18 @@ fn t46_full_check_runs_the_practical_test_and_never_applies() {
     assert_eq!(o["status"], "warning", "{o}");
     assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Orchestratore in Claude Code da aggiornare" && p["auto_fix"] == true), "{o}");
     f.replies.insert("install_list".into(), json!({"installed": [], "inventory": inventory(&g.version)}));
+    // 1.8.6: plugin generato da un Plutonio precedente (stato senza «app»): dopo l'aggiornamento «Ripara» riscrive le regole.
+    let state_file = dir.path().join("bridge").join("state.json");
+    let fresh = std::fs::read_to_string(&state_file).unwrap();
+    let mut old: serde_json::Value = serde_json::from_str(&fresh).unwrap();
+    old["app"] = json!("1.8.4");
+    std::fs::write(&state_file, old.to_string()).unwrap();
+    let r = run(&mut f, &Probe(ClaudeState::Ok), true);
+    let o = row(&r, "orchestrator");
+    assert!(o["problems"].as_array().unwrap().iter().any(|p| p["what"] == "Orchestratore in Claude Code da aggiornare" && p["auto_fix"] == true && p["why"].as_str().unwrap_or("").contains("aggiornato")), "{o}");
+    let again = plutonio_ecosystem::bridge::generate(f.store(), &Default::default(), None).unwrap();
+    assert_eq!(again.version, g.version, "stesso contenuto: niente reinstallazione");
+    assert!(!again.changed);
     let r = run(&mut f, &Probe(ClaudeState::Ok), true);
     let o = row(&r, "orchestrator");
     assert_eq!(o["status"], "working", "{o}");

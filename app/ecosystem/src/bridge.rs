@@ -258,6 +258,11 @@ pub struct Rendered {
     pub missing: Vec<(String, String)>,
 }
 
+/// Versione di Plutonio che ha generato (o ricontrollato) il plugin: dopo un aggiornamento di Plutonio le regole
+/// dell'orchestratore possono essere cambiate anche se la tabella no, e solo «Ripara» le riscrive (1.8.6: dopo
+/// l'aggiornamento alla 1.8.5 su NZXT la Panoramica non proponeva «Ripara» e restava l'orchestratore vecchio).
+pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// Limiti dei testi generati (T-76, regola G-14).
 pub const CORE_MAX: usize = 3_000;
 pub const DESCRIPTION_MAX: usize = 300;
@@ -652,6 +657,12 @@ pub fn generate(store: &Store, present: &std::collections::BTreeSet<String>, pon
     let dir = bridge_dir(store.data_dir());
     let n = state["n"].as_u64().unwrap_or(0);
     if state["hash"].as_str() == Some(hash.as_str()) && state["line"] == "1.4" && dir.join(".claude-plugin/plugin.json").is_file() {
+        // 1.8.6: stesso contenuto con un Plutonio più nuovo: si annota soltanto la versione che l'ha controllato.
+        if state["app"].as_str() != Some(APP_VERSION) {
+            let mut s = state.clone();
+            s["app"] = json!(APP_VERSION);
+            std::fs::write(state_path(store), s.to_string()).map_err(AppError::io)?;
+        }
         return Ok(Generated { version: format!("1.4.{n}"), changed: false, missing: probe.missing });
     }
     let n = n + 1;
@@ -669,7 +680,7 @@ pub fn generate(store: &Store, present: &std::collections::BTreeSet<String>, pon
     // Impronta di ogni file scritto: il percorso dedicato dell'installatore (`self_check`) la confronta con
     // ciò che è stato importato.
     let files: serde_json::Map<String, Value> = out.files.iter().map(|(p, c)| (p.clone(), json!(sha256_hex(c.as_bytes())))).collect();
-    std::fs::write(state_path(store), json!({"n": n, "hash": hash, "line": "1.4", "missing": missing, "files": files}).to_string()).map_err(AppError::io)?;
+    std::fs::write(state_path(store), json!({"n": n, "hash": hash, "line": "1.4", "app": APP_VERSION, "missing": missing, "files": files}).to_string()).map_err(AppError::io)?;
     Ok(Generated { version, changed: true, missing: out.missing })
 }
 
@@ -745,6 +756,9 @@ pub fn claude_code_check(store: &Store, installed_version: Option<&str>) -> std:
     };
     if generated.as_deref() != Some(installed) {
         return Err(format!("In Claude Code c'è il plugin «plutonio» {installed}, non l'orchestratore nuovo: «Ripara» lo prepara e lo aggiorna."));
+    }
+    if state["app"].as_str() != Some(APP_VERSION) {
+        return Err(format!("Plutonio è stato aggiornato alla {APP_VERSION}: le regole dell'orchestratore in Claude Code possono essere cambiate e «Ripara» le riscrive."));
     }
     let agents = AGENTS.iter().filter(|a| dir.join(format!("agents/{}.md", a.name)).is_file()).count();
     let tables = std::fs::read_dir(dir.join("skills/orchestratore/references")).map(|d| d.filter_map(|e| e.ok()).filter(|e| e.path().extension().is_some_and(|x| x == "md")).count()).unwrap_or(0);
