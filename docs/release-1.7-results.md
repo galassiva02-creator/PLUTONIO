@@ -96,3 +96,13 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 - Prove in cloud: `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421, e2e 62/62, schemi
   269/269, `check_ui_text.py` 0 problemi.
 - Resta per dopo: i riquadri a scomparsa di «Base e inventario» come pulsanti.
+
+## 1.7.2 — la Pulizia non tocca più i plugin di Plutonio (2026-12-13)
+
+**Incidente.** Il 13 dicembre alle 17:12:05 UTC la «Pulizia» (gruppo E, «cartelle dell'elenco locale senza un'installazione viva») ha messo in quarantena su NZXT `plutonio-hooks` e i sei `plutonio-mod-*`, oltre a `gstack` e `superpowers`, e ha rifatto `marketplace.json` senza di loro. Effetto: `plutonio-hooks` 1.5.1 «failed to load» («not found in marketplace plutonio-local»), hook H1–H5 spenti, moduli non più accendibili. Trovato con la prova T-140 (thread del progetto su NZXT via Remote Control, sola lettura). Rapporto `data\cleanup\20261213T171205576Z.json`, copia `data\backups\20261213T171158334Z-pre-cleanup-3NPKW1.db`, quarantena `data\quarantena-2026-12-13\20261213T171205576Z\E\`.
+
+**Causa.** `cleanup.rs` considerava «vivo» solo un plugin con un piano dell'installatore; ponte, hook e moduli Plutonio li installa da sé, senza piano. Il testo «non era installato» era falso: Claude Code li elencava.
+
+**Correzione.** I gruppi E e F saltano sempre i plugin generati da Plutonio (`plutonio`, `plutonio-hooks`, `plutonio-mod-*`) e quelli che `claude plugin list` elenca ancora. Prova aggiunta a T-58 (`prepare_all.rs`, `t49_t58_t59…`): rossa senza la correzione, verde con. `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421 (Linux, 2026-12-13).
+
+**Su NZXT:** `git pull`, `build_windows.ps1`, `r17_windows.ps1 -Step update`; poi in Plutonio, Pulizia → rapporto del 13 dicembre 17:12 → «Rimetti com'era»; controllo con `claude plugin list` (`plutonio-hooks` acceso).

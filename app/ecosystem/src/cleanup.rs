@@ -62,6 +62,11 @@ fn listed_by_claude(ops: &mut dyn Ops) -> Option<BTreeSet<String>> {
     Some(plugins.iter().filter_map(|p| p["id"].as_str()).filter_map(|id| id.strip_suffix(&suffix)).map(str::to_string).collect())
 }
 
+/// Plugin che Plutonio genera e installa da sé (ponte, hook, moduli): la Pulizia non li tocca mai.
+pub fn generated_by_plutonio(name: &str) -> bool {
+    name == crate::bridge::PLUGIN || name == crate::hooks::PLUGIN || name.starts_with("plutonio-mod-")
+}
+
 fn subdirs(dir: &Path) -> Vec<String> {
     let mut out: Vec<String> = std::fs::read_dir(dir)
         .into_iter()
@@ -156,9 +161,12 @@ pub fn preview(ops: &mut dyn Ops, record: bool) -> Result<Value> {
     }
     let ghost: BTreeSet<String> = items.iter().filter(|i| i["group"] == "C").filter_map(|i| i["what"].as_str().map(str::to_string)).collect();
     let alive: BTreeSet<String> = live.iter().map(|l| l.1.clone()).filter(|p| !ghost.contains(p)).collect();
-    // E. Cartelle dell'elenco locale senza un'installazione viva di Plutonio.
+    // E. Cartelle dell'elenco locale senza un'installazione viva di Plutonio. Mai i plugin che Plutonio genera
+    // da sé (orchestratore, hook, moduli: si installano senza un piano dell'installatore) né quelli che Claude
+    // Code elenca ancora (incidente del 2026-12-13: la Pulizia aveva tolto `plutonio-hooks` e i moduli).
+    let listed_name = |n: &str| listed.as_ref().is_some_and(|l| l.contains(n));
     for name in subdirs(&mk.join("plugins")) {
-        if !alive.contains(&name) {
+        if !alive.contains(&name) && !generated_by_plutonio(&name) && !listed_name(&name) {
             items.push(json!({"group": "E", "id": format!("E:{name}"), "what": name, "path": mk.join("plugins").join(&name).display().to_string(),
                 "action": "Cartella spostata in quarantena; l'elenco «plutonio-local» si rifà senza questa voce.",
                 "consequence": "Claude Code non vedrà più questo plugin nell'elenco «plutonio-local»; non era installato.", "per_item": true}));
@@ -169,8 +177,7 @@ pub fn preview(ops: &mut dyn Ops, record: bool) -> Result<Value> {
         Some(cfg) => {
             let cache = cfg.join("plugins").join("cache").join(LOCAL);
             for name in subdirs(&cache) {
-                let listed_now = listed.as_ref().is_some_and(|l| l.contains(&name));
-                if !alive.contains(&name) && !listed_now {
+                if !alive.contains(&name) && !listed_name(&name) && !generated_by_plutonio(&name) {
                     items.push(json!({"group": "F", "id": format!("F:{name}"), "what": name, "path": cache.join(&name).display().to_string(),
                         "action": "Copia nella cache di Claude Code spostata in quarantena.",
                         "consequence": "Claude Code non ha più la copia vecchia di questo plugin; non era installato.", "per_item": true}));
