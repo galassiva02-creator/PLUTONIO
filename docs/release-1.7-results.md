@@ -116,3 +116,11 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 **Correzione.** `install_hooks_status` e `install_module_status` dicono anche `in_marketplace`; «Ripara» rimette `plutonio-hooks` quando manca dall'elenco anche a parità di versione, e rimette i `plutonio-mod-*` che Claude Code ha installati ma che mancano dall'elenco (senza cambiare dove sono accesi). T-84 con Claude Code 2.1.346 vero: cartella tolta dall'elenco → nuovo deploy alla stessa versione → cartella rimessa e `plugin details` con gli hook. `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421.
 
 **Su NZXT:** `git pull`, `build_windows.ps1`, `r17_windows.ps1 -Step update`, «Ripara»; controllo con `claude plugin list` (`plutonio-hooks` senza «failed to load»).
+
+## 1.7.4 — la Verifica vede gli hook e i moduli che non si caricano (2026-12-13)
+
+**Contesto:** dopo la 1.7.3, su NZXT «Prepara tutto» ha rimesso `plutonio-hooks` e i sei `plutonio-mod-*` (registro: 6 `module.deployed`, `hooks.deployed` alle 18:08 UTC; `claude plugin list` senza errori; hook d'avvio attivo). Le cartelle di quarantena sparite le aveva cancellate Valerio: non è un difetto.
+
+**Difetto:** la Verifica era tutta verde anche con `plutonio-hooks` «failed to load», quindi «Ripara» non compariva.
+
+**Correzione:** nell'area «Skill e plugin», un plugin generato da Plutonio (hook, moduli) che Claude Code elenca ma la cui cartella manca dall'elenco `plutonio-local` è un problema rosso che «Ripara» sistema (`auto_fix`). Il ponte `plutonio` resta controllato dall'area Orchestratore. T-145 in `ecosystem/tests/health.rs`. `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 422/422.

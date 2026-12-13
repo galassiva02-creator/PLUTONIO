@@ -350,3 +350,33 @@ fn t131_spenti_apposta_non_sono_problemi() {
     let sp = row(&r, "skills_plugins");
     assert!(sp["problems"].to_string().contains("Disattivati in Claude Code: social-kit"), "{sp}");
 }
+
+/// 1.7.4 (T-145): un plugin generato da Plutonio (hook, moduli) che Claude Code elenca ma la cui cartella manca
+/// dall'elenco «plutonio-local» è un problema che «Ripara» sistema, così il pulsante compare.
+#[test]
+fn t145_plugin_di_plutonio_che_non_si_caricano() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    f.replies.insert(
+        "install_list".into(),
+        json!({"installed": [{"installation_id": "i3", "plugin_name": "social-kit", "state": "installed", "check": {"installation": {"health": {"status": "ok"}}}}],
+               "inventory": plugins_inventory(&[("social-kit", true), ("plutonio-hooks", true), ("plutonio-mod-sviluppo", false)])}),
+    );
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    assert_eq!(sp["status"], "broken", "{sp}");
+    let p = sp["problems"].as_array().unwrap().iter().find(|p| p["what"].as_str().unwrap().contains("Non si caricano")).unwrap_or_else(|| panic!("{sp}"));
+    assert!(p["what"].as_str().unwrap().contains("plutonio-hooks") && p["what"].as_str().unwrap().contains("plutonio-mod-sviluppo"), "{p}");
+    assert_eq!(p["auto_fix"], true);
+    assert!(r["auto_fixable"].as_u64().unwrap() >= 1, "«Ripara» deve comparire: {r}");
+
+    // Con le cartelle nell'elenco non c'è più nulla da segnalare.
+    let mk = plutonio_installer::marketplace_dir(f.app.store()).join("plugins");
+    for n in ["plutonio-hooks", "plutonio-mod-sviluppo"] {
+        std::fs::create_dir_all(mk.join(n).join(".claude-plugin")).unwrap();
+        std::fs::write(mk.join(n).join(".claude-plugin/plugin.json"), format!("{{\"name\":\"{n}\"}}")).unwrap();
+    }
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    assert_eq!(sp["status"], "working", "{sp}");
+}
