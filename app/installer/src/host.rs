@@ -218,6 +218,19 @@ impl InstallHost {
                 let project = args["project_root"].as_str().filter(|s| !s.is_empty()).map(std::path::PathBuf::from);
                 crate::modules_plugin::set_enabled(self.inner.app().store(), &env, arg(args, "plugin"), args["enable"] == true, project.as_deref())
             }
+            // 1.6.1 (D-63): plugin altrui già installati e connettore del modulo, solo in un progetto registrato.
+            "install_module_foreign_toggle" => {
+                let root = std::path::PathBuf::from(arg(args, "project_root"));
+                crate::modules_plugin::set_foreign_enabled(self.inner.app().store(), &env, arg(args, "plugin"), args["enable"] == true, &root)
+            }
+            "install_module_connector" => {
+                let root = std::path::PathBuf::from(arg(args, "project_root"));
+                crate::modules_plugin::set_connector_local(self.inner.app().store(), &env, arg(args, "name"), args["enable"] == true, &root)
+            }
+            "install_module_foreign_status" => {
+                let found = crate::modules_plugin::foreign_installed(&env, arg(args, "plugin"))?;
+                Ok(json!({"installed": found.is_some(), "marketplace": found.as_ref().map(|(m, _)| m), "enabled_user": found.as_ref().map(|(_, e)| *e)}))
+            }
             // Ciò che c'era già in Claude Code (Fase 9, tappa 9.10, D-39, D-40 B).
             "install_existing_scan" => crate::existing::scan_with(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), args["plugins_only"] == true),
             "install_existing_list" => Ok(json!({"items": crate::existing::list(self.inner.app().store())?})),

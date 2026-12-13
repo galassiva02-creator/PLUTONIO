@@ -164,6 +164,9 @@ pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rend
     for ((repo, commit, license), skills) in &licenses {
         lic.push_str(&format!("\n## {repo}\n- Commit: {commit}\n- Licenza: {license}\n- Testi: {}\n", skills.join(", ")));
     }
+    if licenses.keys().any(|(_, _, l)| l.to_ascii_uppercase().contains("CC-BY-SA")) {
+        lic.push_str("\n## Condividi allo stesso modo\nI testi con licenza CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) restano sotto la stessa licenza, con l'indicazione degli autori qui sopra e in testa a ogni file; Plutonio non li ha modificati.\n");
+    }
     files.push((format!("skills/{kit_name}/LICENSES.md"), lic));
     let tools: Vec<&str> = spec["tools"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     let agent = format!(
@@ -241,8 +244,9 @@ pub fn candidates(store: &Store, m: &Value) -> Result<(Vec<Candidate>, Vec<Strin
             missing.push(format!("{skill} ({repo}): non è nel catalogo di Plutonio."));
             continue;
         };
-        // La licenza della base (letta alla fonte, r12) vale se il componente non ne dichiara una propria.
-        let license = if license == "unknown" { base_license } else { license };
+        // La licenza propria del testo, se il seed la indica (materiale OWASP CC BY-SA in un repository Apache-2.0),
+        // poi quella del componente, poi quella della base (letta alla fonte, r12).
+        let license = effective_license(t["license"].as_str(), &license, &base_license);
         let mut q = store.conn().prepare("SELECT path, role, blob_hash FROM component_file WHERE version_id = ?1 ORDER BY path").map_err(AppError::storage)?;
         let rows: Vec<(String, String, String)> = q.query_map([&vid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(AppError::storage)?.collect::<std::result::Result<_, _>>().map_err(AppError::storage)?;
         // Percorsi relativi alla cartella della skill (quella del suo SKILL.md).
@@ -256,6 +260,16 @@ pub fn candidates(store: &Store, m: &Value) -> Result<(Vec<Candidate>, Vec<Strin
         out.push(Candidate { skill: skill.into(), repo_url: url, commit: commit.unwrap_or_default(), license, description, files });
     }
     Ok((out, missing))
+}
+
+/// Licenza di un testo del kit: quella propria indicata nel seed, poi quella dichiarata dal componente, poi quella
+/// della scheda della base.
+pub fn effective_license(own: Option<&str>, component: &str, base: &str) -> String {
+    match own {
+        Some(o) => o.to_string(),
+        None if component == "unknown" || component.is_empty() => base.to_string(),
+        None => component.to_string(),
+    }
 }
 
 /// Esito della generazione su disco.
@@ -367,15 +381,20 @@ pub fn status(store: &Store, space_chars: Option<u64>) -> Result<Value> {
             m["plugin"].is_string().then(|| render(m, &[], "0.0.0").map(|r| r.listing_chars as u64).ok()).flatten()
         });
         let whole: Vec<Value> = m["whole"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|b| json!({"id": b, "chars": base_weight(b)})).collect();
-        let per_project: Vec<Value> = m["per_project"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|b| json!({"id": b, "chars": base_weight(b)})).collect();
+        let per_project: Vec<Value> = m["per_project"].as_array().into_iter().flatten().map(|p| {
+            let b = p["base_id"].as_str().unwrap_or("");
+            json!({"id": b, "plugin": p["plugin"], "chars": base_weight(b)})
+        }).collect();
+        let connectors: Vec<Value> = m["connectors"].as_array().into_iter().flatten().map(|c| json!({"id": c["base_id"], "name": c["name"], "label": c["label"]})).collect();
         let on_projects: Vec<Value> = st[id]["projects"].as_object().into_iter().flatten().filter(|(_, v)| **v == true).map(|(root, _)| {
             let name = projects.iter().find(|p| p["root"] == root.as_str()).and_then(|p| p["name"].as_str()).unwrap_or(root);
-            json!({"root": root, "name": name})
+            let extras = &st[id]["extras"][root.as_str()];
+            json!({"root": root, "name": name, "plugins": extras["plugins"].as_array().cloned().unwrap_or_default(), "connectors": extras["connectors"].as_array().cloned().unwrap_or_default()})
         }).collect();
         out.push(json!({
             "id": id, "label": m["label"], "summary": m["summary"], "release": m["release"],
             "available": m["plugin"].is_string(), "plugin": m["plugin"],
-            "listing_chars": listing, "whole": whole, "per_project": per_project,
+            "listing_chars": listing, "whole": whole, "per_project": per_project, "connectors": connectors,
             "on_user": st[id]["user"] == true, "on_projects": on_projects,
             "generated": gen["n"].as_u64().map(|n| format!("1.6.{n}")),
             "refused": gen["refused"], "missing": gen["missing"],
@@ -415,6 +434,22 @@ pub fn set(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool, project_id
     }
     let r = ops.call("install_module_toggle", json!({"plugin": plugin, "enable": enable, "project_root": root.as_ref().map(|p| p.to_string_lossy().to_string())}))?;
     let data = ops.store().data_dir().to_path_buf();
+    // Spento in un progetto: si spengono lì anche i plugin altrui e i connettori accesi con lui.
+    if let (false, Some(p)) = (enable, &root) {
+        let key = p.to_string_lossy().to_string();
+        let extras = state(&data)[id]["extras"][key.as_str()].clone();
+        for name in extras["plugins"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+            let _ = ops.call("install_module_foreign_toggle", json!({"plugin": name, "enable": false, "project_root": key}));
+        }
+        for name in extras["connectors"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+            let _ = ops.call("install_module_connector", json!({"name": name, "enable": false, "project_root": key}));
+        }
+        let mut st = state(&data);
+        if let Some(o) = st[id]["extras"].as_object_mut() {
+            o.remove(&key);
+        }
+        save_state(&data, &st)?;
+    }
     let mut st = state(&data);
     if !st[id].is_object() {
         st[id] = json!({"user": false, "projects": {}});
@@ -432,4 +467,49 @@ pub fn set(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool, project_id
     }
     save_state(&data, &st)?;
     Ok(json!({"module": id, "plugin": plugin, "enabled": enable, "scope": if root.is_some() { "project" } else { "user" }, "toggle": r, "deployed": deployed}))
+}
+
+// ---- 1.6.1 (blueprint `specs/release-1.6.1-blueprint.md` §4, D-63): plugin altrui e connettore per progetto ----
+
+/// Accende o spegne in un progetto un plugin altrui (`kind = "plugin"`) o un connettore (`kind = "connector"`)
+/// nominato nel modulo. Serve che il modulo sia acceso in quel progetto (per accenderli); non installa nulla.
+pub fn set_extra(ops: &mut dyn crate::prepare::Ops, id: &str, kind: &str, name: &str, enable: bool, project_id: &str) -> Result<Value> {
+    let m = module(id).ok_or_else(|| AppError::new(ErrorCode::NotFound, "Modulo sconosciuto."))?;
+    let named = match kind {
+        "plugin" => m["per_project"].as_array().into_iter().flatten().any(|p| p["plugin"] == name),
+        "connector" => m["connectors"].as_array().into_iter().flatten().any(|c| c["name"] == name),
+        _ => false,
+    };
+    if !named {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Questa voce non fa parte del modulo."));
+    }
+    let root = project_root(ops.store(), project_id)?;
+    let key = root.to_string_lossy().to_string();
+    let data = ops.store().data_dir().to_path_buf();
+    if enable && state(&data)[id]["projects"][key.as_str()] != true {
+        return Err(AppError::new(ErrorCode::ValidationFailed, format!("Prima accendi il modulo «{}» in questo progetto.", m["label"].as_str().unwrap_or(id))));
+    }
+    let r = if kind == "plugin" {
+        ops.call("install_module_foreign_toggle", json!({"plugin": name, "enable": enable, "project_root": key}))?
+    } else {
+        ops.call("install_module_connector", json!({"name": name, "enable": enable, "project_root": key}))?
+    };
+    let mut st = state(&data);
+    let field = if kind == "plugin" { "plugins" } else { "connectors" };
+    let mut list: Vec<String> = st[id]["extras"][key.as_str()][field].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).filter(|n| n != name).collect();
+    if enable {
+        list.push(name.to_string());
+    }
+    if !st[id].is_object() {
+        st[id] = json!({"user": false, "projects": {}});
+    }
+    if !st[id]["extras"].is_object() {
+        st[id]["extras"] = json!({});
+    }
+    if !st[id]["extras"][key.as_str()].is_object() {
+        st[id]["extras"][key.as_str()] = json!({});
+    }
+    st[id]["extras"][key.as_str()][field] = json!(list);
+    save_state(&data, &st)?;
+    Ok(json!({"module": id, "kind": kind, "name": name, "enabled": enable, "result": r}))
 }

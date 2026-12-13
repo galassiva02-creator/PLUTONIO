@@ -337,7 +337,13 @@ pub fn plan_at(store: &Store, app_version: &str) -> Result<Value> {
             let r = if code == "level" {
                 "solo_riferimento"
             } else if code == "rollout" { entry["readiness"].as_str().filter(|r| matches!(*r, "da_importare" | "da_verificare" | "da_installare")).unwrap_or("da_importare") } else { "da_verificare" };
-            (r, why, "none")
+            // 1.6.1 (D-63): i testi dei moduli si prendono nel catalogo in sola lettura, così il kit del modulo li trova;
+            // l'installazione resta bloccata (`auto_approve` rifiuta le voci dei moduli).
+            if code == "module" && locals.is_empty() && repo.is_some() && matches!(mode.as_str(), "claude_plugin" | "skill_folder") {
+                ("da_importare", why, "import")
+            } else {
+                (r, why, "none")
+            }
         } else if !mismatches.is_empty() {
             ("da_verificare", format!("L'impronta su questo PC è diversa da quella approvata nell'ecosistema per {} parte/i: non si installa finché non si verifica di nuovo.", mismatches.len()), "verify")
         } else if mode == "claude_mcp" && connector_state(store, &id)?.is_some() {

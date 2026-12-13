@@ -299,6 +299,7 @@ impl<B: Below> EcoHost<B> {
                 let project = args["project_id"].as_str().filter(|s| !s.is_empty()).map(str::to_string);
                 modules::set(&mut OpsOf(&mut self.inner), arg(args, "module"), args["enabled"] == true, project.as_deref())
             }
+            "setup_modules_extra" => modules::set_extra(&mut OpsOf(&mut self.inner), arg(args, "module"), arg(args, "kind"), arg(args, "name"), args["enabled"] == true, arg(args, "project_id")),
             // ---- 1.5.0 (D-61): scheda «Hook», accettazione per plugin, regole di permesso ----
             "setup_hooks_status" => {
                 let mut ops = OpsOf(&mut self.inner);

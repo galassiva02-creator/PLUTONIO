@@ -129,7 +129,8 @@ impl Prepare {
             let id = it["id"].as_str().unwrap_or_default().to_string();
             let name = it["name"].as_str().unwrap_or(&id).to_string();
             let action = it["action"].as_str().unwrap_or("none");
-            if self.repair && !matches!(action, "add_connector" | "configure_connector" | "brain_connector" | "connector_url") && !(action == "import" && new_in_this_release(ops.store(), &id)) {
+            // «Ripara» prende anche i testi dei moduli (1.6.1, D-63): solo nel catalogo, non si installano.
+            if self.repair && !matches!(action, "add_connector" | "configure_connector" | "brain_connector" | "connector_url") && !(action == "import" && (new_in_this_release(ops.store(), &id) || it["gate"] == "module")) {
                 continue;
             }
             match action {
@@ -308,6 +309,11 @@ impl Prepare {
                         item(&mut self.log, &exp, name, "install", "skipped", format!("Già in Claude Code dall'elenco «{m}», installato fuori da Plutonio: non si installa un doppione."));
                         continue;
                     }
+                }
+                // 1.6.1 (D-63): le voci dei moduli si accendono dalla scheda Moduli; per «Ripara» non sono un errore.
+                if matches!(consent::gate_for_version(ops.store().conn(), vid, consent::PLUTONIO_VERSION)?, Some((_, "module", _))) {
+                    item(&mut self.log, &exp, name, "install", "skipped", "Nei moduli: si accende dalla scheda «Moduli», solo dove serve.");
+                    continue;
                 }
                 // D-56: un componente con parti che eseguono programmi resta «in attesa» del registro degli hook.
                 let exec = executable_parts(ops.store(), vid)?;

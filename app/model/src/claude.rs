@@ -332,6 +332,12 @@ pub enum PluginCommand {
     McpList,
     /// `claude mcp add-json --scope user <nome> <json>`: rimette un connettore tolto, con la sua configurazione di prima (tappa 9.10).
     McpAddJson { name: String, json: String },
+    // ---- 1.6.1 (D-63): connettore di un modulo solo in un progetto, dalla sua cartella (`CliTarget.cwd`). ----
+    /// `claude mcp add --scope local <nome> -- <programma> <argomenti…>`: programma solo `npx` o `cmd` (per `npx`
+    /// su Windows), argomenti senza caratteri di controllo; nessuna variabile d'ambiente, nessuna intestazione.
+    McpAddLocal { name: String, command: Vec<String> },
+    /// `claude mcp remove --scope local <nome>`
+    McpRemoveLocal { name: String },
 }
 
 /// Indirizzo di un connettore remoto: solo https, senza credenziali, spazi o caratteri di controllo.
@@ -419,6 +425,22 @@ impl PluginCommand {
                 }
                 return Ok(vec!["mcp".into(), "add-json".into(), "--scope".into(), "user".into(), name.into(), json.into()]);
             }
+            PluginCommand::McpAddLocal { name, command } => {
+                let clean = |t: &str| !t.is_empty() && t.len() <= 256 && !t.chars().any(char::is_control);
+                let prog_ok = command.first().is_some_and(|p| p == "npx" || p == "cmd");
+                if !is_kebab(name) || !prog_ok || command.len() > 10 || !command.iter().all(|a| clean(a)) {
+                    return Err(bad_mcp(name));
+                }
+                let mut a: Vec<OsString> = ["mcp", "add", "--scope", "local", name.as_str(), "--"].iter().map(OsString::from).collect();
+                a.extend(command.iter().map(OsString::from));
+                return Ok(a);
+            }
+            PluginCommand::McpRemoveLocal { name } => {
+                if !is_kebab(name) {
+                    return Err(bad_mcp(name));
+                }
+                return Ok(["mcp", "remove", "--scope", "local", name].iter().map(OsString::from).collect());
+            }
             PluginCommand::McpAddStdio { name, command, args } => {
                 let clean = |s: &std::ffi::OsStr| {
                     let t = s.to_string_lossy();
@@ -436,7 +458,7 @@ impl PluginCommand {
         }
         let mut a: Vec<OsString> = vec!["plugin".into()];
         match self {
-            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } | PluginCommand::McpList | PluginCommand::McpAddJson { .. } => unreachable!(),
+            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } | PluginCommand::McpList | PluginCommand::McpAddJson { .. } | PluginCommand::McpAddLocal { .. } | PluginCommand::McpRemoveLocal { .. } => unreachable!(),
             PluginCommand::Validate(dir) => {
                 a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
             }

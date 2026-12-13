@@ -285,3 +285,32 @@ fn t68_routing_missing_or_stale_is_fixed_by_repair() {
     assert!(p["why"].as_str().unwrap().contains("versione precedente"), "{p}");
     assert!(r["auto_fixable"].as_u64().unwrap() >= 1);
 }
+
+/// T-105 (1.6.1, D-63): le voci che si accendono solo dai Moduli non contano nel pacchetto standard né in «Ripara»;
+/// i loro testi si prendono nel catalogo (azione `import`), ma non si installano.
+#[test]
+fn t105_voci_dei_moduli_fuori_dal_conto() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    plutonio_multipc::align::seed_base(f.app.store()).unwrap();
+    let plan = plutonio_multipc::align::plan(f.app.store()).unwrap();
+    let items = plan["items"].as_array().unwrap();
+    let module: Vec<&Value> = items.iter().filter(|i| i["gate"] == "module").collect();
+    assert!(module.len() >= 3, "voci dei moduli nella base: {}", module.len());
+    for id in ["trailofbits/skills", "getsentry/skills", "supabase/agent-skills"] {
+        let i = items.iter().find(|i| i["id"] == id).unwrap_or_else(|| panic!("{id} nel piano"));
+        assert_eq!(i["gate"], "module", "{id}");
+        assert_eq!(i["action"], "import", "{id}: il testo si prende nel catalogo per il kit");
+    }
+    let mcp = items.iter().find(|i| i["id"] == "microsoft/playwright-mcp").unwrap();
+    assert_eq!(mcp["action"], "none", "il connettore non si aggiunge per tutto Claude Code");
+    let counted = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module").count();
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let pkg = row(&r, "standard_package");
+    assert!(pkg["summary"].as_str().unwrap().contains(&format!("su {counted} ")), "{} (attesi {counted})", pkg["summary"]);
+    let text = pkg["problems"].to_string();
+    for i in &module {
+        let name = i["name"].as_str().unwrap();
+        assert!(!text.contains(name), "«{name}» non è un intervento: {text}");
+    }
+}

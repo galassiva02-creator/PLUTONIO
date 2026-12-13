@@ -1,0 +1,73 @@
+{
+  "why": "per_project dalla 1.6.1 è un elenco di oggetti con base_id e plugin, non di stringhe",
+  "doc": {
+    "schema_version": "1.0",
+    "modules": [
+      {
+        "id": "design-web",
+        "label": "Design e Web",
+        "release": "1.6.0",
+        "sector": "design-siti",
+        "summary": "Interfacce, siti, pagine, grafica statica, rifinitura e movimento, controllo visivo nel browser.",
+        "plugin": "plutonio-mod-design-web",
+        "specialist": {
+          "name": "designer",
+          "description": "Progetta e rifinisce interfacce, pagine e grafica: gerarchia, movimento, prestazioni React, controllo visivo. Usalo nel lavoro completo per i passi di design indicati dall'orchestratore.",
+          "tools": [
+            "Read",
+            "Glob",
+            "Grep",
+            "Edit",
+            "Write",
+            "Bash",
+            "PowerShell"
+          ],
+          "body": "Ricevi dall'orchestratore la richiesta, il passo del piano e i file da toccare.\n\n1. Prima di cambiare qualcosa, apri il kit di questo modulo e leggi solo il file di riferimento che serve al passo (movimento, rifinitura, prestazioni React, telefono, prove con dati estremi).\n2. Cambia il meno possibile; tieni lo stile del progetto.\n3. Se c'è un browser collegato, guarda la pagina vera prima di dire che è finita.\n4. Mai pubblicare, caricare o mandare fuori nulla: lo decide la persona.\n\nRispondi nel formato richiesto da chi ti ha affidato il lavoro e chiudi con la riga «Usati:»."
+        },
+        "kit": {
+          "name": "kit-design-web",
+          "description": "Kit del modulo Design e Web di Plutonio: riferimenti per movimento e animazioni, rifinitura delle interfacce, prestazioni React, siti su telefono e prove con dati estremi. Leggi solo il file che serve."
+        },
+        "texts": [
+          {
+            "base_id": "emilkowalski/skills",
+            "skill": "emil-design-eng"
+          },
+          {
+            "base_id": "emilkowalski/skills",
+            "skill": "animate"
+          },
+          {
+            "base_id": "emilkowalski/skills",
+            "skill": "animation-performance"
+          },
+          {
+            "base_id": "emilkowalski/skills",
+            "skill": "break-ui"
+          },
+          {
+            "base_id": "emilkowalski/skills",
+            "skill": "mobile-native"
+          },
+          {
+            "base_id": "vercel-labs/agent-skills/skills/react-best-practices",
+            "skill": "react-best-practices"
+          }
+        ],
+        "per_project": [
+          "pbakaus/impeccable"
+        ],
+        "whole": [
+          "anthropics/skills/canvas-design"
+        ],
+        "connectors": [
+          {
+            "base_id": "microsoft/playwright-mcp",
+            "name": "playwright",
+            "label": "Browser (Playwright MCP 0.0.87, profilo temporaneo)"
+          }
+        ]
+      }
+    ]
+  }
+}

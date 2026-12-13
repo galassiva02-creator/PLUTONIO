@@ -34,6 +34,21 @@ export function ModulesCard({ shell }: { shell: Shell }) {
     }
   };
 
+  // 1.6.1 (D-63): plugin altrui già installati e connettore del modulo, solo nel progetto dove il modulo è acceso.
+  const extra = async (module: string, kind: "plugin" | "connector", name: string, enabled: boolean, project_id: string, done: string) => {
+    setBusy(module);
+    try {
+      await call("setup_modules_extra", { module, kind, name, enabled, project_id });
+      await load();
+      shell.say(done);
+    } catch (e) {
+      await load();
+      shell.fail(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <article className={`tile modules-card health-${p.space_red ? "warning" : "working"}`} data-testid="modules-card">
       <header className="card-head">
@@ -69,15 +84,35 @@ export function ModulesCard({ shell }: { shell: Shell }) {
                 </label>
                 {m.on_projects.length > 0 && (
                   <ul className="plain small" data-testid="module-projects">
-                    {m.on_projects.map((x) => (
-                      <li key={x.root}>
-                        Acceso in «{x.name}»{" "}
-                        <button className="btn" disabled={busy !== null} onClick={() => {
-                          const id = p.projects.find((q) => q.root === x.root)?.id;
-                          if (id) void set(m.id, false, id, `«${m.label}» spento in «${x.name}».`);
-                        }}>Spegni</button>
-                      </li>
-                    ))}
+                    {m.on_projects.map((x) => {
+                      const pid = p.projects.find((q) => q.root === x.root)?.id;
+                      return (
+                        <li key={x.root} data-testid="module-project-row">
+                          Acceso in «{x.name}»{" "}
+                          <button className="btn" disabled={busy !== null || !pid} onClick={() => {
+                            if (pid) void set(m.id, false, pid, `«${m.label}» spento in «${x.name}».`);
+                          }}>Spegni</button>
+                          {pid && m.per_project.map((f) => {
+                            const on = x.plugins.includes(f.plugin);
+                            return (
+                              <button key={f.plugin} className="btn" disabled={busy !== null} data-testid={`module-extra-${f.plugin}`}
+                                onClick={() => void extra(m.id, "plugin", f.plugin, !on, pid, on ? `${f.plugin} spento in «${x.name}».` : `${f.plugin} acceso solo in «${x.name}»: vale dalla prossima sessione aperta in quella cartella.`)}>
+                                {on ? `Spegni ${f.plugin} qui` : `Accendi ${f.plugin} qui`}
+                              </button>
+                            );
+                          })}
+                          {pid && m.connectors.map((c) => {
+                            const on = x.connectors.includes(c.name);
+                            return (
+                              <button key={c.name} className="btn" disabled={busy !== null} data-testid={`module-extra-${c.name}`} title={c.label}
+                                onClick={() => void extra(m.id, "connector", c.name, !on, pid, on ? `Browser scollegato da «${x.name}».` : `Browser collegato solo in «${x.name}»: vale dalla prossima sessione aperta in quella cartella.`)}>
+                                {on ? "Scollega il browser qui" : "Collega il browser qui"}
+                              </button>
+                            );
+                          })}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
                 {p.projects.length > 0 ? (
