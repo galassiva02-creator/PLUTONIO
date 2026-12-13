@@ -95,6 +95,10 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-060 | P1 | Plugin di modulo generato `plutonio-mod-<id>` con specialista e kit riconfezionato (solo testi con licenza ammessa, provenienza, `LICENSES.md`) | Ecosistema | 1.6 | Progettato (D-62) | T-94, T-95 |
 | FR-061 | P1 | Accensione di un modulo per tutto Claude Code o per un progetto (`--scope local` dalla cartella del progetto, con copia di `settings.local.json`); sezione Moduli con peso prima di accendere | Ecosistema | 1.6 | Progettato (D-62) | T-96, T-97, T-98 |
 | FR-062 | P2 | Modulo `Design e Web`; prove gratuite sul PC del browser (a tre) e degli hook di Impeccable e security-guidance per progetto | Ecosistema | 1.6 | Progettato (D-62) | T-99, T-100, T-101 |
+| FR-063 | P2 | Moduli `Sviluppo` e `Sicurezza`: specialista e kit riconfezionato (solo testo, licenze ammesse comprese CC BY-SA con citazione) | Ecosistema | 1.6 | Progettato (D-63) | T-102 |
+| FR-064 | P2 | Plugin già installati e nominati nel modulo (`per_project`) accesi o spenti solo in un progetto registrato | Installatore, Ecosistema | 1.6 | Progettato (D-63) | T-103 |
+| FR-065 | P2 | Connettore del modulo (Playwright MCP, versione fissata) collegato solo in un progetto, con copia di `~/.claude.json` | Installatore, Ecosistema | 1.6 | Progettato (D-63) | T-104 |
+| FR-066 | P2 | Le voci che si accendono solo dai Moduli non contano come interventi della Panoramica né di «Ripara» | Ecosistema, Interfaccia | 1.6 | Progettato (D-63) | T-105, T-106 |
 | FR-054 | P2 | Spegnere e togliere plugin di Plutonio senza riga d'installazione e plugin di altri marketplace; tabella «Installati» stabile | Installatore / UI | 1.4 | Progettato (D-60) | T-80 |
 
 ## 3. Requisiti non funzionali e invarianti (NFR)
@@ -125,6 +129,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-20 | Nessun testo generato contiene nomi propri; il plugin `plutonio` passa `claude plugin validate --strict`; nessun agente ha lo strumento `Skill` | `specs/release-1.4-blueprint.md` §3 | Ecosistema | 1.4 | T-76, T-78, T-79 |
 | NFR-21 | `plutonio-hook.exe` non apre rete né processi, non usa modelli, non restituisce mai `allow`, non scrive testi delle richieste nel registro; risponde in meno di 100 ms | `specs/release-1.5-blueprint.md` §3 | Hook | 1.5 | T-85, T-86, T-92 |
 | NFR-22 | Accendere o spegnere un modulo non cambia lo Standard; il kit non contiene script; nessuna prova della 1.6.0 usa l'abbonamento; H6–H11 non avviano programmi | `specs/release-1.6-blueprint.md` §3, §5 | Ecosistema, Hook | 1.6 | T-93, T-95, T-97 |
+| NFR-23 | Plutonio non installa né rimuove plugin altrui o connettori fuori da quelli nominati nel modulo; `~/.claude.json` cambia solo con `claude mcp add|remove`; nessuna prova della 1.6.1 usa l'abbonamento | `specs/release-1.6.1-blueprint.md` §4, §6 | Installatore | 1.6 | T-103, T-104 |
 
 ## 4. Copertura
 
@@ -142,6 +147,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 4. **FR-018 e FR-020** sono P1 nel §19 ma il §11 (MVP) chiede già rollback, storico e ricerca full-text: qui la parte base è portata nell'MVP e la parte avanzata resta P1.
 - Aggiunti il 2026-12-12 (Plutonio 1.3.0, blueprint `specs/release-1.3-blueprint.md`, D-59): FR-048…FR-050, NFR-19, con i casi T-69…T-75.
 - Aggiunti il 2026-12-12 (Plutonio 1.6.0, blueprint `specs/release-1.6-blueprint.md`, D-62): FR-059…FR-062, NFR-22, con i casi T-93…T-101.
+- Aggiunti il 2026-12-13 (Plutonio 1.6.1, blueprint `specs/release-1.6.1-blueprint.md`, D-63): FR-063…FR-066, NFR-23, con i casi T-102…T-106.
 - Aggiunti il 2026-12-12 (Plutonio 1.5.0, blueprint `specs/release-1.5-blueprint.md`, D-61): FR-055…FR-058, NFR-21, con i casi T-83…T-92.
 - Aggiunti il 2026-12-12 (Plutonio 1.4.0, blueprint `specs/release-1.4-blueprint.md`, D-60): FR-051…FR-054, NFR-20, con i casi T-76…T-82.
 - Aggiunti il 2026-12-12 (Plutonio 1.2.0, blueprint `specs/release-1.2-blueprint.md`, D-58): FR-045…FR-047, NFR-18, con i casi T-61…T-68.

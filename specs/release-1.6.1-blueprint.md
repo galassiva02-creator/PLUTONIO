@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.6.1 — Moduli `Sviluppo` e `Sicurezza`, e i rimasti della 1.6.0
 
-**Versione:** 0.1 · **Data:** 2026-12-13 · **Stato:** BOZZA, da approvare.
+**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** APPROVATO da Valerio il 2026-12-13 00:38 UTC (D-63), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 6 del piano `nuova-architettura/12-piano-di-implementazione.md` («poi 1.6.x per modulo»); blueprint 1.6.0 §1 («`Sviluppo` e `Sicurezza` (1.6.1)», approvato D-62). Valgono la risposta 14 del registro `approvazioni-valerio.md` (moduli come plugin generati, riconfezionamento, prova a tre del browser, Impeccable e security-guidance solo per progetto dopo la prova su Windows), le risposte sui servizi (Expo e Supabase solo scheda), la risposta 8 (superpowers tolto), la scelta del 2026-12-12 16:34 UTC (H6–H11 spenti fino alla Misura), D-40 caso A e caso B.
 **Materiale letto (2026-12-13):** `05-pacchetto-avanzato.md` §2.2, §2.7, §7 (decisioni 4–6); esiti della 1.6.0 (`docs/release-1.6-results.md`); i quattro repository al commit fissato (clonati in sola lettura, nessun file eseguito).
 
