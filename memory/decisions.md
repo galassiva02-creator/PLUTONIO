@@ -301,3 +301,8 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Inventario** di hook, connettori, plugin e regole di permesso nella Panoramica, con impronta corta, pubblicato nell'ecosistema (solo nomi e impronta).
 - **V-1:** ecosistema sul repository GitHub privato creato da Valerio, token a grana fine solo per quel repository (D-34).
 - **V-2:** i moduli accesi per progetto restano su ogni PC; si condividono solo quelli accesi per tutto Claude Code.
+
+## D-68 — Blueprint della 1.8.0 «Restyling completo, ordine delle funzioni, operazioni sicure e collaudo» approvato (2026-12-13)
+- **Approvatore:** Valerio, 2026-12-13 19:23 UTC, nel thread «Avviare la prossima fase di Plutonio» («si approvo»).
+- **Contenuto:** `specs/release-1.8-blueprint.md`: nuovo aspetto ispirato alle immagini di riferimento, Panoramica con otto indicatori reali, sezioni riordinate (Claude Code, Libreria, Orchestratore), ricerca e filtri, gestore delle operazioni con gruppi e blocco nel core del gruppo Claude Code, notifiche a quattro stati e Diagnostica, risposte vecchie scartate e limiti di tempo, viste a quattro larghezze, campagna di test T-132…T-139.
+- **Base di partenza:** main 1.7.6 (correzioni delle PR 26–30 conservate); la versione 1.8.0 prevale. Non cambia che cosa Plutonio installa o toglie.

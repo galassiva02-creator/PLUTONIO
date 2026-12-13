@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.8.0 — Restyling completo, ordine delle funzioni, operazioni sicure e collaudo
 
-**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** BOZZA, in attesa del sì di Valerio.
+**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** APPROVATO da Valerio il 2026-12-13 19:23 UTC (D-68). Base di partenza aggiornata: main 1.7.6.
 **Origine:** richiesta di Valerio del 13 dicembre 2026, 17:14 UTC, nel thread «Avviare la prossima fase di Plutonio» (restyling sulle 6 immagini di riferimento, riordino delle funzioni, prestazioni e operazioni simultanee, campagna di test, punto di ripristino, riepilogo finale).
 Valgono tutte le regole già in vigore: D-40 e D-54 (consenso), D-55 («Ripara» non installa nulla di nuovo), D-56, D-59 (si spegne o si toglie solo ciò che sceglie Valerio), D-62 (moduli), D-67. La 1.8.0 **non** cambia che cosa Plutonio fa in Claude Code: cambia come si presenta, come si trovano le funzioni e come si comportano le operazioni.
 
@@ -8,7 +8,7 @@ Valgono tutte le regole già in vigore: D-40 e D-54 (consenso), D-55 («Ripara»
 
 ## 0. Da dove si parte (13 dicembre 2026)
 
-- **Punto di ripristino:** `main` = Plutonio 1.7.1 (commit `3ff03d5`), installata su NZXT. La 1.8.0 si sviluppa sul ramo `claude/project-thread-na20ic`; `main` non si tocca fino al tuo sì sulla scheda di unione [Fatto]. (Il tag `ripristino-prima-di-1.8` è rifiutato dal proxy del cloud: il riferimento è il commit.) Su NZXT, prima di installare, lo script di aggiornamento fa la copia di sicurezza dei dati come nelle versioni precedenti.
+- **Punto di ripristino:** `main` = Plutonio 1.7.6 (commit `3192ad8`, PR 26–30: correzioni di Pulizia, Ripara, Verifica e moduli per progetto), installata su NZXT; tutte queste correzioni si conservano. La 1.8.0 si sviluppa sul ramo `claude/project-thread-na20ic`; `main` non si tocca fino al tuo sì sulla scheda di unione [Fatto]. (Il tag `ripristino-prima-di-1.8` è rifiutato dal proxy del cloud: il riferimento è il commit.) Su NZXT, prima di installare, lo script di aggiornamento fa la copia di sicurezza dei dati come nelle versioni precedenti.
 - **Interfaccia:** React 19 + Vite, 31 file, circa 8.000 righe; nessuna libreria grafica; caratteri solo di Windows (l'app non scarica nulla) [Fatto].
 - **Prove di partenza:** e2e **62/62 superate** sul ramo pulito, 13 dicembre 17:30 UTC [Fatto].
 - **Problemi visti nell'analisi** [Fatto, lettura del codice e delle schermate]:
