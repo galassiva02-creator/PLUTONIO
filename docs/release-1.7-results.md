@@ -124,3 +124,9 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 **Difetto:** la Verifica era tutta verde anche con `plutonio-hooks` «failed to load», quindi «Ripara» non compariva.
 
 **Correzione:** nell'area «Skill e plugin», un plugin generato da Plutonio (hook, moduli) che Claude Code elenca ma la cui cartella manca dall'elenco `plutonio-local` è un problema rosso che «Ripara» sistema (`auto_fix`). Il ponte `plutonio` resta controllato dall'area Orchestratore. T-145 in `ecosystem/tests/health.rs`. `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 422/422.
+
+## 1.7.5 — plugin dei moduli spenti apposta non sono più «guasti» (2026-12-13)
+
+Il controllo delle 18:05 UTC su NZXT dava «non riuscito» per security-guidance, hyperframes e ffmpeg-skill: l'unico controllo fallito era «attivo: false», ma i moduli li tengono spenti per tutto Claude Code e li accendono solo nei progetti. `installer::per_project_spent` (trovato e provato su NZXT, portato in cloud): per i soli `FOREIGN_PER_PROJECT` in ambito user, «spento» è corretto se è l'unico controllo fallito; versione sbagliata, altri plugin, ambito di progetto o «acceso quando doveva essere spento» restano errori. T-146 (2 prove). `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 424/424.
+
+Su NZXT, anche: cancellata col sì di Valerio (13 dicembre 18:18 UTC) la copia privata di Plutonio 0.3.0 in `AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Plutonio` (2 file del 7 dicembre), che l'app Claude mostrava al posto dell'installazione vera e che l'8 dicembre aveva dato «dati creati da una versione più recente».
