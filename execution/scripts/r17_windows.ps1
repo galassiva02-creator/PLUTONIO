@@ -247,16 +247,28 @@ if ($Step -eq 'after') {
     Check 'plugin plutonio acceso (linea 1.4)' ($pl -and "$($pl.version)" -like '1.4.*' -and $pl.enabled -eq $true) "$($pl.version)"
     # Base aggiornata: file nella cartella dati e firma (la verifica vera la fa Plutonio a ogni avvio).
     $bd = Join-Path $dataDir 'base'
-    $mj = $null; try { $mj = Get-Content (Join-Path $bd 'base-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch {}
-    Check 'base aggiornata nella cartella dati (base, moduli, firma)' ((Test-Path (Join-Path $bd 'ecosystem-base.json')) -and (Test-Path (Join-Path $bd 'modules.json')) -and $mj) $bd
-    $kf = "$($mj.key.fingerprint)"
-    Check 'base firmata da una chiave di questo computer' ($mj -and $kf.Length -gt 10 -and "$($mj.signature)".Length -gt 10) $(if ($mj) { "impronta $($kf.Substring(0, [Math]::Min(16, $kf.Length))), $($mj.created_at)" } else { 'manca: «Aggiorna la base da una cartella»' })
-    Check 'base in uso uguale a quella del repository' ((FileHash (Join-Path $bd 'ecosystem-base.json')) -eq (FileHash (Join-Path $app 'core\seed\ecosystem-base.json'))) ''
     $db = InspectCopy 'finale'
     Check 'dati integri (sulla copia)' ($db -and $db.integrity_check -eq 'ok' -and $db.audit_intact -eq $true) "$($db.components) componenti, $($db.projects) progetti, $($db.audit_events) eventi nel registro"
-    Check 'base aggiornata registrata' ($db -and $db.base_updates -ge 1) "$($db.base_updates) aggiornamenti"
     Check 'ecosistema creato con questo computer' ($db -and $db.ecosystems -eq 1 -and $db.devices -ge 1) "$($db.ecosystems) ecosistema, $($db.members_accepted) computer accettati"
-    Check 'base e inventario mandati all''ecosistema' ($db -and $db.changes_published -ge 2) "$($db.changes_published) cambi"
+    if (Test-Path (Join-Path $bd 'ecosystem-base.json')) {
+        # Caso 1: base presa da una cartella diversa da quella della build, firmata e messa in data\base.
+        $mj = $null; try { $mj = Get-Content (Join-Path $bd 'base-manifest.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch {}
+        Check 'base aggiornata nella cartella dati (base, moduli, firma)' ((Test-Path (Join-Path $bd 'modules.json')) -and $mj) $bd
+        $kf = "$($mj.key.fingerprint)"
+        Check 'base firmata da una chiave di questo computer' ($mj -and $kf.Length -gt 10 -and "$($mj.signature)".Length -gt 10) $(if ($mj) { "impronta $($kf.Substring(0, [Math]::Min(16, $kf.Length))), $($mj.created_at)" } else { 'firma assente' })
+        Check 'base in uso uguale a quella del repository' ((FileHash (Join-Path $bd 'ecosystem-base.json')) -eq (FileHash (Join-Path $app 'core\seed\ecosystem-base.json'))) ''
+        Check 'base aggiornata registrata' ($db -and $db.base_updates -ge 1) "$($db.base_updates) aggiornamenti"
+        Check 'base e inventario mandati all''ecosistema' ($db -and $db.changes_published -ge 2) "$($db.changes_published) cambi"
+    } else {
+        # Caso 2: la cartella del repository è allo stesso commit della build installata, quindi la base interna è
+        # già quella del repository («Controlla» dice «È uguale a quella in uso»): niente da firmare né da mandare.
+        $upd = $null; try { $upd = Get-Content (Join-Path $out 'update-checks.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch {}
+        $same = $upd -and "$($upd.commit)" -eq "$($report.commit)"
+        $seedChanged = $false
+        if ($upd) { $d = (git -C $root diff --name-only "$($upd.commit)" HEAD -- app/core/seed/ecosystem-base.json app/ecosystem/seed/modules.json 2>$null); $seedChanged = [bool]$d }
+        Check 'base in uso uguale a quella del repository (base interna della build)' ($upd -and -not $seedChanged) $(if ($same) { "stesso commit $("$($report.commit)".Substring(0, 7)): «È uguale a quella in uso»" } elseif ($upd) { "base e moduli invariati dal commit della build" } else { 'manca update-checks.json di -Step update' })
+        Check 'inventario mandato all''ecosistema' ($db -and $db.changes_published -ge 1) "$($db.changes_published) cambi"
+    }
     $last = Join-Path $dataDir 'health\last.json'
     if (Test-Path $last) {
         $h = Get-Content $last -Raw -Encoding UTF8 | ConvertFrom-Json

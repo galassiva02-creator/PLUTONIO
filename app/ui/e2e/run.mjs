@@ -1376,9 +1376,13 @@ try {
     await eco.getByLabel("Nome di questo computer").fill("PC di prova");
     await eco.getByRole("button", { name: "Crea l'identità di questo computer" }).click();
     await eco.getByText("PC di prova").waitFor();
-    await eco.getByLabel("Chiave di accesso (token a grana fine, solo per quel repository)").fill("github_pat_" + "A1b2C3d4".repeat(8));
+    await eco.getByLabel(/^Chiave di accesso/).fill("github_pat_" + "A1b2C3d4".repeat(8));
     await eco.getByRole("button", { name: "Salva la chiave" }).click();
     await eco.getByText("Chiave di accesso salvata e protetta su questo computer.").waitFor();
+    // 1.7.1: la chiave salvata si può cambiare (scaduta o senza permessi) senza rifare il computer.
+    await eco.getByRole("button", { name: "Cambia la chiave" }).click();
+    await eco.getByLabel(/^Chiave nuova/).waitFor();
+    await eco.getByRole("button", { name: "Annulla" }).click();
     await nav("Prepara tutto");
     await page.getByRole("heading", { name: "Quick Setup" }).waitFor();
     await page.getByTestId("setup-guide").getByText("Guida alla prima configurazione").waitFor();
@@ -1605,14 +1609,36 @@ try {
     // 1.6.4 (T-119): Exa e Firecrawl, connettori solo nel progetto, nella scheda di Ricerca e Dati.
     await card.getByTestId("module-ricerca-dati").getByTestId("module-connectors").getByText("Exa", { exact: false }).waitFor();
     await shot("65-moduli");
-    await dw.getByTestId("module-user").check();
+    // Casella controllata: si spunta quando il core risponde, non al clic (check() fallirebbe a volte).
+    await dw.getByTestId("module-user").click();
     await page.getByText("acceso per tutto Claude Code: vale dalla prossima sessione", { exact: false }).first().waitFor({ timeout: 60000 });
     const st = JSON.parse(readFileSync(join(installProfile, "fake-state.json"), "utf8"));
     const row = Object.values(st.installed).find((x) => x.id === "plutonio-mod-design-web@plutonio-local");
     expect(row && row.enabled === true, "modulo non acceso: " + JSON.stringify(Object.keys(st.installed)));
     expect(JSON.parse(readFileSync(join(data, "modules-state.json"), "utf8"))["design-web"].user === true, "stato del modulo non salvato");
-    await dw.getByTestId("module-user").uncheck();
+    await dw.getByTestId("module-user").click();
     await page.getByText("«Design e Web» spento per tutto Claude Code", { exact: false }).first().waitFor({ timeout: 60000 });
+  });
+
+  await check("T-122/T-123 Schede «Pulizia in blocco» e «Base e inventario»", async () => {
+    await page.reload();
+    const bulk = page.getByTestId("bulk-card");
+    await bulk.waitFor({ timeout: 30000 });
+    await bulk.getByTestId("bulk-open").click();
+    await bulk.locator('[data-testid="bulk-items"], [data-testid="bulk-empty"]').first().waitFor({ timeout: 60000 });
+    await bulk.screenshot({ path: join(shots, "66-pulizia-in-blocco.png") });
+    const base = page.getByTestId("base-card");
+    await base.getByTestId("base-active").getByText("Base di questa versione").waitFor();
+    await base.getByText("Aggiorna la base da una cartella").click();
+    await base.getByTestId("base-folder").fill(join(here, "..", "..", ".."));
+    await base.getByTestId("base-preview").click();
+    await base.getByTestId("base-preview-result").getByText("uguale a quella in uso", { exact: false }).waitFor({ timeout: 30000 });
+    await base.getByText("Inventario di Claude Code").click();
+    await base.getByTestId("inventory-open").click();
+    await base.getByTestId("inventory-result").waitFor({ timeout: 60000 });
+    await base.screenshot({ path: join(shots, "67-base-e-inventario.png") });
+    await page.getByTestId("modules-card").screenshot({ path: join(shots, "68-scheda-moduli.png") });
+    await page.getByTestId("space-card").screenshot({ path: join(shots, "69-scheda-spazio.png") });
   });
 
   await check("T-74 Dopo un aggiornamento la Panoramica rifà subito il controllo", async () => {

@@ -304,7 +304,8 @@ fn t105_voci_dei_moduli_fuori_dal_conto() {
     }
     let mcp = items.iter().find(|i| i["id"] == "microsoft/playwright-mcp").unwrap();
     assert_eq!(mcp["action"], "none", "il connettore non si aggiunge per tutto Claude Code");
-    let counted = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module").count();
+    let module_entry = |i: &Value| i["level"] == "AVANZATO" && (i["rollout"].as_str().is_some_and(|r| !plutonio_core::consent::version_lt(r, "1.6.0")) || i["module"].as_str().is_some_and(|m| !m.is_empty()));
+    let counted = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module" && !module_entry(i)).count();
     let r = run(&mut f, &Probe(ClaudeState::Ok), false);
     let pkg = row(&r, "standard_package");
     assert!(pkg["summary"].as_str().unwrap().contains(&format!("su {counted} ")), "{} (attesi {counted})", pkg["summary"]);
@@ -313,4 +314,39 @@ fn t105_voci_dei_moduli_fuori_dal_conto() {
         let name = i["name"].as_str().unwrap();
         assert!(!text.contains(name), "«{name}» non è un intervento: {text}");
     }
+}
+
+/// 1.7.1: le voci spente apposta non sono problemi. Superpowers (Avanzato, modulo Sviluppo) non conta nel pacchetto
+/// standard; i plugin dei moduli accesi solo nei progetti (spenti per tutti, file cambiati dalla copia per progetto)
+/// non sono né «spenti» né «file cambiati». Un plugin qualsiasi spento resta un problema.
+#[test]
+fn t131_spenti_apposta_non_sono_problemi() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    plutonio_multipc::align::seed_base(f.app.store()).unwrap();
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let text = row(&r, "standard_package")["problems"].to_string();
+    assert!(!text.contains("Superpowers"), "{text}");
+
+    f.replies.insert(
+        "install_list".into(),
+        json!({"installed": [
+            {"installation_id": "i1", "plugin_name": "hyperframes", "state": "installed", "check": {"installation": {"health": {"status": "failed"}}}},
+            {"installation_id": "i2", "plugin_name": "security-guidance", "state": "installed", "check": {"installation": {"health": {"status": "failed"}}}},
+            {"installation_id": "i3", "plugin_name": "social-kit", "state": "installed", "check": {"installation": {"health": {"status": "ok"}}}}],
+               "inventory": plugins_inventory(&[("hyperframes", false), ("security-guidance", false), ("social-kit", true)])}),
+    );
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    assert_eq!(sp["status"], "working", "{sp}");
+
+    // Un plugin che non è dei moduli, spento: resta segnalato.
+    f.replies.insert(
+        "install_list".into(),
+        json!({"installed": [{"installation_id": "i3", "plugin_name": "social-kit", "state": "installed", "check": {"installation": {"health": {"status": "ok"}}}}],
+               "inventory": plugins_inventory(&[("social-kit", false)])}),
+    );
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    assert!(sp["problems"].to_string().contains("Disattivati in Claude Code: social-kit"), "{sp}");
 }
