@@ -1394,7 +1394,7 @@ try {
     await facts.getByText(/Licenza: Apache-2\.0/).waitFor();
     if ((await facts.locator("code").getAttribute("title")) !== "76014856b9ffd466f5daf7b3c40a652eddf29df2") throw new Error("commit intero non mostrato");
     // Una voce nuova del catalogo arriva con la sua versione e non si installa prima (rollout, T-63).
-    await page.getByTestId("facts-shadcn-ui/ui").getByText("Arriva con Plutonio 1.6.0").waitFor();
+    await page.getByTestId("facts-shadcn-ui/ui").getByText("Fa parte dei moduli Avanzati", { exact: false }).waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();
     await row.getByRole("cell", { name: "Escluso da te", exact: true }).waitFor();
     await row.getByRole("button", { name: "Rimetti tra i previsti" }).click();

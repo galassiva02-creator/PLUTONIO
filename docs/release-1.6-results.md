@@ -6,7 +6,7 @@ Blueprint: `specs/release-1.6-blueprint.md`, approvato da Valerio il 2026-12-12 
 
 | Prova | Comando | Esito |
 |---|---|---|
-| Prove Rust (escluso `plutonio-desktop`) | `cd app && cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **394/394** (prima: 380/380) |
+| Prove Rust (escluso `plutonio-desktop`) | `cd app && cargo test --workspace --exclude plutonio-desktop --no-fail-fast` | **395/395** (prima: 380/380) |
 | Prove dell'interfaccia | `cd app/ui && PLAYWRIGHT_PATH=… node e2e/run.mjs` | **61/61** (nuova T-98 scheda Moduli) |
 | Schemi JSON | `python3 execution/validation/validate_schemas.py` | **268/268** (nuovo `modules.schema.json`; `hooks-registry` 1.1.0; IPC 180 comandi) |
 | Testi dell'interfaccia | `python3 execution/scripts/check_ui_text.py` | 0 problemi |
@@ -33,4 +33,5 @@ Blueprint: `specs/release-1.6-blueprint.md`, approvato da Valerio il 2026-12-12 
 - **Hook avanzati:** spenti significa fuori da `hooks.json`; accenderne uno vale dopo «Ripara». Il plugin degli hook resta sulla linea 1.5.N (cambia solo il numero finale), come `plutonio` resta 1.4.N.
 - **Browser:** la prova sceglie Playwright MCP. Il collegamento come connettore del modulo (caso A, un sì) arriva con una 1.6.x, al primo bisogno vero; la prova con Claude al lavoro resta nella Misura (V-2).
 - **Impeccable e security-guidance per progetto:** provati su Windows (T-100). L'interruttore per progetto nell'app per plugin che non sono di Plutonio arriva con una 1.6.x; nel frattempo restano spenti dappertutto.
+- **Voci Avanzate della base con `rollout` 1.6.0** (shadcn, react-best-practices, modern-web-guidance, expo, exa, Playwright MCP, Chrome DevTools MCP, firecrawl, crawl4ai, trailofbits, getsentry): con la versione 1.6.0 sarebbero entrate in «Ripara». Nuovo blocco `module` (`core/src/consent.rs`, prova `core/tests/module_gate.rs`): arrivano solo con i moduli; quelle già installate restano dove sono. Trovato dalla prova T-57 dopo il cambio di versione.
 - **canvas-design:** non riconfezionata (licenza `unknown`); resta un plugin intero, a richiesta.
