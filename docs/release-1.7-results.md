@@ -96,3 +96,7 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 - Prove in cloud: `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421, e2e 62/62, schemi
   269/269, `check_ui_text.py` 0 problemi.
 - Resta per dopo: i riquadri a scomparsa di «Base e inventario» come pulsanti.
+- Su NZXT (2026-12-13 16:58 UTC): PR 25 unita (`3ff03d5`, sì di Valerio sulla scheda), `r17 -Step update` 14/14, Panoramica
+  «PLUTONIO è operativo» con tutte e sei le aree «Funzionante» (pacchetto standard 20 su 20, skill e plugin 32 intatti
+  e attivi). Resta rosso il contatore dello spazio (89.399 caratteri): il peso maggiore viene da `small-business` e
+  `zizi-skills` di claude.ai, che si spengono da claude.ai.
