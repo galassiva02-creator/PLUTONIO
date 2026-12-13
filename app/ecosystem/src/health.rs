@@ -384,7 +384,20 @@ impl Check {
         }
         installed.retain(|it| !gone.contains(&it["installation_id"]));
         let n = installed.len();
-        let connected = if inv_ok { Some(not_seen.is_empty() && disabled.is_empty()) } else { None };
+        // 1.7.4: plugin che Plutonio genera da sé (hook, moduli; il ponte lo controlla l'orchestratore), installati in Claude Code ma senza la loro
+        // cartella nell'elenco «plutonio-local»: Claude Code dà «failed to load» (Pulizia del 13 dicembre).
+        let mk = plutonio_installer::marketplace_dir(ops.store()).join("plugins");
+        let mut own_missing: Vec<String> = seen.iter().map(|(n, _)| n.clone()).filter(|n| crate::cleanup::generated_by_plutonio(n) && n != crate::bridge::PLUGIN).filter(|n| !mk.join(n).join(".claude-plugin/plugin.json").is_file()).collect();
+        own_missing.sort();
+        own_missing.dedup();
+        if !own_missing.is_empty() {
+            push(&mut a, "problems", problem(
+                format!("Non si caricano in Claude Code: {}", own_missing.join(", ")),
+                "Sono plugin di Plutonio installati in Claude Code, ma la loro cartella manca dall'elenco di Plutonio: Claude Code dà «failed to load». «Ripara» li rimette.",
+                true, None, "setup",
+            ));
+        }
+        let connected = if inv_ok { Some(not_seen.is_empty() && disabled.is_empty() && own_missing.is_empty()) } else { None };
         levels(&mut a, Some(true), Some(files_bad.is_empty()), connected, Some(files_bad.is_empty() && connected == Some(true)));
         push(&mut a, "facts", json!(format!("{} installati da Plutonio", plural(n, "plugin", "plugin"))));
         if !files_bad.is_empty() {
@@ -398,6 +411,8 @@ impl Check {
         }
         if !inv_ok {
             set(&mut a, "unchecked", format!("{} installati; non è stato possibile chiedere a Claude Code se li vede.", plural(n, "plugin", "plugin")));
+        } else if !own_missing.is_empty() {
+            set(&mut a, "broken", format!("{} di Plutonio non si {} in Claude Code.", plural(own_missing.len(), "plugin", "plugin"), if own_missing.len() == 1 { "carica" } else { "caricano" }));
         } else if files_bad.is_empty() && not_seen.is_empty() && disabled.is_empty() {
             set(&mut a, "working", format!("Tutte le skill e i plugin installati ({n}) sono intatti e Claude Code li vede attivi."));
         } else if !not_seen.is_empty() || files_bad.len() == n {
