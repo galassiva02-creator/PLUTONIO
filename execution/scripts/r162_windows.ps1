@@ -230,7 +230,9 @@ if ($Step -eq 'after') {
     $missing = @($texts | Where-Object { -not (Test-Path (Join-Path $md "skills\kit-marketing\references\$_.md")) })
     Check 'kit-marketing con le sei guide' ($missing.Count -eq 0) $(if ($missing.Count) { 'mancano: ' + ($missing -join ', ') } else { ($texts -join ', ') })
     $ai = Join-Path $md 'skills\kit-marketing\references\ai-seo.md'
-    Check 'nota di Plutonio al posto del programma di ai-seo' ((Test-Path $ai) -and ((Get-Content $ai -Raw -Encoding UTF8).Contains('check-ai-crawlers.mjs')) -and ((Get-Content $ai -Raw -Encoding UTF8).Contains('Nota di Plutonio'))) $ai
+    # Se la versione importata della guida non cita più il programma, la nota non serve (scostamento della 1.6.2).
+    $aiText = if (Test-Path $ai) { Get-Content $ai -Raw -Encoding UTF8 } else { '' }
+    Check 'nota di Plutonio al posto del programma di ai-seo (se la guida lo cita)' ((Test-Path $ai) -and ((-not $aiText.Contains('check-ai-crawlers.mjs')) -or $aiText.Contains('Nota di Plutonio'))) $ai
     Check 'marketing-seo acceso nella cartella di prova' ((EnabledIn $id $trialDir) -eq $true) $trialDir
     Check 'marketing-seo spento fuori' ((EnabledIn $id $outsideDir) -eq $false) $outsideDir
     $row = $plugins | Where-Object { $_.id -like 'instagram-agent@*' -and $_.scope -eq 'user' } | Select-Object -First 1

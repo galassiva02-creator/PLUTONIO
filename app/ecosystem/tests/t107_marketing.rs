@@ -181,3 +181,47 @@ fn t110_avviso_doppioni() {
     assert_eq!(mk["doubles_on"], serde_json::json!([]));
     assert!(mk["per_project"][0]["install"] == true);
 }
+
+/// Ops finto per `set_extra`: risponde allo stato e ai comandi di accensione, e ricorda le chiamate.
+struct Ops2 {
+    app: App,
+    enabled_user: bool,
+    calls: Vec<(String, Value)>,
+}
+impl plutonio_ecosystem::prepare::Ops for Ops2 {
+    fn call(&mut self, command: &str, args: Value) -> Result<Value, plutonio_core::AppError> {
+        self.calls.push((command.to_string(), args.clone()));
+        Ok(match command {
+            "install_module_foreign_status" => serde_json::json!({"installed": true, "marketplace": "plutonio-local", "enabled_user": self.enabled_user}),
+            _ => serde_json::json!({"ok": true}),
+        })
+    }
+    fn store(&self) -> &plutonio_core::Store {
+        self.app.store()
+    }
+    fn store_mut(&mut self) -> &mut plutonio_core::Store {
+        self.app.store_mut()
+    }
+}
+
+/// Scostamento della 1.6.2 sul PC: Instagram Agent c'era già, acceso per tutto Claude Code. Accenderlo nel progetto
+/// lo spegne in ambito utente; se era già spento non si tocca l'ambito utente.
+#[test]
+fn t109_gia_installato_acceso_si_spegne_per_tutti() {
+    for enabled_user in [true, false] {
+        let t = tempfile::tempdir().unwrap();
+        let project = t.path().join("progetto");
+        std::fs::create_dir_all(&project).unwrap();
+        let app = App::open(&t.path().join("dati")).unwrap();
+        app.store().conn().execute("INSERT INTO project (id, name, root_path, created_at) VALUES ('p1', 'Social', ?1, '2026-12-13T00:00:00Z')", [project.to_string_lossy()]).unwrap();
+        let key = project.to_string_lossy().to_string();
+        std::fs::write(app.store().data_dir().join(modules::STATE_FILE), serde_json::json!({"marketing-seo": {"projects": {key.clone(): true}}}).to_string()).unwrap();
+        let mut ops = Ops2 { app, enabled_user, calls: vec![] };
+        modules::set_extra(&mut ops, "marketing-seo", "plugin", "instagram-agent", true, "p1").unwrap();
+        let toggles: Vec<&Value> = ops.calls.iter().filter(|(c, _)| c == "install_module_foreign_toggle").map(|(_, a)| a).collect();
+        let user_off = toggles.iter().any(|a| a["enable"] == false && a.get("project_root").is_none());
+        assert_eq!(user_off, enabled_user, "spento per tutti solo se era acceso: {toggles:?}");
+        assert!(toggles.iter().any(|a| a["enable"] == true && a["project_root"] == key.as_str()), "acceso nel progetto");
+        assert!(!ops.calls.iter().any(|(c, _)| c == "install_prepare"), "niente reinstallazione");
+    }
+}
