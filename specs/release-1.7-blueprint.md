@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.7.0 — Più computer, base aggiornabile, pulizia in blocco, guida
 
-**Versione:** 0.1 (bozza) · **Data:** 2026-12-13 · **Stato:** BOZZA, da approvare da Valerio.
+**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** APPROVATO da Valerio il 2026-12-13 15:22 UTC (D-67), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 7 del piano `nuova-architettura/12-piano-di-implementazione.md`; registro `approvazioni-valerio.md` risposta 3 (Vale-Lab rimandato: «si sistemerà con Plutonio stesso, aggiungendo la funzione per eliminare tutte le skill e i componenti che non servono») e ordine 1.4 → 1.5 → 1.6 → 1.7 → Misura (12 dicembre 16:34 UTC). Scelta di Valerio del 13 dicembre 15:20 UTC: **prima tutto su NZXT, Vale-Lab come ultimo passo**.
 Valgono D-34 (ecosistema su repository GitHub privato, token a grana fine solo per quel repository, DPAPI, un file firmato per PC), D-40 e D-54 (consenso permanente solo per le voci nominate della base), D-56 (nessun hook o programma senza registro), D-59 (si spegne o si toglie solo ciò che sceglie Valerio), D-62 (moduli solo dalla scheda Moduli), H6–H11 spenti fino alla Misura.
 **Materiale letto (2026-12-13):** codice `app/multipc` (ecosistema, allineamento, firme), `app/dist/src/base_manifest.rs` (formato firmato della 1.2.0, T-67), `app/ecosystem/src/space.rs` (contatore e spegnimento della 1.3.0), `execution/scripts/package_windows.ps1`; schermata «Computer collegati» di Plutonio su NZXT (13 dicembre 15:25 UTC); note su Vale-Lab del 9 dicembre.

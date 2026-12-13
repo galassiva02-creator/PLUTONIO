@@ -291,3 +291,13 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-1:** connettori nuovi (D-40 caso A) Exa (`https://mcp.exa.ai/mcp`) e Firecrawl (`https://mcp.firecrawl.dev/v2/mcp`), remoti, senza chiave né account, aggiunti con `claude mcp add --scope local --transport http` solo nei progetti dove si accendono dalla scheda Moduli.
 - **V-2:** Crawl4AI resta «solo scheda».
 - Graphify resta com'è (acceso per tutti, scelta di Valerio del 12 dicembre).
+
+## D-67 — Blueprint della 1.7.0 «Più computer, base aggiornabile, pulizia in blocco, guida» approvato (2026-12-13)
+
+- **Approvato da:** Valerio, 2026-12-13 15:22 UTC (scheda «Sì, con le consigliate»). Blueprint: `specs/release-1.7-blueprint.md`. Codice della 1.7.0 solo entro il suo perimetro.
+- **Ordine (scheda del 15:20 UTC «Prima su NZXT, Vale-Lab alla fine»):** tutto si fa e si prova su NZXT; Vale-Lab è l'ultimo passo, con Valerio davanti, dopo un controllo in sola lettura.
+- **Pulizia in blocco** (risposta 3 del registro): un solo sì per l'elenco scelto da Valerio (D-40 caso B); plugin con `claude plugin uninstall`, skill sciolte spostate in copia; mai Plutonio, Standard, moduli, plugin `@synced` di claude.ai; «Rimetti com'era» per ogni voce.
+- **Base aggiornabile:** solo da una cartella scelta da Valerio (il repository sul PC) o, sugli altri PC, dall'ecosistema se firmata da un PC membro accettato; controlli di schema, S-08, indirizzi dei connettori dagli elenchi fissi; base precedente conservata. Mai da hook, componenti o pagine web.
+- **Inventario** di hook, connettori, plugin e regole di permesso nella Panoramica, con impronta corta, pubblicato nell'ecosistema (solo nomi e impronta).
+- **V-1:** ecosistema sul repository GitHub privato creato da Valerio, token a grana fine solo per quel repository (D-34).
+- **V-2:** i moduli accesi per progetto restano su ogni PC; si condividono solo quelli accesi per tutto Claude Code.

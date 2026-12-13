@@ -6,6 +6,7 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
+**Plutonio 1.7.0 — Più computer, base aggiornabile, pulizia in blocco, guida: in corso** (blueprint `specs/release-1.7-blueprint.md` approvato il 2026-12-13, D-67): pulizia in blocco con un solo sì, base aggiornabile firmata, inventario, ecosistema sul repository GitHub privato (D-34), guida e tutorial; prima tutto su NZXT, Vale-Lab come ultimo passo dopo un controllo in sola lettura; nessuna prova con l'abbonamento.
 **Plutonio 1.6.4 — Modulo Ricerca e Dati: conclusa, installata su NZXT il 2026-12-13 (`r164 -Step after` 17/18, T-121 con scostamento scritto)** (blueprint `specs/release-1.6.4-blueprint.md` approvato il 2026-12-13, D-66): modulo `Ricerca e Dati` con lo specialista `ricerca`, connettori remoti Exa e Firecrawl senza chiave solo per progetto, Crawl4AI solo scheda; nessuna prova con l'abbonamento.
 **Plutonio 1.6.3 — Modulo Video e Audio: conclusa, installata su NZXT il 2026-12-13 (`r163 -Step after` 23/23, T-116)** (blueprint `specs/release-1.6.3-blueprint.md` approvato il 2026-12-13, D-65): modulo `Video e Audio` senza guide, HyperFrames e FFmpeg Skill solo per progetto (spenti prima per tutti), statistiche di HyperFrames spente nel progetto, Animation Skills e Video Lens spenti, Whisper a richiesta; nessuna prova con l'abbonamento.
 **Plutonio 1.6.2 — Modulo Marketing e SEO: conclusa, installata su NZXT il 2026-12-13 (`r162 -Step after` 18/18, T-111)** (blueprint `specs/release-1.6.2-blueprint.md` approvato il 2026-12-13, D-64): modulo `Marketing e SEO` con kit di sei guide, Instagram Agent acceso solo per progetto, avviso del doppione `marketing` di claude.ai; nessuna prova con l'abbonamento.
@@ -120,6 +121,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `docs/release-1.6.2-results.md` | Prove della 1.6.2, passi sul PC, scostamenti |
 | `docs/release-1.6.1-results.md` | Prove della 1.6.1, passi sul PC, scostamenti |
 | `docs/release-1.6-results.md` | Prove della 1.6.0, prove gratuite sul PC, scostamenti |
+| `specs/release-1.7-blueprint.md` | Blueprint della 1.7.0 «Più computer, base aggiornabile, pulizia in blocco, guida» (approvato, D-67) |
 | `specs/release-1.6.4-blueprint.md` | Blueprint della 1.6.4 «Modulo Ricerca e Dati» (approvato, D-66) |
 | `specs/release-1.6.3-blueprint.md` | Blueprint della 1.6.3 «Modulo Video e Audio» (approvato, D-65) |
 | `specs/release-1.6.2-blueprint.md` | Blueprint della 1.6.2 «Modulo Marketing e SEO» (approvato, D-64) |
