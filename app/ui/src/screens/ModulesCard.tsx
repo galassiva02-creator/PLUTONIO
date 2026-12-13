@@ -138,10 +138,11 @@ export function ModulesCard({ shell }: { shell: Shell }) {
                           })}
                           {pid && m.connectors.map((c) => {
                             const on = x.connectors.includes(c.name);
+                            const what = c.name === "playwright" ? "il browser" : c.name.charAt(0).toUpperCase() + c.name.slice(1);
                             return (
                               <button key={c.name} className="btn" disabled={busy !== null} data-testid={`module-extra-${c.name}`} title={c.label}
-                                onClick={() => void extra(m.id, "connector", c.name, !on, pid, on ? `Browser scollegato da «${x.name}».` : `Browser collegato solo in «${x.name}»: vale dalla prossima sessione aperta in quella cartella.`)}>
-                                {on ? "Scollega il browser qui" : "Collega il browser qui"}
+                                onClick={() => void extra(m.id, "connector", c.name, !on, pid, on ? `${what.charAt(0).toUpperCase() + what.slice(1)} scollegato da «${x.name}».` : `${what.charAt(0).toUpperCase() + what.slice(1)} collegato solo in «${x.name}»: vale dalla prossima sessione aperta in quella cartella.`)}>
+                                {on ? `Scollega ${what} qui` : `Collega ${what} qui`}
                               </button>
                             );
                           })}

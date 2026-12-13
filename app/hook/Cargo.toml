@@ -1,6 +1,6 @@
 [package]
 name = "plutonio-hook"
-version = "1.6.4"
+version = "1.7.0"
 edition.workspace = true
 publish.workspace = true
 description = "Programma degli hook di Plutonio (blueprint 1.5.0, D-61): lo avvia Claude Code a ogni evento del plugin `plutonio-hooks`. Niente rete, nessun processo, nessun modello; scrive solo nella cartella dati di Plutonio; non restituisce mai `allow`."

@@ -271,7 +271,7 @@ pub fn current(store: &Store) -> Result<(Value, Vec<Value>)> {
     let manual = manual_only_ids(store)?;
     let now = plutonio_core::audit_log::now_utc(store.conn())?;
     let now = if now.ends_with('Z') { now } else { format!("{now}Z") };
-    build(BASE, &|id| label(id).is_some(), &|id| manual.contains(id), &now)
+    build(&plutonio_multipc::align::base_json(), &|id| label(id).is_some(), &|id| manual.contains(id), &now)
 }
 
 /// Rigenera `routing.json` nella cartella dei dati di Plutonio con ciò che è pronto su questo computer.
@@ -292,7 +292,7 @@ pub fn write(store: &Store) -> Result<Value> {
 pub fn state(store: &Store) -> &'static str {
     let Ok(text) = std::fs::read_to_string(store.data_dir().join(FILE)) else { return "missing" };
     let Ok(doc) = serde_json::from_str::<Value>(&text) else { return "stale" };
-    let current = sha256_hex(BASE.as_bytes());
+    let current = sha256_hex(plutonio_multipc::align::base_json().as_bytes());
     let current = current.trim_start_matches("sha256:");
     if validate(&doc).is_empty() && doc["generated_from"]["base_sha256"].as_str() == Some(current) { "ok" } else { "stale" }
 }

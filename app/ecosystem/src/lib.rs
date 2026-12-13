@@ -17,7 +17,10 @@ use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::Arc;
 
+pub mod base_update;
 pub mod bridge;
+pub mod bulk;
+pub mod inventory;
 pub mod cleanup;
 pub mod incident;
 pub mod existing;
@@ -31,6 +34,9 @@ pub mod routes;
 pub mod routing;
 pub mod space;
 pub mod probe;
+
+/// Versione di Plutonio (tutti i crate hanno la stessa).
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 use plutonio_multipc::setup::SetupProbe;
 
 type Result<T> = std::result::Result<T, AppError>;
@@ -118,7 +124,12 @@ impl<B: Below> EcoHost<B> {
     /// d'incidente una volta sola (§9). Un errore qui non ferma l'app: si annota nel log.
     fn startup(&self) {
         let store = self.inner.store();
-        let base: Value = serde_json::from_str(plutonio_multipc::align::BASE_JSON).unwrap_or(Value::Null);
+        // 1.7.0 (D-67): la base aggiornata e firmata, se c'è ed è ancora valida.
+        let b = base_update::load_active(store);
+        if let Some(p) = b["problems"].as_array() {
+            self.inner.log("WARN", &format!("base aggiornata non usata: {p:?}"));
+        }
+        let base: Value = serde_json::from_str(&plutonio_multipc::align::base_json()).unwrap_or(Value::Null);
         if let Err(e) = plutonio_multipc::align::retire_removed(store, &base) {
             self.inner.log("WARN", &format!("ritiro delle voci tolte dalla base: {e}"));
         }
@@ -290,6 +301,63 @@ impl<B: Below> EcoHost<B> {
                 space::disable(&mut OpsOf(&mut self.inner), &plugins, args["confirmed"] == true)
             }
             "setup_space_enable" => space::enable(&mut OpsOf(&mut self.inner), arg(args, "plugin")),
+            // ---- 1.7.0 (D-67): pulizia in blocco, base aggiornabile, inventario ----
+            "setup_bulk_list" => {
+                let mut ops = OpsOf(&mut self.inner);
+                let mut r = bulk::candidates(&mut ops)?;
+                r["removed"] = bulk::removed(&mut ops)?["items"].clone();
+                Ok(r)
+            }
+            "setup_bulk_hash" => {
+                let keys: Vec<String> = args["keys"].as_array().into_iter().flatten().filter_map(|k| k.as_str().map(str::to_string)).collect();
+                Ok(json!({"hash": bulk::choice_hash(&keys)}))
+            }
+            "setup_bulk_remove" => {
+                let keys: Vec<String> = args["keys"].as_array().into_iter().flatten().filter_map(|k| k.as_str().map(str::to_string)).collect();
+                bulk::remove(&mut OpsOf(&mut self.inner), &keys, arg(args, "confirmed_hash"))
+            }
+            "setup_bulk_restore" => bulk::restore(&mut OpsOf(&mut self.inner), arg(args, "key")),
+            "setup_base_status" => base_update::status(self.inner.store()),
+            "setup_base_preview" => base_update::preview(Path::new(arg(args, "folder"))),
+            "setup_base_apply" => base_update::apply(self.inner.store(), Path::new(arg(args, "folder")), arg(args, "confirmed_hash")),
+            "setup_base_preview_ecosystem" => base_update::preview_ecosystem(self.inner.store()),
+            "setup_base_apply_ecosystem" => base_update::apply_ecosystem(self.inner.store(), arg(args, "confirmed_hash")),
+            "setup_base_restore" => base_update::restore(self.inner.store(), args["confirmed"] == true),
+            "setup_inventory" => {
+                let mut ops = OpsOf(&mut self.inner);
+                let ops: &mut dyn prepare::Ops = &mut ops;
+                let plugins: Vec<Value> = ops
+                    .call("install_list", json!({"check": false}))
+                    .ok()
+                    .filter(|l| l["inventory"]["status"] == "ok")
+                    .and_then(|l| l["inventory"]["data"]["plugins"].as_array().cloned())
+                    .unwrap_or_default();
+                let config = bridge::claude_config_dir(ops);
+                let store = self.inner.store();
+                let now = now_utc(store.conn())?;
+                let inv = inventory::build(&plugins, config.as_deref(), store.data_dir(), &now);
+                let shared = plutonio_multipc::ecosystem_sync::publish_inventory(store, &inv)?;
+                let others = plutonio_multipc::ecosystem_sync::other_inventories(store)?
+                    .into_iter()
+                    .map(|o| json!({"device_name": o["device_name"], "generated_at": o["generated_at"], "short": o["fingerprint"].as_str().map(|f| &f[..f.len().min(12)]), "compare": inventory::compare(&inv, &o)}))
+                    .collect::<Vec<_>>();
+                Ok(json!({"inventory": inv, "shared": shared, "others": others}))
+            }
+            "setup_align_modules_preview" => plutonio_multipc::ecosystem_sync::module_choices(self.inner.store()).map(|v| json!({"modules": modules::align_preview(self.inner.store(), &v)})),
+            "setup_align_modules_apply" => {
+                let wanted = plutonio_multipc::ecosystem_sync::module_choices(self.inner.store())?;
+                let todo = modules::align_preview(self.inner.store(), &wanted);
+                let mut results = vec![];
+                for m in todo {
+                    let id = m["module"].as_str().unwrap_or_default().to_string();
+                    let on = m["enabled"] == true;
+                    results.push(match modules::set_from_ecosystem(&mut OpsOf(&mut self.inner), &id, on) {
+                        Ok(_) => json!({"module": id, "enabled": on, "ok": true}),
+                        Err(e) => json!({"module": id, "enabled": on, "ok": false, "message": e.message}),
+                    });
+                }
+                Ok(json!({"results": results}))
+            }
             // ---- 1.6.0 (D-62): moduli Avanzati, accesi per tutto Claude Code o per un progetto ----
             "setup_modules_status" => {
                 let last = health::last(self.inner.store());

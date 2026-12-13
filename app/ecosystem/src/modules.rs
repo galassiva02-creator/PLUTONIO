@@ -23,8 +23,21 @@ pub const MAX_KIT_DESCRIPTION: usize = 300;
 pub const ALLOWED_LICENSES: [&str; 9] = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "Unlicense", "CC-BY-4.0", "CC-BY-SA-4.0"];
 const TEXT_EXT: [&str; 3] = ["md", "markdown", "txt"];
 
+/// Moduli in uso (1.7.0, D-67): quelli della base aggiornata e firmata, se c'è; altrimenti quelli interni.
+static ACTIVE_SEED: std::sync::RwLock<Option<std::sync::Arc<str>>> = std::sync::RwLock::new(None);
+
+pub fn seed_text() -> std::sync::Arc<str> {
+    ACTIVE_SEED.read().ok().and_then(|g| g.clone()).unwrap_or_else(|| std::sync::Arc::from(SEED))
+}
+
+pub fn set_active_seed(text: Option<String>) {
+    if let Ok(mut g) = ACTIVE_SEED.write() {
+        *g = text.map(std::sync::Arc::from);
+    }
+}
+
 pub fn seed() -> Value {
-    serde_json::from_str(SEED).expect("modules.json valido")
+    serde_json::from_str(&seed_text()).unwrap_or_else(|_| serde_json::from_str(SEED).expect("modules.json valido"))
 }
 
 pub fn module(id: &str) -> Option<Value> {
@@ -251,7 +264,7 @@ pub fn measured_listing(dir: &Path) -> usize {
 
 /// Le skill scelte per un modulo, cercate nel catalogo (ultima versione importata, file e licenza).
 pub fn candidates(store: &Store, m: &Value) -> Result<(Vec<Candidate>, Vec<String>)> {
-    let base: Value = serde_json::from_str(crate::space::BASE).unwrap_or(Value::Null);
+    let base: Value = serde_json::from_str(&plutonio_multipc::align::base_json()).unwrap_or(Value::Null);
     let mut out = vec![];
     let mut missing = vec![];
     for t in m["texts"].as_array().into_iter().flatten() {
@@ -389,7 +402,7 @@ fn project_root(store: &Store, project_id: &str) -> Result<PathBuf> {
 
 /// Peso di un plugin intero della base (caratteri delle descrizioni misurati al commit fissato).
 fn base_weight(base_id: &str) -> Option<u64> {
-    let base: Value = serde_json::from_str(crate::space::BASE).ok()?;
+    let base: Value = serde_json::from_str(&plutonio_multipc::align::base_json()).ok()?;
     let e = base["entries"].as_array()?.iter().find(|e| e["id"] == base_id)?;
     e["weight"]["description_chars"].as_u64().filter(|_| e["weight"]["measured"] == true)
 }
@@ -504,7 +517,44 @@ pub fn set(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool, project_id
         }
     }
     save_state(&data, &st)?;
+    // 1.7.0 (D-67, V-2): nell'ecosistema si condividono solo i moduli accesi o spenti per tutto Claude Code.
+    if root.is_none() && !ECHO_OFF.with(|f| f.get()) && plutonio_multipc::current(ops.store())?.is_some() {
+        // La scelta qui è già fatta: se l'ecosistema non la prende (chiave mancante, dati vecchi) non si annulla, si
+        // registra soltanto, e «Allinea» sugli altri computer non la vedrà.
+        if let Err(e) = plutonio_multipc::record_change(ops.store(), "module.user", json!({"module": id, "enabled": enable})) {
+            use plutonio_core::audit_log::{append, Actor, NewEvent, Outcome};
+            let masker = ops.store().masker().clone();
+            let _ = append(ops.store().conn(), &masker, NewEvent { actor: Actor::User, action: "module.share_failed", subject_type: Some("module"), subject_id: Some(id), outcome: Outcome::Failed, details: json!({"error": e.message}) });
+        }
+    }
     Ok(json!({"module": id, "plugin": plugin, "enabled": enable, "scope": if root.is_some() { "project" } else { "user" }, "toggle": r, "deployed": deployed}))
+}
+
+/// Moduli da allineare: quelli che gli altri PC hanno acceso o spento per tutto Claude Code in modo diverso da qui.
+pub fn align_preview(store: &Store, wanted: &std::collections::BTreeMap<String, bool>) -> Vec<Value> {
+    let st = state(store.data_dir());
+    wanted
+        .iter()
+        .filter(|(id, on)| module(id).is_some_and(|m| m["plugin"].is_string()) && (st[id.as_str()]["user"] == true) != **on)
+        .map(|(id, on)| json!({"module": id, "label": module(id).map(|m| m["label"].clone()), "enabled": on}))
+        .collect()
+}
+
+/// Accende o spegne un modulo per tutto Claude Code perché lo ha scelto un altro PC dell'ecosistema: come `set`,
+/// ma senza ripubblicare la scelta (eviterebbe un rimbalzo fra i PC).
+pub fn set_from_ecosystem(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool) -> Result<Value> {
+    let eco = plutonio_multipc::current(ops.store())?;
+    if eco.is_none() {
+        return Err(AppError::new(ErrorCode::NotFound, "Questo computer non fa parte di un ecosistema."));
+    }
+    ECHO_OFF.with(|f| f.set(true));
+    let r = set(ops, id, enable, None);
+    ECHO_OFF.with(|f| f.set(false));
+    r
+}
+
+thread_local! {
+    static ECHO_OFF: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 // ---- 1.6.1 (blueprint `specs/release-1.6.1-blueprint.md` §4, D-63): plugin altrui e connettore per progetto ----

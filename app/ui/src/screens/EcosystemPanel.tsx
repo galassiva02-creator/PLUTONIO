@@ -139,9 +139,53 @@ export function EcosystemPanel({ shell }: { shell: Shell }) {
               <button type="button" className="quiet" onClick={() => setAsking(null)}>Annulla</button>
             </div>
           )}
+          <AlignBox shell={shell} />
           {st.problems.length > 0 && <p className="small">File ignorati perché non validi o non firmati da un computer accettato: {st.problems.length}.</p>}
         </>
       )}
+    </div>
+  );
+}
+
+type AlignModule = { module: string; label?: string | null; enabled: boolean };
+
+// «Allinea» (1.7.0, D-67, FR-079): le scelte dei moduli per tutto Claude Code fatte sugli altri computer. I moduli
+// accesi solo in un progetto restano di quel computer (V-2). La base nuova si prende dalla scheda «Base e inventario».
+function AlignBox({ shell }: { shell: Shell }) {
+  const [mods, setMods] = useState<AlignModule[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const look = async () => {
+    try {
+      setMods((await call<{ modules: AlignModule[] }>("setup_align_modules_preview")).modules);
+    } catch (e) {
+      shell.fail(e);
+    }
+  };
+  const apply = async () => {
+    setBusy(true);
+    try {
+      const r = await call<{ results: { module: string; ok: boolean; message?: string }[] }>("setup_align_modules_apply");
+      const bad = r.results.filter((x) => !x.ok);
+      shell.say(bad.length ? `Allineati ${r.results.length - bad.length}; non riusciti: ${bad.map((b) => `${b.module} (${b.message})`).join("; ")}` : `Allineati ${r.results.length} moduli. Premi «Ripara» nella Panoramica.`);
+      setMods(null);
+    } catch (e) {
+      shell.fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div data-testid="ecosystem-align">
+      <h3>Allinea questo computer</h3>
+      <p className="small">Accende o spegne i moduli per tutto Claude Code come sugli altri computer collegati. I moduli accesi solo in un progetto non cambiano.</p>
+      <button type="button" onClick={look}>Guarda che cosa cambierebbe</button>
+      {mods && (mods.length === 0 ? <p className="small muted">Già allineato.</p> : (
+        <div className="verdict">
+          <ul className="plain">{mods.map((m) => <li key={m.module}>{m.label ?? m.module}: {m.enabled ? "da accendere" : "da spegnere"}</li>)}</ul>
+          <button type="button" disabled={busy} onClick={apply}>Allinea</button>
+          <button type="button" className="quiet" onClick={() => setMods(null)}>Annulla</button>
+        </div>
+      ))}
     </div>
   );
 }

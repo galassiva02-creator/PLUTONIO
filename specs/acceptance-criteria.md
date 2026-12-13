@@ -174,6 +174,15 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-119 | FR-074 | scheda Moduli | Ricerca e Dati acceso nel progetto | pulsanti «Accendi exa qui» e «Accendi firecrawl qui» | cloud, e2e |
 | T-120 | FR-075, NFR-26 | «Ripara» e base | voci Exa, Firecrawl, Crawl4AI | mai installate (blocco `module`); Crawl4AI senza pulsante | cloud |
 | T-121 | FR-073…FR-075 sul PC | aggiornamento, «Ripara», `r164 -Step after` | Ricerca e Dati con Exa e Firecrawl nel progetto di prova | connettori solo nel progetto; Graphify e Standard invariati | PC, col sì |
+| T-122 | FR-076, NFR-27 | pulizia in blocco, profilo separato | plugin e skill fuori dalla base, più Standard, modulo e `@synced` | elenco senza Standard, moduli, Plutonio e `@synced`; un solo sì; plugin tolti, skill spostate; «Rimetti com'era» | cloud, Claude Code vero |
+| T-123 | FR-077 | base dalla cartella | base con voci cambiate | firma, «N voci cambiate», base in uso sostituita, base precedente ripristinata | cloud |
+| T-124 | FR-077, NFR-27 | base non valida | firma sbagliata, file cambiato, commit non intero, indirizzo non ammesso, schema più nuovo | rifiutata, base in uso invariata | cloud |
+| T-125 | FR-079, NFR-27 | ecosistema con GitHub finto | NZXT e un secondo PC finto | base, moduli per tutti e inventario pubblicati firmati; «Allinea» rigenera con i percorsi del secondo PC | cloud |
+| T-126 | FR-078 | inventario | due profili uguali, poi una voce diversa | stessa impronta, poi diversa | cloud |
+| T-127 | FR-076…FR-078 | interfaccia | caselle della pulizia, «Aggiorna la base», «Inventario» | riepilogo e pulsanti al loro posto | cloud, e2e |
+| T-128 | FR-076…FR-079 sul PC | `r17 -Step update`, «Aggiorna la base», ecosistema creato, `-Step after` | NZXT | base firmata in uso, ecosistema con i file firmati, inventario, nessun cambio inatteso in Claude Code | PC, col sì |
+| T-129 | sicurezza di Vale-Lab | `r17 -Step check` su Vale-Lab | Vale-Lab prima di installare | rapporto in sola lettura: campioni, plugin, hook, connettori | PC, col sì |
+| T-130 | FR-076, FR-079, FR-080 sul secondo PC | installazione dal pacchetto, collegamento, «Allinea», pulizia, `-Step after` | Vale-Lab | inventario uguale a NZXT salvo le parti locali | PC, col sì |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

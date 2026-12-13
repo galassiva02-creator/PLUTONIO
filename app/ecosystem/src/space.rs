@@ -321,7 +321,7 @@ fn kebab(s: &str) -> String {
 /// Livello della base per nome di plugin: nome della voce, con e senza `plutonio-`, ultimo pezzo della fonte e
 /// nomi dei componenti nominati. Il nome più preciso (componente) vince sul nome del repository.
 pub fn base_levels() -> BTreeMap<String, String> {
-    let base: Value = serde_json::from_str(BASE).unwrap_or(Value::Null);
+    let base: Value = serde_json::from_str(&plutonio_multipc::align::base_json()).unwrap_or(Value::Null);
     let mut broad = BTreeMap::new();
     let mut exact = BTreeMap::new();
     for e in base["entries"].as_array().into_iter().flatten() {
@@ -539,7 +539,7 @@ pub fn enable(ops: &mut dyn crate::prepare::Ops, plugin: &str) -> plutonio_core:
 /// Quanto aggiunge ogni modulo Avanzato se acceso (blueprint 1.3.0 §5): voci e caratteri delle descrizioni misurati
 /// al commit fissato (`weight` della base; `null` dove non misurato).
 pub fn modules() -> Value {
-    let base: Value = serde_json::from_str(BASE).unwrap_or(Value::Null);
+    let base: Value = serde_json::from_str(&plutonio_multipc::align::base_json()).unwrap_or(Value::Null);
     let mut m: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
     for e in base["entries"].as_array().into_iter().flatten().filter(|e| e["level"] == "AVANZATO") {
         let Some(module) = e["module"].as_str() else { continue };

@@ -77,7 +77,7 @@ fn subdirs(dir: &Path) -> Vec<String> {
 /// Anteprima a gruppi, in sola lettura sui dati. Con `record` si annota `cleanup.previewed` nel registro
 /// (il pannello «Pulizia»); la Panoramica chiede solo il numero e non scrive nulla.
 pub fn preview(ops: &mut dyn Ops, record: bool) -> Result<Value> {
-    let base: Value = serde_json::from_str(align::BASE_JSON).map_err(|e| AppError::new(ErrorCode::Internal, format!("Base dell'ecosistema illeggibile: {e}")))?;
+    let base: Value = serde_json::from_str(&align::base_json()).map_err(|e| AppError::new(ErrorCode::Internal, format!("Base dell'ecosistema illeggibile: {e}")))?;
     let ids: BTreeSet<String> = base["entries"].as_array().into_iter().flatten().filter_map(|e| e["id"].as_str().map(str::to_string)).collect();
     let store = ops.store();
     let conn = store.conn();
@@ -246,7 +246,7 @@ pub fn apply(ops: &mut dyn Ops, confirmed: bool, data: bool, files: &[String]) -
         let (group, key) = id.split_once(':').unwrap_or(("", ""));
         match group {
             "A" => {
-                let base: Value = serde_json::from_str(align::BASE_JSON).unwrap_or(Value::Null);
+                let base: Value = serde_json::from_str(&align::base_json()).unwrap_or(Value::Null);
                 let r = align::retire_removed(store, &base)?;
                 done.push(json!({"group": "A", "id": id, "retired": r}));
             }

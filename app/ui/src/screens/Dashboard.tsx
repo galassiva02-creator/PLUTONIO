@@ -7,6 +7,8 @@ import type { AppStatus, AuditPage, AuditSummary, InstallList, Automation } from
 import type { Shell } from "../App";
 import { HealthRows, HealthSummary, Icon, useHealth } from "./ui";
 import { SpaceCard } from "./SpaceCard";
+import { BulkCard } from "./BulkCard";
+import { BaseCard } from "./BaseCard";
 import { HooksCard } from "./HooksCard";
 import { ModulesCard } from "./ModulesCard";
 
@@ -104,6 +106,8 @@ export function Dashboard({ shell }: { shell: Shell }) {
       <SpaceCard h={h} shell={shell} />
       <HooksCard h={h} shell={shell} />
       <ModulesCard shell={shell} />
+      <BulkCard shell={shell} />
+      <BaseCard shell={shell} />
 
       <h2>Monitoraggio</h2>
       <div className="cards">

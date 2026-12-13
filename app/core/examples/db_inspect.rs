@@ -46,6 +46,13 @@ fn main() {
         "howardhsieh_expected": one("SELECT count(*) FROM expected_component WHERE entry_json LIKE '%howardhsieh/agent-security-skills%'"),
         "standing_grants": one("SELECT count(*) FROM standing_grant"),
         "incident_plugins": plugins,
+        // 1.7.0 (r17): ecosistema, base aggiornata, pulizia in blocco. Solo conteggi.
+        "ecosystems": one("SELECT count(*) FROM ecosystem"),
+        "devices": one("SELECT count(*) FROM device"),
+        "members_accepted": one("SELECT count(*) FROM ecosystem_member WHERE state = 'accepted'"),
+        "changes_published": one("SELECT count(*) FROM ecosystem_change WHERE kind IN ('base.published','inventory.published','module.user')"),
+        "base_updates": one("SELECT count(*) FROM audit_event WHERE action = 'base.updated' AND outcome = 'ok'"),
+        "existing_removed": one("SELECT count(*) FROM audit_event WHERE action = 'existing.removed' AND outcome = 'ok'"),
     });
     println!("{out}");
 }

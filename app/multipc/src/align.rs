@@ -11,6 +11,21 @@ use std::collections::BTreeMap;
 
 pub const BASE_JSON: &str = include_str!("../../core/seed/ecosystem-base.json");
 
+/// Base in uso (1.7.0, D-67): quella aggiornata e firmata nei dati di Plutonio, se c'è; altrimenti quella interna.
+static ACTIVE_BASE: std::sync::RwLock<Option<std::sync::Arc<str>>> = std::sync::RwLock::new(None);
+
+/// Il testo della base in uso.
+pub fn base_json() -> std::sync::Arc<str> {
+    ACTIVE_BASE.read().ok().and_then(|g| g.clone()).unwrap_or_else(|| std::sync::Arc::from(BASE_JSON))
+}
+
+/// Mette in uso una base aggiornata (già controllata e firmata) o, con `None`, torna a quella interna.
+pub fn set_active_base(text: Option<String>) {
+    if let Ok(mut g) = ACTIVE_BASE.write() {
+        *g = text.map(std::sync::Arc::from);
+    }
+}
+
 fn st(e: rusqlite::Error) -> AppError {
     AppError::storage(e)
 }
@@ -19,7 +34,7 @@ pub use plutonio_core::consent::repo_key;
 
 /// Carica (o aggiorna) le schede della base tra i componenti previsti. Non tocca le esclusioni.
 pub fn seed_base(store: &Store) -> Result<usize> {
-    let base: Value = serde_json::from_str(BASE_JSON).map_err(|e| AppError::new(ErrorCode::Internal, format!("Base dell'ecosistema illeggibile: {e}")))?;
+    let base: Value = serde_json::from_str(&base_json()).map_err(|e| AppError::new(ErrorCode::Internal, format!("Base dell'ecosistema illeggibile: {e}")))?;
     let now = now_utc(store.conn())?;
     let mut n = 0;
     for e in base["entries"].as_array().into_iter().flatten() {

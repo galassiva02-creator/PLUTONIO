@@ -3,6 +3,7 @@
 //! Niente processi esterni; la rete passa solo da `plutonio-fetch::ecosystem_repo`.
 pub mod align;
 pub mod ecosystem;
+pub mod ecosystem_sync;
 pub mod remote;
 pub mod setup;
 pub mod signed;
