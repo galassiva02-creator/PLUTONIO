@@ -38,3 +38,13 @@ Nessuna prova ha usato l'abbonamento; il connettore del browser non è stato avv
 ## Scostamenti
 
 - Il blueprint non diceva come i testi dei moduli arrivano nel catalogo: fino alla 1.6.0 le voci dei moduli non si prendevano mai (azione `none`), quindi il kit poteva restare vuoto. Ora si prendono in sola lettura con «Prepara tutto» e «Ripara» (D-40: lettura della base), senza installarle.
+
+## Sul PC, primo giro (2026-12-13 01:00–01:25 UTC)
+
+- `build_windows.ps1`: app e installatore 1.6.1 ok; rossa solo la prova T-104 (chiave del progetto in `.claude.json` con barre in avanti su Windows) → prova corretta (8c3f891).
+- `r161 -Step update` 14/14; «Ripara» premuto; Impeccable e browser accesi in «Prova moduli»; Sviluppo e Sicurezza accesi da Valerio.
+- L'antivirus ha messo in quarantena un file del catalogo: `getsentry/skills` `skill-scanner/references/dangerous-code-patterns.md` (elenco di esempi in Markdown, mai eseguito, fuori dai kit). Falso positivo; resta in quarantena.
+- `r161 -Step after`: 2 rossi.
+  1. **kit-sicurezza senza differential-review e sharp-edges.** Le cartelle di Trail of Bits hanno anche `agents/openai.yaml` (scheda per Codex) e `assets/*.svg` (logo): il riconfezionatore rifiutava l'intera skill. Il blueprint li dava per «solo testo»: era sbagliato. Correzione: quei due tipi di file di sola presentazione si saltano e non si copiano (`modules::display_only`); ogni altro file non di testo resta rifiutato (prova `t102_scheda_codex_e_logo_ignorati`).
+  2. **security-guidance «non installato».** Su NZXT è `security-guidance@plutonio-local` (installato da Plutonio, D-44): sia `foreign_installed` sia lo script escludevano quel marketplace. Corretti (2468951 e script).
+- Prove in cloud dopo le correzioni: 402/402.

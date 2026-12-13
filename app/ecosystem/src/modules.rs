@@ -57,6 +57,13 @@ pub fn license_ok(license: &str) -> bool {
     parts.iter().any(|p| ALLOWED_LICENSES.iter().any(|a| a.eq_ignore_ascii_case(p)))
 }
 
+/// File di sola presentazione per altri programmi (scheda per Codex `agents/openai.yaml`, logo in `assets/`): né
+/// istruzioni né codice; nel kit non servono e non si copiano (Trail of Bits, verificato sul PC il 2026-12-13).
+pub fn display_only(path: &str) -> bool {
+    path == "agents/openai.yaml"
+        || path.strip_prefix("assets/").is_some_and(|r| !r.contains('/') && Path::new(r).extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "svg" | "png" | "jpg" | "jpeg" | "webp")))
+}
+
 /// Perché una skill non si può riconfezionare (`None` = si può).
 pub fn refusal(c: &Candidate) -> Option<String> {
     if !license_ok(&c.license) {
@@ -72,7 +79,7 @@ pub fn refusal(c: &Candidate) -> Option<String> {
         if role == "script" {
             return Some(format!("{}: contiene uno script ({path}); resta il plugin dell'autore.", c.skill));
         }
-        if role == "license" {
+        if role == "license" || display_only(path) {
             continue;
         }
         let ext_ok = Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| TEXT_EXT.contains(&e.to_ascii_lowercase().as_str()));
@@ -139,7 +146,7 @@ pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rend
         );
         for (path, role, text) in &c.files {
             let Some(text) = text else { continue };
-            if role == "license" {
+            if role == "license" || display_only(path) {
                 continue;
             }
             let rel = if path == "SKILL.md" { format!("skills/{kit_name}/references/{}.md", c.skill) } else { format!("skills/{kit_name}/references/{}/{}", c.skill, path) };

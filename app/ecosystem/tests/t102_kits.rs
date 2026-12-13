@@ -97,6 +97,23 @@ fn t102_testi_con_codice_esclusi() {
 }
 
 #[test]
+fn t102_scheda_codex_e_logo_ignorati() {
+    // Come differential-review e sharp-edges di Trail of Bits: `agents/openai.yaml` e un logo SVG in `assets/`.
+    let m = modules::module("sicurezza").unwrap();
+    let mut cs = kit("sicurezza");
+    cs[0].files.push(("agents/openai.yaml".into(), "support".into(), Some("interface:\n  display_name: \"X\"\n".into())));
+    cs[0].files.push(("assets/logo.svg".into(), "support".into(), Some("<svg/>".into())));
+    let r = modules::render(&m, &cs, "1.6.1").unwrap();
+    assert!(r.refused.is_empty(), "{:?}", r.refused);
+    assert!(r.files.iter().all(|(p, _)| !p.ends_with(".yaml") && !p.ends_with(".svg")), "non copiati");
+    assert!(r.files.iter().all(|(p, _)| modules::allowed_path(p)));
+    // Altri YAML o immagini fuori da quei posti restano rifiutati.
+    let mut bad = kit("sicurezza");
+    bad[0].files.push(("config/x.yaml".into(), "support".into(), Some("a: 1".into())));
+    assert_eq!(modules::render(&m, &bad, "1.6.1").unwrap().refused.len(), 1);
+}
+
+#[test]
 fn t102_licenza_propria_del_testo() {
     assert_eq!(modules::effective_license(Some("CC-BY-SA-4.0"), "Apache-2.0", "Apache-2.0"), "CC-BY-SA-4.0");
     assert_eq!(modules::effective_license(None, "unknown", "MIT"), "MIT");

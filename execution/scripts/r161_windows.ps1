@@ -236,7 +236,7 @@ if ($Step -eq 'after') {
     $lic = Join-Path $market 'plugins\plutonio-mod-sicurezza\skills\kit-sicurezza\LICENSES.md'
     Check 'licenze del kit di Sicurezza con CC BY-SA' ((Test-Path $lic) -and ((Get-Content $lic -Raw -Encoding UTF8) -match 'CC-BY-SA-4.0')) $lic
     foreach ($f in @('impeccable', 'security-guidance')) {
-        $row = $plugins | Where-Object { $_.id -like "$f@*" -and $_.id -notlike '*@plutonio-local' -and $_.scope -eq 'user' } | Select-Object -First 1
+        $row = $plugins | Where-Object { $_.id -like "$f@*" -and $_.scope -eq 'user' } | Select-Object -First 1
         if (-not $row) { Check "$f installato (ambito utente)" $false 'non installato'; continue }
         Check "$f spento per tutto Claude Code" ($row.enabled -ne $true) "$($row.id)"
         Check "$f acceso nella cartella di prova" ((EnabledIn $row.id $trialDir) -eq $true) $trialDir
