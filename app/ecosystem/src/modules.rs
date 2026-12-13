@@ -522,6 +522,11 @@ pub fn set_extra(ops: &mut dyn crate::prepare::Ops, id: &str, kind: &str, name: 
         let st = ops.call("install_module_foreign_status", json!({"plugin": name}))?;
         if st["installed"] != true && entry["install"] == true {
             installed_now = install_foreign(ops, entry["base_id"].as_str().unwrap_or(""), name)?;
+        } else if st["enabled_user"] == true && entry["install"] == true {
+            // Già installato e acceso per tutto Claude Code (da una versione precedente): il modulo lo vuole solo
+            // nel progetto, quindi si spegne in ambito utente (scostamento della 1.6.2 sul PC, D-64 V-1).
+            ops.call("install_module_foreign_toggle", json!({"plugin": name, "enable": false}))?;
+            installed_now = json!({"plugin": name, "state": "already_installed", "enabled_user": false});
         }
     }
     let r = if kind == "plugin" {
