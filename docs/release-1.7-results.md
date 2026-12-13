@@ -83,3 +83,16 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
   «Contents: Read and write».
 - I riquadri a scomparsa (`<details>`) di «Base e inventario» non si aprono con computer use in sottofondo:
   usare pulsanti.
+
+## 1.7.1 (2026-12-13) — correzioni dopo l'installazione su NZXT
+
+- Panoramica: i plugin dei moduli accesi solo nei progetti (HyperFrames, FFmpeg Skill, security-guidance…) non sono più
+  «spenti» né «file cambiati»; le voci Avanzate con il loro modulo nella base (Superpowers) non contano nel pacchetto
+  standard (T-131). Ponytail (plugin spento per scelta, D-60 V-2) tolto dai previsti con «Non installarlo» in Quick
+  Setup, su NZXT, da Claude con computer use (reversibile con «Rimetti tra i previsti»).
+- «Più computer»: «Cambia la chiave» anche dopo la creazione dell'ecosistema; il 404 di GitHub spiega che la chiave
+  deve vedere il repository con «Contents: Read and write».
+- Guida 1.7.0 aggiornata (schede sotto il semaforo, Moduli, tutorial «Più computer»), PDF rifatto.
+- Prove in cloud: `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421, e2e 62/62, schemi
+  269/269, `check_ui_text.py` 0 problemi.
+- Resta per dopo: i riquadri a scomparsa di «Base e inventario» come pulsanti.

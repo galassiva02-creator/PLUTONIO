@@ -273,7 +273,9 @@ impl Check {
         // Le voci dei moduli (1.6.1, D-63) non sono dello Standard: si accendono dalla scheda Moduli, non contano qui.
         // Anche quando sono già installate (spente per tutti e accese in un progetto, 1.6.3): il blocco `module`
         // nel piano non c'è per le voci installate, ma restano voci dei moduli.
-        let module_entry = |i: &Value| i["level"] == "AVANZATO" && i["rollout"].as_str().is_some_and(|r| !plutonio_core::consent::version_lt(r, "1.6.0"));
+        // 1.7.1: anche le voci Avanzate che nella base hanno già il loro modulo (per esempio Superpowers, modulo Sviluppo,
+        // spento per scelta nella 1.5.0) non sono dello Standard.
+        let module_entry = |i: &Value| i["level"] == "AVANZATO" && (i["rollout"].as_str().is_some_and(|r| !plutonio_core::consent::version_lt(r, "1.6.0")) || i["module"].as_str().is_some_and(|m| !m.is_empty()));
         let counted: Vec<&Value> = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module" && !module_entry(i)).collect();
         if counted.is_empty() {
             set(&mut a, "unchecked", "Non ci sono componenti standard previsti.");
@@ -341,6 +343,9 @@ impl Check {
             push(&mut a, "problems", problem("Niente di installato", "La configurazione standard non è ancora stata fatta.", true, None, "setup"));
             return a;
         }
+        // 1.7.1: i plugin dei moduli accesi solo nei progetti (HyperFrames, FFmpeg Skill, security-guidance…) sono spenti
+        // per tutti apposta: né «spenti» né «file cambiati» sono problemi per loro.
+        let per_project = crate::bulk::module_plugins();
         let mut files_bad = vec![];
         let mut not_seen = vec![];
         let mut disabled = vec![];
@@ -358,6 +363,12 @@ impl Check {
                     gone.push(it["installation_id"].clone());
                     continue;
                 }
+            }
+            if per_project.contains(&name) {
+                if inv_ok && !seen.iter().any(|(n, _)| *n == name) {
+                    not_seen.push(name.clone());
+                }
+                continue;
             }
             let ok = health.as_ref().map(|h| h["installation"]["health"]["status"] == "ok" || h["health"]["status"] == "ok" || h["status"] == "ok").unwrap_or(false);
             if !ok {

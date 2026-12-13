@@ -115,7 +115,7 @@ impl EcosystemRepo {
         match status {
             401 => AppError::new(ErrorCode::ApprovalRequired, "GitHub non accetta il token dell'ecosistema: forse è scaduto o è stato revocato. Creane uno nuovo e incollalo nel primo avvio.").with_details(json!({"status": status, "action": "renew_ecosystem_token"})),
             403 => AppError::new(ErrorCode::ApprovalRequired, "Il token non ha il permesso per questo repository: deve essere limitato al repository dell'ecosistema con «Contents: read and write».").with_details(json!({"status": status, "action": "renew_ecosystem_token"})),
-            404 => AppError::new(ErrorCode::SourceNotFound, format!("{what}: non trovato nel repository dell'ecosistema (o il token non lo vede).")).with_details(json!({"status": status})),
+            404 => AppError::new(ErrorCode::SourceNotFound, format!("{what}: GitHub non lo trova. Controlla che il repository dell'ecosistema esista e che la chiave lo veda: in GitHub la chiave deve avere quel repository in «Only select repositories» e il permesso «Contents: Read and write». Poi usa «Cambia la chiave».")).with_details(json!({"status": status})),
             409 | 422 => AppError::new(ErrorCode::Conflict, "Un altro computer ha cambiato lo stesso file nello stesso momento: Plutonio rilegge e riprova.").with_details(json!({"status": status})),
             429 => {
                 let mut e = AppError::new(ErrorCode::RateLimited, "GitHub chiede di rallentare: Plutonio riproverà più tardi.").with_details(json!({"status": status}));

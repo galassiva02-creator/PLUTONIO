@@ -30,7 +30,7 @@ fn protected_name(name: &str, levels: &BTreeMap<String, String>, module_plugins:
     None
 }
 
-fn module_plugins() -> BTreeSet<String> {
+pub(crate) fn module_plugins() -> BTreeSet<String> {
     let mut out: BTreeSet<String> = plutonio_installer::modules_plugin::FOREIGN_PER_PROJECT.iter().map(|s| s.to_string()).collect();
     for m in crate::modules::seed()["modules"].as_array().into_iter().flatten() {
         for f in m["per_project"].as_array().into_iter().flatten() {

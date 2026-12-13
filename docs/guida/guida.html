@@ -49,7 +49,7 @@
   <div class="logo">Pu</div>
   <h1>Guida a Plutonio</h1>
   <p class="lead">Che cosa fa, come si installa e come si usa ogni giorno. Spiegata semplice, passo per passo, con le immagini.</p>
-  <p class="small" style="margin-top:12mm">Plutonio 1.0.3 · dicembre 2026 · Per Windows 10 e 11</p>
+  <p class="small" style="margin-top:12mm">Plutonio 1.7.1 · dicembre 2026 · Per Windows 10 e 11</p>
 </section>
 
 <section class="chapter">
@@ -70,7 +70,8 @@
   <h3>Le quattro parti di Plutonio</h3>
   <table>
     <tr><th style="width:32%">Parte</th><th>A che cosa ti serve</th></tr>
-    <tr><td><b>Pacchetto standard</b></td><td>Circa 55 attrezzi già scelti e controllati: sviluppo, design, video, social, marketing, audio, sicurezza. Si installano da soli con un clic.</td></tr>
+    <tr><td><b>Pacchetto standard</b></td><td>Pochi attrezzi essenziali, già scelti e controllati, sempre accesi. Si installano da soli con un clic.</td></tr>
+    <tr><td><b>Moduli Avanzati</b></td><td>Gruppi di attrezzi per un settore (Design e Web, Sviluppo, Sicurezza, Marketing e SEO, Video e Audio, Ricerca e Dati). Li accendi quando servono, anche solo in un progetto.</td></tr>
     <tr><td><b>Orchestratore</b></td><td>Il «capocantiere» dentro Claude Code: per un lavoro lungo fa un piano, sceglie gli attrezzi adatti e controlla il risultato con prove vere.</td></tr>
     <tr><td><b>Second Brain</b></td><td>La memoria dei tuoi progetti: documenti, decisioni, lezioni imparate. Claude la consulta prima di lavorare.</td></tr>
     <tr><td><b>Panoramica</b></td><td>Un semaforo che ti dice se tutto funziona, e un pulsante <span class="btn w">Ripara</span> quando qualcosa non va.</td></tr>
@@ -92,7 +93,7 @@
   </ul>
   <h3>Passi</h3>
   <ol class="steps">
-    <li>Apri la cartella <b>Plutonio-1.0.3-installazione</b> (o lo zip) e fai doppio clic su <code>Plutonio_1.0.3_x64-setup.exe</code>.</li>
+    <li>Apri la cartella <b>Plutonio-1.7.1-installazione</b> (o lo zip) e fai doppio clic su <code>Plutonio_1.7.1_x64-setup.exe</code>.</li>
     <li>Se compare <b>«PC protetto da Windows»</b>, non preoccuparti: succede ai programmi senza una firma a pagamento. Premi <b>Ulteriori informazioni</b>, poi <span class="btn w">Esegui comunque</span>.</li>
     <li>L'installazione dura pochi secondi. Alla fine trovi l'icona <b>Plutonio</b> sul desktop e nel menu Start.</li>
     <li>Apri Plutonio. A sinistra vedi il menu con sei sezioni.</li>
@@ -150,6 +151,32 @@
 </section>
 
 <section class="chapter">
+  <h2>4-bis. Le schede sotto il semaforo</h2>
+  <p>Scorrendo la Panoramica trovi alcune schede. Nessuna cambia niente da sola: ognuna ti mostra prima che cosa farebbe.</p>
+  <h3>Spazio in Claude Code</h3>
+  <p>Claude legge l'elenco delle skill a ogni richiesta, ma lo spazio è poco: se è troppo pieno, alcune skill «spariscono». La scheda ti dice se lo spazio è <span class="tag ok">Sotto controllo</span>, <span class="tag at">Al limite</span> o <span class="tag ko">Troppo pieno</span> e ti propone che cosa <b>spegnere</b>. Spegnere non toglie niente: si riaccende con un clic.</p>
+  <figure><img src="img/spazio.png" alt="Spazio in Claude Code"><figcaption>«Spazio in Claude Code»: le righe colorate e le proposte di spegnimento.</figcaption></figure>
+  <h3>Pulizia in blocco</h3>
+  <p>Per togliere in una volta plugin e skill che non usi. Premi <span class="btn w">Mostra che cosa si può togliere</span>, spunta quelli da togliere, premi <span class="btn w">Togli quelli scelti…</span> e conferma <b>una sola volta</b>. Plutonio tiene una copia di tutto: in «Tolti» c'è <span class="btn w">Rimetti com'era</span>. Plutonio, il pacchetto standard e i moduli non compaiono mai nell'elenco: in «Che cosa resta e perché» vedi il motivo.</p>
+  <figure><img src="img/pulizia-in-blocco.png" alt="Pulizia in blocco"><figcaption>«Pulizia in blocco»: scegli dall'elenco, poi una sola conferma.</figcaption></figure>
+  <h3>Base e inventario</h3>
+  <p>La <b>base</b> è l'elenco degli attrezzi previsti. Arriva con ogni versione di Plutonio; se scarichi il repository di Plutonio più nuovo puoi aggiornarla senza reinstallare: <span class="btn w">Aggiorna la base da una cartella</span>, scegli la cartella, <span class="btn">Controlla</span>, guardi che cosa cambia, poi <span class="btn">Sì, usa questa base</span>. Se dice «È uguale a quella in uso», sei già aggiornato. Dopo, premi <span class="btn w">Ripara</span>.</p>
+  <p>L'<b>inventario</b> è la fotografia di Claude Code: quanti plugin, hook e connettori ci sono. Se hai più computer collegati, ti dice che cosa c'è solo qui e che cosa solo là.</p>
+  <figure><img src="img/base-inventario.png" alt="Base e inventario"><figcaption>«Base e inventario»: aggiornamento della base e inventario.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>4-ter. I Moduli Avanzati</h2>
+  <p>Il pacchetto standard resta piccolo apposta. Quando lavori in un settore preciso accendi il suo <b>modulo</b>: porta uno specialista e le sue guide, e a volte un connettore (per esempio il browser per provare i siti).</p>
+  <ul>
+    <li><b>Acceso per tutto Claude Code</b>: la casella del modulo. Vale in tutti i progetti, dalla prossima sessione.</li>
+    <li><b>Acceso solo in un progetto</b>: scegli il progetto nel menu e premi <span class="btn w">Accendi in questo progetto</span>. Fuori da quella cartella il modulo non c'è e non occupa spazio.</li>
+    <li>Alcuni attrezzi del modulo (come Impeccable, HyperFrames, Exa) si accendono con i pulsanti «Accendi … qui», sempre solo in quel progetto.</li>
+  </ul>
+  <figure><img src="img/moduli.png" alt="Moduli"><figcaption>La scheda «Moduli»: quanto spazio aggiunge ogni modulo e dove è acceso.</figcaption></figure>
+</section>
+
+<section class="chapter">
   <h2>5. Usarlo ogni giorno: parla con Claude Code</h2>
   <p>Dopo la configurazione <b>non devi aprire Plutonio per lavorare</b>. Apri Claude Code e chiedi quello che ti serve, in italiano normale. L'orchestratore di Plutonio è già dentro Claude Code.</p>
   <h3>Come si comporta l'orchestratore</h3>
@@ -202,8 +229,6 @@
     <tr><td>Windows dice «PC protetto»</td><td>Ulteriori informazioni → Esegui comunque (capitolo 2).</td></tr>
     <tr><td>Claude Code non vede un attrezzo nuovo</td><td>Chiudi e riapri Claude Code: legge gli attrezzi all'avvio.</td></tr>
   </table>
-  <h3>Su un altro computer</h3>
-  <p>Ripeti i capitoli 2 e 3: installa, Quick Setup, token, Prepara tutto, login dei connettori. I progetti e il Second Brain <b>non</b> passano da un computer all'altro: restano dove li hai creati.</p>
   <h3>Le regole che Plutonio rispetta sempre</h3>
   <ul>
     <li>Non esegue mai ciò che scarica prima di averlo controllato.</li>
@@ -211,6 +236,40 @@
     <li>Chiede il permesso per ogni attrezzo nuovo e per ogni rimozione.</li>
     <li>Prima di cambiare le impostazioni di Claude Code fa una copia di sicurezza.</li>
   </ul>
+</section>
+
+<section class="chapter">
+  <h2>9. Più computer: collegarli in un ecosistema</h2>
+  <p>Se usi Plutonio su più computer, puoi collegarli. Condividono la base, le scelte dei moduli accesi per tutto Claude Code e l'inventario. Passano da un <b>repository privato su GitHub</b> che crei tu. Ogni computer firma quello che scrive e <b>nessuno installa niente sugli altri</b>: ognuno decide per sé.</p>
+  <div class="box warn">Restano solo sul loro computer: i progetti, il Second Brain e i moduli accesi solo in un progetto.</div>
+  <h3>Sul primo computer (una volta sola)</h3>
+  <ol class="steps">
+    <li><b>Crea il repository.</b> Su github.com: <b>+</b> in alto a destra → <b>New repository</b>. Nome <code>plutonio-ecosistema</code>, scegli <b>Private</b>, poi <b>Create repository</b>.</li>
+    <li><b>Crea la chiave per quel repository.</b> Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → <b>Generate new token</b>.
+      <div class="box">In «Repository access» scegli <b>Only select repositories</b> e poi <code>plutonio-ecosistema</code>.<br>
+      In «Permissions» premi <b>Add permissions</b>, cerca <b>Contents</b>, spuntalo e nella sua riga scegli <b>Read and write</b>.<br>
+      Premi <b>Generate token</b> e copia il testo. Non scriverlo da nessun'altra parte.</div></li>
+    <li>In Plutonio: <b>Impostazioni e dati → Computer collegati</b>. Dai un nome al computer, incolla la chiave e premi <span class="btn">Salva la chiave</span>.</li>
+    <li>Scrivi il repository come <code>tuonome/plutonio-ecosistema</code>, un nome per l'ecosistema, e premi <span class="btn">Crea un ecosistema nuovo</span>.</li>
+    <li>Nella Panoramica, scheda «Base e inventario», premi <span class="btn">Fai l'inventario</span>. Poi in Computer collegati <span class="btn">Aggiorna ora</span>.</li>
+  </ol>
+  <h3>Su ogni altro computer</h3>
+  <ol class="steps">
+    <li>Installa Plutonio e fai il Quick Setup (capitoli 2 e 3).</li>
+    <li>Crea una chiave come al passo 2 qui sopra (puoi farne una per computer) e salvala in Computer collegati.</li>
+    <li>Scrivi lo stesso repository e premi <span class="btn">Collegati a un ecosistema esistente</span>. Plutonio ti mostra l'<b>impronta</b> del primo computer: controlla che sia uguale a quella che vedi là, poi conferma.</li>
+    <li>Sul primo computer, in Computer collegati, il nuovo computer compare «in attesa»: premi <span class="btn w">Accetta</span>.</li>
+    <li>Sul nuovo computer premi <span class="btn">Aggiorna ora</span>. Se arriva una base più nuova, nella Panoramica compare «Base nuova da un altro computer»: guarda che cosa cambia e scegli <span class="btn">Usa questa base</span>.</li>
+    <li>In Computer collegati, <span class="btn w">Guarda che cosa cambierebbe</span> sotto «Allinea questo computer», poi <span class="btn">Allinea</span>: i moduli accesi per tutto Claude Code diventano come sugli altri. Infine <span class="btn w">Ripara</span> nella Panoramica.</li>
+    <li>Se su quel computer c'erano attrezzi vecchi che non servono più, usa la <b>Pulizia in blocco</b> (capitolo 4-bis).</li>
+  </ol>
+  <table>
+    <tr><th style="width:42%">Che cosa vedi</th><th>Che cosa fai</th></tr>
+    <tr><td>«non trovato nel repository dell'ecosistema (o il token non lo vede)»</td><td>La chiave non ha il permesso giusto: su GitHub apri la chiave, <b>Edit</b>, controlla repository e «Contents: Read and write», salva. Non serve incollarla di nuovo.</td></tr>
+    <tr><td>«GitHub non accetta il token»</td><td>La chiave è scaduta: creane una nuova in GitHub e incollala con «Cambia la chiave» in «Più computer».</td></tr>
+    <tr><td>«GitHub non lo trova»</td><td>La chiave non vede il repository: in GitHub scegli il repository in «Only select repositories» e aggiungi «Contents: Read and write» con «Add permissions», poi «Cambia la chiave».</td></tr>
+    <tr><td>Un computer da togliere</td><td>Sul primo computer premi <span class="btn w">Togli</span> nella sua riga. Su quel computer non cambia niente.</td></tr>
+  </table>
 </section>
 
 </body>

@@ -22,7 +22,6 @@ export function EcosystemPanel({ shell }: { shell: Shell }) {
   const [st, setSt] = useState<Status | null>(null);
   const [pcName, setPcName] = useState("");
   const [repo, setRepo] = useState("");
-  const [token, setToken] = useState("");
   const [ecoName, setEcoName] = useState("");
   const [founder, setFounder] = useState<Founder | null>(null);
   const [asking, setAsking] = useState<{ member: Member; accept: boolean } | null>(null);
@@ -64,17 +63,7 @@ export function EcosystemPanel({ shell }: { shell: Shell }) {
         <>
           <p className="small">Questo computer: <strong>{st.device.name}</strong>.</p>
           <label className="field"><span>Repository privato dell'ecosistema (proprietario/nome)</span><input value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="per esempio: tuonome/plutonio-ecosistema" /></label>
-          {!st.token_saved && (
-            <div className="actions">
-              <label className="field"><span>Chiave di accesso (token a grana fine, solo per quel repository)</span><input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /></label>
-              <button type="button" disabled={!token.trim()} onClick={() => run(async () => {
-                await call("ecosystem_token_save", { token: token.trim() });
-                setToken("");
-                say("Chiave salvata e protetta su questo computer. Plutonio non la mostra più.");
-              })}>Salva la chiave</button>
-            </div>
-          )}
-          {st.token_saved && <p className="small muted">Chiave di accesso salvata e protetta su questo computer.</p>}
+          <KeyBox shell={shell} saved={st.token_saved} reload={load} />
           <div className="actions">
             <button type="button" disabled={!st.token_saved || !repo.trim()} onClick={() => run(async () => {
               setFounder(await call<Founder>("ecosystem_inspect", { transport: "github", location: repo.trim() }));
@@ -139,6 +128,7 @@ export function EcosystemPanel({ shell }: { shell: Shell }) {
               <button type="button" className="quiet" onClick={() => setAsking(null)}>Annulla</button>
             </div>
           )}
+          <KeyBox shell={shell} saved={st.token_saved} reload={load} />
           <AlignBox shell={shell} />
           {st.problems.length > 0 && <p className="small">File ignorati perché non validi o non firmati da un computer accettato: {st.problems.length}.</p>}
         </>
@@ -186,6 +176,39 @@ function AlignBox({ shell }: { shell: Shell }) {
           <button type="button" className="quiet" onClick={() => setMods(null)}>Annulla</button>
         </div>
       ))}
+    </div>
+  );
+}
+
+// Chiave di accesso al repository dell'ecosistema (D-34). 1.7.1: «Cambia la chiave» quando quella salvata non va più
+// (scaduta, senza permessi): la nuova prende il posto della vecchia, protetta allo stesso modo. Non si mostra mai.
+function KeyBox({ shell, saved, reload }: { shell: Shell; saved: boolean; reload: () => void }) {
+  const [token, setToken] = useState("");
+  const [open, setOpen] = useState(false);
+  const save = async () => {
+    try {
+      await call("ecosystem_token_save", { token: token.trim() });
+      setToken("");
+      setOpen(false);
+      shell.say(saved ? "Chiave nuova salvata e protetta su questo computer. Quella vecchia non c'è più." : "Chiave salvata e protetta su questo computer. Plutonio non la mostra più.");
+      reload();
+    } catch (e) {
+      shell.fail(e);
+    }
+  };
+  if (saved && !open) {
+    return (
+      <div className="actions" data-testid="ecosystem-key">
+        <p className="small muted">Chiave di accesso salvata e protetta su questo computer.</p>
+        <button type="button" className="quiet" onClick={() => setOpen(true)}>Cambia la chiave</button>
+      </div>
+    );
+  }
+  return (
+    <div className="actions" data-testid="ecosystem-key">
+      <label className="field"><span>{saved ? "Chiave nuova" : "Chiave di accesso"} (token a grana fine, solo per quel repository, con «Contents: Read and write»)</span><input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /></label>
+      <button type="button" disabled={!token.trim()} onClick={save}>Salva la chiave</button>
+      {saved && <button type="button" className="quiet" onClick={() => { setToken(""); setOpen(false); }}>Annulla</button>}
     </div>
   );
 }

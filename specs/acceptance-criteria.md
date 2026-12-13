@@ -183,6 +183,7 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-128 | FR-076…FR-079 sul PC | `r17 -Step update`, «Aggiorna la base», ecosistema creato, `-Step after` | NZXT | base firmata in uso, ecosistema con i file firmati, inventario, nessun cambio inatteso in Claude Code | PC, col sì |
 | T-129 | sicurezza di Vale-Lab | `r17 -Step check` su Vale-Lab | Vale-Lab prima di installare | rapporto in sola lettura: campioni, plugin, hook, connettori | PC, col sì |
 | T-130 | FR-076, FR-079, FR-080 sul secondo PC | installazione dal pacchetto, collegamento, «Allinea», pulizia, `-Step after` | Vale-Lab | inventario uguale a NZXT salvo le parti locali | PC, col sì |
+| T-131 | 1.7.1, Panoramica | plugin dei moduli accesi solo nei progetti (spenti per tutti, file diversi) e Superpowers (Avanzato, modulo Sviluppo) | `ecosystem/tests/health.rs` | nessun problema per loro; un plugin qualsiasi spento resta segnalato | cloud |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
