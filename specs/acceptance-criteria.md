@@ -155,6 +155,11 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-99 | Prova a tre del browser | Playwright MCP, Chrome DevTools MCP, agent-browser a versione fissata | avvio, strumenti, peso, isolamento | rapporto completo; titolare scelto con la regola del blueprint §6 | PC, col sì |
 | T-100 | Hook di terzi per progetto | Impeccable e security-guidance in un progetto di prova | `claude --init-only` | hook partiti, tempi misurati, niente fuori dal progetto | PC, col sì |
 | T-101 | PF-01 sul PC | aggiornamento, «Ripara», `r16 -Step after` | modulo acceso in un progetto, H6–H11 | acceso solo nel progetto; Standard invariato; H6–H11 presenti e spenti | PC, col sì |
+| T-102 | FR-063 | generazione dei kit `kit-sviluppo` e `kit-sicurezza` | skill dal seed, licenze | solo file di testo, provenienza in ogni file, `LICENSES.md` con CC BY-SA, descrizione ≤ 300, peso dichiarato = misurato, `claude plugin validate` ok | cloud |
+| T-103 | FR-064, NFR-23 | plugin altrui per progetto, Claude Code vero in profilo separato | voce nominata e non nominata, cartella registrata e no | acceso solo dentro, spento fuori, copia di `settings.local.json`; voce non nominata o non installata rifiutata | cloud |
+| T-104 | FR-065, NFR-23 | connettore per progetto, profilo separato | `playwright` dentro un progetto | c'è nel progetto e non fuori; copia di `~/.claude.json`; rimozione lo toglie; nome non nominato rifiutato | cloud |
+| T-105 | FR-066 | Panoramica dopo «Ripara» | voce bloccata da `module` | nessun «Ripara (1)», la voce si legge «Nei moduli» | cloud, e2e |
+| T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
 

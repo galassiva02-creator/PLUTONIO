@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plutonio.local/schemas/modules/1.0.0",
-  "title": "modules.json — moduli Avanzati di Plutonio (blueprint 1.6.0 §3–§4, D-62)",
+  "title": "modules.json — moduli Avanzati di Plutonio (blueprint 1.6.0 §3–§4, D-62; 1.6.1, D-63)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -127,14 +127,35 @@
                 "skill": {
                   "type": "string",
                   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "license": {
+                  "type": "string",
+                  "description": "Licenza SPDX propria del testo, quando è diversa da quella del repository (per esempio materiale OWASP CC BY-SA 4.0 dentro un repository Apache-2.0).",
+                  "minLength": 2
                 }
               }
             }
           },
           "per_project": {
             "type": "array",
+            "description": "Plugin di altri autori, già installati, che il modulo accende solo in un progetto (1.6.1, D-63).",
             "items": {
-              "type": "string"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base_id",
+                "plugin"
+              ],
+              "properties": {
+                "base_id": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "plugin": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                }
+              }
             }
           },
           "whole": {
@@ -142,6 +163,40 @@
             "items": {
               "type": "string"
             }
+          },
+          "connectors": {
+            "type": "array",
+            "description": "Connettori che il modulo collega solo in un progetto, con versione fissata nell'installatore (1.6.1, D-63).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base_id",
+                "name",
+                "label"
+              ],
+              "properties": {
+                "base_id": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            }
+          },
+          "route": {
+            "type": "string",
+            "description": "Che cosa affidare allo specialista, nella tabella del settore (1.6.1).",
+            "minLength": 1,
+            "maxLength": 160
           }
         },
         "dependentRequired": {

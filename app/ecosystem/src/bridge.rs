@@ -333,10 +333,11 @@ fn reference(sector: &Value, label: &dyn Fn(&str) -> Option<String>) -> String {
     // Moduli Avanzati del settore (1.6.0, D-62): lo specialista c'è solo dove il modulo è acceso.
     for m in crate::modules::seed()["modules"].as_array().into_iter().flatten().filter(|m| m["sector"] == sector["id"] && m["plugin"].is_string()) {
         out.push_str(&format!(
-            "Se è disponibile `{}:{}` (modulo «{}» acceso qui), affidagli i passi di questo settore.\n",
+            "Se è disponibile `{}:{}` (modulo «{}» acceso qui), affidagli {}.\n",
             m["plugin"].as_str().unwrap_or(""),
             m["specialist"]["name"].as_str().unwrap_or(""),
-            m["label"].as_str().unwrap_or("")
+            m["label"].as_str().unwrap_or(""),
+            m["route"].as_str().unwrap_or("i passi di questo settore")
         ));
     }
     let checks: Vec<&str> = sector["checks"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();

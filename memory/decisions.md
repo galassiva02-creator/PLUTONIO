@@ -255,3 +255,13 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-1:** UI UX Pro Max fuori dal modulo, «a richiesta» (caso A): ha script e connettori `@latest`.
 - **V-2:** prova a tre del browser **senza modello** (avvio, strumenti, peso, isolamento); la parte con Claude al lavoro va nella Misura.
 - Gli altri moduli nelle 1.6.x (Sviluppo e Sicurezza 1.6.1, Marketing 1.6.2, Video 1.6.3, Ricerca 1.6.4), ognuno con un blueprint corto; `Automazioni` resta con le automazioni dell'app.
+
+## D-63 — Blueprint della 1.6.1 «Moduli Sviluppo e Sicurezza» approvato (2026-12-13)
+
+- **Approvato da:** Valerio, 2026-12-13 00:38 UTC (scheda «Sì, approvo con le consigliate»). Blueprint: `specs/release-1.6.1-blueprint.md`. Codice della 1.6.1 solo entro il suo perimetro.
+- **Modulo `Sviluppo`** (`plutonio-mod-sviluppo`): specialista `sviluppatore-esperto` e kit con `supabase-postgres-best-practices` (MIT), `find-bugs` e `claude-settings-audit` (Sentry, Apache-2.0); Expo, Superpowers e Supabase MCP fuori.
+- **Modulo `Sicurezza`** (`plutonio-mod-sicurezza`): specialista `revisore-sicurezza` in sola lettura e kit con `differential-review`, `sharp-edges` (Trail of Bits, CC BY-SA 4.0) e `security-review` (Sentry, materiale OWASP CC BY-SA 4.0), con citazione e stessa licenza; esclusi i componenti con codice (supply-chain-risk-auditor, insecure-defaults, skill-scanner, audit di Cloudflare).
+- **V-1:** uno specialista dentro ogni modulo (si spegne con il modulo).
+- **V-2:** Playwright MCP 0.0.87 (`--isolated`) collegato con `claude mcp add --scope local` solo nei progetti con `Design e Web` (caso A, connettore nuovo approvato); copia di `~/.claude.json` prima, senza leggerlo.
+- **Plugin altrui per progetto:** solo plugin già installati e nominati nel campo `per_project` del modulo (`impeccable`, `security-guidance`), con `claude plugin enable|disable --scope local`; nessuna installazione né rimozione.
+- **Correzione:** le voci bloccate da `module` non contano come interventi della Panoramica né di «Ripara».

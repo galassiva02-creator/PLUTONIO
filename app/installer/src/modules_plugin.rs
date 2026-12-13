@@ -190,53 +190,137 @@ pub fn project_settings(root: &Path) -> PathBuf {
     root.join(".claude").join("settings.local.json")
 }
 
+/// Controlla che `root` sia la cartella di un progetto registrato in Plutonio e copia `settings.local.json`.
+fn project_checked(store: &Store, root: &Path) -> Result<Option<PathBuf>> {
+    if !root.is_absolute() || !root.is_dir() {
+        return Err(AppError::new(ErrorCode::NotFound, "La cartella del progetto non c'è su questo computer."));
+    }
+    // Solo la cartella di un progetto registrato in Plutonio: mai un percorso qualsiasi dall'interfaccia.
+    let registered: bool = store
+        .conn()
+        .query_row("SELECT EXISTS(SELECT 1 FROM project WHERE root_path = ?1 AND archived_at IS NULL)", [root.to_string_lossy()], |r| r.get(0))
+        .map_err(AppError::storage)?;
+    if !registered {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Questa cartella non è un progetto di Plutonio."));
+    }
+    let settings = project_settings(root);
+    if !settings.is_file() {
+        return Ok(None);
+    }
+    let dir = store.data_dir().join(super::BACKUP_DIR).join("modules-projects");
+    std::fs::create_dir_all(&dir).map_err(AppError::io)?;
+    let tag: String = plutonio_core::store::sha256_hex(root.to_string_lossy().as_bytes()).trim_start_matches("sha256:").chars().take(12).collect();
+    let to = dir.join(format!("{tag}-{}.json", now_ms()));
+    std::fs::copy(&settings, &to).map_err(AppError::io)?;
+    Ok(Some(to))
+}
+
+fn toggle(store: &Store, env: &Env, plugin: &str, marketplace: &str, enable: bool, project: Option<&Path>, what: &str) -> Result<Value> {
+    let (scope, target, backup) = match project {
+        None => (Scope::User, CliTarget { config_dir: env.target.config_dir.clone(), cwd: None }, None),
+        Some(root) => (Scope::Local, CliTarget { config_dir: env.target.config_dir.clone(), cwd: Some(root.to_path_buf()) }, project_checked(store, root)?),
+    };
+    let cmd = if enable {
+        PluginCommand::Enable { plugin: plugin.into(), marketplace: marketplace.into(), scope }
+    } else {
+        PluginCommand::Disable { plugin: plugin.into(), marketplace: marketplace.into(), scope }
+    };
+    let out = run(env, &cmd, &target)?;
+    // «già acceso/spento in quell'ambito» non è un errore.
+    let already = out.stderr.contains("already") || out.stdout.contains("already");
+    let ok = out.code == Some(0) || already;
+    let action = format!("{what}.{}", if enable { "enabled" } else { "disabled" });
+    let scope_s = if project.is_some() { "project" } else { "user" };
+    audit(store, Actor::User, &action, plugin, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"scope": scope_s, "marketplace": marketplace, "backup": backup.as_ref().map(|p| p.display().to_string()), "code": out.code}))?;
+    if !ok {
+        return Err(AppError::new(ErrorCode::ModelFailed, format!("Claude Code non ha {} «{plugin}»: {}", if enable { "acceso" } else { "spento" }, tail(&out.stderr))));
+    }
+    Ok(json!({"plugin": plugin, "enabled": enable, "scope": scope_s, "backup": backup.map(|p| p.display().to_string())}))
+}
+
 /// Accende o spegne un plugin di modulo: `project = None` per tutto Claude Code (ambito user), altrimenti solo nel
 /// progetto (ambito local, dalla sua cartella, con copia di `settings.local.json`).
 pub fn set_enabled(store: &Store, env: &Env, plugin: &str, enable: bool, project: Option<&Path>) -> Result<Value> {
     if !is_module_plugin(plugin) {
         return Err(AppError::new(ErrorCode::ValidationFailed, "Nome di plugin di modulo non ammesso."));
     }
-    let (scope, target, backup) = match project {
-        None => (Scope::User, CliTarget { config_dir: env.target.config_dir.clone(), cwd: None }, None),
-        Some(root) => {
-            if !root.is_absolute() || !root.is_dir() {
-                return Err(AppError::new(ErrorCode::NotFound, "La cartella del progetto non c'è su questo computer."));
-            }
-            // Solo la cartella di un progetto registrato in Plutonio: mai un percorso qualsiasi dall'interfaccia.
-            let registered: bool = store.conn()
-                .query_row("SELECT EXISTS(SELECT 1 FROM project WHERE root_path = ?1 AND archived_at IS NULL)", [root.to_string_lossy()], |r| r.get(0))
-                .map_err(AppError::storage)?;
-            if !registered {
-                return Err(AppError::new(ErrorCode::ValidationFailed, "Questa cartella non è un progetto di Plutonio."));
-            }
-            let settings = project_settings(root);
-            let backup = if settings.is_file() {
-                let dir = store.data_dir().join(super::BACKUP_DIR).join("modules-projects");
-                std::fs::create_dir_all(&dir).map_err(AppError::io)?;
-                let tag: String = plutonio_core::store::sha256_hex(root.to_string_lossy().as_bytes()).trim_start_matches("sha256:").chars().take(12).collect();
-                let to = dir.join(format!("{tag}-{}.json", now_ms()));
-                std::fs::copy(&settings, &to).map_err(AppError::io)?;
-                Some(to)
-            } else {
-                None
-            };
-            (Scope::Local, CliTarget { config_dir: env.target.config_dir.clone(), cwd: Some(root.to_path_buf()) }, backup)
-        }
+    toggle(store, env, plugin, MARKETPLACE, enable, project, "module")
+}
+
+// ---- 1.6.1 (blueprint `specs/release-1.6.1-blueprint.md` §4, D-63): plugin altrui e connettore per progetto ----
+
+/// Plugin di altri autori che un modulo può accendere in un progetto (devono essere già installati). Uguali ai campi
+/// `per_project` di `modules.json` (lo controlla T-103).
+pub const FOREIGN_PER_PROJECT: [&str; 2] = ["impeccable", "security-guidance"];
+
+/// Connettori che un modulo può collegare in un progetto, con la versione fissata (blueprint 1.6.1 §3.3, V-2).
+pub const MODULE_CONNECTORS: [(&str, &[&str]); 1] = [("playwright", &["npx", "-y", "@playwright/mcp@0.0.87", "--isolated"])];
+
+/// Il comando del connettore come lo lancia Claude Code: su Windows `npx` passa da `cmd /c`.
+pub fn connector_command(name: &str) -> Option<Vec<String>> {
+    let (_, cmd) = MODULE_CONNECTORS.iter().find(|(n, _)| *n == name)?;
+    let mut v: Vec<String> = if cfg!(windows) { vec!["cmd".into(), "/c".into()] } else { vec![] };
+    v.extend(cmd.iter().map(|s| s.to_string()));
+    Some(v)
+}
+
+/// Elenco in cui Claude Code ha installato in ambito user un plugin di un altro autore, e se è acceso lì.
+pub fn foreign_installed(env: &Env, name: &str) -> Result<Option<(String, bool)>> {
+    let base = CliTarget { config_dir: env.target.config_dir.clone(), cwd: None };
+    let list = run(env, &PluginCommand::List, &base)?;
+    let listed = environment::parse_list(&list.stdout).ok_or_else(|| err(ErrorCode::ModelFailed, "Claude Code non ha restituito l'elenco dei plugin."))?;
+    Ok(listed.into_iter().find(|p| p.scope == "user" && p.id.split_once('@').is_some_and(|(n, m)| n == name && m != MARKETPLACE)).map(|p| (p.id.split_once('@').map(|(_, m)| m.to_string()).unwrap_or_default(), p.enabled)))
+}
+
+/// Accende o spegne **solo in un progetto** un plugin già installato di un altro autore (Impeccable,
+/// security-guidance). Chi chiama controlla che il nome sia nel campo `per_project` del modulo; qui si controlla che
+/// sia installato. Non installa né disinstalla nulla.
+pub fn set_foreign_enabled(store: &Store, env: &Env, name: &str, enable: bool, project: &Path) -> Result<Value> {
+    if !FOREIGN_PER_PROJECT.contains(&name) {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Questo plugin non si accende per progetto dai Moduli."));
+    }
+    let Some((marketplace, _)) = foreign_installed(env, name)? else {
+        return Err(AppError::new(ErrorCode::NotFound, format!("«{name}» non è installato in Claude Code: Plutonio non lo installa da qui.")));
     };
-    let cmd = if enable {
-        PluginCommand::Enable { plugin: plugin.into(), marketplace: MARKETPLACE.into(), scope }
-    } else {
-        PluginCommand::Disable { plugin: plugin.into(), marketplace: MARKETPLACE.into(), scope }
+    toggle(store, env, name, &marketplace, enable, Some(project), "module.foreign")
+}
+
+/// Il file `.claude.json` del profilo (in `CLAUDE_CONFIG_DIR` se indicata, altrimenti accanto a `~/.claude`).
+pub fn claude_json_path(env: &Env) -> Option<PathBuf> {
+    let cfg = env.config.as_ref()?;
+    Some(if cfg.source == "env" { cfg.path.join(".claude.json") } else { cfg.path.parent()?.join(".claude.json") })
+}
+
+/// Collega o scollega un connettore **solo in un progetto**, con `claude mcp add|remove
+/// --scope local` dalla sua cartella. Prima copia `.claude.json` intero, senza leggerlo.
+pub fn set_connector_local(store: &Store, env: &Env, name: &str, enable: bool, project: &Path) -> Result<Value> {
+    let Some(full) = connector_command(name) else {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Questo connettore non fa parte dei moduli."));
+    };
+    let command = enable.then_some(full);
+    let settings_backup = project_checked(store, project)?;
+    let backup = match claude_json_path(env).filter(|p| p.is_file()) {
+        Some(p) => {
+            let dir = store.data_dir().join(super::BACKUP_DIR).join("modules-connectors");
+            std::fs::create_dir_all(&dir).map_err(AppError::io)?;
+            let to = dir.join(format!("claude-json-{}.json", now_ms()));
+            std::fs::copy(&p, &to).map_err(AppError::io)?;
+            Some(to)
+        }
+        None => None,
+    };
+    let target = CliTarget { config_dir: env.target.config_dir.clone(), cwd: Some(project.to_path_buf()) };
+    let cmd = match command {
+        Some(c) => PluginCommand::McpAddLocal { name: name.into(), command: c },
+        None => PluginCommand::McpRemoveLocal { name: name.into() },
     };
     let out = run(env, &cmd, &target)?;
-    // «già acceso/spento in quell'ambito» non è un errore.
-    let already = out.stderr.contains("already") || out.stdout.contains("already");
-    let ok = out.code == Some(0) || already;
-    let action = if enable { "module.enabled" } else { "module.disabled" };
-    let scope_s = if project.is_some() { "project" } else { "user" };
-    audit(store, Actor::User, action, plugin, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"scope": scope_s, "backup": backup.as_ref().map(|p| p.display().to_string()), "code": out.code}))?;
+    let text = format!("{}{}", out.stdout, out.stderr);
+    // Già collegato o già tolto in quel progetto non è un errore.
+    let ok = out.code == Some(0) || (enable && text.contains("already exists")) || (!enable && text.contains("No ") && text.contains("found"));
+    audit(store, Actor::User, if enable { "module.connector_added" } else { "module.connector_removed" }, name, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"scope": "project", "backup": backup.as_ref().map(|p| p.display().to_string()), "settings_backup": settings_backup.as_ref().map(|p| p.display().to_string()), "code": out.code, "rule": "D-63"}))?;
     if !ok {
-        return Err(AppError::new(ErrorCode::ModelFailed, format!("Claude Code non ha {} il modulo: {}", if enable { "acceso" } else { "spento" }, tail(&out.stderr))));
+        return Err(AppError::new(ErrorCode::ModelFailed, format!("Claude Code non ha {} il connettore «{name}»: {}", if enable { "collegato" } else { "scollegato" }, tail(&text))));
     }
-    Ok(json!({"plugin": plugin, "enabled": enable, "scope": scope_s, "backup": backup.map(|p| p.display().to_string())}))
+    Ok(json!({"connector": name, "enabled": enable, "scope": "project", "backup": backup.map(|p| p.display().to_string())}))
 }

@@ -53,10 +53,20 @@
         }
       ],
       "per_project": [
-        "pbakaus/impeccable"
+        {
+          "base_id": "pbakaus/impeccable",
+          "plugin": "impeccable"
+        }
       ],
       "whole": [
         "anthropics/skills/canvas-design"
+      ],
+      "connectors": [
+        {
+          "base_id": "microsoft/playwright-mcp",
+          "name": "playwright",
+          "label": "Browser (Playwright MCP 0.0.87, profilo temporaneo)"
+        }
       ]
     },
     {
@@ -64,14 +74,92 @@
       "label": "Sviluppo",
       "release": "1.6.1",
       "sector": "codice",
-      "summary": "Programmazione seria: funzioni nuove guidate, revisione con specialisti, basi di dati, progetti grandi."
+      "summary": "Programmazione seria: lavori su più file, basi di dati Postgres, caccia ai bug nelle modifiche, controllo delle impostazioni di Claude Code del progetto.",
+      "plugin": "plutonio-mod-sviluppo",
+      "specialist": {
+        "name": "sviluppatore-esperto",
+        "description": "Programma lavori su più file, basi di dati e preparazione di una consegna, con le guide del kit Sviluppo. Usalo nel lavoro completo per i passi di codice indicati dall'orchestratore.",
+        "tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Edit",
+          "Write",
+          "Bash",
+          "PowerShell"
+        ],
+        "body": "Ricevi dall'orchestratore la richiesta, il passo del piano e i file da toccare.\n\n1. Prima di cambiare qualcosa, apri il kit di questo modulo e leggi solo la guida che serve al passo (basi di dati Postgres, caccia ai bug nelle modifiche, impostazioni di Claude Code del progetto).\n2. Cambia il meno possibile; tieni lo stile e le prove del progetto; esegui le prove che ci sono.\n3. Mai pubblicare, caricare, unire o mandare fuori nulla, e mai toccare dati veri o credenziali: lo decide la persona.\n\nRispondi nel formato richiesto da chi ti ha affidato il lavoro e chiudi con la riga «Usati:»."
+      },
+      "kit": {
+        "name": "kit-sviluppo",
+        "description": "Kit del modulo Sviluppo di Plutonio: buone pratiche per basi di dati Postgres e Supabase, caccia ai bug nel codice cambiato, controllo delle impostazioni di Claude Code di un progetto. Leggi solo la guida che serve."
+      },
+      "texts": [
+        {
+          "base_id": "supabase/agent-skills",
+          "skill": "supabase-postgres-best-practices"
+        },
+        {
+          "base_id": "getsentry/skills",
+          "skill": "find-bugs"
+        },
+        {
+          "base_id": "getsentry/skills",
+          "skill": "claude-settings-audit"
+        }
+      ],
+      "per_project": [],
+      "whole": [
+        "anthropics/claude-plugins-official/plugins/plugin-dev"
+      ],
+      "route": "i lavori su più file, le basi di dati e la caccia ai bug nelle modifiche"
     },
     {
       "id": "sicurezza",
       "label": "Sicurezza",
       "release": "1.6.1",
       "sector": "codice",
-      "summary": "Controlli di sicurezza più profondi: revisioni mirate, audit, avvisi sulle modifiche."
+      "summary": "Prima di pubblicare codice con dati o pagamenti: revisione delle modifiche, punti pericolosi, revisione di sicurezza basata su OWASP, avvisi mentre si scrive.",
+      "plugin": "plutonio-mod-sicurezza",
+      "specialist": {
+        "name": "revisore-sicurezza",
+        "description": "Rivede in sola lettura codice e modifiche per problemi di sicurezza con le guide del kit Sicurezza. Usalo prima di pubblicare codice che tocca dati, accessi o pagamenti.",
+        "tools": [
+          "Read",
+          "Glob",
+          "Grep"
+        ],
+        "body": "Ricevi dall'orchestratore la richiesta e i file o le modifiche da rivedere. Non cambi file e non lanci comandi.\n\n1. Apri il kit di questo modulo e leggi solo la guida che serve (revisione delle differenze, punti pericolosi delle interfacce, revisione di sicurezza OWASP).\n2. Elenca i problemi trovati dal più grave, con file, riga, perché è un rischio e come correggerlo.\n3. Di' sempre che una revisione non garantisce che non ci siano altri problemi.\n\nRispondi nel formato richiesto da chi ti ha affidato il lavoro e chiudi con la riga «Usati:»."
+      },
+      "kit": {
+        "name": "kit-sicurezza",
+        "description": "Kit del modulo Sicurezza di Plutonio: revisione di sicurezza delle modifiche, punti pericolosi delle interfacce, revisione di sicurezza basata su OWASP. Leggi solo la guida che serve."
+      },
+      "texts": [
+        {
+          "base_id": "trailofbits/skills",
+          "skill": "differential-review"
+        },
+        {
+          "base_id": "trailofbits/skills",
+          "skill": "sharp-edges"
+        },
+        {
+          "base_id": "getsentry/skills",
+          "skill": "security-review",
+          "license": "CC-BY-SA-4.0"
+        }
+      ],
+      "per_project": [
+        {
+          "base_id": "anthropics/claude-plugins-official/plugins/security-guidance",
+          "plugin": "security-guidance"
+        }
+      ],
+      "whole": [
+        "cloudflare/security-audit-skill"
+      ],
+      "route": "la revisione di sicurezza prima di pubblicare codice con dati, accessi o pagamenti"
     },
     {
       "id": "marketing-seo",

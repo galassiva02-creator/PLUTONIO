@@ -270,7 +270,8 @@ impl Check {
             }
         };
         let items = plan["items"].as_array().cloned().unwrap_or_default();
-        let counted: Vec<&Value> = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento"))).collect();
+        // Le voci dei moduli (1.6.1, D-63) non sono dello Standard: si accendono dalla scheda Moduli, non contano qui.
+        let counted: Vec<&Value> = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module").collect();
         if counted.is_empty() {
             set(&mut a, "unchecked", "Non ci sono componenti standard previsti.");
             return a;
