@@ -82,7 +82,10 @@
                     "Bash",
                     "PowerShell",
                     "WebFetch",
-                    "WebSearch"
+                    "WebSearch",
+                    "mcp__playwright__*",
+                    "mcp__exa__*",
+                    "mcp__firecrawl__*"
                   ]
                 },
                 "uniqueItems": true

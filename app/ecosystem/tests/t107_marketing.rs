@@ -79,7 +79,7 @@ fn t107_kit_marketing() {
     let seo = std::fs::read_to_string(dir.join("skills/kit-marketing/references/seo-audit.md")).unwrap();
     assert!(!seo.contains("Nota di Plutonio"), "la nota solo dove c'era il programma");
     let a = std::fs::read_to_string(dir.join("agents/marketing-seo.md")).unwrap();
-    assert!(a.contains("tools: Read, Glob, Grep, Write, WebFetch, WebSearch\n") && a.contains("skills: plutonio-mod-marketing-seo:kit-marketing"), "{a}");
+    assert!(a.contains("tools: Read, Glob, Grep, Write, Bash, PowerShell, WebFetch, WebSearch\n") && a.contains("skills: plutonio-mod-marketing-seo:kit-marketing"), "{a}");
     let lic = std::fs::read_to_string(dir.join("skills/kit-marketing/LICENSES.md")).unwrap();
     assert!(lic.contains("MIT") && lic.contains("64d38bd"));
     if let Some(claude) = find_claude(std::env::var_os("PATH").as_deref()) {
