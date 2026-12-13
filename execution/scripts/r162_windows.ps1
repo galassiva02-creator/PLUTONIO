@@ -1,4 +1,4 @@
-﻿﻿# R162 — aggiornamento e controllo della 1.6.2 «Modulo Marketing e SEO» (specs/release-1.6.2-blueprint.md §7, §9, D-64).
+﻿# R162 — aggiornamento e controllo della 1.6.2 «Modulo Marketing e SEO» (specs/release-1.6.2-blueprint.md §7, §9, D-64).
 # Lo lancia Valerio in PowerShell, dalla radice del repository. Sul PC niente commit né push. Risultati in
 # .tmp\r162\<passo>-checks.json. Nessun passo usa l'abbonamento e nessuno avvia i programmi di Instagram Agent.
 #
