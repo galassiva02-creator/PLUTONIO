@@ -53,3 +53,14 @@ Valerio ha dato il logo e l'icona nuovi (94 Pu, sfumatura ambra e blu petrolio).
 - Icone dell'app desktop (`app/desktop/icons/`: PNG, `icon.ico` 16–256 px, `icon.icns`) rigenerate dall'icona, senza il margine dell'ombra così riempiono il riquadro; copie delle vecchie solo in cloud.
 - Barra in alto: il simbolo nuovo al posto del cerchio nero; icona della scheda del browser (`public/favicon.png`).
 - Versione 1.8.1. Prove: e2e 68/68, `tsc` e `npm run build` riusciti, `check_ui_text.py` 0 problemi. Il core non è cambiato (solo il numero di versione): cargo non rilanciato.
+
+## T-139 su NZXT (2026-12-13, 20:35–20:40 UTC)
+1.8.1 installata da `main` 24880e5. `r18 -Step update` 14/14 (dati intatti: schema 9, 10.549 componenti, 5 progetti, registro integro; Claude Code invariato; installatore 1.7.6 conservato in `.tmp\r18\rollback`), `-Step after` 8/8 (plutonio 1.4.17 e plutonio-hooks 1.5.1 accesi, 67 plugin prima e dopo, settings.json solo nelle chiavi ammesse, `claude --init-only` 2,6 s). **T-139 superata.**
+Da sistemare più avanti: in «App installate» di Windows la voce Plutonio mostra ancora 0.3.0 (il programma è 1.8.1); le copie dei moduli nel progetto `K:\Claude AI\plutonio` sono una versione indietro (1.6.1) rispetto a quelle per tutti.
+
+## 1.8.2 — Moduli aggiornati anche nei progetti (2026-12-13)
+Valerio: «il tasto ripara non appare» con le copie dei moduli nel progetto ferme a 1.6.1.
+- Causa (provata con Claude Code 2.1.346 vero): `claude plugin update --scope user` aggiorna solo la copia per tutti; le copie installate in un progetto (ambito local) restano alla versione di prima, e la Panoramica non le guardava.
+- Correzione: `modules_plugin::stale_local`/`update_local` (`claude plugin update --scope local` dalla cartella di ciascun progetto); `install_module_deploy` aggiorna anche le copie nei progetti; nuovo comando `install_module_update_local` (contratto IPC 198); `install_module_status` dice quante copie sono indietro; «Ripara» (modules_restage) le aggiorna; la Panoramica segnala «Moduli vecchi nei progetti» come intervento automatico, così «Ripara» compare.
+- Voce 0.3.0 in «App installate»: c'è una sola voce; l'installatore di Tauri riscrive `DisplayVersion` a ogni installazione e `r18 -Step update` aveva letto 1.8.1. Il 0.3.0 l'ha letto il controllo fatto da dentro l'app Claude, che vede il registro virtualizzato del suo pacchetto (stessa causa delle quarantene «sparite»). Inferenza, da confermare guardando «App installate» fuori da Claude. Nessuna modifica all'installatore.
+- Prove: T-140 (Claude Code vero: copia nel progetto aggiornata) e T-141 (Panoramica) superate; `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 432/432 (431 + `ipc` corretto e rilanciato), e2e 68/68, schemi 269/269.

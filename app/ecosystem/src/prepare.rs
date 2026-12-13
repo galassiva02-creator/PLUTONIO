@@ -698,16 +698,31 @@ pub fn modules_restage(ops: &mut dyn Ops, log: &mut Vec<Value>) {
                 continue;
             }
         };
-        if !changed && st["in_marketplace"] != false {
+        let stale = st["stale_local"].as_u64().unwrap_or(0);
+        if !changed && st["in_marketplace"] != false && stale == 0 {
             continue;
         }
-        let done = if changed { "Aggiornato: lo specialista o il kit del modulo sono cambiati. Resta acceso solo dove lo era." } else { "Rimesso nell'elenco di Plutonio: mancava dopo la Pulizia. Resta acceso solo dove lo era." };
-        match ops.call("install_module_deploy", json!({"plugin": plugin})) {
+        let done = if changed {
+            "Aggiornato: lo specialista o il kit del modulo sono cambiati. Resta acceso solo dove lo era."
+        } else if st["in_marketplace"] == false {
+            "Rimesso nell'elenco di Plutonio: mancava dopo la Pulizia. Resta acceso solo dove lo era."
+        } else {
+            "Aggiornate le copie nei progetti, che erano rimaste alla versione di prima. Resta acceso solo dove lo era."
+        };
+        let cmd = if !changed && st["in_marketplace"] != false { "install_module_update_local" } else { "install_module_deploy" };
+        match ops.call(cmd, json!({"plugin": plugin})) {
             Ok(v) if v["state"] == "installed" => item(log, &id, &plugin, "install", "ok", done),
-            Ok(v) => item(log, &id, &plugin, "install", "failed", v["message"].as_str().unwrap_or("Non rimesso.")),
+            Ok(v) => item(log, &id, &plugin, "install", "failed", v["message"].as_str().map(str::to_string).unwrap_or_else(|| {
+                let n = v["local_failed"].as_array().map_or(0, Vec::len);
+                if n > 0 { format!("{} nei progetti non si {} aggiornate: i motivi sono nel registro.", plural_copies(n), if n == 1 { "è" } else { "sono" }) } else { "Non rimesso.".to_string() }
+            })),
             Err(e) => item(log, &id, &plugin, "install", "failed", e.message),
         }
     }
+}
+
+fn plural_copies(n: usize) -> String {
+    if n == 1 { "Una copia".to_string() } else { format!("{n} copie") }
 }
 
 /// Le parti che eseguono programmi (blueprint 1.1.0 §5.3, D-56): superfici del componente, parti eseguibili

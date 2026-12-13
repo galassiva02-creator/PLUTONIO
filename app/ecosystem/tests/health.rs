@@ -380,3 +380,32 @@ fn t145_plugin_di_plutonio_che_non_si_caricano() {
     let sp = row(&r, "skills_plugins");
     assert_eq!(sp["status"], "working", "{sp}");
 }
+
+/// 1.8.2 (T-141): copie dei moduli installate in un progetto rimaste alla versione di prima sono un problema che
+/// «Ripara» sistema, così il pulsante compare; alla versione giusta non c'è niente da segnalare.
+#[test]
+fn t141_moduli_vecchi_nei_progetti() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    let mk = plutonio_installer::marketplace_dir(f.app.store()).join("plugins");
+    std::fs::create_dir_all(mk.join("plutonio-mod-sviluppo/.claude-plugin")).unwrap();
+    std::fs::write(mk.join("plutonio-mod-sviluppo/.claude-plugin/plugin.json"), "{\"name\":\"plutonio-mod-sviluppo\",\"version\":\"1.6.2\"}").unwrap();
+    let inv = |local: &str| {
+        json!({"status": "ok", "data": {"plugins": [
+            {"id": "social-kit@plutonio-local", "version": "1.0.0", "scope": "user", "enabled": true},
+            {"id": "plutonio-mod-sviluppo@plutonio-local", "version": "1.6.2", "scope": "user", "enabled": true},
+            {"id": "plutonio-mod-sviluppo@plutonio-local", "version": local, "scope": "local", "enabled": true, "project_path": "K:\\progetto"}]}})
+    };
+    let installed = json!([{"installation_id": "i3", "plugin_name": "social-kit", "state": "installed", "check": {"installation": {"health": {"status": "ok"}}}}]);
+    f.replies.insert("install_list".into(), json!({"installed": installed, "inventory": inv("1.6.1")}));
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let sp = row(&r, "skills_plugins");
+    let p = sp["problems"].as_array().unwrap().iter().find(|p| p["what"].as_str().unwrap().contains("Moduli vecchi nei progetti")).unwrap_or_else(|| panic!("{sp}"));
+    assert!(p["what"].as_str().unwrap().contains("sviluppo"), "{p}");
+    assert_eq!(p["auto_fix"], true);
+    assert!(r["auto_fixable"].as_u64().unwrap() >= 1, "«Ripara» deve comparire: {r}");
+
+    f.replies.insert("install_list".into(), json!({"installed": installed, "inventory": inv("1.6.2")}));
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    assert!(!row(&r, "skills_plugins")["problems"].to_string().contains("Moduli vecchi"), "{r}");
+}
