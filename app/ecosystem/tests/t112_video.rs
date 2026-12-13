@@ -29,7 +29,7 @@ fn t112_modulo_senza_guide() {
     assert_eq!(modules::measured_listing(&dir), r.listing_chars, "peso dichiarato = misurato");
     assert!(modules_plugin::check_files(&dir, "plutonio-mod-video-audio").is_ok());
     let a = std::fs::read_to_string(dir.join("agents/video.md")).unwrap();
-    assert!(a.contains("tools: Read, Glob, Grep, Write, WebFetch\n") && !a.contains("skills:") && !a.contains("Bash"), "{a}");
+    assert!(a.contains("tools: Read, Glob, Grep, Write, Bash, PowerShell, WebFetch\n") && !a.contains("skills:") && a.contains("ffprobe"), "{a}");
     if let Some(claude) = find_claude(std::env::var_os("PATH").as_deref()) {
         let out = std::process::Command::new(&claude).args(["plugin", "validate", "--strict"]).arg(&dir).env("CLAUDE_CONFIG_DIR", t.path().join("profilo")).output().unwrap();
         assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
@@ -181,4 +181,51 @@ fn t115_whisper_a_richiesta() {
     let e = base["entries"].as_array().unwrap().iter().find(|e| e["id"] == "openai/whisper").unwrap();
     assert_eq!(e["program"]["channel"], "uv_tool");
     assert_eq!(e["program"]["version"], "20250625");
+}
+
+/// Ops finto per `modules_restage`: modulo installato e presente nell'elenco `plutonio-local`.
+struct Ops3 {
+    app: App,
+    calls: Vec<String>,
+}
+impl plutonio_ecosystem::prepare::Ops for Ops3 {
+    fn call(&mut self, command: &str, _args: Value) -> Result<Value, plutonio_core::AppError> {
+        self.calls.push(command.to_string());
+        Ok(match command {
+            "install_module_status" => json!({"installed": "1.6.1", "enabled_user": false, "in_marketplace": true}),
+            "install_module_deploy" => json!({"state": "installed"}),
+            _ => json!({"ok": true}),
+        })
+    }
+    fn store(&self) -> &plutonio_core::Store {
+        self.app.store()
+    }
+    fn store_mut(&mut self) -> &mut plutonio_core::Store {
+        self.app.store_mut()
+    }
+}
+
+/// T-147 (1.7.6): «Ripara» aggiorna un modulo installato quando il suo testo è cambiato (per esempio lo specialista ha
+/// strumenti nuovi), e non tocca nulla quando è uguale.
+#[test]
+fn t147_ripara_aggiorna_il_modulo_cambiato() {
+    let t = tempfile::tempdir().unwrap();
+    let app = App::open(&t.path().join("dati")).unwrap();
+    let first = modules::generate(app.store(), "video-audio").unwrap();
+    let mut ops = Ops3 { app, calls: vec![] };
+    let mut log = vec![];
+    plutonio_ecosystem::prepare::modules_restage(&mut ops, &mut log);
+    assert!(!ops.calls.iter().any(|c| c == "install_module_deploy"), "uguale: niente da rimettere {:?}", ops.calls);
+    assert!(log.is_empty(), "{log:?}");
+    // Un testo diverso da quello generato (come dopo un aggiornamento dello specialista).
+    let alt = ops.app.store().data_dir().join("modules").join("video-audio-state.json");
+    let mut st: Value = serde_json::from_str(&std::fs::read_to_string(&alt).unwrap()).unwrap();
+    st["hash"] = json!("sha256:vecchio");
+    std::fs::write(&alt, st.to_string()).unwrap();
+    plutonio_ecosystem::prepare::modules_restage(&mut ops, &mut log);
+    assert_eq!(ops.calls.iter().filter(|c| *c == "install_module_deploy").count(), 1, "{:?}", ops.calls);
+    assert_eq!(log.len(), 1);
+    assert_eq!(log[0]["outcome"], "ok");
+    assert!(log[0]["detail"].as_str().unwrap().starts_with("Aggiornato"), "{log:?}");
+    assert_eq!(modules::generate(ops.app.store(), "video-audio").unwrap().version, "1.6.2", "versione nuova dopo {}", first.version);
 }

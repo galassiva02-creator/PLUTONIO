@@ -426,7 +426,7 @@ pub fn render(doc: &Value, label: &dyn Fn(&str) -> Option<String>, present: &std
 - Fermati e chiedi prima di: operazioni distruttive o irreversibili; azioni sulla sicurezza (permessi, credenziali, impostazioni); effetti esterni (pubblicare, inviare, pagare, installare, avviare servizi); un piano che si rivela sbagliato.\n\
 - «Fatto» solo con una prova vera: test, build, file o pagina aperti.\n\
 - Non installare né togliere plugin, skill o connettori: si decide in Plutonio.\n\
-- Niente squadre di agenti o workflow lunghi se la persona non li chiede.\n\
+- Niente squadre di agenti o workflow lunghi non chiesti.\n\
 - Chiudi ogni risposta di lavoro con «Usati: …» oppure «Usati: nessun componente».\n\n\
 ## Classifica\n\n\
 Settori: {sectors}. Conta file e passi e guarda il rischio.{brain_first}\n\n\
@@ -437,10 +437,10 @@ Se valgono tutte: un settore o nessuno; al più un file con una modifica piccola
 2. {questions}\n\
 3. Con più specialisti o settori, più di 5 passi o dipendenze, chiedi il piano a `plutonio:pianificatore`; altrimenti scrivi tu 5 righe.\n\
 4. Affida i passi a `plutonio:sviluppatore`, `plutonio:frontend`, `plutonio:ricercatore` o `plutonio:debugger` con un brief: obiettivo, contesto (percorsi), vincoli, componenti della tabella, come si verifica. In parallelo solo chi legge o cerca, al più 3; chi scrive, uno alla volta.\n\
-5. Fai girare le prove, poi dai a `plutonio:revisore` richiesta, file toccati ed esito. Al più 2 giri, poi spiega che cosa resta.\n\
+5. Fai le prove, poi dai a `plutonio:revisore` richiesta, file toccati, esito e avvisi degli hook (Impeccable): gli specialisti non li vedono. Al più 2 giri, poi di' che cosa resta.\n\
 6. Consegna in parole semplici, con prove e riga «Usati».\n\n\
 ## Quando non serve nulla\n\n\
-Domande generali, conversazione, una riga da cambiare: strumenti normali.\n\n\
+Domande generali, conversazione, una riga: strumenti normali.\n\n\
 ## Se manca qualcosa\n\n\
 Componente non pronto: dillo e proponi di prepararlo in Plutonio.{brain_missing}\n"
     );

@@ -482,8 +482,12 @@ impl Prepare {
                 return;
             }
         };
-        let installed = ops.call("install_hooks_status", json!({})).ok().and_then(|v| v["installed"].as_str().map(str::to_string));
-        if installed.as_deref() == Some(generated.version.as_str()) {
+        let status = ops.call("install_hooks_status", json!({})).unwrap_or(Value::Null);
+        let installed = status["installed"].as_str().map(str::to_string);
+        // 1.7.2: se la cartella nell'elenco plutonio-local manca (Pulizia del 13 dicembre), si rimette anche a parità di versione.
+        let in_marketplace = status["in_marketplace"] != false;
+        self.modules_restage(ops);
+        if installed.as_deref() == Some(generated.version.as_str()) && in_marketplace {
             item(&mut self.log, id, NAME, "install", "skipped", "Già installati e aggiornati (stato aggiornato per l'avvio).");
             return;
         }
@@ -494,6 +498,12 @@ impl Prepare {
             Ok(v) => item(&mut self.log, id, NAME, "install", "failed", v["message"].as_str().unwrap_or("Installazione non riuscita.")),
             Err(e) => item(&mut self.log, id, NAME, "install", "failed", e.message),
         }
+    }
+
+    /// 1.7.2: plugin dei moduli che Claude Code ha installati ma che mancano dall'elenco plutonio-local
+    /// (Pulizia del 13 dicembre): si rimettono dalla cartella generata, senza cambiare dove sono accesi.
+    fn modules_restage(&mut self, ops: &mut dyn Ops) {
+        modules_restage(ops, &mut self.log);
     }
 
     fn bridge_step_inner(&mut self, ops: &mut dyn Ops) -> Result<()> {
@@ -663,6 +673,41 @@ fn elsewhere(store: &Store, name: &str) -> Result<Option<String>> {
         }
     }
     Ok(None)
+}
+
+/// 1.7.3 e 1.7.6: rimette i plugin di modulo installati che mancano dall'elenco `plutonio-local` e aggiorna quelli
+/// il cui testo (specialista o kit) è cambiato. Non accende né spegne nulla.
+pub fn modules_restage(ops: &mut dyn Ops, log: &mut Vec<Value>) {
+    let dir = ops.store().data_dir().join("modules");
+    let names: Vec<String> = std::fs::read_dir(&dir).into_iter().flatten().flatten()
+        .filter(|e| e.path().join(".claude-plugin/plugin.json").is_file())
+        .filter_map(|e| e.file_name().to_str().map(str::to_string))
+        .filter(|n| n.starts_with("plutonio-mod-"))
+        .collect();
+    for plugin in names {
+        let Ok(st) = ops.call("install_module_status", json!({"plugin": plugin})) else { continue };
+        if st["installed"].is_null() {
+            continue;
+        }
+        let id = format!("plutonio/{plugin}");
+        // 1.7.6: se il testo del modulo è cambiato (specialista o kit), si rigenera e si rimette, come per il ponte.
+        let changed = match crate::modules::generate(ops.store(), plugin.trim_start_matches("plutonio-mod-")) {
+            Ok(g) => g.changed,
+            Err(e) => {
+                item(log, &id, &plugin, "install", "failed", e.message);
+                continue;
+            }
+        };
+        if !changed && st["in_marketplace"] != false {
+            continue;
+        }
+        let done = if changed { "Aggiornato: lo specialista o il kit del modulo sono cambiati. Resta acceso solo dove lo era." } else { "Rimesso nell'elenco di Plutonio: mancava dopo la Pulizia. Resta acceso solo dove lo era." };
+        match ops.call("install_module_deploy", json!({"plugin": plugin})) {
+            Ok(v) if v["state"] == "installed" => item(log, &id, &plugin, "install", "ok", done),
+            Ok(v) => item(log, &id, &plugin, "install", "failed", v["message"].as_str().unwrap_or("Non rimesso.")),
+            Err(e) => item(log, &id, &plugin, "install", "failed", e.message),
+        }
+    }
 }
 
 /// Le parti che eseguono programmi (blueprint 1.1.0 §5.3, D-56): superfici del componente, parti eseguibili

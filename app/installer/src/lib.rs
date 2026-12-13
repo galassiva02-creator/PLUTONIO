@@ -1560,6 +1560,8 @@ fn check_with(store: &Store, env: &Env, cli: Option<&dyn PluginCli>, installatio
         files: &l.owned,
     };
     let h = environment::health_check(cli, &target_for(env, l.scope, project_path.as_deref()), &want, env.timeout);
+    let (status, checks) = per_project_spent(&l.plugin_name, l.scope, h["status"].clone(), h["data"]["checks"].as_array().cloned().unwrap_or_default());
+    let h = json!({"status": status, "data": {"checks": checks}});
     let health = json!({"status": h["status"], "checks": h["data"]["checks"].as_array().cloned().unwrap_or_default(), "checked_at": now_utc(store.conn())?});
     store
         .conn()
@@ -1567,6 +1569,26 @@ fn check_with(store: &Store, env: &Env, cli: Option<&dyn PluginCli>, installatio
         .map_err(st)?;
     audit(store, Actor::User, "install.health_check", installation_id, if h["status"] == "ok" { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"status": h["status"]}))?;
     Ok(health)
+}
+
+/// Un plugin altrui che i moduli accendono solo per progetto (`modules_plugin::FOREIGN_PER_PROJECT`, D-63…D-65) resta
+/// spento per tutto Claude Code di proposito: in ambito `user` «spento» non è un guasto. Fino alla 1.7.4 il controllo lo
+/// segnava «non riuscito» (security-guidance, hyperframes, ffmpeg-skill su NZXT, 2026-12-13). Solo se l'unico controllo
+/// fallito è `enabled_state` con «attivo: false»: ogni altro errore resta.
+fn per_project_spent(plugin: &str, scope: Scope, status: Value, mut checks: Vec<Value>) -> (Value, Vec<Value>) {
+    if scope != Scope::User || !modules_plugin::FOREIGN_PER_PROJECT.contains(&plugin) || status != "failed" {
+        return (status, checks);
+    }
+    let failed: Vec<&str> = checks.iter().filter(|c| c["ok"] == false).filter_map(|c| c["name"].as_str()).collect();
+    let spent = checks.iter().any(|c| c["name"] == "enabled_state" && c["detail"] == "attivo: false");
+    if failed != ["enabled_state"] || !spent {
+        return (status, checks);
+    }
+    for c in checks.iter_mut().filter(|c| c["name"] == "enabled_state") {
+        c["ok"] = json!(true);
+        c["detail"] = json!("spento per tutto Claude Code: i moduli lo accendono solo nei progetti");
+    }
+    (json!("ok"), checks)
 }
 
 /// Copie di sicurezza delle impostazioni di Claude Code fatte da Plutonio (schermata «Impostazioni»).
@@ -1821,4 +1843,32 @@ pub fn outside_base(store: &Store) -> Result<Vec<Value>> {
 
 fn is_reserved_name(n: &str) -> bool {
     matches!(n, "claude" | "anthropic" | "anthropics") || ["claude-", "anthropic-", "anthropics-", "cc-plugin-"].iter().any(|p| n.starts_with(p))
+}
+
+#[cfg(test)]
+mod per_project_tests {
+    use super::*;
+
+    fn checks(enabled_ok: bool, detail: &str, version_ok: bool) -> Vec<Value> {
+        vec![
+            json!({"name": "listed", "ok": true, "detail": "x"}),
+            json!({"name": "version", "ok": version_ok, "detail": "x"}),
+            json!({"name": "enabled_state", "ok": enabled_ok, "detail": detail}),
+        ]
+    }
+
+    #[test]
+    fn t146_spento_per_tutti_non_e_un_guasto() {
+        let (s, c) = per_project_spent("hyperframes", Scope::User, json!("failed"), checks(false, "attivo: false", true));
+        assert_eq!(s, "ok");
+        assert!(c.iter().all(|c| c["ok"] == true));
+    }
+
+    #[test]
+    fn t146_altri_errori_restano() {
+        assert_eq!(per_project_spent("hyperframes", Scope::User, json!("failed"), checks(false, "attivo: false", false)).0, "failed", "versione sbagliata");
+        assert_eq!(per_project_spent("supabase", Scope::User, json!("failed"), checks(false, "attivo: false", true)).0, "failed", "non è per progetto");
+        assert_eq!(per_project_spent("hyperframes", Scope::Local, json!("failed"), checks(false, "attivo: false", true)).0, "failed", "nel progetto deve essere acceso");
+        assert_eq!(per_project_spent("hyperframes", Scope::User, json!("failed"), checks(false, "attivo: true", true)).0, "failed", "acceso quando doveva essere spento");
+    }
 }

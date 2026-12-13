@@ -421,6 +421,14 @@ fn t49_t58_t59_retire_incident_and_cleanup() {
     let mk = data.path().join("claude-marketplace");
     std::fs::create_dir_all(mk.join("plugins/vecchio/.claude-plugin")).unwrap();
     std::fs::write(mk.join("plugins/vecchio/.claude-plugin/plugin.json"), plugin_json("vecchio")).unwrap();
+    // Plugin generati da Plutonio senza piano dell'installatore (ponte, hook, moduli): mai nella Pulizia.
+    for own in ["plutonio-hooks", "plutonio-mod-prova"] {
+        std::fs::create_dir_all(mk.join(format!("plugins/{own}/.claude-plugin"))).unwrap();
+        std::fs::write(mk.join(format!("plugins/{own}/.claude-plugin/plugin.json")), plugin_json(own)).unwrap();
+        let c = profile.path().join(format!("plugins/cache/plutonio-local/{own}/1.0.0"));
+        std::fs::create_dir_all(&c).unwrap();
+        std::fs::write(c.join("README.md"), "generato da Plutonio\n").unwrap();
+    }
     plutonio_installer::write_marketplace_index(&mk).unwrap();
     let cache = profile.path().join("plugins/cache/plutonio-local/vecchio/1.0.0");
     std::fs::create_dir_all(&cache).unwrap();
@@ -436,6 +444,7 @@ fn t49_t58_t59_retire_incident_and_cleanup() {
     let ids: Vec<&str> = pv["items"].as_array().unwrap().iter().map(|i| i["id"].as_str().unwrap()).collect();
     assert_eq!(ids, ["A:vecchia/voce", "E:vecchio", "F:vecchio"], "{pv:#}");
     assert!(!pv.to_string().contains("estraneo") && !pv.to_string().contains("\"pulito\""), "{pv:#}");
+    assert!(!pv.to_string().contains("plutonio-hooks") && !pv.to_string().contains("plutonio-mod-prova"), "generati da Plutonio mai proposti: {pv:#}");
     // Senza sì non cambia niente.
     let e = send(&mut h, "setup_cleanup_apply", json!({"confirmed": false, "data": true, "files": ["E:vecchio", "F:vecchio"]})).unwrap_err();
     assert!(matches!(e.code, ErrorCode::ValidationFailed | ErrorCode::ApprovalRequired), "{e}");
@@ -451,6 +460,8 @@ fn t49_t58_t59_retire_incident_and_cleanup() {
     assert!(plutonio_core::backup::list(h.inner().store()).unwrap().iter().any(|b| b.id == snap && b.kind == "pre-cleanup"), "copia di sicurezza prima");
     assert_eq!(count(&h, "SELECT count(*) FROM expected_component WHERE id = 'vecchia/voce'"), 0);
     assert!(!mk.join("plugins/vecchio").exists() && mk.join("plugins/pulito").is_dir());
+    assert!(mk.join("plugins/plutonio-hooks").is_dir() && mk.join("plugins/plutonio-mod-prova").is_dir(), "generati da Plutonio restano");
+    assert!(index().contains("\"plutonio-hooks\"") && index().contains("\"plutonio-mod-prova\""), "e restano nell'elenco");
     let moved = rep["done"].as_array().unwrap().iter().find(|d| d["group"] == "E").unwrap()["to"].as_str().unwrap().to_string();
     assert!(Path::new(&moved).join(".claude-plugin/plugin.json").is_file(), "spostata, non cancellata: {moved}");
     assert!(moved.contains("quarantena-"));
