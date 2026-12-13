@@ -18,6 +18,7 @@ use plutonio_core::store::Store;
 use plutonio_model::{CliTarget, PluginCommand, Scope};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use rusqlite::OptionalExtension;
 
 const TEXT_EXT: [&str; 3] = ["md", "markdown", "txt"];
 
@@ -251,7 +252,11 @@ pub fn set_enabled(store: &Store, env: &Env, plugin: &str, enable: bool, project
 
 /// Plugin di altri autori che un modulo può accendere in un progetto (devono essere già installati). Uguali ai campi
 /// `per_project` di `modules.json` (lo controlla T-103).
-pub const FOREIGN_PER_PROJECT: [&str; 2] = ["impeccable", "security-guidance"];
+pub const FOREIGN_PER_PROJECT: [&str; 3] = ["impeccable", "security-guidance", "instagram-agent"];
+
+/// Plugin di altri autori **con programmi** che Plutonio può installare (spenti) solo dalla scheda Moduli, col consenso
+/// nominato di Valerio (blueprint 1.6.2 §3.3, V-1, D-64): voce della base, plugin, commit fissato.
+pub const FOREIGN_INSTALLABLE: [(&str, &str, &str); 1] = [("jakeschincariol/instagram-agent-skill", "instagram-agent", "d03c56bb598be770c60b201f94237e5d1a4268a6")];
 
 /// Connettori che un modulo può collegare in un progetto, con la versione fissata (blueprint 1.6.1 §3.3, V-2).
 pub const MODULE_CONNECTORS: [(&str, &[&str]); 1] = [("playwright", &["npx", "-y", "@playwright/mcp@0.0.87", "--isolated"])];
@@ -262,6 +267,27 @@ pub fn connector_command(name: &str) -> Option<Vec<String>> {
     let mut v: Vec<String> = if cfg!(windows) { vec!["cmd".into(), "/c".into()] } else { vec![] };
     v.extend(cmd.iter().map(|s| s.to_string()));
     Some(v)
+}
+
+/// La voce di `FOREIGN_INSTALLABLE` di una versione del catalogo, se è proprio quella: scheda della base con il blocco
+/// `module`, plugin con lo stesso nome, importato dal commit fissato.
+pub fn foreign_installable(store: &Store, version_id: &str) -> Result<Option<&'static str>> {
+    let Some((exp, code, _)) = plutonio_core::consent::gate_for_version(store.conn(), version_id, plutonio_core::consent::PLUTONIO_VERSION)? else { return Ok(None) };
+    if code != "module" {
+        return Ok(None);
+    }
+    let Some((_, plugin, commit)) = FOREIGN_INSTALLABLE.iter().find(|(id, _, _)| *id == exp) else { return Ok(None) };
+    let row: Option<(String, String, Option<String>)> = store
+        .conn()
+        .query_row(
+            "SELECT c.component_type, c.name, i.commit_sha FROM component_version v JOIN component c ON c.id = v.component_id
+             LEFT JOIN import i ON i.id = v.import_id WHERE v.id = ?1",
+            [version_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()
+        .map_err(AppError::storage)?;
+    Ok(row.filter(|(kind, name, sha)| kind == "plugin" && name == plugin && sha.as_deref() == Some(*commit)).map(|_| *plugin))
 }
 
 /// Elenco in cui Claude Code ha installato in ambito user un plugin di un altro autore, e se è acceso lì.
@@ -277,14 +303,18 @@ pub fn foreign_installed(env: &Env, name: &str) -> Result<Option<(String, bool)>
 /// Accende o spegne **solo in un progetto** un plugin già installato di un altro autore (Impeccable,
 /// security-guidance). Chi chiama controlla che il nome sia nel campo `per_project` del modulo; qui si controlla che
 /// sia installato. Non installa né disinstalla nulla.
-pub fn set_foreign_enabled(store: &Store, env: &Env, name: &str, enable: bool, project: &Path) -> Result<Value> {
+/// Senza progetto: solo spegnimento per tutto Claude Code (dopo l'installazione di un plugin di `FOREIGN_INSTALLABLE`).
+pub fn set_foreign_enabled(store: &Store, env: &Env, name: &str, enable: bool, project: Option<&Path>) -> Result<Value> {
     if !FOREIGN_PER_PROJECT.contains(&name) {
         return Err(AppError::new(ErrorCode::ValidationFailed, "Questo plugin non si accende per progetto dai Moduli."));
+    }
+    if project.is_none() && enable {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "Dai Moduli un plugin di un altro autore si accende solo in un progetto."));
     }
     let Some((marketplace, _)) = foreign_installed(env, name)? else {
         return Err(AppError::new(ErrorCode::NotFound, format!("«{name}» non è installato in Claude Code: Plutonio non lo installa da qui.")));
     };
-    toggle(store, env, name, &marketplace, enable, Some(project), "module.foreign")
+    toggle(store, env, name, &marketplace, enable, project, "module.foreign")
 }
 
 /// Il file `.claude.json` del profilo (in `CLAUDE_CONFIG_DIR` se indicata, altrimenti accanto a `~/.claude`).

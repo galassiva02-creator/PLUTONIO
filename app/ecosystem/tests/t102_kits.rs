@@ -11,7 +11,7 @@ fn cand(skill: &str, repo: &str, license: &str, extra: Vec<(&str, &str, Option<&
     for (p, r, t) in extra {
         files.push((p.to_string(), r.to_string(), t.map(str::to_string)));
     }
-    Candidate { skill: skill.into(), repo_url: format!("https://github.com/{repo}"), commit: "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5".into(), license: license.into(), description: format!("Guida originale di {skill}."), files }
+    Candidate { skill: skill.into(), repo_url: format!("https://github.com/{repo}"), commit: "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5".into(), license: license.into(), description: format!("Guida originale di {skill}."), files, drop: vec![] }
 }
 
 fn kit(id: &str) -> Vec<Candidate> {

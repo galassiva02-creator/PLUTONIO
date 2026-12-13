@@ -1,5 +1,5 @@
 {
-  "why": "Lo specialista di un modulo non ha strumenti di rete (blueprint 1.6.0 §3.1).",
+  "why": "Lo specialista di un modulo non lancia altri agenti né usa strumenti fuori elenco (blueprint 1.6.0 §3.1; dalla 1.6.2 sono ammessi solo WebFetch e WebSearch in sola lettura, D-64).",
   "doc": {
     "schema_version": "1.0",
     "modules": [
@@ -14,7 +14,7 @@
           "name": "a",
           "description": "d",
           "tools": [
-            "WebFetch"
+            "Task"
           ],
           "body": "b"
         },

@@ -273,3 +273,4 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Riconfezionatore:** i casi di prova dell'autore (`evals/*.json`) si saltano; un programma resta motivo di rifiuto salvo che la scheda del modulo lo nomini nel campo `drop` (oggi solo `ai-seo/scripts/check-ai-crawlers.mjs`): non si copia e al suo posto c'è una nota.
 - **V-1:** Instagram Agent (`Jakeschincariol/instagram-agent-skill` `d03c56b`, MIT, programmi Python senza rete) consenso nominato (D-54): installato spento nel marketplace locale e acceso solo per progetto dalla scheda Moduli.
 - **V-2:** Plutonio propone di spegnere su claude.ai il plugin `marketing` (doppione); lo spegne Valerio. `small-business` resta.
+- **Strumenti dello specialista:** come scritto nel blueprint approvato, `marketing-seo` ha anche WebFetch e WebSearch (sola lettura): l'elenco ammesso dei moduli si allarga a questi due (prima nessuno strumento di rete, blueprint 1.6.0 §3.1).

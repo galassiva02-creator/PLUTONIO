@@ -292,8 +292,13 @@ impl<B: Below> EcoHost<B> {
             "setup_space_enable" => space::enable(&mut OpsOf(&mut self.inner), arg(args, "plugin")),
             // ---- 1.6.0 (D-62): moduli Avanzati, accesi per tutto Claude Code o per un progetto ----
             "setup_modules_status" => {
-                let chars = health::last(self.inner.store()).and_then(|r| r["space"]["rows"]["descriptions"]["raw"].as_u64());
-                modules::status(self.inner.store(), chars)
+                let last = health::last(self.inner.store());
+                let chars = last.as_ref().and_then(|r| r["space"]["rows"]["descriptions"]["raw"].as_u64());
+                // Plugin di claude.ai accesi (nomi senza «@…»), per l'avviso dei doppioni dei moduli.
+                let claude_ai_on: Vec<String> = last.as_ref().map(|r| r["space"]["breakdown"].as_array().into_iter().flatten()
+                    .filter(|b| b["origin"] == "claude_ai" && b["enabled"] == true)
+                    .filter_map(|b| b["id"].as_str().map(|i| i.split('@').next().unwrap_or(i).to_string())).collect()).unwrap_or_default();
+                modules::status(self.inner.store(), chars, &claude_ai_on)
             }
             "setup_modules_set" => {
                 let project = args["project_id"].as_str().filter(|s| !s.is_empty()).map(str::to_string);

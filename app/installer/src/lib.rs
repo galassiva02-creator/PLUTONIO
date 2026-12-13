@@ -155,15 +155,18 @@ fn check_installable(store: &Store, version_id: &str, subject: &str) -> Result<(
         return Err(err(ErrorCode::DecisionBlocked, "Questo plugin è un file di prova del suo repository: Plutonio non lo installa mai.")
             .with_details(json!({"adapter_code": "FIXTURE_COMPONENT"})));
     }
+    // 1.6.2 (D-64, V-1): un plugin con programmi nominato in `FOREIGN_INSTALLABLE`, al suo commit fissato, si installa
+    // solo se approvato da Valerio e solo dalla scheda Moduli (che lo spegne subito per tutto Claude Code).
+    let named_foreign = crate::modules_plugin::foreign_installable(store, version_id).map_err(|e| err(ErrorCode::StorageError, e.message))?;
     // D-56: con o senza consenso, le parti che eseguono programmi non si installano fino al registro degli hook.
-    if exe == 1 {
+    if exe == 1 && named_foreign.is_none() {
         audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": "UNSUPPORTED_COMPONENT_TYPE", "version_id": version_id, "rule": "D-56"}))?;
         return Err(err(ErrorCode::DecisionBlocked, "Questo componente contiene parti che eseguono programmi: resta in attesa del registro degli hook (Plutonio 1.5.0).")
             .with_details(json!({"adapter_code": "UNSUPPORTED_COMPONENT_TYPE"})));
     }
     // Blueprint 1.2.0 §4 (S-08, `rollout`): una voce della base senza commit intero, con licenza sconosciuta o
     // che arriva con una versione successiva non si installa né si aggiorna, nemmeno a mano.
-    if let Some((exp, code, why)) = plutonio_core::consent::gate_for_version(store.conn(), version_id, plutonio_core::consent::PLUTONIO_VERSION).map_err(|e| err(ErrorCode::StorageError, e.message))? {
+    if let Some((exp, code, why)) = plutonio_core::consent::gate_for_version(store.conn(), version_id, plutonio_core::consent::PLUTONIO_VERSION).map_err(|e| err(ErrorCode::StorageError, e.message))?.filter(|_| named_foreign.is_none()) {
         audit(store, Actor::Plutonio, "install.refused", subject, AuditOutcome::Denied, json!({"reason": match code { "rollout" => "ROLLOUT_LATER", "level" => "NOT_STANDARD", _ => "S08_NOT_PINNED" }, "version_id": version_id, "expected_id": exp}))?;
         return Err(err(ErrorCode::DecisionBlocked, why).with_details(json!({"adapter_code": match code { "rollout" => "ROLLOUT_LATER", "level" => "NOT_STANDARD", _ => "S08_NOT_PINNED" }, "expected_id": exp})));
     }

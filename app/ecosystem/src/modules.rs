@@ -46,6 +46,8 @@ pub struct Candidate {
     pub description: String,
     /// (percorso relativo alla cartella della skill, ruolo, testo; `None` se il file non è testo)
     pub files: Vec<(String, String, Option<String>)>,
+    /// Programmi tolti per nome dalla scheda del modulo (campo `drop`): non si copiano, al loro posto una nota (D-64).
+    pub drop: Vec<String>,
 }
 
 /// Licenza ammessa? Confronto sugli identificativi SPDX (anche «MIT OR Apache-2.0»: basta una ammessa).
@@ -57,10 +59,12 @@ pub fn license_ok(license: &str) -> bool {
     parts.iter().any(|p| ALLOWED_LICENSES.iter().any(|a| a.eq_ignore_ascii_case(p)))
 }
 
-/// File di sola presentazione per altri programmi (scheda per Codex `agents/openai.yaml`, logo in `assets/`): né
-/// istruzioni né codice; nel kit non servono e non si copiano (Trail of Bits, verificato sul PC il 2026-12-13).
+/// File che non sono istruzioni né codice e nel kit non servono: scheda per Codex `agents/openai.yaml`, logo in
+/// `assets/` (Trail of Bits, verificato sul PC il 2026-12-13), casi di prova dell'autore `evals/*.json` (Marketing
+/// Skills, D-64). Non si copiano.
 pub fn display_only(path: &str) -> bool {
     path == "agents/openai.yaml"
+        || path.strip_prefix("evals/").is_some_and(|r| !r.contains('/') && r.ends_with(".json"))
         || path.strip_prefix("assets/").is_some_and(|r| !r.contains('/') && Path::new(r).extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "svg" | "png" | "jpg" | "jpeg" | "webp")))
 }
 
@@ -76,6 +80,9 @@ pub fn refusal(c: &Candidate) -> Option<String> {
         return Some(format!("{}: manca SKILL.md.", c.skill));
     }
     for (path, role, text) in &c.files {
+        if c.drop.iter().any(|d| d == path) {
+            continue;
+        }
         if role == "script" {
             return Some(format!("{}: contiene uno script ({path}); resta il plugin dell'autore.", c.skill));
         }
@@ -144,14 +151,23 @@ pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rend
             "<!-- Testo riconfezionato da Plutonio, non modificato sotto questa nota.\n     Fonte: {} (commit {}), file {}.\n     Licenza: {}. Vedi LICENSES.md nel kit. -->\n\n",
             c.repo_url, c.commit, path, c.license
         );
+        let dropped: Vec<&String> = c.drop.iter().filter(|d| c.files.iter().any(|(p, _, _)| p == *d)).collect();
         for (path, role, text) in &c.files {
             let Some(text) = text else { continue };
-            if role == "license" || display_only(path) {
+            if role == "license" || display_only(path) || c.drop.iter().any(|d| d == path) {
                 continue;
             }
             let rel = if path == "SKILL.md" { format!("skills/{kit_name}/references/{}.md", c.skill) } else { format!("skills/{kit_name}/references/{}/{}", c.skill, path) };
             let body = if path == "SKILL.md" { strip_frontmatter(text) } else { text.as_str() };
-            files.push((rel, header(path) + body));
+            let note = if path == "SKILL.md" && !dropped.is_empty() {
+                format!(
+                    "> **Nota di Plutonio:** il programma {} citato in questa guida non è stato copiato (i kit contengono solo testo). Quel passo si fa a mano: leggi le pagine o i file con WebFetch o con il browser e applica gli stessi controlli.\n\n",
+                    dropped.iter().map(|d| format!("`{d}`")).collect::<Vec<_>>().join(", ")
+                )
+            } else {
+                String::new()
+            };
+            files.push((rel, header(path) + &note + body));
         }
         index.push(format!("- `references/{}.md`: {}", c.skill, one_line(&c.description, 200)));
         licenses.entry((c.repo_url.clone(), c.commit.clone(), c.license.clone())).or_default().push(c.skill.clone());
@@ -264,7 +280,8 @@ pub fn candidates(store: &Store, m: &Value) -> Result<(Vec<Candidate>, Vec<Strin
             let text = plutonio_core::import::file_text(store, &hash, Some(512 * 1024)).ok().filter(|v| v["truncated"] != true).and_then(|v| v["text"].as_str().map(str::to_string));
             files.push((if role == "definition" { "SKILL.md".into() } else { rel }, role, text));
         }
-        out.push(Candidate { skill: skill.into(), repo_url: url, commit: commit.unwrap_or_default(), license, description, files });
+        let drop = t["drop"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
+        out.push(Candidate { skill: skill.into(), repo_url: url, commit: commit.unwrap_or_default(), license, description, files, drop });
     }
     Ok((out, missing))
 }
@@ -368,7 +385,8 @@ fn base_weight(base_id: &str) -> Option<u64> {
 
 /// Stato dei sette moduli per la scheda Moduli: che cosa contengono, quanto pesano, dove sono accesi.
 /// `space_chars`: caratteri attuali dell'elenco (dal contatore), per l'avviso «elenco rosso».
-pub fn status(store: &Store, space_chars: Option<u64>) -> Result<Value> {
+/// `claude_ai_on`: plugin di claude.ai accesi secondo l'ultimo conto dello spazio (per l'avviso dei doppioni, D-64).
+pub fn status(store: &Store, space_chars: Option<u64>, claude_ai_on: &[String]) -> Result<Value> {
     let data = store.data_dir();
     let st = state(data);
     let projects: Vec<Value> = {
@@ -390,7 +408,7 @@ pub fn status(store: &Store, space_chars: Option<u64>) -> Result<Value> {
         let whole: Vec<Value> = m["whole"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|b| json!({"id": b, "chars": base_weight(b)})).collect();
         let per_project: Vec<Value> = m["per_project"].as_array().into_iter().flatten().map(|p| {
             let b = p["base_id"].as_str().unwrap_or("");
-            json!({"id": b, "plugin": p["plugin"], "chars": base_weight(b)})
+            json!({"id": b, "plugin": p["plugin"], "chars": base_weight(b), "install": p["install"] == true})
         }).collect();
         let connectors: Vec<Value> = m["connectors"].as_array().into_iter().flatten().map(|c| json!({"id": c["base_id"], "name": c["name"], "label": c["label"]})).collect();
         let on_projects: Vec<Value> = st[id]["projects"].as_object().into_iter().flatten().filter(|(_, v)| **v == true).map(|(root, _)| {
@@ -398,8 +416,9 @@ pub fn status(store: &Store, space_chars: Option<u64>) -> Result<Value> {
             let extras = &st[id]["extras"][root.as_str()];
             json!({"root": root, "name": name, "plugins": extras["plugins"].as_array().cloned().unwrap_or_default(), "connectors": extras["connectors"].as_array().cloned().unwrap_or_default()})
         }).collect();
+        let doubles_on: Vec<&str> = m["doubles"].as_array().into_iter().flatten().filter_map(Value::as_str).filter(|d| claude_ai_on.iter().any(|c| c == d)).collect();
         out.push(json!({
-            "id": id, "label": m["label"], "summary": m["summary"], "release": m["release"],
+            "id": id, "label": m["label"], "summary": m["summary"], "release": m["release"], "doubles_on": doubles_on,
             "available": m["plugin"].is_string(), "plugin": m["plugin"],
             "listing_chars": listing, "whole": whole, "per_project": per_project, "connectors": connectors,
             "on_user": st[id]["user"] == true, "on_projects": on_projects,
@@ -496,6 +515,15 @@ pub fn set_extra(ops: &mut dyn crate::prepare::Ops, id: &str, kind: &str, name: 
     if enable && state(&data)[id]["projects"][key.as_str()] != true {
         return Err(AppError::new(ErrorCode::ValidationFailed, format!("Prima accendi il modulo «{}» in questo progetto.", m["label"].as_str().unwrap_or(id))));
     }
+    // 1.6.2 (D-64, V-1): un plugin altrui con `"install": true` nel modulo si installa (spento) la prima volta.
+    let mut installed_now = Value::Null;
+    if kind == "plugin" && enable {
+        let entry = m["per_project"].as_array().into_iter().flatten().find(|p| p["plugin"] == name).cloned().unwrap_or(Value::Null);
+        let st = ops.call("install_module_foreign_status", json!({"plugin": name}))?;
+        if st["installed"] != true && entry["install"] == true {
+            installed_now = install_foreign(ops, entry["base_id"].as_str().unwrap_or(""), name)?;
+        }
+    }
     let r = if kind == "plugin" {
         ops.call("install_module_foreign_toggle", json!({"plugin": name, "enable": enable, "project_root": key}))?
     } else {
@@ -518,5 +546,42 @@ pub fn set_extra(ops: &mut dyn crate::prepare::Ops, id: &str, kind: &str, name: 
     }
     st[id]["extras"][key.as_str()][field] = json!(list);
     save_state(&data, &st)?;
-    Ok(json!({"module": id, "kind": kind, "name": name, "enabled": enable, "result": r}))
+    Ok(json!({"module": id, "kind": kind, "name": name, "enabled": enable, "result": r, "installed": installed_now}))
+}
+
+/// Installa in ambito user, e spegne subito per tutto Claude Code, un plugin altrui con programmi nominato nel modulo
+/// (Instagram Agent, D-64 V-1). Prende la versione importata da «Ripara»; l'approvazione è quella di Valerio, data
+/// premendo il pulsante (consenso nominato); l'installatore controlla il commit fissato (`FOREIGN_INSTALLABLE`).
+pub fn install_foreign(ops: &mut dyn crate::prepare::Ops, base_id: &str, plugin: &str) -> Result<Value> {
+    let repo = base_id.split('/').take(2).collect::<Vec<_>>().join("/");
+    let vid: Option<String> = ops
+        .store()
+        .conn()
+        .query_row(
+            "SELECT v.id FROM component c JOIN component_version v ON v.component_id = c.id
+             JOIN source_repository r ON r.id = c.source_repository_id
+             WHERE c.component_type = 'plugin' AND c.name = ?1 AND c.archived_at IS NULL
+               AND lower(r.url) LIKE '%github.com/' || lower(?2) || '%'
+             ORDER BY v.created_at DESC, v.id DESC LIMIT 1",
+            rusqlite::params![plugin, repo],
+            |r| r.get(0),
+        )
+        .ok();
+    let Some(vid) = vid else {
+        return Err(AppError::new(ErrorCode::NotFound, format!("«{plugin}» non è ancora nel catalogo: premi «Ripara» nella Panoramica, poi riprova.")));
+    };
+    let preview = ops.call("component_decide_preview", json!({"version_id": vid}))?;
+    if !matches!(preview["state"].as_str(), Some("approved" | "restricted")) {
+        if let Some(msg) = preview["blocked_reason"]["message"].as_str() {
+            return Err(AppError::new(ErrorCode::DecisionBlocked, format!("«{plugin}» non si può approvare: {msg}")));
+        }
+        ops.call("component_decide", json!({"version_id": vid, "plan_hash": preview["plan_hash"], "decision": "approved"}))?;
+    }
+    let prep = ops.call("install_prepare", json!({"action": "install", "version_id": vid, "scope": "user"}))?;
+    let run = ops.call("install_run", json!({"installation_id": prep["installation_id"]}))?;
+    if run["installation"]["state"] != "installed" {
+        return Err(AppError::new(ErrorCode::ModelFailed, run["result"]["error"]["message"].as_str().unwrap_or("Installazione non riuscita.").to_string()).with_details(run));
+    }
+    ops.call("install_module_foreign_toggle", json!({"plugin": plugin, "enable": false}))?;
+    Ok(json!({"plugin": plugin, "version_id": vid, "state": "installed", "enabled_user": false}))
 }

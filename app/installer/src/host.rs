@@ -220,8 +220,8 @@ impl InstallHost {
             }
             // 1.6.1 (D-63): plugin altrui già installati e connettore del modulo, solo in un progetto registrato.
             "install_module_foreign_toggle" => {
-                let root = std::path::PathBuf::from(arg(args, "project_root"));
-                crate::modules_plugin::set_foreign_enabled(self.inner.app().store(), &env, arg(args, "plugin"), args["enable"] == true, &root)
+                let root = args["project_root"].as_str().filter(|s| !s.is_empty()).map(std::path::PathBuf::from);
+                crate::modules_plugin::set_foreign_enabled(self.inner.app().store(), &env, arg(args, "plugin"), args["enable"] == true, root.as_deref())
             }
             "install_module_connector" => {
                 let root = std::path::PathBuf::from(arg(args, "project_root"));

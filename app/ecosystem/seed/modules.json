@@ -166,7 +166,65 @@
       "label": "Marketing e SEO",
       "release": "1.6.2",
       "sector": "documenti-marketing",
-      "summary": "SEO classica e per le risposte delle AI, contenuti, prezzi, testi, social."
+      "summary": "SEO classica e per le risposte delle AI, contenuti, prezzi, testi, social.",
+      "plugin": "plutonio-mod-marketing-seo",
+      "specialist": {
+        "name": "marketing-seo",
+        "description": "Prepara piani di contenuto, testi di pagina, verifiche SEO (anche per le risposte delle AI), prezzi e contenuti social con le guide del kit Marketing. Usalo per lanci, pagine da posizionare e piani editoriali.",
+        "tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Write",
+          "WebFetch",
+          "WebSearch"
+        ],
+        "body": "Ricevi dall'orchestratore la richiesta, il pubblico e il materiale (sito, testi, numeri). Non lanci comandi.\n\n1. Apri il kit di questo modulo e leggi solo la guida che serve (verifica SEO, risposte delle AI, strategia dei contenuti, prezzi, testi di pagina, social).\n2. Se mancano informazioni decisive (pubblico, obiettivo, sito), chiedile una volta sola, tutte insieme.\n3. Lavora sui fatti: non inventare numeri, posizioni o statistiche; se un dato manca, dillo. I servizi a pagamento citati nelle guide sono facoltativi: non presentarli come necessari.\n4. Per Instagram, se nel progetto è acceso Instagram Agent, usa le sue skill; non entrare mai in un account al posto della persona.\n\nRispondi nel formato richiesto da chi ti ha affidato il lavoro e chiudi con la riga «Usati:»."
+      },
+      "kit": {
+        "name": "kit-marketing",
+        "description": "Kit del modulo Marketing e SEO di Plutonio: verifica SEO, farsi citare dalle risposte delle AI, strategia dei contenuti, prezzi, testi di pagina, contenuti social. Leggi solo la guida che serve."
+      },
+      "texts": [
+        {
+          "base_id": "coreyhaines31/marketingskills",
+          "skill": "seo-audit"
+        },
+        {
+          "base_id": "coreyhaines31/marketingskills",
+          "skill": "ai-seo",
+          "drop": [
+            "scripts/check-ai-crawlers.mjs"
+          ]
+        },
+        {
+          "base_id": "coreyhaines31/marketingskills/content-strategy",
+          "skill": "content-strategy"
+        },
+        {
+          "base_id": "coreyhaines31/marketingskills",
+          "skill": "pricing"
+        },
+        {
+          "base_id": "coreyhaines31/marketingskills",
+          "skill": "copywriting"
+        },
+        {
+          "base_id": "coreyhaines31/marketingskills",
+          "skill": "social"
+        }
+      ],
+      "per_project": [
+        {
+          "base_id": "jakeschincariol/instagram-agent-skill",
+          "plugin": "instagram-agent",
+          "install": true
+        }
+      ],
+      "route": "i piani di contenuto, i testi di pagina, la SEO e i social",
+      "doubles": [
+        "marketing"
+      ]
     },
     {
       "id": "video-audio",
