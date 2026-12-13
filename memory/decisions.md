@@ -283,3 +283,11 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-2:** nei progetti dove HyperFrames è acceso, Plutonio scrive `env.HYPERFRAMES_NO_TELEMETRY = "1"` in `settings.local.json` (dopo copia) e lo toglie allo spegnimento.
 - **V-3:** Animation Skills e le due skill di Video Lens si spengono per tutti (restano installate).
 - **V-4:** Whisper solo a richiesta, con un pulsante nella scheda del modulo.
+
+## D-66 — Blueprint della 1.6.4 «Modulo Ricerca e Dati» approvato (2026-12-13)
+
+- **Approvato da:** Valerio, 2026-12-13 14:42 UTC (scheda «Sì, con le consigliate»). Blueprint: `specs/release-1.6.4-blueprint.md`. Codice della 1.6.4 solo entro il suo perimetro.
+- **Modulo `Ricerca e Dati`** (`plutonio-mod-ricerca-dati`): specialista `ricerca` (Read, Glob, Grep, Write, WebFetch, WebSearch; niente comandi), nessuna guida.
+- **V-1:** connettori nuovi (D-40 caso A) Exa (`https://mcp.exa.ai/mcp`) e Firecrawl (`https://mcp.firecrawl.dev/v2/mcp`), remoti, senza chiave né account, aggiunti con `claude mcp add --scope local --transport http` solo nei progetti dove si accendono dalla scheda Moduli.
+- **V-2:** Crawl4AI resta «solo scheda».
+- Graphify resta com'è (acceso per tutti, scelta di Valerio del 12 dicembre).

@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.6.4 — Modulo `Ricerca e Dati`
 
-**Versione:** 0.1 · **Data:** 2026-12-13 · **Stato:** BOZZA, da approvare.
+**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** APPROVATO da Valerio il 2026-12-13 14:42 UTC (D-66), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 6 del piano `nuova-architettura/12-piano-di-implementazione.md` («poi 1.6.x per modulo»); blueprint 1.6.0 §1 (Ricerca e Dati nella 1.6.4, D-62). Valgono la risposta 14 del registro `approvazioni-valerio.md` (moduli come plugin generati), la risposta 7 (connettori nuovi della base: consenso D-40 caso A solo col sì), D-54 (consenso solo per componenti nominati), D-59 (si spegne solo ciò che sceglie Valerio), H6–H11 spenti fino alla Misura.
 **Materiale letto (2026-12-13):** `05-pacchetto-avanzato.md` §2.5 e §4; elenco dei plugin di NZXT del 13 dicembre 14:38 UTC (`.tmp\r163\after-plugin-list.json`); i tre repository clonati in sola lettura (nessun file eseguito); prova in cloud con Claude Code 2.1.346 in profilo separato.
 

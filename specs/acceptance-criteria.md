@@ -169,6 +169,11 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-114 | FR-071, NFR-25 | variabile di HyperFrames | accensione e spegnimento nel progetto | `env.HYPERFRAMES_NO_TELEMETRY` scritto dopo copia e tolto allo spegnimento; altre chiavi intatte | cloud |
 | T-115 | FR-072 | pulsante Whisper | modulo acceso | usa `install_program_*` con `openai/whisper` versione fissata | cloud |
 | T-116 | FR-070…FR-072 sul PC | aggiornamento, «Ripara», `r163 -Step after` | Video nel progetto di prova, spegnimenti V-3 | HyperFrames e FFmpeg Skill solo nel progetto; Animation Skills e Video Lens spenti; Standard invariato | PC, col sì |
+| T-117 | FR-073 | generazione di `plutonio-mod-ricerca-dati` | modulo senza guide | plugin col solo specialista (senza Bash), `validate --strict` | cloud, Claude Code vero |
+| T-118 | FR-074, NFR-26 | connettore remoto per progetto | `exa` e `firecrawl` in un progetto registrato | scritti solo nel progetto con l'indirizzo fissato, assenti fuori, tolti allo spegnimento; nome non nominato rifiutato | cloud, Claude Code vero in profilo separato |
+| T-119 | FR-074 | scheda Moduli | Ricerca e Dati acceso nel progetto | pulsanti «Accendi exa qui» e «Accendi firecrawl qui» | cloud, e2e |
+| T-120 | FR-075, NFR-26 | «Ripara» e base | voci Exa, Firecrawl, Crawl4AI | mai installate (blocco `module`); Crawl4AI senza pulsante | cloud |
+| T-121 | FR-073…FR-075 sul PC | aggiornamento, «Ripara», `r164 -Step after` | Ricerca e Dati con Exa e Firecrawl nel progetto di prova | connettori solo nel progetto; Graphify e Standard invariati | PC, col sì |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP
