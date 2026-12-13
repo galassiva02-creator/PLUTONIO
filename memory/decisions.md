@@ -265,3 +265,11 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-2:** Playwright MCP 0.0.87 (`--isolated`) collegato con `claude mcp add --scope local` solo nei progetti con `Design e Web` (caso A, connettore nuovo approvato); copia di `~/.claude.json` prima, senza leggerlo.
 - **Plugin altrui per progetto:** solo plugin già installati e nominati nel campo `per_project` del modulo (`impeccable`, `security-guidance`), con `claude plugin enable|disable --scope local`; nessuna installazione né rimozione.
 - **Correzione:** le voci bloccate da `module` non contano come interventi della Panoramica né di «Ripara».
+
+## D-64 — Blueprint della 1.6.2 «Modulo Marketing e SEO» approvato (2026-12-13)
+
+- **Approvato da:** Valerio, 2026-12-13 01:57 UTC (scheda «Sì, con le consigliate»). Blueprint: `specs/release-1.6.2-blueprint.md`. Codice della 1.6.2 solo entro il suo perimetro.
+- **Modulo `Marketing e SEO`** (`plutonio-mod-marketing-seo`): specialista `marketing-seo` (senza comandi) e kit con `seo-audit`, `ai-seo`, `content-strategy`, `pricing`, `copywriting`, `social` di `coreyhaines31/marketingskills` `64d38bd` (MIT).
+- **Riconfezionatore:** i casi di prova dell'autore (`evals/*.json`) si saltano; un programma resta motivo di rifiuto salvo che la scheda del modulo lo nomini nel campo `drop` (oggi solo `ai-seo/scripts/check-ai-crawlers.mjs`): non si copia e al suo posto c'è una nota.
+- **V-1:** Instagram Agent (`Jakeschincariol/instagram-agent-skill` `d03c56b`, MIT, programmi Python senza rete) consenso nominato (D-54): installato spento nel marketplace locale e acceso solo per progetto dalla scheda Moduli.
+- **V-2:** Plutonio propone di spegnere su claude.ai il plugin `marketing` (doppione); lo spegne Valerio. `small-business` resta.

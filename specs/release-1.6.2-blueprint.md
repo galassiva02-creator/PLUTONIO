@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.6.2 — Modulo `Marketing e SEO`
 
-**Versione:** 0.1 · **Data:** 2026-12-13 · **Stato:** BOZZA, da approvare da Valerio.
+**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** APPROVATO da Valerio il 2026-12-13 01:57 UTC (D-64), con le scelte consigliate V-1 e V-2.
 **Origine:** passo 6 del piano `nuova-architettura/12-piano-di-implementazione.md` («poi 1.6.x per modulo»); blueprint 1.6.0 §1 (Marketing e SEO nella 1.6.2, D-62). Valgono la risposta 14 del registro `approvazioni-valerio.md` (moduli come plugin generati, riconfezionamento), la risposta 9 (plugin di claude.ai: Plutonio propone, decide Valerio), D-40 casi A e B, D-54 (consenso permanente solo per componenti nominati, al commit fissato, senza parti eseguibili), la scelta del 2026-12-12 16:34 UTC (H6–H11 spenti fino alla Misura).
 **Materiale letto (2026-12-13):** `05-pacchetto-avanzato.md` §2.3, §6 (nota 11), §8 domanda 4; esiti della 1.6.1 (`docs/release-1.6.1-results.md`); i due repository al commit fissato (clonati in sola lettura, nessun file eseguito).
 
