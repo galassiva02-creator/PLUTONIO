@@ -6,6 +6,7 @@
 PLUTONIO è un'applicazione desktop che importa, cataloga, verifica, compone, installa e orchestra componenti per agenti AI (skill, plugin, agent, hook, MCP, tool), con un Second Brain ibrido. Primo runtime supportato: Claude Code. Fonte di verità del prodotto: `docs/PLUTONIO_Progetto_Master_v0.3.md`.
 
 ## Fase corrente
+**Plutonio 1.6.3 — Modulo Video e Audio: in corso** (blueprint `specs/release-1.6.3-blueprint.md` approvato il 2026-12-13, D-65): modulo `Video e Audio` senza guide, HyperFrames e FFmpeg Skill solo per progetto (spenti prima per tutti), statistiche di HyperFrames spente nel progetto, Animation Skills e Video Lens spenti, Whisper a richiesta; nessuna prova con l'abbonamento.
 **Plutonio 1.6.2 — Modulo Marketing e SEO: conclusa, installata su NZXT il 2026-12-13 (`r162 -Step after` 18/18, T-111)** (blueprint `specs/release-1.6.2-blueprint.md` approvato il 2026-12-13, D-64): modulo `Marketing e SEO` con kit di sei guide, Instagram Agent acceso solo per progetto, avviso del doppione `marketing` di claude.ai; nessuna prova con l'abbonamento.
 **Plutonio 1.6.1 — Moduli Sviluppo e Sicurezza: conclusa, installata su NZXT il 2026-12-13 (`r161 -Step after` 29/29, T-106)** (blueprint `specs/release-1.6.1-blueprint.md` approvato il 2026-12-13, D-63): moduli `Sviluppo` e `Sicurezza`, plugin già installati (Impeccable, security-guidance) e Playwright MCP accesi solo per progetto, voci dei moduli fuori dal conto di «Ripara»; nessuna prova con l'abbonamento.
 **Plutonio 1.6.0 — Moduli Avanzati (primo gruppo: Design e Web): conclusa, installata su NZXT il 2026-12-13 (`r16 -Step after` 16/16, T-101)** (blueprint `specs/release-1.6-blueprint.md` approvato il 2026-12-12, D-62): plugin di modulo generati `plutonio-mod-<id>` (solo testo: specialista e kit riconfezionato con licenze ammesse), accensione per tutto Claude Code o per un progetto (`claude plugin enable --scope local` dalla cartella del progetto, con copia), sezione Moduli, H6–H11 scritti ma spenti fino alla Misura, modulo `Design e Web`, Impeccable e security-guidance solo per progetto dopo la prova su Windows; nessuna prova con l'abbonamento.
@@ -114,6 +115,7 @@ Build dell'app desktop: solo su Windows, con `execution/scripts/build_windows.ps
 | `docs/release-1.6.2-results.md` | Prove della 1.6.2, passi sul PC, scostamenti |
 | `docs/release-1.6.1-results.md` | Prove della 1.6.1, passi sul PC, scostamenti |
 | `docs/release-1.6-results.md` | Prove della 1.6.0, prove gratuite sul PC, scostamenti |
+| `specs/release-1.6.3-blueprint.md` | Blueprint della 1.6.3 «Modulo Video e Audio» (approvato, D-65) |
 | `specs/release-1.6.2-blueprint.md` | Blueprint della 1.6.2 «Modulo Marketing e SEO» (approvato, D-64) |
 | `specs/release-1.6.1-blueprint.md` | Blueprint della 1.6.1 «Moduli Sviluppo e Sicurezza» (approvato, D-63) |
 | `specs/release-1.6-blueprint.md` | Blueprint della 1.6.0 «Moduli Avanzati», primo gruppo Design e Web (approvato, D-62) |

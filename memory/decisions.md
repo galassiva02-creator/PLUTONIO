@@ -274,3 +274,12 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-1:** Instagram Agent (`Jakeschincariol/instagram-agent-skill` `d03c56b`, MIT, programmi Python senza rete) consenso nominato (D-54): installato spento nel marketplace locale e acceso solo per progetto dalla scheda Moduli.
 - **V-2:** Plutonio propone di spegnere su claude.ai il plugin `marketing` (doppione); lo spegne Valerio. `small-business` resta.
 - **Strumenti dello specialista:** come scritto nel blueprint approvato, `marketing-seo` ha anche WebFetch e WebSearch (sola lettura): l'elenco ammesso dei moduli si allarga a questi due (prima nessuno strumento di rete, blueprint 1.6.0 §3.1).
+
+## D-65 — Blueprint della 1.6.3 «Modulo Video e Audio» approvato (2026-12-13)
+
+- **Approvato da:** Valerio, 2026-12-13 13:53 UTC (scheda «Sì, con le consigliate»). Blueprint: `specs/release-1.6.3-blueprint.md`. Codice della 1.6.3 solo entro il suo perimetro.
+- **Modulo `Video e Audio`** (`plutonio-mod-video-audio`): specialista `video` (Read, Glob, Grep, Write, WebFetch; niente comandi), **nessuna guida riconfezionata** (le skill utili hanno programmi e arrivano col plugin dell'autore).
+- **V-1:** HyperFrames e FFmpeg Skill, già installati e accesi per tutti dalla 1.0, diventano plugin per progetto del modulo; accenderli in un progetto li spegne prima per tutti (regola generale per i plugin `per_project`).
+- **V-2:** nei progetti dove HyperFrames è acceso, Plutonio scrive `env.HYPERFRAMES_NO_TELEMETRY = "1"` in `settings.local.json` (dopo copia) e lo toglie allo spegnimento.
+- **V-3:** Animation Skills e le due skill di Video Lens si spengono per tutti (restano installate).
+- **V-4:** Whisper solo a richiesta, con un pulsante nella scheda del modulo.

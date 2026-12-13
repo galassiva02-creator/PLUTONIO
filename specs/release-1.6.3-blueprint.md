@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.6.3 — Modulo `Video e Audio`
 
-**Versione:** 0.1 · **Data:** 2026-12-13 · **Stato:** BOZZA, da approvare da Valerio.
+**Versione:** 1.0 · **Data:** 2026-12-13 · **Stato:** APPROVATO da Valerio il 2026-12-13 13:53 UTC (D-65), con le scelte consigliate V-1…V-4.
 **Origine:** passo 6 del piano `nuova-architettura/12-piano-di-implementazione.md` («poi 1.6.x per modulo»); blueprint 1.6.0 §1 (Video e Audio nella 1.6.3, D-62). Valgono la risposta 14 del registro `approvazioni-valerio.md` (moduli come plugin generati), D-40 casi A e B, D-54 (consenso solo per componenti nominati, al commit fissato), D-59 (si spegne solo ciò che sceglie Valerio), la scelta del 2026-12-12 16:34 UTC (H6–H11 spenti fino alla Misura).
 **Materiale letto (2026-12-13):** `05-pacchetto-avanzato.md` §2.4 e §4 (Video); esiti della 1.6.2 (`docs/release-1.6.2-results.md`, compreso l'elenco dei plugin di NZXT del 13 dicembre 02:30 UTC); i tre repository clonati in sola lettura (nessun file eseguito).
 
