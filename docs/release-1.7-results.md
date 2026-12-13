@@ -62,3 +62,24 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 1. `r17_windows.ps1 -Step check` (T-129, sola lettura).
 2. Installazione dal pacchetto di NZXT, primo avvio, collegamento all'ecosistema, «Usa questa base», «Allinea»,
    pulizia in blocco scelta da Valerio, controllo finale (T-130).
+
+## Sul PC NZXT (2026-12-13)
+
+- PR 24 unita in main (`6d7681f`, sì di Valerio sulla scheda). `build_windows.ps1` verde; `r17 -Step update` **14/14**
+  (Plutonio 1.7.0, schema 9, 10.211 componenti e 4 progetti conservati, registro intatto, Claude Code invariato).
+- «Ripara» premuto da Claude (computer use). La Panoramica non conta più HyperFrames e FFmpeg Skill (36 su 38).
+- Repository privato `plutonio-ecosistema` e chiave a grana fine creati da Valerio. Primo tentativo: «non trovato…
+  (o il token non lo vede)» perché la chiave aveva 0 permessi sui repository (nella pagina nuova di GitHub
+  «Contents» si aggiunge con «Add permissions»); corretta la chiave su GitHub, «Crea un ecosistema nuovo» riuscito
+  (ecosistema «plutonio», NZXT collegato). Inventario fatto e mandato.
+- «Aggiorna la base»: la cartella del repository era allo stesso commit della build, quindi «È uguale a quella in
+  uso» e nessuna firma. `r17 -Step after` al primo giro 5 rossi, tutti dello script (si aspettava sempre una base
+  nuova); corretto (`d15d34c`), secondo giro **9/9** → **T-128 superata**.
+
+### Da migliorare (prossima versione)
+
+- In «Più computer» non c'è modo di sostituire una chiave già salvata; serve «Cambia la chiave».
+- Un 404 in scrittura sul repository dice «non trovato»: dire invece che la chiave non vede il repository o non ha
+  «Contents: Read and write».
+- I riquadri a scomparsa (`<details>`) di «Base e inventario» non si aprono con computer use in sottofondo:
+  usare pulsanti.
