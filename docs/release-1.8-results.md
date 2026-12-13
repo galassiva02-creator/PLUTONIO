@@ -53,3 +53,7 @@ Valerio ha dato il logo e l'icona nuovi (94 Pu, sfumatura ambra e blu petrolio).
 - Icone dell'app desktop (`app/desktop/icons/`: PNG, `icon.ico` 16–256 px, `icon.icns`) rigenerate dall'icona, senza il margine dell'ombra così riempiono il riquadro; copie delle vecchie solo in cloud.
 - Barra in alto: il simbolo nuovo al posto del cerchio nero; icona della scheda del browser (`public/favicon.png`).
 - Versione 1.8.1. Prove: e2e 68/68, `tsc` e `npm run build` riusciti, `check_ui_text.py` 0 problemi. Il core non è cambiato (solo il numero di versione): cargo non rilanciato.
+
+## T-139 su NZXT (2026-12-13, 20:35–20:40 UTC)
+1.8.1 installata da `main` 24880e5. `r18 -Step update` 14/14 (dati intatti: schema 9, 10.549 componenti, 5 progetti, registro integro; Claude Code invariato; installatore 1.7.6 conservato in `.tmp\r18\rollback`), `-Step after` 8/8 (plutonio 1.4.17 e plutonio-hooks 1.5.1 accesi, 67 plugin prima e dopo, settings.json solo nelle chiavi ammesse, `claude --init-only` 2,6 s). **T-139 superata.**
+Da sistemare più avanti: in «App installate» di Windows la voce Plutonio mostra ancora 0.3.0 (il programma è 1.8.1); le copie dei moduli nel progetto `K:\Claude AI\plutonio` sono una versione indietro (1.6.1) rispetto a quelle per tutti.
