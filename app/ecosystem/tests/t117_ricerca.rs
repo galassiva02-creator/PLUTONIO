@@ -30,7 +30,7 @@ fn t117_modulo_ricerca() {
     assert_eq!(modules::measured_listing(&dir), r.listing_chars, "peso dichiarato = misurato");
     assert!(modules_plugin::check_files(&dir, "plutonio-mod-ricerca-dati").is_ok());
     let a = std::fs::read_to_string(dir.join("agents/ricerca.md")).unwrap();
-    assert!(a.contains("tools: Read, Glob, Grep, Write, WebFetch, WebSearch\n") && !a.contains("skills:") && !a.contains("Bash"), "{a}");
+    assert!(a.contains("tools: Read, Glob, Grep, Write, WebFetch, WebSearch, mcp__exa__*, mcp__firecrawl__*\n") && !a.contains("skills:") && !a.contains("Bash"), "{a}");
     if let Some(claude) = find_claude(std::env::var_os("PATH").as_deref()) {
         let out = std::process::Command::new(&claude).args(["plugin", "validate", "--strict"]).arg(&dir).env("CLAUDE_CONFIG_DIR", t.path().join("profilo")).output().unwrap();
         assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));

@@ -130,3 +130,19 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 Il controllo delle 18:05 UTC su NZXT dava «non riuscito» per security-guidance, hyperframes e ffmpeg-skill: l'unico controllo fallito era «attivo: false», ma i moduli li tengono spenti per tutto Claude Code e li accendono solo nei progetti. `installer::per_project_spent` (trovato e provato su NZXT, portato in cloud): per i soli `FOREIGN_PER_PROJECT` in ambito user, «spento» è corretto se è l'unico controllo fallito; versione sbagliata, altri plugin, ambito di progetto o «acceso quando doveva essere spento» restano errori. T-146 (2 prove). `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 424/424.
 
 Su NZXT, anche: cancellata col sì di Valerio (13 dicembre 18:18 UTC) la copia privata di Plutonio 0.3.0 in `AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Plutonio` (2 file del 7 dicembre), che l'app Claude mostrava al posto dell'installazione vera e che l'8 dicembre aveva dato «dati creati da una versione più recente».
+
+## 1.7.6 — correzioni dalla prova con tutti i moduli (2026-12-13)
+
+**Prova** (18:32–18:41 UTC, thread del progetto claude.ai PLUTONIO sul PC, `K:\Claude AI\plutonio`, sei moduli accesi nel progetto, Plutonio 1.7.3): un compito vero per modulo con l'orchestratore e il revisore. Tutti e sei OK; Ricerca e Dati con riserva. Esiti sul PC in `.tmp\prova-moduli-2026-12-13\RIEPILOGO.md` (nessuna installazione, nessun commit).
+
+**Difetti e correzioni** (scelta di Valerio sulla scheda delle 18:45 UTC: comandi a video e marketing):
+1. L'agente `ricerca` non aveva gli strumenti di Exa e Firecrawl → `tools` con `mcp__exa__*` e `mcp__firecrawl__*` (forma documentata in https://code.claude.com/docs/en/sub-agents, letta il 2026-12-13). Anche il `designer` riceve `mcp__playwright__*`. Lo schema `modules.schema.json` ammette solo questi tre connettori dei moduli.
+2. `video` e `marketing-seo` non potevano lanciare comandi → `Bash` e `PowerShell`, con istruzioni: solo resa e controllo (HyperFrames, FFmpeg, ffprobe) o script di controllo delle skill accese; mai installare, pubblicare o inviare.
+3. Il controllo di Impeccable arriva alla sessione principale e non al designer → il designer non dichiara l'esito di Impeccable; l'orchestratore passa al revisore gli avvisi degli hook (nucleo sotto i 3.000 caratteri).
+4. Playwright MCP 0.0.87 blocca `file://` (README del pacchetto: `--allow-unrestricted-file-access` lo sbloccherebbe, non usato) → il designer avvia un server solo su 127.0.0.1 e lo ferma, e dà un nome alle foto dello schermo nella cartella del lavoro. La cartella `.playwright-mcp` resta (nessun cambio al connettore già collegato). Il doppio Playwright (modulo e claude.ai) non dipende da Plutonio.
+
+**«Ripara» aggiorna i moduli:** prima un modulo si rigenerava solo riaccendendolo; ora «Ripara» rigenera i plugin di modulo installati e, se il testo è cambiato, li aggiorna con `claude plugin update` senza cambiare dove sono accesi. T-147 in `ecosystem/tests/t112_video.rs`.
+
+`cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 425/425 (T-112, T-117 con Claude Code 2.1.346 vero: `plugin validate --strict` con i nuovi `tools`), schemi 269/269, `check_ui_text.py` 0 problemi.
+
+**Su NZXT:** `git pull`, `build_windows.ps1`, `r17_windows.ps1 -Step update`, «Ripara» (se non compare: Quick Setup «Prepara tutto»); poi una sessione nuova nel progetto.
