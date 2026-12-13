@@ -397,6 +397,30 @@ impl Check {
                 true, None, "setup",
             ));
         }
+        // 1.8.2: copie dei moduli installate in un progetto rimaste a una versione vecchia (Claude Code aggiorna solo
+        // quella per tutti). «Ripara» le porta alla versione dell'elenco di Plutonio.
+        let mut stale_local: Vec<String> = vec![];
+        if inv_ok {
+            for p in list["inventory"]["data"]["plugins"].as_array().into_iter().flatten() {
+                let Some((name, mkt)) = p["id"].as_str().and_then(|i| i.split_once('@')) else { continue };
+                if mkt != "plutonio-local" || !name.starts_with("plutonio-mod-") || p["scope"] != "local" {
+                    continue;
+                }
+                let want = std::fs::read_to_string(mk.join(name).join(".claude-plugin/plugin.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|m| m["version"].as_str().map(str::to_string));
+                if want.is_some_and(|w| p["version"].as_str() != Some(w.as_str())) {
+                    stale_local.push(name.trim_start_matches("plutonio-mod-").to_string());
+                }
+            }
+        }
+        stale_local.sort();
+        stale_local.dedup();
+        if !stale_local.is_empty() {
+            push(&mut a, "problems", problem(
+                format!("Moduli vecchi nei progetti: {}", stale_local.join(", ")),
+                "Nei progetti dove li hai accesi è rimasta la versione di prima: Claude Code aggiorna solo quella per tutti. «Ripara» le aggiorna e le lascia accese dove lo erano.",
+                true, None, "modules",
+            ));
+        }
         let connected = if inv_ok { Some(not_seen.is_empty() && disabled.is_empty() && own_missing.is_empty()) } else { None };
         levels(&mut a, Some(true), Some(files_bad.is_empty()), connected, Some(files_bad.is_empty() && connected == Some(true)));
         push(&mut a, "facts", json!(format!("{} installati da Plutonio", plural(n, "plugin", "plugin"))));

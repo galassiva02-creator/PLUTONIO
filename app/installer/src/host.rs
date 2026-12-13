@@ -212,11 +212,28 @@ impl InstallHost {
                 let source = self.inner.app().store().data_dir().join("modules").join(plugin);
                 crate::modules_plugin::deploy(self.inner.app().store(), &env, &source, plugin)
             }
+            // 1.8.2: copie per progetto di un modulo rimaste indietro, portate alla versione installata per tutti.
+            "install_module_update_local" => {
+                let plugin = arg(args, "plugin");
+                if !crate::modules_plugin::is_module_plugin(plugin) {
+                    return Err(AppError::new(ErrorCode::ValidationFailed, "Nome di plugin di modulo non ammesso."));
+                }
+                let Some((version, _)) = crate::modules_plugin::installed(&env, plugin)? else {
+                    return Err(AppError::new(ErrorCode::NotFound, "Il modulo non è installato in Claude Code."));
+                };
+                let (updated, failed) = crate::modules_plugin::update_local(self.inner.app().store(), &env, plugin, &version)?;
+                Ok(json!({"state": if failed.is_empty() { "installed" } else { "failed" }, "version": version, "local_updated": updated, "local_failed": failed}))
+            }
             "install_module_status" => {
                 let plugin = arg(args, "plugin");
                 let installed = crate::modules_plugin::installed(&env, plugin)?;
                 let in_marketplace = !plugin.is_empty() && !plugin.contains(['/', '\\', '.']) && crate::marketplace_dir(self.inner.app().store()).join("plugins").join(plugin).join(".claude-plugin/plugin.json").is_file();
-                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled_user": installed.as_ref().map(|(_, e)| *e), "in_marketplace": in_marketplace}))
+                // 1.8.2: copie nei progetti rimaste a una versione diversa da quella installata per tutti.
+                let stale_local = match installed.as_ref() {
+                    Some((v, _)) => crate::modules_plugin::stale_local(&env, plugin, v)?.len(),
+                    None => 0,
+                };
+                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled_user": installed.as_ref().map(|(_, e)| *e), "in_marketplace": in_marketplace, "stale_local": stale_local}))
             }
             "install_module_toggle" => {
                 let project = args["project_root"].as_str().filter(|s| !s.is_empty()).map(std::path::PathBuf::from);

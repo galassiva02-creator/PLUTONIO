@@ -192,6 +192,8 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-137 | FR-086 | modifiche simultanee | quattro rinomine dello stesso progetto insieme | nome finale coerente, nessun errore | cloud, e2e |
 | T-138 | FR-087 | viste | nove schermate a 1920, 1366, 1024 e 820 px | nessuno scorrimento orizzontale; schermate salvate | cloud, e2e |
 | T-139 | 1.8.0 sul PC | `r18 -Step update`, giro delle sezioni, `-Step after` | NZXT | 1.8.0 installata, dati integri, plugin come prima, Claude Code cambiato solo come previsto | PC, col sì |
+| T-140 | 1.8.2, moduli | modulo aggiornato con una copia installata in un progetto | `ecosystem/tests/t140_modules_local_update.rs`, Claude Code vero | anche la copia nel progetto passa alla versione nuova | cloud |
+| T-141 | 1.8.2, Panoramica | copia di un modulo nel progetto a una versione vecchia | `ecosystem/tests/health.rs` | intervento automatico «Moduli vecchi nei progetti», «Ripara» compare; alla versione giusta niente | cloud |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

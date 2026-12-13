@@ -113,6 +113,52 @@ pub fn installed(env: &Env, plugin: &str) -> Result<Option<(String, bool)>> {
     Ok(listed.into_iter().find(|p| p.id == id && p.scope == "user").map(|p| (p.version, p.enabled)))
 }
 
+/// Copie per progetto (ambito local) di un plugin di modulo rimaste a una versione diversa da `version`, con la cartella
+/// del progetto (1.8.2): `claude plugin update --scope user` non tocca le copie installate in un progetto, che restano
+/// alla versione di prima (provato con Claude Code 2.1.346 il 2026-12-13; su NZXT moduli a 1.6.1 contro 1.6.2).
+pub fn stale_local(env: &Env, plugin: &str, version: &str) -> Result<Vec<(String, String)>> {
+    let base = CliTarget { config_dir: env.target.config_dir.clone(), cwd: None };
+    let list = run(env, &PluginCommand::List, &base)?;
+    let listed = environment::parse_list(&list.stdout).ok_or_else(|| err(ErrorCode::ModelFailed, "Claude Code non ha restituito l'elenco dei plugin."))?;
+    Ok(stale_in(&listed, plugin, version))
+}
+
+fn stale_in(listed: &[environment::Listed], plugin: &str, version: &str) -> Vec<(String, String)> {
+    let id = format!("{plugin}@{MARKETPLACE}");
+    let mut out: Vec<(String, String)> = listed
+        .iter()
+        .filter(|p| p.id == id && p.scope == "local" && !version.is_empty() && p.version != version)
+        .filter_map(|p| p.project_path.clone().map(|d| (d, p.version.clone())))
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// Porta alla versione `version` le copie per progetto di un plugin di modulo, dalla cartella di ciascun progetto.
+/// Ogni copia è a sé: una che non si aggiorna (cartella sparita, errore) non ferma le altre.
+pub fn update_local(store: &Store, env: &Env, plugin: &str, version: &str) -> Result<(Vec<String>, Vec<Value>)> {
+    let mut done = vec![];
+    let mut failed = vec![];
+    for (dir, old) in stale_local(env, plugin, version)? {
+        let root = PathBuf::from(&dir);
+        if !root.is_dir() {
+            failed.push(json!({"project": dir, "from": old, "reason": "La cartella del progetto non c'è su questo computer."}));
+            continue;
+        }
+        let target = CliTarget { config_dir: env.target.config_dir.clone(), cwd: Some(root) };
+        let out = run(env, &PluginCommand::Update { plugin: plugin.into(), marketplace: MARKETPLACE.into(), scope: Scope::Local }, &target)?;
+        let ok = out.code == Some(0);
+        audit(store, Actor::Plutonio, "module.local_updated", plugin, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"project": dir, "from": old, "to": version, "code": out.code}))?;
+        if ok {
+            done.push(dir);
+        } else {
+            failed.push(json!({"project": dir, "from": old, "reason": tail(&out.stderr)}));
+        }
+    }
+    Ok((done, failed))
+}
+
 /// Installa (spento) o aggiorna un plugin di modulo dalla cartella generata `source`.
 pub fn deploy(store: &Store, env: &Env, source: &Path, plugin: &str) -> Result<Value> {
     if !is_module_plugin(plugin) {
@@ -182,7 +228,9 @@ pub fn deploy(store: &Store, env: &Env, source: &Path, plugin: &str) -> Result<V
     match installed(env, plugin)? {
         Some((ver, on)) if out.code == Some(0) && ver == version => {
             audit(store, Actor::Plutonio, "module.deployed", plugin, AuditOutcome::Ok, json!({"version": version, "update": before.is_some(), "enabled_user": on, "rule": "D-62"}))?;
-            Ok(json!({"state": "installed", "version": version, "update": before.is_some(), "enabled_user": on}))
+            // 1.8.2: anche le copie nei progetti passano alla versione nuova (restano accese o spente come prima).
+            let (local_updated, local_failed) = update_local(store, env, plugin, &version)?;
+            Ok(json!({"state": "installed", "version": version, "update": before.is_some(), "enabled_user": on, "local_updated": local_updated, "local_failed": local_failed}))
         }
         _ => fail("Claude Code non ha installato il plugin di modulo.".into(), json!({"reason": "INSTALL_FAILED", "code": out.code, "stderr": tail(&out.stderr), "version": version})),
     }
