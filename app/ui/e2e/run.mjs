@@ -1595,13 +1595,15 @@ try {
     await card.waitFor({ timeout: 30000 });
     const dw = card.getByTestId("module-design-web");
     await dw.getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
-    await card.getByTestId("module-ricerca-dati").getByText("Arriva con la versione 1.6.4", { exact: false }).waitFor();
+    await card.getByTestId("module-automazioni").getByText("Arriva con la versione", { exact: false }).waitFor();
     // 1.6.1 (T-102): Sviluppo e Sicurezza disponibili, con il loro peso.
-    for (const id of ["sviluppo", "sicurezza", "marketing-seo", "video-audio"]) {
+    for (const id of ["sviluppo", "sicurezza", "marketing-seo", "video-audio", "ricerca-dati"]) {
       await card.getByTestId(`module-${id}`).getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
     }
     // 1.6.3 (T-115): Whisper a richiesta nella scheda di Video e Audio.
     await card.getByTestId("module-video-audio").getByTestId("module-program-whisper").waitFor();
+    // 1.6.4 (T-119): Exa e Firecrawl, connettori solo nel progetto, nella scheda di Ricerca e Dati.
+    await card.getByTestId("module-ricerca-dati").getByTestId("module-connectors").getByText("Exa", { exact: false }).waitFor();
     await shot("65-moduli");
     await dw.getByTestId("module-user").check();
     await page.getByText("acceso per tutto Claude Code: vale dalla prossima sessione", { exact: false }).first().waitFor({ timeout: 60000 });
