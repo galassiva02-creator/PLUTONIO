@@ -1,0 +1,64 @@
+# Prove della 1.7.0 — Più computer, base aggiornabile, pulizia in blocco, guida
+
+Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D-67, V-1 e V-2 consigliate; ordine
+«prima su NZXT, Vale-Lab alla fine»).
+
+## In cloud (2026-12-13, Linux, Claude Code 2.1.346)
+
+- `cargo test --workspace --exclude plutonio-desktop --no-fail-fast`: **420/420** (al primo giro 419/420: il conto dei
+  comandi del contratto in `core/tests/ipc.rs` era ancora 184; portato a 197 e rilanciata solo quella prova).
+  Nuove:
+  - `t122_bulk` (T-122, Claude Code vero in profilo separato): l'elenco mostra solo un plugin e una skill messi a mano;
+    Ponytail (Standard) e Impeccable (modulo) restano, con il motivo; impronta sbagliata = nessun cambio; una voce
+    protetta fatta passare a mano non si toglie; un solo sì per l'elenco toglie tutto; «Rimetti com'era» per voce.
+  - `t123_base` (T-123…T-126): base rifiutata per commit corto, schema 3.0, indirizzo di connettore cambiato,
+    connettore di modulo fuori elenco; anteprima, sì con l'impronta giusta, firma, base riletta all'avvio, file
+    manomesso = torna la base interna, «Rimetti la base di prima»; ecosistema in cartella con due PC: base mandata e
+    usata sull'altro con la firma del primo, scelta di modulo condivisa, inventario mandato una volta per impronta,
+    confronto «uguale»; membro tolto = la sua base non vale più. L'inventario cambia impronta se cambia una regola.
+- e2e **61/61** (al primo giro 60/61: T-98, accensione di un modulo per tutto Claude Code; vedi sotto).
+- Schemi **269/269**; `check_ui_text.py` 0 problemi; `r17_windows.ps1` senza errori di sintassi (pwsh), un solo BOM.
+
+## Che cosa è cambiato
+
+- **Pulizia in blocco** (`ecosystem/src/bulk.rs`, comandi `setup_bulk_*`): elenco di plugin e skill in ambito utente
+  che si possono togliere, motivi per quelli che restano (Plutonio, Standard, moduli e loro plugin per progetto,
+  `@synced`, `@builtin`, progetto/organizzazione), impronta dell'elenco scelto, un esito per voce, «Rimetti com'era».
+  Plugin installati da Plutonio passano dal ciclo dell'installatore; gli altri dalla rimozione della Fase 9 (D-39).
+- **Base aggiornabile** (`ecosystem/src/base_update.rs`, comandi `setup_base_*`): base e moduli presi da una cartella
+  del repository, controllati (schema 2, id unici, sorgente https, commit interi, licenza, nessuna voce già «pronta»,
+  indirizzi dei connettori invariati, connettori e plugin per progetto solo dagli elenchi fissi dell'installatore),
+  differenze mostrate, firmati con la chiave di questo computer (`base-manifest.json`), base precedente conservata.
+  All'avvio la base in `data/base` vale solo se la firma è di questo computer o di uno accettato nell'ecosistema.
+- **Inventario** (`ecosystem/src/inventory.rs`, `setup_inventory`): plugin in ambito utente, hook all'avvio, nomi dei
+  connettori (mai i valori), regole di permesso, impronta; confronto con gli altri computer.
+- **Ecosistema** (`multipc/src/ecosystem_sync.rs`): nuovi tipi di modifica `base.published`, `inventory.published`,
+  `module.user`; «Allinea» (`setup_align_modules_*`) accende o spegne i moduli per tutto Claude Code come sugli altri
+  computer; i moduli per progetto restano locali (V-2).
+- **Interfaccia**: nella Panoramica le schede «Pulizia in blocco» e «Base e inventario»; in «Più computer» il riquadro
+  «Allinea questo computer».
+- `db_inspect` conta anche ecosistema, computer, modifiche mandate, aggiornamenti della base e rimozioni.
+- Versione 1.7.0. Nessuna migrazione del database (schema resta 9).
+
+## Scostamenti
+
+- T-98 e2e al primo giro: con un ecosistema già creato, se la scelta del modulo non si poteva mandare l'accensione
+  falliva tutta. Ora la scelta resta fatta e si registra solo `module.share_failed`: «Allinea» sugli altri computer
+  non la vedrà. Scelto così perché accendere un modulo non deve dipendere dall'ecosistema.
+- Due PC nello stesso processo (solo nelle prove): la base in uso è una per processo, la prova ricarica quella del
+  secondo PC come farebbe il suo avvio.
+
+## Sul PC NZXT (da fare, in quest'ordine)
+
+1. `git checkout main`, `git pull`, `build_windows.ps1`, Plutonio chiuso, `r17_windows.ps1 -Step update`.
+2. «Ripara».
+3. `r17_windows.ps1 -Step base`; in «Base e inventario» → «Aggiorna la base da una cartella» con la cartella stampata.
+4. Repository privato su GitHub e chiave di accesso a grana fine solo per quel repository (Contents lettura e
+   scrittura), incollata in «Più computer»; «Crea un ecosistema nuovo»; «Fai l'inventario».
+5. `r17_windows.ps1 -Step after` (T-128).
+
+## Su Vale-Lab (con Valerio davanti, dopo NZXT)
+
+1. `r17_windows.ps1 -Step check` (T-129, sola lettura).
+2. Installazione dal pacchetto di NZXT, primo avvio, collegamento all'ecosistema, «Usa questa base», «Allinea»,
+   pulizia in blocco scelta da Valerio, controllo finale (T-130).

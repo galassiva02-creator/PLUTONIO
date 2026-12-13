@@ -519,7 +519,13 @@ pub fn set(ops: &mut dyn crate::prepare::Ops, id: &str, enable: bool, project_id
     save_state(&data, &st)?;
     // 1.7.0 (D-67, V-2): nell'ecosistema si condividono solo i moduli accesi o spenti per tutto Claude Code.
     if root.is_none() && !ECHO_OFF.with(|f| f.get()) && plutonio_multipc::current(ops.store())?.is_some() {
-        plutonio_multipc::record_change(ops.store(), "module.user", json!({"module": id, "enabled": enable}))?;
+        // La scelta qui è già fatta: se l'ecosistema non la prende (chiave mancante, dati vecchi) non si annulla, si
+        // registra soltanto, e «Allinea» sugli altri computer non la vedrà.
+        if let Err(e) = plutonio_multipc::record_change(ops.store(), "module.user", json!({"module": id, "enabled": enable})) {
+            use plutonio_core::audit_log::{append, Actor, NewEvent, Outcome};
+            let masker = ops.store().masker().clone();
+            let _ = append(ops.store().conn(), &masker, NewEvent { actor: Actor::User, action: "module.share_failed", subject_type: Some("module"), subject_id: Some(id), outcome: Outcome::Failed, details: json!({"error": e.message}) });
+        }
     }
     Ok(json!({"module": id, "plugin": plugin, "enabled": enable, "scope": if root.is_some() { "project" } else { "user" }, "toggle": r, "deployed": deployed}))
 }
