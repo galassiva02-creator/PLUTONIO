@@ -24,3 +24,9 @@ Blueprint `specs/release-1.6.3-blueprint.md` (approvato il 2026-12-13 13:53 UTC,
 4. Da Installati: spegnere per tutti Animation Skills e le due skill Video Lens (V-3).
 5. `r163_windows.ps1 -Step after` (T-116).
 6. Whisper: solo se Valerio lo vuole, dalla scheda del modulo.
+
+## Sul PC (NZXT, 13 dicembre 2026)
+
+- Build verde (main 572548a), `r163 -Step update` 14/14.
+- «Ripara» premuto da Claude; Valerio ha acceso «Video e Audio» in «Prova moduli»; Claude ha premuto «Accendi hyperframes qui» e «Accendi ffmpeg-skill qui» e ha spento per tutti, da Installati, Animation Skills e le due skill Video Lens (V-3).
+- **`r163 -Step after` 23/23 al primo giro (T-116 superata, 14:38 UTC)**: HyperFrames e FFmpeg Skill spenti per tutto Claude Code, accesi solo in «Prova moduli», `HYPERFRAMES_NO_TELEMETRY` nel progetto, plugin del modulo con il solo specialista, nessuna voce dei moduli tra gli interventi. Whisper non installato (a richiesta).
