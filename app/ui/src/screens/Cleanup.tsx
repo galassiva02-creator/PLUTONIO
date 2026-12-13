@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { when } from "../it";
 import type { Shell } from "../App";
+import { Loading, errorText } from "./ui";
 
 export type CleanupItem = { group: string; id: string; what: string; action: string; consequence?: string; per_item: boolean; path?: string };
 export type CleanupPreview = { items: CleanupItem[]; total: number; summary: Record<string, number>; notes: string[]; reports: { id: string; created_at: string; items: number }[] };
@@ -20,17 +21,18 @@ const GROUP: Record<string, string> = {
 
 export function CleanupPanel({ shell }: { shell: Shell }) {
   const [pv, setPv] = useState<CleanupPreview | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [files, setFiles] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const { fail, say } = shell;
 
   // Le voci scelte si azzerano solo dopo una Pulizia o un ritorno indietro, non a ogni nuova lettura.
   const load = useCallback((reset = false) => {
-    call<CleanupPreview>("setup_cleanup_preview").then((r) => { setPv(r); if (reset) setFiles(new Set()); }).catch(fail);
+    call<CleanupPreview>("setup_cleanup_preview").then((r) => { setPv(r); setErr(null); if (reset) setFiles(new Set()); }).catch((e) => { setErr(errorText(e)); fail(e); });
   }, [fail]);
   useEffect(() => { load(); }, [load]);
 
-  if (!pv) return null;
+  if (!pv) return <Loading what="la Pulizia" error={err} retry={() => { setErr(null); load(); }} testId="cleanup-loading" />;
   const data = pv.items.filter((i) => !i.per_item);
   const perItem = pv.items.filter((i) => i.per_item);
 

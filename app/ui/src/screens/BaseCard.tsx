@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import type { Shell } from "../App";
 import { when } from "../it";
+import { Loading, errorText } from "./ui";
 
 type Diff = { added: { id: string; name: string }[]; removed: { id: string; name: string }[]; changed: { id: string; name: string; fields: string[] }[]; modules_changed: string[]; total: number };
 type Status = { active: "embedded" | "updated"; entries: number; signed_by: string | null; created_at: string | null; previous: boolean; from_ecosystem: { device: string; created_at: string; changes: number } | null };
@@ -31,6 +32,7 @@ function DiffList({ d }: { d: Diff }) {
 
 export function BaseCard({ shell }: { shell: Shell }) {
   const [st, setSt] = useState<Status | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [folder, setFolder] = useState("");
   const [pv, setPv] = useState<Preview | null>(null);
   const [eco, setEco] = useState<Preview | null>(null);
@@ -39,7 +41,7 @@ export function BaseCard({ shell }: { shell: Shell }) {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
-    call<Status>("setup_base_status").then(setSt).catch(shell.fail);
+    call<Status>("setup_base_status").then((r) => { setSt(r); setErr(null); }).catch((e) => { setErr(errorText(e)); shell.fail(e); });
   }, [shell]);
   useEffect(load, [load]);
 
@@ -64,7 +66,7 @@ export function BaseCard({ shell }: { shell: Shell }) {
     }
   };
 
-  if (!st) return null;
+  if (!st) return <Loading what="la base" error={err} retry={() => { setErr(null); load(); }} testId="base-loading" />;
   return (
     <article className="tile" data-testid="base-card">
       <header className="card-head">

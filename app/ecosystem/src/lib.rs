@@ -90,6 +90,17 @@ pub fn on_worker(command: &str) -> bool {
     WORKER_COMMANDS.contains(&command)
 }
 
+/// 1.8.4: letture brevi (solo archivio e file della cartella dati, mai Claude Code né rete) che l'app serve da
+/// un'istanza `quick` a parte. Così aprire «Moduli» non aspetta in fila dietro le richieste della Panoramica che
+/// chiamano `claude plugin list` (su NZXT, 2026-12-13: la scheda restava vuota per diversi secondi; da sola risponde
+/// in 0,02 s).
+pub const QUICK_COMMANDS: [&str; 3] = ["setup_modules_status", "install_program_list", "project_list"];
+
+/// Vero se il comando va sull'istanza `quick` del core.
+pub fn on_quick(command: &str) -> bool {
+    QUICK_COMMANDS.contains(&command)
+}
+
 pub struct EcoHost<B: Below> {
     inner: B,
     /// Dove stanno le cartelle degli altri programmi; `None` se la cartella dell'utente non si trova.
@@ -662,6 +673,15 @@ impl<B: Below> prepare::Ops for OpsOf<'_, B> {
 
 #[cfg(test)]
 mod worker_routing {
+    /// 1.8.4: le letture brevi non cambiano nulla, non stanno sull'istanza `work` e non toccano lo stato dei lavori.
+    #[test]
+    fn quick_commands_are_plain_reads() {
+        for c in crate::QUICK_COMMANDS {
+            assert!(!crate::on_worker(c), "{c}");
+            assert!(!crate::cc_lock::is_mutating(c), "{c}");
+        }
+    }
+
     /// Ogni comando che tocca `self.prepare` o `self.health` deve stare in `WORKER_COMMANDS`
     /// (o essere `setup_health_last`, che l'app gestisce a parte).
     #[test]

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { when } from "../it";
 import type { Shell } from "../App";
+import { Loading, errorText } from "./ui";
 
 type Member = { fingerprint: string; fingerprint_short: string; device_name: string; state: string; is_self: boolean };
 type Status = {
@@ -20,6 +21,7 @@ const MEMBER_STATE: Record<string, string> = { accepted: "Collegato", pending: "
 export function EcosystemPanel({ shell }: { shell: Shell }) {
   const { fail, say } = shell;
   const [st, setSt] = useState<Status | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [pcName, setPcName] = useState("");
   const [repo, setRepo] = useState("");
   const [ecoName, setEcoName] = useState("");
@@ -27,7 +29,7 @@ export function EcosystemPanel({ shell }: { shell: Shell }) {
   const [asking, setAsking] = useState<{ member: Member; accept: boolean } | null>(null);
 
   const load = useCallback(() => {
-    call<Status>("ecosystem_status").then(setSt).catch(fail);
+    call<Status>("ecosystem_status").then((r) => { setSt(r); setErr(null); }).catch((e) => { setErr(errorText(e)); fail(e); });
   }, [fail]);
   useEffect(load, [load]);
 
@@ -40,7 +42,7 @@ export function EcosystemPanel({ shell }: { shell: Shell }) {
     }
   };
 
-  if (!st) return null;
+  if (!st) return <Loading what="lo stato dei computer" error={err} retry={() => { setErr(null); load(); }} testId="ecosystem-loading" />;
   return (
     <div data-testid="ecosystem-panel">
       <h2>Più computer</h2>

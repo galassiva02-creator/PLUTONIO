@@ -206,7 +206,7 @@ export function App() {
             ))}
           </div>
         )}
-        <Suspense fallback={<p className="loading" role="status">Apro la sezione…</p>}>
+        <Suspense fallback={<p className="loading" role="status"><span className="spinner" aria-hidden="true" /> Apro la sezione…</p>}>
           <div className="screen" key={screen}>{body}</div>
         </Suspense>
       </main>

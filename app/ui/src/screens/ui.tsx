@@ -396,6 +396,35 @@ export function HealthRows({ h, shell }: { h: ReturnType<typeof useHealth>; shel
   );
 }
 
+// ------------------------------------------------------------------ 1.8.4: caricamento visibile
+
+/** Segnaposto mentre una scheda legge i suoi dati: rotellina, frase e righe che pulsano (ferme se Windows chiede di
+ *  ridurre le animazioni). Compare dopo un attimo, così un caricamento veloce non lampeggia. Con `error` mostra il
+ *  motivo e «Riprova» invece di restare vuoto. */
+export function Loading({ what, error, retry, testId = "loading" }: { what: string; error?: string | null; retry?: () => void; testId?: string }) {
+  if (error) {
+    return (
+      <div className="loading-card loading-error" role="alert" data-testid={`${testId}-error`}>
+        <p>Non sono riuscito a leggere {what}: {error}</p>
+        {retry && <button type="button" onClick={retry}>Riprova</button>}
+      </div>
+    );
+  }
+  return (
+    <div className="loading-card" role="status" aria-live="polite" data-testid={testId}>
+      <p><span className="spinner" aria-hidden="true" /> Sto caricando {what}…</p>
+      <span className="skeleton" aria-hidden="true" />
+      <span className="skeleton skeleton-short" aria-hidden="true" />
+      <span className="skeleton" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Testo leggibile di un errore del core per `Loading`. */
+export function errorText(e: unknown): string {
+  return (e as { message?: string } | null)?.message ?? String(e);
+}
+
 // ------------------------------------------------------------------ 1.8.0 (FR-083): ricerca negli elenchi lunghi
 
 /** Casella di ricerca con la lente; mostra «N su M» quando filtra. */

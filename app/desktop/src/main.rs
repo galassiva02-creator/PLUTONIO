@@ -28,9 +28,12 @@ type Eco = Result<EcoHost<BrainHost<TaskHost>>, AppError>;
 /// (prendere da GitHub, installare in Claude Code, provare i connettori). Così le schermate non aspettano:
 /// sul PC di Valerio, 2026-12-08, l'app restava ferma cambiando sezione durante «Ripara».
 /// `FairMutex`: le richieste sulla stessa istanza aspettano in fila.
+/// 1.8.4: `quick` per le letture brevi (`plutonio_ecosystem::QUICK_COMMANDS`), che così non aspettano in fila
+/// dietro le richieste di `ui` che chiamano Claude Code.
 struct Core {
     ui: FairMutex<Eco>,
     work: FairMutex<Eco>,
+    quick: FairMutex<Eco>,
 }
 
 // I comandi lunghi che girano sull'istanza `work` (lo stato del lavoro in corso vive lì): l'elenco sta nel
@@ -71,7 +74,13 @@ fn ipc(state: State<'_, Core>, request: Value) -> Result<Value, AppError> {
         v["running"] = serde_json::json!(true);
         return Ok(v);
     }
-    let lock = if on_worker(&command) { &state.work } else { &state.ui };
+    let lock = if on_worker(&command) {
+        &state.work
+    } else if plutonio_ecosystem::on_quick(&command) {
+        &state.quick
+    } else {
+        &state.ui
+    };
     let mut guard = lock.lock();
     handle(&mut guard, &request)
 }
@@ -141,7 +150,11 @@ fn main() {
                 .filter(|p| p.is_file());
             let mcp_exe = app.path().resolve("plutonio-mcp.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
             let hook_exe = app.path().resolve("plutonio-hook.exe", BaseDirectory::Resource).ok().filter(|p| p.is_file());
-            app.manage(Core { ui: FairMutex::new(open_core(runtime.clone(), mcp_exe.clone(), hook_exe.clone())), work: FairMutex::new(open_core(runtime, mcp_exe, hook_exe)) });
+            app.manage(Core {
+                ui: FairMutex::new(open_core(runtime.clone(), mcp_exe.clone(), hook_exe.clone())),
+                work: FairMutex::new(open_core(runtime.clone(), mcp_exe.clone(), hook_exe.clone())),
+                quick: FairMutex::new(open_core(runtime, mcp_exe, hook_exe)),
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![ipc])

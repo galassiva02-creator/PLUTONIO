@@ -47,7 +47,7 @@ export function ClaudeTab({ shell, tab }: { shell: Shell; tab: Tab }) {
 function Waiting({ h, what }: { h: ReturnType<typeof useHealth>; what: string }) {
   return (
     <div className="empty">
-      {h.run ? <p role="status">Sto controllando {what}…</p> : <p>Per vedere {what} serve un controllo dello stato.</p>}
+      {h.run ? <p role="status"><span className="spinner" aria-hidden="true" /> Sto controllando {what}…</p> : <p>Per vedere {what} serve un controllo dello stato.</p>}
       {!h.run && <button type="button" onClick={() => h.start(false)}>Controlla adesso</button>}
     </div>
   );

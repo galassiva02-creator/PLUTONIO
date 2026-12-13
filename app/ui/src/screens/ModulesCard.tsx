@@ -4,16 +4,21 @@ import { useEffect, useState } from "react";
 import { call } from "../api";
 import type { Shell } from "../App";
 import type { ModulesPanel } from "./ui";
+import { Loading, errorText } from "./ui";
 
 const n = (x: number | null | undefined) => (x ?? 0).toLocaleString("it-IT");
 
 export function ModulesCard({ shell }: { shell: Shell }) {
   const [p, setP] = useState<ModulesPanel | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pick, setPick] = useState<Record<string, string>>({});
   const [progs, setProgs] = useState<Record<string, string>>({});
 
-  const load = () => call<ModulesPanel>("setup_modules_status", {}).then(setP).catch(() => setP(null));
+  const load = () =>
+    call<ModulesPanel>("setup_modules_status", {})
+      .then((r) => { setP(r); setErr(null); })
+      .catch((e) => setErr(errorText(e)));
   // 1.6.3 (D-65 V-4): programmi del modulo installati solo a richiesta (Whisper), con l'installatore dei programmi.
   const loadProgs = () =>
     call<{ programs: { expected_id: string; state: string }[] }>("install_program_list")
@@ -23,7 +28,7 @@ export function ModulesCard({ shell }: { shell: Shell }) {
     void load();
     void loadProgs();
   }, []);
-  if (!p) return null;
+  if (!p) return <Loading what="i moduli" error={err} retry={() => { setErr(null); void load(); }} testId="modules-loading" />;
 
   const set = async (module: string, enabled: boolean, project_id: string | null, done: string) => {
     // Subito sullo schermo per l'interruttore generale, poi lo stato vero dal core.
