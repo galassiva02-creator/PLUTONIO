@@ -65,11 +65,26 @@ fn t103_t104_solo_nel_progetto() {
     assert_eq!(std::fs::read_dir(app.store().data_dir().join("install-backups/modules-projects")).unwrap().count(), 1, "copia prima di cambiare");
     modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", false, &project).unwrap();
     assert_eq!(enabled_in(&claude, &profile, &project), Some(false));
+    // Un plugin nominato installato da Plutonio stesso (elenco plutonio-local, come security-guidance sul PC): ammesso.
+    let pl = t.path().join("plutonio-local");
+    std::fs::create_dir_all(pl.join(".claude-plugin")).unwrap();
+    std::fs::create_dir_all(pl.join("plugins/impeccable/.claude-plugin")).unwrap();
+    std::fs::create_dir_all(pl.join("plugins/impeccable/skills/rifinitura")).unwrap();
+    std::fs::write(pl.join(".claude-plugin/marketplace.json"), r#"{"name":"plutonio-local","owner":{"name":"Prova"},"plugins":[{"name":"impeccable","source":"./plugins/impeccable","description":"Prova"}]}"#).unwrap();
+    std::fs::write(pl.join("plugins/impeccable/.claude-plugin/plugin.json"), r#"{"name":"impeccable","version":"1.0.0","description":"Prova"}"#).unwrap();
+    std::fs::write(pl.join("plugins/impeccable/skills/rifinitura/SKILL.md"), "---\nname: rifinitura\ndescription: Prova.\n---\n\nTesto.\n").unwrap();
+    sh(&claude, &profile, &["plugin", "marketplace", "add", pl.to_str().unwrap(), "--scope", "user"]);
+    sh(&claude, &profile, &["plugin", "install", "impeccable@plutonio-local", "--scope", "user"]);
+    sh(&claude, &profile, &["plugin", "disable", "impeccable@plutonio-local", "--scope", "user"]);
+    modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", true, &project).unwrap();
+    modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", false, &project).unwrap();
 
     // T-104: il connettore del modulo c'è nel progetto e non fuori; poi si toglie.
     let cj = |p: &Path| -> Value {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(profile.join(".claude.json")).unwrap_or_default()).unwrap_or(Value::Null);
-        v["projects"][p.to_string_lossy().as_ref()]["mcpServers"]["playwright"].clone()
+        // Su Windows Claude Code scrive la cartella con le barre in avanti: si confrontano i percorsi normalizzati.
+        let want = p.to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase();
+        v["projects"].as_object().into_iter().flatten().find(|(k, _)| k.replace('\\', "/").trim_end_matches('/').to_lowercase() == want).map(|(_, x)| x["mcpServers"]["playwright"].clone()).unwrap_or(Value::Null)
     };
     assert!(modules_plugin::set_connector_local(app.store(), &env, "altro", true, &project).is_err(), "solo i connettori dei moduli");
     assert!(modules_plugin::set_connector_local(app.store(), &env, "playwright", true, &outside).is_err(), "solo progetti registrati");

@@ -269,7 +269,9 @@ pub fn foreign_installed(env: &Env, name: &str) -> Result<Option<(String, bool)>
     let base = CliTarget { config_dir: env.target.config_dir.clone(), cwd: None };
     let list = run(env, &PluginCommand::List, &base)?;
     let listed = environment::parse_list(&list.stdout).ok_or_else(|| err(ErrorCode::ModelFailed, "Claude Code non ha restituito l'elenco dei plugin."))?;
-    Ok(listed.into_iter().find(|p| p.scope == "user" && p.id.split_once('@').is_some_and(|(n, m)| n == name && m != MARKETPLACE)).map(|p| (p.id.split_once('@').map(|(_, m)| m.to_string()).unwrap_or_default(), p.enabled)))
+    // Anche dall'elenco di Plutonio: security-guidance sul PC di Valerio l'ha installato Plutonio stesso (D-44).
+    // I nomi ammessi non sono mai plugin generati (`plutonio`, `plutonio-mod-*`).
+    Ok(listed.into_iter().find(|p| p.scope == "user" && p.id.split_once('@').is_some_and(|(n, _)| n == name)).map(|p| (p.id.split_once('@').map(|(_, m)| m.to_string()).unwrap_or_default(), p.enabled)))
 }
 
 /// Accende o spegne **solo in un progetto** un plugin già installato di un altro autore (Impeccable,
