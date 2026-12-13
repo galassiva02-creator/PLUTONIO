@@ -1,8 +1,8 @@
-# Blueprint di Plutonio 1.8.0 — Plutonio in ogni progetto (anche nei progetti di claude.ai)
+# Blueprint di Plutonio 1.9.0 — Plutonio in ogni progetto (anche nei progetti di claude.ai)
 
 **Versione:** 0.1 · **Data:** 2026-12-13 · **Stato:** BOZZA, aspetta il sì di Valerio.
 **Origine:** richiesta di Valerio del 13 dicembre 2026, 17:20 UTC: «voglio che Plutonio funzioni in qualsiasi progetto […] anche su progetti preesistenti nella sezione Code […] e non con una nuova chat».
-Valgono D-34 (scrittura solo sul repository privato dell'ecosistema, token a grana fine solo per quello), D-40 e D-54 (consenso permanente solo per le voci nominate della base), D-56 (nessun hook senza registro), H6–H11 spenti fino alla Misura. Non tocca il restyling grafico (altro thread).
+Valgono D-34 (scrittura solo sul repository privato dell'ecosistema, token a grana fine solo per quello), D-40 e D-54 (consenso permanente solo per le voci nominate della base), D-56 (nessun hook senza registro), H6–H11 spenti fino alla Misura. Non tocca il restyling grafico, che è la 1.8.0 (altro thread, prove T-132…T-139): questa è la versione successiva.
 
 > Sigle: **[Fatto]** = letto alla fonte o provato, con la data; **[INF]** = inferenza; **[Proposta]** = scelta che aspetta il sì.
 
@@ -22,7 +22,7 @@ Due strade che si sommano.
 - Limiti: funziona solo con NZXT acceso e l'app desktop aperta; il coordinatore del progetto resta nel cloud (sceglie e riassume, non usa Plutonio); il thread locale parte con le istruzioni del progetto ma **senza** la memoria del progetto [Fatto, doc «Run a thread on your own computer»].
 - Da fare in Plutonio (piccolo, [Proposta]): una riga nella Panoramica «Thread dei progetti sul PC: pronto / manca» (versione di Claude Code e Remote Control acceso, in sola lettura) e un capitolo nella guida.
 
-**Strada B — «Plutonio Cloud» (versione 1.8.0, con codice).** Una copia del plugin `plutonio` adatta al cloud, collegata **al tuo account claude.ai**: da lì arriva da sola in **ogni** sessione e thread nel cloud, in tutti i progetti, anche quelli senza repository e quelli già esistenti (dal thread successivo).
+**Strada B — «Plutonio Cloud» (versione 1.9.0, con codice).** Una copia del plugin `plutonio` adatta al cloud, collegata **al tuo account claude.ai**: da lì arriva da sola in **ogni** sessione e thread nel cloud, in tutti i progetti, anche quelli senza repository e quelli già esistenti (dal thread successivo).
 1. Plutonio genera `plutonio` in edizione cloud: solo testo (orchestratore, tabelle per settore, agenti, la regola corta dentro l'orchestratore), con le skill precaricate scelte fra quelle che il cloud ha davvero (quelle del tuo account claude.ai), senza percorsi del PC, senza Second Brain, senza hook.
 2. La pubblica, firmata, in una cartella `cloud/` del repository privato dell'ecosistema (`plutonio-ecosistema`), come marketplace `plutonio-cloud` [Proposta V-1].
 3. Tu lo aggiungi **una volta** su claude.ai: Personalizza → Plugin → Aggiungi → dal repository GitHub (o, se il repository privato non viene accettato, «Carica plugin» con lo zip che prepara Plutonio).
@@ -30,7 +30,7 @@ Due strade che si sommano.
 
 **Che cosa resta solo sul PC (Strada A):** hook H1–H5 (sono un programma Windows; e nei thread cloud dei progetti gli hook del repository non partono [Fatto, doc «Projects», tabella *What threads pick up*]), Second Brain (connettore locale), moduli accesi per progetto, RTK, regole di permesso.
 
-**Fuori:** hook in cloud, Second Brain raggiungibile dal cloud, moduli in cloud (eventuale 1.8.x dopo la Misura); nessun componente nuovo nella base; nessuna prova con l'abbonamento.
+**Fuori:** hook in cloud, Second Brain raggiungibile dal cloud, moduli in cloud (eventuale 1.9.x dopo la Misura); nessun componente nuovo nella base; nessuna prova con l'abbonamento.
 
 ## 2. Fonti verificate (13 dicembre 2026)
 
@@ -45,7 +45,7 @@ Due strade che si sommano.
 | Le sessioni cloud non registrano i marketplace dichiarati in `.claude/settings.json` del repository | plugins/loading.md e https://code.claude.com/docs/en/cloud-environments.md (*What carries over*) |
 | In questo thread cloud sono già attivi i plugin del tuo account (skills-main, zizi-skills, marketing, design…): la sincronizzazione funziona davvero | elenco delle skill di questa sessione, 2026-12-13 [Fatto] |
 | Repository privato accettato da claude.ai come marketplace | **unknown** — si prova al passo B3; altrimenti zip |
-| Hook di un plugin dell'account nei thread cloud | **unknown** — non serve in 1.8.0 (nessun hook in cloud) |
+| Hook di un plugin dell'account nei thread cloud | **unknown** — non serve in 1.9.0 (nessun hook in cloud) |
 
 ## 3. Come funziona, in breve (Strada B)
 
@@ -57,31 +57,31 @@ Due strade che si sommano.
 ## 4. Rischi
 
 - **Due orchestratori diversi** (PC e cloud) che divergono: stessa fonte `routing.json`, versione scritta in entrambi, controllo nella Panoramica.
-- **Privacy:** il plugin cloud contiene solo testo di Plutonio e nomi di skill; mai memoria, lezioni del Second Brain, percorsi, token. Prova automatica (T-134).
+- **Privacy:** il plugin cloud contiene solo testo di Plutonio e nomi di skill; mai memoria, lezioni del Second Brain, percorsi, token. Prova automatica (T-142).
 - **Sicurezza ridotta in cloud** (niente hook): il container è isolato e i thread chiedono il sì per le azioni delicate; nessun connettore o programma aggiunto dal plugin cloud.
 - **Repository privato non accettato da claude.ai:** si passa allo zip caricato a mano (aggiornamento non automatico: Plutonio avvisa quando lo zip è vecchio).
 - Strada A: thread fermo se NZXT dorme; si consiglia «Tieni sveglio il computer per Remote Control» nell'app desktop.
 
 ## 5. Prove
 
-- **T-132** (A): in questo progetto un thread «sul mio computer» in `K:\Claude AI\plutonio` esegue `claude plugin list` e trova `plutonio`, `plutonio-hooks` e la regola; la Panoramica dice «pronto». Sola lettura, nessun abbonamento extra.
-- **T-133** (B): il plugin cloud generato contiene solo file ammessi, nessun percorso `K:\`/`C:\`, nessun `plutonio-brain`, nessuna skill assente dall'elenco cloud.
-- **T-134** (B): controllo di riservatezza: nessun token, email, testo del Second Brain nei file pubblicati.
-- **T-135** (B, su NZXT): con il plugin aggiunto all'account, `claude plugin list` mostra `plutonio` del PC attivo e `plutonio@synced` non caricato.
-- **T-136** (B, nel cloud): un thread nuovo di questo progetto vede la skill `plutonio:orchestratore` e gli agenti; un progetto senza repository idem.
+- **T-140** (A): in questo progetto un thread «sul mio computer» in `K:\Claude AI\plutonio` esegue `claude plugin list` e trova `plutonio`, `plutonio-hooks` e la regola; la Panoramica dice «pronto». Sola lettura, nessun abbonamento extra.
+- **T-141** (B): il plugin cloud generato contiene solo file ammessi, nessun percorso `K:\`/`C:\`, nessun `plutonio-brain`, nessuna skill assente dall'elenco cloud.
+- **T-142** (B): controllo di riservatezza: nessun token, email, testo del Second Brain nei file pubblicati.
+- **T-143** (B, su NZXT): con il plugin aggiunto all'account, `claude plugin list` mostra `plutonio` del PC attivo e `plutonio@synced` non caricato.
+- **T-144** (B, nel cloud): un thread nuovo di questo progetto vede la skill `plutonio:orchestratore` e gli agenti; un progetto senza repository idem.
 - Regressione: `cargo test --workspace --exclude plutonio-desktop`, e2e, schemi, `check_ui_text.py`.
 
 ## 6. Scelte da approvare
 
-- **Strade:** A subito e B come 1.8.0 [Proposta, consigliata]; oppure solo A; oppure solo B.
+- **Strade:** A subito e B come 1.9.0 [Proposta, consigliata]; oppure solo A; oppure solo B.
 - **V-1:** plugin cloud pubblicato nel repository privato `plutonio-ecosistema` (cartella `cloud/`) con il token già in uso, e aggiunto da te una volta su claude.ai [Proposta].
-- **V-2:** in 1.8.0 niente Second Brain né moduli in cloud: per quelli si usa il thread sul PC [Proposta].
+- **V-2:** in 1.9.0 niente Second Brain né moduli in cloud: per quelli si usa il thread sul PC [Proposta].
 
 ## 7. Ordine del lavoro
 
-1. A: T-132 in un thread sul PC (col tuo sì sulla scheda di Remote Control); riga nella Panoramica e capitolo della guida.
-2. B: generatore cloud, pubblicazione, Panoramica, prove T-133/T-134 in cloud; PR.
-3. Su NZXT: `build_windows.ps1`, `r18_windows.ps1 -Step update`, «Pubblica Plutonio Cloud»; tu aggiungi il marketplace su claude.ai; T-135 e T-136.
+1. A: T-140 in un thread sul PC (col tuo sì sulla scheda di Remote Control); riga nella Panoramica e capitolo della guida.
+2. B: generatore cloud, pubblicazione, Panoramica, prove T-141/T-142 in cloud; PR.
+3. Su NZXT: `build_windows.ps1`, `r19_windows.ps1 -Step update`, «Pubblica Plutonio Cloud»; tu aggiungi il marketplace su claude.ai; T-143 e T-144.
 4. Vale-Lab: nulla da fare per B (arriva dall'account); A quando Plutonio 1.7 è installato lì.
 
 ## 8. Come si torna indietro
