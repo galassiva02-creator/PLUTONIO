@@ -1,5 +1,5 @@
 {
-  "why": "Un modulo con plugin generato deve avere specialista, kit e testi (blueprint 1.6.0 §3.1).",
+  "why": "Un modulo con plugin generato deve avere almeno lo specialista; il kit, se c'è, va con i suoi testi (blueprint 1.6.0 §3.1, 1.6.3 §3.1).",
   "doc": {
     "schema_version": "1.0",
     "modules": [

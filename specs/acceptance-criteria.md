@@ -164,6 +164,11 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-109 | FR-069, NFR-24 | Instagram Agent per progetto | progetto registrato e cartella fuori | installato spento, acceso solo nel progetto, programmi mai eseguiti da Plutonio | cloud, profilo separato |
 | T-110 | FR-069 | scheda Moduli | `marketing` di claude.ai acceso | avviso del doppione sotto `Marketing e SEO` | cloud, e2e |
 | T-111 | FR-067…FR-069 sul PC | aggiornamento, «Ripara», `r162 -Step after` | Marketing e Instagram Agent nel progetto di prova | accesi solo nel progetto; Standard invariato | PC, col sì |
+| T-112 | FR-070 | generazione di `plutonio-mod-video-audio` | modulo senza guide | plugin col solo specialista (senza Bash), `validate --strict`, nessun programma | cloud, Claude Code vero |
+| T-113 | FR-071, NFR-25 | plugin altrui acceso per tutti | `hyperframes` in un progetto registrato | spento per tutti prima, acceso nel progetto, spento fuori | cloud, profilo separato |
+| T-114 | FR-071, NFR-25 | variabile di HyperFrames | accensione e spegnimento nel progetto | `env.HYPERFRAMES_NO_TELEMETRY` scritto dopo copia e tolto allo spegnimento; altre chiavi intatte | cloud |
+| T-115 | FR-072 | pulsante Whisper | modulo acceso | usa `install_program_*` con `openai/whisper` versione fissata | cloud |
+| T-116 | FR-070…FR-072 sul PC | aggiornamento, «Ripara», `r163 -Step after` | Video nel progetto di prova, spegnimenti V-3 | HyperFrames e FFmpeg Skill solo nel progetto; Animation Skills e Video Lens spenti; Standard invariato | PC, col sì |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

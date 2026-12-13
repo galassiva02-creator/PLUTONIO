@@ -78,6 +78,7 @@ export interface ModulesPanel {
     per_project: { id: string; plugin: string; chars: number | null; install?: boolean }[];
     doubles_on?: string[];
     connectors: { id: string; name: string; label: string }[];
+    programs?: { id: string; label: string }[];
     on_user: boolean;
     on_projects: { root: string; name: string; plugins: string[]; connectors: string[] }[];
     generated: string | null;

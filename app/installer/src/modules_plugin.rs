@@ -82,7 +82,9 @@ pub fn check_files(dir: &Path, plugin: &str) -> std::result::Result<Vec<(String,
     if !files.iter().any(|(r, _)| r.starts_with("agents/")) {
         problems.push("Manca lo specialista del modulo.".into());
     }
-    if !files.iter().any(|(r, _)| r.ends_with("/SKILL.md")) {
+    // Dalla 1.6.3 (D-65) un modulo può non avere kit; se lo specialista ne precarica uno, il kit deve esserci.
+    let wants_kit = files.iter().any(|(r, t)| r.starts_with("agents/") && t.contains("\nskills: "));
+    if wants_kit && !files.iter().any(|(r, _)| r.ends_with("/SKILL.md")) {
         problems.push("Manca il kit del modulo.".into());
     }
     if problems.is_empty() {
@@ -252,7 +254,11 @@ pub fn set_enabled(store: &Store, env: &Env, plugin: &str, enable: bool, project
 
 /// Plugin di altri autori che un modulo può accendere in un progetto (devono essere già installati). Uguali ai campi
 /// `per_project` di `modules.json` (lo controlla T-103).
-pub const FOREIGN_PER_PROJECT: [&str; 3] = ["impeccable", "security-guidance", "instagram-agent"];
+pub const FOREIGN_PER_PROJECT: [&str; 5] = ["impeccable", "security-guidance", "instagram-agent", "hyperframes", "ffmpeg-skill"];
+
+/// Variabili d'ambiente che Plutonio scrive in `settings.local.json` del progetto quando accende lì un plugin altrui,
+/// e toglie quando lo spegne (1.6.3, D-65 V-2): le statistiche d'uso del programma `hyperframes` sono attive di serie.
+pub const FOREIGN_PROJECT_ENV: [(&str, &str, &str); 1] = [("hyperframes", "HYPERFRAMES_NO_TELEMETRY", "1")];
 
 /// Plugin di altri autori **con programmi** che Plutonio può installare (spenti) solo dalla scheda Moduli, col consenso
 /// nominato di Valerio (blueprint 1.6.2 §3.3, V-1, D-64): voce della base, plugin, commit fissato.
@@ -314,7 +320,48 @@ pub fn set_foreign_enabled(store: &Store, env: &Env, name: &str, enable: bool, p
     let Some((marketplace, _)) = foreign_installed(env, name)? else {
         return Err(AppError::new(ErrorCode::NotFound, format!("«{name}» non è installato in Claude Code: Plutonio non lo installa da qui.")));
     };
-    toggle(store, env, name, &marketplace, enable, project, "module.foreign")
+    let mut out = toggle(store, env, name, &marketplace, enable, project, "module.foreign")?;
+    if let Some(root) = project {
+        for (_, key, value) in FOREIGN_PROJECT_ENV.iter().filter(|(p, _, _)| *p == name) {
+            set_project_env(&project_settings(root), key, enable.then_some(*value))?;
+            out["env"] = json!({*key: enable.then_some(*value)});
+        }
+    }
+    Ok(out)
+}
+
+/// Scrive o toglie una variabile in `env` di `settings.local.json` (la copia l'ha già fatta `toggle`). Le altre chiavi
+/// restano com'erano; senza BOM, come lo legge Claude Code.
+pub fn set_project_env(settings: &Path, key: &str, value: Option<&str>) -> Result<()> {
+    let text = std::fs::read_to_string(settings).unwrap_or_default();
+    let mut v: Value = if text.trim().is_empty() {
+        json!({})
+    } else {
+        serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|_| AppError::new(ErrorCode::ValidationFailed, "settings.local.json del progetto non è leggibile: non lo tocco."))?
+    };
+    let Some(obj) = v.as_object_mut() else {
+        return Err(AppError::new(ErrorCode::ValidationFailed, "settings.local.json del progetto non è un oggetto: non lo tocco."));
+    };
+    match value {
+        Some(val) => {
+            let e = obj.entry("env").or_insert_with(|| json!({}));
+            if let Some(m) = e.as_object_mut() {
+                m.insert(key.to_string(), json!(val));
+            }
+        }
+        None => {
+            if let Some(m) = obj.get_mut("env").and_then(Value::as_object_mut) {
+                m.remove(key);
+                if m.is_empty() {
+                    obj.remove("env");
+                }
+            }
+        }
+    }
+    if let Some(dir) = settings.parent() {
+        std::fs::create_dir_all(dir).map_err(AppError::io)?;
+    }
+    std::fs::write(settings, serde_json::to_string_pretty(&v).unwrap_or_default() + "\n").map_err(AppError::io)
 }
 
 /// Il file `.claude.json` del profilo (in `CLAUDE_CONFIG_DIR` se indicata, altrimenti accanto a `~/.claude`).
