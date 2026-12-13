@@ -244,3 +244,14 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **V-1:** RTK sì (`winget install rtk-ai.rtk`, `rtk init -g` con copia di `settings.json` e `CLAUDE.md`, niente proxy né pipeline, telemetria spenta): unico hook di terzi accettato in automatico nello Standard.
 - **V-2:** superpowers e gstack si tolgono (caso B, reversibile); security-guidance e impeccable si spengono fino alla 1.6.0 (poi solo per progetto, risposta 14).
 - **Misure preliminari (r15, 2026-12-12):** hook `.exe` 29 ms, campo `tool_input.skill`, filtri `if` con `//` e `~/` efficaci, 17 hook di terzi all'avvio (2,3 s).
+
+## D-62 — Blueprint della 1.6.0 «Moduli Avanzati (primo gruppo: Design e Web)» approvato (2026-12-12)
+
+- **Approvato da:** Valerio, 2026-12-12 23:21 UTC (scheda «Sì, approvo con le consigliate»). Blueprint: `specs/release-1.6-blueprint.md`. Codice della 1.6.0 solo entro il suo perimetro.
+- **Moduli come plugin generati** `plutonio-mod-<id>` (solo testo: specialista, kit riconfezionato, tabella di settore), installati spenti in ambito `user`, accesi con `claude plugin enable` per tutto Claude Code o con `--scope local` dalla cartella del progetto (verificato con Claude Code 2.1.346 il 2026-12-12), copia di `settings.local.json` prima. Accendere e spegnere non tocca lo Standard (risposta 14).
+- **Riconfezionamento:** solo testi, solo licenze che lo permettono, provenienza in ogni file e `LICENSES.md`; `canvas-design` (licenza sconosciuta) resta skill a sé.
+- **Primo modulo `Design e Web`:** `plutonio:designer`, kit con 5 skill di Emil Kowalski e `react-best-practices`, `canvas-design`, browser scelto dalla prova a tre, Figma e Hostinger, Impeccable solo per progetto (pesa 12.793 caratteri, misurati).
+- **Hook H6–H11** scritti e registrati **spenti**; si accendono uno per uno dopo la Misura, col sì (scelta del 2026-12-12 16:34 UTC). H8 solo testo, nessun programma avviato.
+- **V-1:** UI UX Pro Max fuori dal modulo, «a richiesta» (caso A): ha script e connettori `@latest`.
+- **V-2:** prova a tre del browser **senza modello** (avvio, strumenti, peso, isolamento); la parte con Claude al lavoro va nella Misura.
+- Gli altri moduli nelle 1.6.x (Sviluppo e Sicurezza 1.6.1, Marketing 1.6.2, Video 1.6.3, Ricerca 1.6.4), ognuno con un blueprint corto; `Automazioni` resta con le automazioni dell'app.

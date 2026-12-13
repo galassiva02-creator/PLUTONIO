@@ -37,13 +37,26 @@ export function HooksCard({ h, shell }: { h: ReturnType<typeof useHealth>; shell
   const toggle = (hook: string, enabled: boolean) => {
     // Subito sullo schermo, poi lo stato vero dal core.
     setFresh({ ...p, own: p.own.map((o) => (o.id === hook ? { ...o, enabled } : o)) });
-    return run(() => call("setup_hooks_toggle", { hook, enabled }), enabled ? `Hook ${hook} acceso.` : `Hook ${hook} spento: vale subito, anche nelle sessioni aperte.`);
+    const advanced = p.own.find((o) => o.id === hook)?.package === "avanzato";
+    const msg = advanced
+      ? enabled ? `Hook ${hook} acceso: vale dalla prossima sessione di Claude Code, dopo «Ripara».` : `Hook ${hook} spento.`
+      : enabled ? `Hook ${hook} acceso.` : `Hook ${hook} spento: vale subito, anche nelle sessioni aperte.`;
+    return run(() => call("setup_hooks_toggle", { hook, enabled }), msg);
   };
   const accept = (plugin: string, fingerprint: string) => run(() => call("setup_hooks_accept", { plugin, fingerprint }), `Hook di ${plugin} accettati.`);
   const off = (plugin: string) => run(() => call("setup_space_disable", { plugins: [plugin], confirmed: true }), `${plugin} spento: resta installato e si riaccende con un clic.`);
   const rules = () => run(() => call("setup_permissions_apply", {}), "Regole di permesso aggiunte, con una copia del file.");
 
   const others = inv.plugins.filter((x) => x.status !== "plutonio");
+  const ownRow = (o: HooksPanel["own"][number]) => (
+    <li key={o.id}>
+      <label>
+        <input type="checkbox" checked={o.enabled} disabled={busy} onChange={(e) => toggle(o.id, e.target.checked)} data-testid={`hook-toggle-${o.id}`} />{" "}
+        <strong>{o.id} {o.name}</strong> <span className="muted small">{o.description}</span>
+      </label>
+      {o.last && <span className="muted small"> Ultima volta: {OUTCOME[o.last.outcome] ?? o.last.outcome}, {o.last.ms} ms.</span>}
+    </li>
+  );
   return (
     <article className={`tile hooks-card health-${inv.to_decide > 0 ? "warning" : "working"}`} data-testid="hooks-card">
       <header className="card-head">
@@ -58,16 +71,15 @@ export function HooksCard({ h, shell }: { h: ReturnType<typeof useHealth>; shell
 
       <strong>Hook di Plutonio{p.generated ? ` (versione ${p.generated})` : ""}</strong>
       <ul className="plain" data-testid="hooks-own">
-        {p.own.map((o) => (
-          <li key={o.id}>
-            <label>
-              <input type="checkbox" checked={o.enabled} disabled={busy} onChange={(e) => toggle(o.id, e.target.checked)} data-testid={`hook-toggle-${o.id}`} />{" "}
-              <strong>{o.id} {o.name}</strong> <span className="muted small">{o.description}</span>
-            </label>
-            {o.last && <span className="muted small"> Ultima volta: {OUTCOME[o.last.outcome] ?? o.last.outcome}, {o.last.ms} ms.</span>}
-          </li>
-        ))}
+        {p.own.filter((o) => o.package !== "avanzato").map(ownRow)}
       </ul>
+      {p.own.some((o) => o.package === "avanzato") && (
+        <details data-testid="hooks-advanced">
+          <summary>Hook avanzati (spenti fino alla prova di una settimana)</summary>
+          <p className="muted small">Sono pronti ma spenti: li accendiamo uno per uno solo se la prova d'uso dice che servono, e solo col tuo sì.</p>
+          <ul className="plain">{p.own.filter((o) => o.package === "avanzato").map(ownRow)}</ul>
+        </details>
+      )}
 
       {others.length > 0 && (
         <div data-testid="hooks-third">

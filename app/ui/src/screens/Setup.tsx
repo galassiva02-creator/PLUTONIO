@@ -24,6 +24,7 @@ function EntryFacts({ it }: { it: PlanItem }) {
         {it.license_use === "personal_only" ? " (solo uso personale)" : ""}
       </span>
       {it.rollout && it.gate === "rollout" && <span className="row-sub">Arriva con Plutonio {it.rollout}</span>}
+      {it.gate === "module" && <span className="row-sub">Fa parte dei moduli Avanzati: si accende dalla scheda «Moduli»</span>}
     </span>
   );
 }
@@ -55,7 +56,7 @@ const READY: Record<string, string> = {
 };
 
 /** Perché una voce non entra adesso (blueprint 1.2.0 §4): vince sullo stato calcolato. */
-const GATE: Record<string, string> = { rollout: "In arrivo con una versione successiva", level: "Fuori dalla configurazione standard", s08: "Versione o licenza da fissare" };
+const GATE: Record<string, string> = { rollout: "In arrivo con una versione successiva", level: "Fuori dalla configurazione standard", s08: "Versione o licenza da fissare", module: "Nei moduli: si accende dalla scheda Moduli" };
 
 const OUTCOME: Record<string, string> = { ok: "Fatto", skipped: "Già a posto", waiting: "In attesa", failed: "Non riuscito", blocked: "Bloccato dai controlli" };
 const WHAT: Record<string, string> = { import: "Presa da GitHub", audit: "Controllo", approve: "Approvazione", install: "Installazione", connector: "Connettore", program: "Programma", manual: "A mano", routing: "Tabella" };

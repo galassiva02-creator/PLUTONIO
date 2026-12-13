@@ -63,8 +63,10 @@ fn t89_scheda_hook() {
     fs::write(t.path().join("hooks-log/2026-12-12.jsonl"), "{\"hook_id\":\"H1\",\"outcome\":\"ok\",\"ms\":3,\"ts\":\"2026-12-12T10:00:00Z\"}\n").unwrap();
     let p = hooks::panel(&[], None, t.path());
     let own = p["own"].as_array().unwrap();
-    assert_eq!(own.len(), 5);
+    // 1.6.0: undici hook, H6–H11 del pacchetto Avanzato spenti di serie.
+    assert_eq!(own.len(), 11);
     assert_eq!(own[4]["enabled"], false);
+    assert!(own[5..].iter().all(|h| h["enabled"] == false && h["package"] == "avanzato"));
     assert_eq!(own[0]["last"]["outcome"], "ok");
     assert_eq!(p["inventory"]["at_start"], 0);
 }

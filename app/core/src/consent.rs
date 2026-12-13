@@ -242,6 +242,11 @@ pub fn entry_gate(entry: &Value, app_version: &str) -> Option<(&'static str, Str
         Some("SPECIALISTICO") => return Some(("level", "Su richiesta: non fa parte della configurazione standard, si installa solo se lo chiedi.".into())),
         _ => {}
     }
+    // 1.6.0 (D-62): le voci Avanzate dei passi 1.6 e successivi arrivano con i moduli (scheda «Moduli», per tutto
+    // Claude Code o per un progetto), mai con la configurazione standard né con «Ripara».
+    if entry["level"] == "AVANZATO" && entry["rollout"].as_str().is_some_and(|r| !version_lt(r, "1.6.0")) {
+        return Some(("module", "Fa parte dei moduli Avanzati: si accende dalla scheda «Moduli», solo dove serve.".into()));
+    }
     if let Some(r) = entry["rollout"].as_str().filter(|r| version_lt(app_version, r)) {
         return Some(("rollout", format!("Arriva con Plutonio {r}: fino ad allora resta una scheda, non si installa.")));
     }
@@ -362,7 +367,7 @@ pub fn auto_approve(store: &mut Store, version_id: &str) -> Result<Value> {
     let state = preview["state"].as_str().unwrap_or("").to_string();
     // Regole S-08 e `rollout` (blueprint 1.2.0 §4): nessuna approvazione automatica nuova.
     if let Some((_, code, why)) = gate_for_version(store.conn(), version_id, PLUTONIO_VERSION)? {
-        return Ok(json!({"approved": false, "reason": match code { "rollout" => "rollout", "level" => "not_standard", _ => "no_pinned_commit" }, "rule": code, "expected_id": expected, "message": why}));
+        return Ok(json!({"approved": false, "reason": match code { "rollout" => "rollout", "level" | "module" => "not_standard", _ => "no_pinned_commit" }, "rule": code, "expected_id": expected, "message": why}));
     }
     // Voce senza commit fissato: nessuna approvazione automatica nuova (blueprint 1.1.0 §3).
     if expected != BRIDGE_ID && pinned_commit(store.conn(), &expected)?.is_none() {

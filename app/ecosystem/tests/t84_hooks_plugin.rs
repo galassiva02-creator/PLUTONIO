@@ -65,11 +65,14 @@ fn t84_render_e_controllo_dei_file() {
 #[test]
 fn t84_interruttori() {
     let t = tempfile::tempdir().unwrap();
-    assert!(hooks::state(t.path()).values().all(|v| v == true));
+    // Di serie: Standard (H1–H5) acceso, avanzati (H6–H11, 1.6.0) spenti.
+    for (k, v) in hooks::state(t.path()) {
+        assert_eq!(v == true, plutonio_hook::default_on(&k), "{k}");
+    }
     hooks::set_enabled(t.path(), "H5", false).unwrap();
     assert_eq!(hooks::state(t.path())["H5"], false);
     assert!(!plutonio_hook::enabled(t.path(), "H5") && plutonio_hook::enabled(t.path(), "H1"));
-    assert!(hooks::set_enabled(t.path(), "H9", false).is_err());
+    assert!(hooks::set_enabled(t.path(), "H99", false).is_err());
 }
 
 #[test]
@@ -150,4 +153,63 @@ fn registro_valido_per_lo_schema() {
     assert!(v.is_valid(&reg), "{:?}", v.iter_errors(&reg).map(|e| e.to_string()).collect::<Vec<_>>());
     let ids: Vec<&str> = reg["hooks"].as_array().unwrap().iter().map(|h| h["id"].as_str().unwrap()).collect();
     assert_eq!(ids, plutonio_hook::HOOKS.to_vec());
+}
+
+/// T-93 (1.6.0 §5): H6–H11 nel registro ma fuori da `hooks.json` finché sono spenti; accesi, entrano con i loro
+/// eventi e il plugin resta valido per il Claude Code vero (se c'è).
+#[test]
+fn t93_avanzati_fuori_finche_spenti() {
+    let t = tempfile::tempdir().unwrap();
+    let exe = t.path().join("plutonio-hook.exe");
+    std::fs::write(&exe, b"x").unwrap();
+    let data = t.path().join("dati");
+    std::fs::create_dir_all(&data).unwrap();
+    let ids = |files: &[(String, String)]| -> Vec<String> {
+        let v: Value = serde_json::from_str(&files[1].1).unwrap();
+        let mut out = vec![];
+        for groups in v["hooks"].as_object().unwrap().values() {
+            for g in groups.as_array().unwrap() {
+                for h in g["hooks"].as_array().unwrap() {
+                    let id = h["args"][1].as_str().unwrap().to_string();
+                    if !out.contains(&id) {
+                        out.push(id);
+                    }
+                }
+            }
+        }
+        out
+    };
+    let off = hooks::render(&exe, &data, &[data.clone()], "1.5.1");
+    let got = ids(&off);
+    assert!(hooks::DEFAULT_OFF.iter().all(|h| !got.contains(&h.to_string())), "spenti fuori da hooks.json: {got:?}");
+    for h in hooks::DEFAULT_OFF {
+        hooks::set_enabled(&data, h, true).unwrap();
+    }
+    let on = hooks::render(&exe, &data, &[data.clone()], "1.5.2");
+    let got = ids(&on);
+    assert!(plutonio_hook::HOOKS.iter().all(|h| got.contains(&h.to_string())), "tutti dentro: {got:?}");
+    let v: Value = serde_json::from_str(&on[1].1).unwrap();
+    for e in ["Stop", "SubagentStart", "SubagentStop", "Notification", "ConfigChange", "InstructionsLoaded", "PostToolUseFailure"] {
+        assert!(v["hooks"][e].is_array(), "manca l'evento {e}");
+    }
+    // Il registro dichiara lo stato di serie e il pacchetto.
+    for h in hooks::registry()["hooks"].as_array().unwrap() {
+        let id = h["id"].as_str().unwrap();
+        assert_eq!(h["default_enabled"] == true, plutonio_hook::default_on(id), "{id}");
+        assert_eq!(h["package"] == "avanzato", !plutonio_hook::default_on(id), "{id}");
+    }
+    let Some(claude) = find_claude(std::env::var_os("PATH").as_deref()) else {
+        eprintln!("T-93: Claude Code assente, validate saltato");
+        return;
+    };
+    let dir = t.path().join("plugin");
+    for (rel, text) in &on {
+        let p = dir.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+    let out = std::process::Command::new(&claude).args(["plugin", "validate"]).arg(&dir).env("CLAUDE_CONFIG_DIR", t.path().join("profilo")).output().unwrap();
+    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    eprintln!("T-93 validate: {text}");
+    assert!(out.status.success(), "{text}");
 }

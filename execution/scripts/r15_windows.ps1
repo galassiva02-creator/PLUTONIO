@@ -144,12 +144,17 @@ function SaveSettings($name) {
     if (Test-Path $s) { Copy-Item -LiteralPath $s -Destination (Join-Path $out $name) -Force; return $true }
     return $false
 }
-# settings.json senza le chiavi che la 1.5.0 può cambiare.
+function Canon($v) {
+    if ($v -is [System.Management.Automation.PSCustomObject]) { $o = [ordered]@{}; foreach ($n in ($v.PSObject.Properties.Name | Sort-Object)) { $o[$n] = Canon $v.$n }; return [pscustomobject]$o }
+    if ($v -is [System.Collections.IEnumerable] -and $v -isnot [string]) { return ,@($v | ForEach-Object { Canon $_ }) }
+    return $v
+}
+# settings.json senza le chiavi che la 1.5.0 può cambiare (ordine delle chiavi ignorato).
 function SettingsRest($path) {
     if (-not (Test-Path $path)) { return $null }
     $j = Get-Content $path -Raw | ConvertFrom-Json
     foreach ($k in @('enabledPlugins', 'pluginConfigs', 'permissions', 'hooks')) { $j.PSObject.Properties.Remove($k) }
-    return ($j | ConvertTo-Json -Depth 20 -Compress)
+    return ((Canon $j) | ConvertTo-Json -Depth 20 -Compress)
 }
 function HookExe {
     $e = UninstallEntry
@@ -317,8 +322,14 @@ if ($Step -eq 'after') {
     Check 'V-2: security-guidance e impeccable spenti' ($on.Count -eq 0) (($on | ForEach-Object { $_.id }) -join ', ')
     $rtk = Get-Command rtk -ErrorAction SilentlyContinue
     Check 'RTK' $true $(if ($rtk) { "installato: $((& rtk --version 2>$null) -join ' ')" } else { 'non installato' })
-    $was = SettingsRest (Join-Path $out 'settings-before-update.json')
-    if ($was) { Check 'settings.json cambiato solo in enabledPlugins, pluginConfigs, permissions e hooks' ($was -eq (SettingsRest $sj)) '' } else { Check 'copia di settings.json di -Step update presente' $false '' }
+    $wasFile = Join-Path $out 'settings-before-update.json'
+    $was = SettingsRest $wasFile
+    if ($was) {
+        # Solo i nomi delle chiavi cambiate, mai i valori.
+        $a = Get-Content $wasFile -Raw | ConvertFrom-Json; $b = Get-Content $sj -Raw | ConvertFrom-Json
+        $names = @(@($a.PSObject.Properties.Name) + @($b.PSObject.Properties.Name) | Sort-Object -Unique | Where-Object { $_ -notin @('enabledPlugins', 'pluginConfigs', 'permissions', 'hooks') -and (((Canon $a.$_) | ConvertTo-Json -Depth 20 -Compress) -ne ((Canon $b.$_) | ConvertTo-Json -Depth 20 -Compress)) })
+        Check 'settings.json cambiato solo in enabledPlugins, pluginConfigs, permissions e hooks' ($names.Count -eq 0) $(if ($names.Count) { 'altre chiavi cambiate: ' + ($names -join ', ') } else { '' })
+    } else { Check 'copia di settings.json di -Step update presente' $false '' }
     $db = InspectCopy 'finale'
     Check 'dati integri (sulla copia)' ($db -and $db.integrity_check -eq 'ok' -and $db.audit_intact -eq $true) "$($db.components) componenti, $($db.audit_events) eventi nel registro"
     Finish

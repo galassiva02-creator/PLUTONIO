@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://plutonio.local/schemas/hooks-registry/1.0.0",
+  "$id": "https://plutonio.local/schemas/hooks-registry/1.1.0",
   "title": "hooks-registry.json — registro degli hook di Plutonio (blueprint 1.5.0 §5; nuova-architettura/07 §6.3)",
   "type": "object",
   "additionalProperties": false,
@@ -72,7 +72,10 @@
                     "SubagentStop",
                     "PreCompact",
                     "PostCompact",
-                    "Notification"
+                    "Notification",
+                    "PostToolUseFailure",
+                    "ConfigChange",
+                    "InstructionsLoaded"
                   ]
                 },
                 "matcher": {
@@ -93,6 +96,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
+          },
+          "default_enabled": {
+            "type": "boolean",
+            "description": "Stato di serie: true per lo Standard, false per gli hook avanzati H6–H11 (1.6.0, D-62)."
           },
           "package": {
             "enum": [

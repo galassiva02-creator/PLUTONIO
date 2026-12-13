@@ -65,8 +65,30 @@ export interface HealthReport {
 
 export interface HookEntry { event: string; matcher: string; type: string; run: string; async: boolean }
 export type HookPluginStatus = "plutonio" | "accettato" | "cambiato" | "da_decidere" | "spento";
+export interface ModulesPanel {
+  modules: {
+    id: string;
+    label: string;
+    summary: string;
+    release: string;
+    available: boolean;
+    plugin: string | null;
+    listing_chars: number | null;
+    whole: { id: string; chars: number | null }[];
+    per_project: { id: string; chars: number | null }[];
+    on_user: boolean;
+    on_projects: { root: string; name: string }[];
+    generated: string | null;
+    missing: string[] | null;
+  }[];
+  projects: { id: string; name: string; root: string }[];
+  space_chars: number | null;
+  space_red: boolean;
+  advice: string;
+}
+
 export interface HooksPanel {
-  own: { id: string; name: string; description: string; enabled: boolean; last: { ts: string; outcome: string; ms: number } | null }[];
+  own: { id: string; name: string; description: string; package?: "standard" | "avanzato"; default_enabled?: boolean; enabled: boolean; last: { ts: string; outcome: string; ms: number } | null }[];
   generated: string | null;
   inventory: {
     at_start: number;

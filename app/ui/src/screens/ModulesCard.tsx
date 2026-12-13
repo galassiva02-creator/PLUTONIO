@@ -1,0 +1,116 @@
+// Scheda «Moduli» della Panoramica (blueprint 1.6.0 §5, FR-061, D-62): i moduli Avanzati, il loro peso
+// nell'elenco delle skill e l'accensione per tutto Claude Code o per un solo progetto.
+import { useEffect, useState } from "react";
+import { call } from "../api";
+import type { Shell } from "../App";
+import type { ModulesPanel } from "./ui";
+
+const n = (x: number | null | undefined) => (x ?? 0).toLocaleString("it-IT");
+
+export function ModulesCard({ shell }: { shell: Shell }) {
+  const [p, setP] = useState<ModulesPanel | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [pick, setPick] = useState<Record<string, string>>({});
+
+  const load = () => call<ModulesPanel>("setup_modules_status", {}).then(setP).catch(() => setP(null));
+  useEffect(() => {
+    void load();
+  }, []);
+  if (!p) return null;
+
+  const set = async (module: string, enabled: boolean, project_id: string | null, done: string) => {
+    // Subito sullo schermo per l'interruttore generale, poi lo stato vero dal core.
+    if (project_id === null) setP({ ...p, modules: p.modules.map((m) => (m.id === module ? { ...m, on_user: enabled } : m)) });
+    setBusy(module);
+    try {
+      await call("setup_modules_set", { module, enabled, project_id });
+      await load();
+      shell.say(done);
+    } catch (e) {
+      await load();
+      shell.fail(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <article className={`tile modules-card health-${p.space_red ? "warning" : "working"}`} data-testid="modules-card">
+      <header className="card-head">
+        <h3>Moduli</h3>
+        <span className={`badge badge-${p.space_red ? "warning" : "working"}`} data-testid="modules-space">
+          {p.space_chars == null ? "Spazio non misurato" : `Elenco skill: ${n(p.space_chars)} caratteri`}
+        </span>
+      </header>
+      <p className="card-summary">
+        Un modulo aggiunge a Claude Code uno specialista e i suoi testi per un tipo di lavoro. Si accende per tutto Claude Code o solo in un progetto. {p.advice}
+      </p>
+      <ul className="plain" data-testid="modules-list">
+        {p.modules.map((m) => (
+          <li key={m.id} data-testid={`module-${m.id}`}>
+            <strong>{m.label}</strong> <span className="muted small">{m.summary}</span>
+            {!m.available ? (
+              <span className="muted small"> Arriva con la versione {m.release}.</span>
+            ) : (
+              <div className="module-body">
+                <span className="muted small" data-testid="module-weight">
+                  Aggiunge circa {n(m.listing_chars)} caratteri all'elenco delle skill.
+                  {m.missing && m.missing.length > 0 ? ` Testi non ancora nel catalogo: ${m.missing.length}.` : ""}
+                </span>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={m.on_user}
+                    disabled={busy !== null}
+                    onChange={(e) => set(m.id, e.target.checked, null, e.target.checked ? `«${m.label}» acceso per tutto Claude Code: vale dalla prossima sessione.` : `«${m.label}» spento per tutto Claude Code.`)}
+                    data-testid="module-user"
+                  />{" "}
+                  Acceso per tutto Claude Code
+                </label>
+                {m.on_projects.length > 0 && (
+                  <ul className="plain small" data-testid="module-projects">
+                    {m.on_projects.map((x) => (
+                      <li key={x.root}>
+                        Acceso in «{x.name}»{" "}
+                        <button className="btn" disabled={busy !== null} onClick={() => {
+                          const id = p.projects.find((q) => q.root === x.root)?.id;
+                          if (id) void set(m.id, false, id, `«${m.label}» spento in «${x.name}».`);
+                        }}>Spegni</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {p.projects.length > 0 ? (
+                  <span className="actions">
+                    <select value={pick[m.id] ?? ""} onChange={(e) => setPick({ ...pick, [m.id]: e.target.value })} disabled={busy !== null} data-testid="module-project-pick">
+                      <option value="">Scegli un progetto…</option>
+                      {p.projects.map((q) => (
+                        <option key={q.id} value={q.id}>{q.name}</option>
+                      ))}
+                    </select>{" "}
+                    <button
+                      className="btn"
+                      disabled={busy !== null || !pick[m.id]}
+                      onClick={() => {
+                        const q = p.projects.find((x) => x.id === pick[m.id]);
+                        void set(m.id, true, pick[m.id], `«${m.label}» acceso solo in «${q?.name ?? ""}»: vale dalla prossima sessione aperta in quella cartella.`);
+                      }}
+                      data-testid="module-project-on"
+                    >Accendi in questo progetto</button>
+                  </span>
+                ) : (
+                  <span className="muted small"> Per accenderlo in un solo progetto, aggiungi prima il progetto con la sua cartella.</span>
+                )}
+                {(m.per_project.length > 0 || m.whole.length > 0) && (
+                  <span className="muted small">
+                    {" "}Insieme al modulo, a richiesta: {[...m.whole, ...m.per_project].map((x) => x.id.split("/").pop()).join(", ")}.
+                  </span>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}

@@ -19,7 +19,14 @@
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
-pub const HOOKS: [&str; 5] = ["H1", "H2", "H3", "H4", "H5"];
+pub const HOOKS: [&str; 11] = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11"];
+/// Hook avanzati della 1.6.0 (blueprint `specs/release-1.6-blueprint.md` §5, D-62): spenti finché lo stato non li
+/// accende uno per uno (dopo la Misura, col sì di Valerio).
+pub const DEFAULT_OFF: [&str; 6] = ["H6", "H7", "H8", "H9", "H10", "H11"];
+pub const H6_MAX: usize = 400;
+pub const H7_MAX: usize = 400;
+pub const H8_MAX: usize = 300;
+pub const H11_MAX: usize = 300;
 pub const STATE_FILE: &str = "hooks-state.json";
 pub const CONTEXT_FILE: &str = "hooks-context.json";
 pub const LOG_DIR: &str = "hooks-log";
@@ -68,18 +75,29 @@ pub fn run(hook: &str, input: &str, data: &Path, now_ms: u64) -> Outcome {
             "H2" => h2(&ev, ctx.as_ref(), data),
             "H3" => h3(&ev, data, now_ms),
             "H4" => h4(&ev),
-            _ => h5(&ev, ctx.as_ref(), data),
+            "H5" => h5(&ev, ctx.as_ref(), data),
+            "H6" => h6(&ev, data),
+            "H7" => h7(&ev, ctx.as_ref()),
+            "H8" => h8(&ev, ctx.as_ref(), data),
+            "H9" => h9(&ev),
+            "H10" => h10(&ev),
+            _ => h11(&ev, ctx.as_ref()),
         }
     };
     log(data, now_ms, hook, &event, &session, &out, started);
     out
 }
 
-/// Interruttore del singolo hook (livello 1 del §3.2).
+/// Stato di serie di un hook: acceso, tranne gli avanzati H6–H11.
+pub fn default_on(hook: &str) -> bool {
+    !DEFAULT_OFF.contains(&hook)
+}
+
+/// Interruttore del singolo hook (livello 1 del §3.2). Un hook assente nello stato vale il suo stato di serie.
 pub fn enabled(data: &Path, hook: &str) -> bool {
     match read_json(&data.join(STATE_FILE)) {
-        Some(v) => v[hook].as_bool().unwrap_or(true),
-        None => true,
+        Some(v) => v[hook].as_bool().unwrap_or(default_on(hook)),
+        None => default_on(hook),
     }
 }
 
@@ -361,6 +379,156 @@ fn h5(ev: &Value, ctx: Option<&Value>, data: &Path) -> Outcome {
         let _ = write_atomic(&last, &text);
     }
     Outcome { detail: json!({"caratteri": text.chars().count()}), stdout: Some(context_reply("UserPromptSubmit", text)), outcome: "ok" }
+}
+
+/// Elenco di testi a un percorso del contesto (vuoto se manca).
+fn strs(ctx: Option<&Value>, path: &[&str]) -> Vec<String> {
+    let mut v = match ctx { Some(c) => c, None => return vec![] };
+    for k in path {
+        v = &v[*k];
+    }
+    v.as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect()
+}
+
+// ---------------------------------------------------------------- H6 verifica-fine (spento di serie)
+
+/// Piano su file della sessione: `hooks-sessions/<sessione>-plan.json` con `{"open_checks": ["…"]}`.
+/// Nella 1.6.0 nessuno lo scrive ancora: H6 tace finché il formato del piano su file non esiste.
+fn h6(ev: &Value, data: &Path) -> Outcome {
+    // Mai un ciclo: se Claude sta già continuando per un hook di fine, si tace.
+    if ev["stop_hook_active"] == true {
+        return Outcome::silent("silenzio");
+    }
+    let sid = safe_id(ev["session_id"].as_str().unwrap_or(""));
+    if sid.is_empty() {
+        return Outcome::silent("silenzio");
+    }
+    let dir = data.join(SESSION_DIR);
+    let done = dir.join(format!("{sid}-h6.done"));
+    if done.exists() {
+        return Outcome::silent("silenzio");
+    }
+    let Some(plan) = read_json(&dir.join(format!("{sid}-plan.json"))) else { return Outcome::silent("silenzio") };
+    let open: Vec<&str> = plan["open_checks"].as_array().into_iter().flatten().filter_map(Value::as_str).filter(|s| !s.trim().is_empty()).take(5).collect();
+    if open.is_empty() {
+        return Outcome::silent("silenzio");
+    }
+    let _ = std::fs::create_dir_all(&dir);
+    let _ = write_atomic(&done, "1");
+    let text = cap(&format!("Plutonio: prima di chiudere, nel piano restano verifiche aperte: {}. Falle o di' alla persona perché no.", open.join("; ")), H6_MAX);
+    Outcome { detail: json!({"aperte": open.len()}), stdout: Some(context_reply("Stop", text)), outcome: "ok" }
+}
+
+// ---------------------------------------------------------------- H7 controllo-agenti (spento di serie)
+
+fn plutonio_agent(ev: &Value) -> String {
+    let t = ev["agent_type"].as_str().unwrap_or("");
+    // Specialisti dello Standard (`plutonio:`) e dei moduli Avanzati (`plutonio-mod-<id>:`).
+    if t.starts_with("plutonio:") || (t.starts_with("plutonio-mod-") && t.contains(':')) { safe_agent(t) } else { String::new() }
+}
+
+fn safe_agent(s: &str) -> String {
+    s.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ':')).take(80).collect()
+}
+
+fn h7(ev: &Value, ctx: Option<&Value>) -> Outcome {
+    let agent = plutonio_agent(ev);
+    if agent.is_empty() {
+        return Outcome::silent("silenzio");
+    }
+    match ev["hook_event_name"].as_str().unwrap_or("") {
+        "SubagentStart" => {
+            let lines = strs(ctx, &["agents", "start"]);
+            if lines.is_empty() {
+                return Outcome::silent("silenzio");
+            }
+            let text = cap(&lines.join("\n"), H7_MAX);
+            Outcome { detail: json!({"agente": agent}), stdout: Some(context_reply("SubagentStart", text)), outcome: "ok" }
+        }
+        "SubagentStop" => {
+            // Solo per il revisore: l'esito deve avere le parti previste (dal contesto); altrimenti un promemoria.
+            let markers = strs(ctx, &["agents", "reviewer_markers"]);
+            if !agent.ends_with(":revisore") || markers.is_empty() {
+                return Outcome::silent("silenzio");
+            }
+            let msg = ev["last_assistant_message"].as_str().unwrap_or("").to_lowercase();
+            let missing: Vec<&str> = markers.iter().map(String::as_str).filter(|m| !msg.contains(&m.to_lowercase())).collect();
+            if missing.is_empty() {
+                return Outcome { stdout: None, outcome: "ok", detail: json!({"agente": agent, "forma": "giusta"}) };
+            }
+            let text = cap(&format!("Plutonio: l'esito del revisore non ha la forma prevista (manca: {}). Chiedigli di completarlo o segnalalo.", missing.join(", ")), H7_MAX);
+            Outcome { detail: json!({"agente": agent, "mancano": missing.len()}), stdout: Some(context_reply("SubagentStop", text)), outcome: "ok" }
+        }
+        _ => Outcome::silent("silenzio"),
+    }
+}
+
+// ---------------------------------------------------------------- H8 qualità-dopo-modifica (spento di serie)
+
+/// Solo testo: se il progetto aperto ha dichiarato in Plutonio un comando di controllo, lo ricorda una volta per
+/// sessione. Non avvia nessun programma (blueprint 1.6.0 §5).
+fn h8(ev: &Value, ctx: Option<&Value>, data: &Path) -> Outcome {
+    let cwd = norm_path(ev["cwd"].as_str().unwrap_or(""));
+    if cwd.is_empty() {
+        return Outcome::silent("silenzio");
+    }
+    let quality = ctx.map(|c| c["quality"].clone()).unwrap_or(Value::Null);
+    let found = quality.as_array().into_iter().flatten().find(|q| q["root"].as_str().is_some_and(|r| under(&cwd, &norm_path(r)))).and_then(|q| q["command"].as_str().map(str::to_string));
+    let Some(command) = found.filter(|c| !c.trim().is_empty()) else { return Outcome::silent("silenzio") };
+    let sid = safe_id(ev["session_id"].as_str().unwrap_or(""));
+    if !sid.is_empty() {
+        let mark = data.join(SESSION_DIR).join(format!("{sid}-h8.done"));
+        if mark.exists() {
+            return Outcome::silent("silenzio");
+        }
+        let _ = std::fs::create_dir_all(data.join(SESSION_DIR));
+        let _ = write_atomic(&mark, "1");
+    }
+    let text = cap(&format!("Plutonio: in questo progetto, dopo le modifiche, il controllo dichiarato è `{command}`. Lancialo prima di dire che hai finito."), H8_MAX);
+    Outcome { detail: json!({"ricordato": true}), stdout: Some(context_reply("PostToolUse", text)), outcome: "ok" }
+}
+
+// ---------------------------------------------------------------- H9 avviso (spento di serie)
+
+fn h9(ev: &Value) -> Outcome {
+    let kind = safe_id(ev["notification_type"].as_str().unwrap_or(""));
+    Outcome { stdout: None, outcome: "uso", detail: json!({"tipo": "avviso", "nome": kind}) }
+}
+
+// ---------------------------------------------------------------- H10 guardia-configurazione (spento di serie)
+
+fn h10(ev: &Value) -> Outcome {
+    // Solo nomi della fonte o del motivo, mai percorsi o valori. Nessun blocco.
+    let what = ["source", "config_source", "load_reason", "reason"].iter().find_map(|k| ev[*k].as_str()).unwrap_or("");
+    Outcome { stdout: None, outcome: "uso", detail: json!({"tipo": "configurazione", "nome": safe_id(what)}) }
+}
+
+// ---------------------------------------------------------------- H11 errori-strumenti (spento di serie)
+
+/// Programma mancante nel testo d'errore di un comando: restituisce il nome, se è un programma della base.
+pub fn missing_program(error: &str, programs: &[&str]) -> Option<String> {
+    let low = error.to_lowercase();
+    let signal = ["is not recognized as", "command not found", "not found", "non è riconosciuto", "commandnotfoundexception", "no such file or directory"];
+    if !signal.iter().any(|s| low.contains(s)) {
+        return None;
+    }
+    programs.iter().find(|p| {
+        let p = p.to_lowercase();
+        low.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')).any(|t| t == p || t == format!("{p}.exe"))
+    }).map(|p| p.to_string())
+}
+
+fn h11(ev: &Value, ctx: Option<&Value>) -> Outcome {
+    let tool = ev["tool_name"].as_str().unwrap_or("");
+    if tool != "Bash" && tool != "PowerShell" {
+        return Outcome::silent("silenzio");
+    }
+    let error = ["error", "tool_error"].iter().find_map(|k| ev[*k].as_str()).map(str::to_string).or_else(|| ev["tool_response"].as_str().map(str::to_string)).unwrap_or_default();
+    let programs = strs(ctx, &["programs"]);
+    let programs: Vec<&str> = programs.iter().map(String::as_str).collect();
+    let Some(name) = missing_program(&error, &programs) else { return Outcome::silent("silenzio") };
+    let text = cap(&format!("Plutonio: `{name}` è un programma della base ma non risulta installato su questo computer. Dillo alla persona (in Plutonio: «Ripara») invece di riprovare."), H11_MAX);
+    Outcome { detail: json!({"programma": safe_id(&name)}), stdout: Some(context_reply("PostToolUseFailure", text)), outcome: "ok" }
 }
 
 // ---------------------------------------------------------------- registro e file

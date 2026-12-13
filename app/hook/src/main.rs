@@ -1,4 +1,4 @@
-//! `plutonio-hook run <H1…H5> [--data <cartella>]`: legge l'evento da stdin, stampa la risposta, esce sempre con 0.
+//! `plutonio-hook run <H1…H11> [--data <cartella>]`: legge l'evento da stdin, stampa la risposta, esce sempre con 0.
 //! Lo avvia Claude Code (forma exec), mai Plutonio. Vedi `lib.rs` per le regole.
 
 use std::io::Read;
