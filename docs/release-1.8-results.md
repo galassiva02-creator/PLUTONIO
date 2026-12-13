@@ -47,3 +47,9 @@ T-139 (aggiornamento sul PC con `r18_windows.ps1`) non è ancora eseguita: si fa
 - La prova sul PC (T-139) e un giro a occhio di Valerio sulle schermate vere.
 - La Panoramica legge ancora i dati come prima (stesse chiamate); non è stata misurata la velocità sul PC.
 - Il limite di 700 ms vale per la stessa richiesta con gli stessi dati: due copie volute a meno di un secondo di distanza diventano una.
+
+## 1.8.1 — Logo e icona nuovi (2026-12-13)
+Valerio ha dato il logo e l'icona nuovi (94 Pu, sfumatura ambra e blu petrolio). Originali in `app/ui/src/assets/brand/`.
+- Icone dell'app desktop (`app/desktop/icons/`: PNG, `icon.ico` 16–256 px, `icon.icns`) rigenerate dall'icona, senza il margine dell'ombra così riempiono il riquadro; copie delle vecchie solo in cloud.
+- Barra in alto: il simbolo nuovo al posto del cerchio nero; icona della scheda del browser (`public/favicon.png`).
+- Versione 1.8.1. Prove: e2e 68/68, `tsc` e `npm run build` riusciti, `check_ui_text.py` 0 problemi. Il core non è cambiato (solo il numero di versione): cargo non rilanciato.

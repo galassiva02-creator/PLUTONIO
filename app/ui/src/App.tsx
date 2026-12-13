@@ -1,4 +1,5 @@
 // Guscio dell'app (1.8.0, D-68): menu a pillole in alto, Panoramica all'avvio e sei sezioni con le loro schede.
+import brandMark from "./assets/brand/plutonio-mark.png";
 // Le destinazioni di prima («catalog», «tasks», «projects»…) restano valide e portano alla scheda giusta.
 // Le sezioni si caricano solo quando si aprono (codice diviso), le notifiche sono uniche per tutta l'app.
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
@@ -180,7 +181,7 @@ export function App() {
       <div className="aura" aria-hidden="true" />
       <header className="topbar">
         <button type="button" className="brand" onClick={() => go("home")} aria-current={screen === "home" ? "page" : undefined} title="Torna alla panoramica" aria-label="Torna alla panoramica">
-          <span className="brand-mark" aria-hidden="true"><Icon name="atom" size={20} /></span>
+          <img className="brand-mark" src={brandMark} alt="" aria-hidden="true" width={38} height={38} />
           <span className="brand-name">Plutonio</span>
         </button>
         <nav className="pills" aria-label="Sezioni">
