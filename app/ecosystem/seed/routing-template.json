@@ -28,7 +28,8 @@
         "skill": "mattpocock-skills:grilling",
         "max_questions": 5,
         "when": [
-          "passi>5",
+          "primo_messaggio",
+          "lavoro_completo",
           "richiesta"
         ]
       }

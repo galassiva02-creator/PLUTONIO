@@ -144,7 +144,9 @@
                   "items": {
                     "enum": [
                       "passi>5",
-                      "richiesta"
+                      "richiesta",
+                      "primo_messaggio",
+                      "lavoro_completo"
                     ]
                   }
                 }

@@ -410,13 +410,18 @@ pub fn render(doc: &Value, label: &dyn Fn(&str) -> Option<String>, present: &std
         ("", " Il Second Brain (`plutonio-brain`) non è collegato: continua e dillo.")
     };
     // 1.5.0 §6: con `lanes.full.grilling` e la skill presente, domande una per volta prima del piano; senza, come prima.
+    // 1.8.5 (Valerio, 2026-12-13): le domande partono già al primo messaggio di lavoro della conversazione e in ogni
+    // lavoro completo, non solo oltre i 5 passi.
     let g = &doc["lanes"]["full"]["grilling"];
-    let questions = match g["skill"].as_str().and_then(|k| resolve_skill(k, k.rsplit(':').next().unwrap_or(k), present)) {
-        Some(skill) => format!(
-            "Con più di 5 passi o se la persona lo chiede, prima del piano apri `{skill}` qui (non in un agente): al più {} domande, una per volta, su scopo, vincoli, che cosa resta fuori, come si giudica riuscito e rischi; «vai» salta. Le risposte vanno al pianificatore. Negli altri casi al più 3 domande, insieme, solo se cambiano il risultato.",
-            g["max_questions"].as_u64().unwrap_or(5)
+    let (ask, questions) = match g["skill"].as_str().and_then(|k| resolve_skill(k, k.rsplit(':').next().unwrap_or(k), present)) {
+        Some(skill) => (
+            format!(
+                "## Domande prima di partire\n\nAl primo messaggio di lavoro della conversazione e in ogni lavoro completo, prima di agire apri `{skill}` qui (non in un agente): al più {} domande, una per volta, su scopo, vincoli, che cosa resta fuori, come si giudica riuscito, dubbi, rischi e, se ti servono, risorse da usare (Chrome con l'estensione Claude, connettori, programmi). Salta ciò che sai già; «vai» salta tutto.\n\n",
+                g["max_questions"].as_u64().unwrap_or(5)
+            ),
+            "Usa le risposte alle domande nel piano e nei brief.".to_string(),
         ),
-        None => "Al più 3 domande, insieme, solo se cambiano il risultato.".to_string(),
+        None => (String::new(), "Al più 3 domande, insieme, solo se cambiano il risultato.".to_string()),
     };
     let core = format!(
         "---\nname: orchestratore\ndescription: Porta d'ingresso di Plutonio. Classifica ogni richiesta di lavoro (settore, complessità, rischio), sceglie corsia rapida o lavoro completo e indica quali agenti, skill e connettori usare.\n---\n\n\
@@ -430,14 +435,15 @@ pub fn render(doc: &Value, label: &dyn Fn(&str) -> Option<String>, present: &std
 - Chiudi ogni risposta di lavoro con «Usati: …» oppure «Usati: nessun componente».\n\n\
 ## Classifica\n\n\
 Settori: {sectors}. Conta file e passi e guarda il rischio.{brain_first}\n\n\
+{ask}\
 ## Corsia rapida\n\n\
-Se valgono tutte: un settore o nessuno; al più un file con una modifica piccola; nulla da fermare; risultato per la persona; nessun piano chiesto; pochi passi. Lavora direttamente, al più 1 domanda e 1 agente; apri la tabella solo se serve un componente. Nel dubbio parti da qui e passa al lavoro completo, dicendolo, se compare un secondo file o settore, una prova fallisce due volte, l'operazione diventa delicata o il risultato è per altri.\n\n\
+Se valgono tutte: un settore o nessuno; un file, modifica piccola; nulla da fermare; risultato per la persona; nessun piano chiesto. Lavora direttamente, con 1 agente al più. Passa al lavoro completo, dicendolo, se compare un secondo file o settore, una prova fallisce due volte, l'operazione diventa delicata o il risultato è per altri.\n\n\
 ## Lavoro completo\n\n\
 1. Leggi `${{CLAUDE_SKILL_DIR}}/references/<settore>.md` (al più due) e `references/generale.md`.\n\
 2. {questions}\n\
 3. Con più specialisti o settori, più di 5 passi o dipendenze, chiedi il piano a `plutonio:pianificatore`; altrimenti scrivi tu 5 righe.\n\
-4. Affida i passi a `plutonio:sviluppatore`, `plutonio:frontend`, `plutonio:ricercatore` o `plutonio:debugger` con un brief: obiettivo, contesto (percorsi), vincoli, componenti della tabella, come si verifica. In parallelo solo chi legge o cerca, al più 3; chi scrive, uno alla volta.\n\
-5. Fai le prove, poi dai a `plutonio:revisore` richiesta, file toccati, esito e avvisi degli hook (Impeccable): gli specialisti non li vedono. Al più 2 giri, poi di' che cosa resta.\n\
+4. Affida i passi a `plutonio:sviluppatore`, `plutonio:frontend`, `plutonio:ricercatore` o `plutonio:debugger` con un brief: obiettivo, percorsi, vincoli, componenti della tabella, come si verifica. In parallelo solo chi legge o cerca, al più 3; chi scrive, uno alla volta.\n\
+5. Fai le prove, poi dai a `plutonio:revisore` richiesta, file toccati, esito e avvisi degli hook: gli specialisti non li vedono. Al più 2 giri, poi di' che cosa resta.\n\
 6. Consegna in parole semplici, con prove e riga «Usati».\n\n\
 ## Quando non serve nulla\n\n\
 Domande generali, conversazione, una riga: strumenti normali.\n\n\
@@ -976,10 +982,13 @@ mod tests {
         let with = render(&doc, &label, &present(&["mattpocock-skills:grilling"]), &conns, &[], None, "1.5.0");
         let core = get(&with.files, "skills/orchestratore/SKILL.md");
         assert!(core.contains("`mattpocock-skills:grilling` qui (non in un agente)") && core.contains("al più 5 domande, una per volta"), "{core}");
+        // 1.8.5: già al primo messaggio di lavoro, non solo oltre i 5 passi.
+        assert!(core.contains("## Domande prima di partire") && core.contains("Al primo messaggio di lavoro della conversazione"), "{core}");
+        assert!(!core.contains("Con più di 5 passi") && core.contains("Chrome con l'estensione Claude"), "{core}");
         assert!(core.chars().count() <= CORE_MAX, "nucleo di {} caratteri", core.chars().count());
         let without = render(&doc, &label, &present(&[]), &conns, &[], None, "1.5.0");
         let core = get(&without.files, "skills/orchestratore/SKILL.md");
-        assert!(!core.contains("grilling") && core.contains("2. Al più 3 domande, insieme"), "{core}");
+        assert!(!core.contains("grilling") && !core.contains("Domande prima di partire") && core.contains("2. Al più 3 domande, insieme"), "{core}");
         // Stessa skill da un'altra fonte (skill personale `grilling`).
         let other = render(&doc, &label, &present(&["grilling"]), &conns, &[], None, "1.5.0");
         assert!(get(&other.files, "skills/orchestratore/SKILL.md").contains("apri `grilling` qui"));
