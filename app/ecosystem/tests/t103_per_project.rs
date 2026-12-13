@@ -69,7 +69,9 @@ fn t103_t104_solo_nel_progetto() {
     // T-104: il connettore del modulo c'è nel progetto e non fuori; poi si toglie.
     let cj = |p: &Path| -> Value {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(profile.join(".claude.json")).unwrap_or_default()).unwrap_or(Value::Null);
-        v["projects"][p.to_string_lossy().as_ref()]["mcpServers"]["playwright"].clone()
+        // Su Windows Claude Code scrive la cartella con le barre in avanti: si confrontano i percorsi normalizzati.
+        let want = p.to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase();
+        v["projects"].as_object().into_iter().flatten().find(|(k, _)| k.replace('\\', "/").trim_end_matches('/').to_lowercase() == want).map(|(_, x)| x["mcpServers"]["playwright"].clone()).unwrap_or(Value::Null)
     };
     assert!(modules_plugin::set_connector_local(app.store(), &env, "altro", true, &project).is_err(), "solo i connettori dei moduli");
     assert!(modules_plugin::set_connector_local(app.store(), &env, "playwright", true, &outside).is_err(), "solo progetti registrati");
