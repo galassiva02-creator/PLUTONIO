@@ -391,6 +391,27 @@ pub fn on_globally(data: &Path) -> Vec<String> {
     st.as_object().into_iter().flatten().filter(|(_, v)| v["user"] == true).map(|(k, _)| k.clone()).collect()
 }
 
+/// Moduli accesi solo in un progetto e non per tutto Claude Code (1.8.3, riga di H1 nel progetto):
+/// `[{"path": "<cartella>", "modules": ["<id>", …]}]`, in ordine di cartella.
+pub fn on_in_projects_only(data: &Path) -> Value {
+    let st = state(data);
+    let mut by_path: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+    for (id, v) in st.as_object().into_iter().flatten() {
+        if v["user"] == true {
+            continue;
+        }
+        for (path, on) in v["projects"].as_object().into_iter().flatten() {
+            if *on == true {
+                by_path.entry(path.clone()).or_default().push(id.clone());
+            }
+        }
+    }
+    Value::Array(by_path.into_iter().map(|(path, mut modules)| {
+        modules.sort();
+        json!({"path": path, "modules": modules})
+    }).collect())
+}
+
 fn project_root(store: &Store, project_id: &str) -> Result<PathBuf> {
     let root: Option<String> = store
         .conn()

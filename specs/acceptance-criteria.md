@@ -194,6 +194,9 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-139 | 1.8.0 sul PC | `r18 -Step update`, giro delle sezioni, `-Step after` | NZXT | 1.8.0 installata, dati integri, plugin come prima, Claude Code cambiato solo come previsto | PC, col sì |
 | T-140 | 1.8.2, moduli | modulo aggiornato con una copia installata in un progetto | `ecosystem/tests/t140_modules_local_update.rs`, Claude Code vero | anche la copia nel progetto passa alla versione nuova | cloud |
 | T-141 | 1.8.2, Panoramica | copia di un modulo nel progetto a una versione vecchia | `ecosystem/tests/health.rs` | intervento automatico «Moduli vecchi nei progetti», «Ripara» compare; alla versione giusta niente | cloud |
+| T-142 | 1.8.3, hook di avvio | Claude Code parte nella cartella di un progetto con un modulo acceso solo lì | `hook/tests/hooks.rs` (h1_moduli_solo_del_progetto_1_8_3), `ecosystem/tests/t84_hooks_plugin.rs` | riga «Accesi solo in questo progetto: …» subito dopo «Moduli accesi»; fuori dalla cartella niente; «c'è 1 problema aperto» al singolare | NZXT |
+| T-143 | 1.8.3, custode H2 | comando che legge la cartella dati e cancella un file di prova altrove | `hook/tests/hooks.rs` (custode_cancellazione_solo_sui_dati_1_8_3) | non negato; restano negate le cancellazioni sui dati per percorso, variabile, `cd` o catena con «|» | NZXT |
+| T-144 | 1.8.3, Panoramica | Second Brain con molte voci quasi uguali | `ecosystem/tests/health.rs` (recupero_con_voci_quasi_uguali_1_8_3) | nessun «Recupero non riuscito» se l'indice risponde (parole più distintive, solo pezzi visibili, doppioni esatti validi) | NZXT |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

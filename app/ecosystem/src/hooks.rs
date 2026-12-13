@@ -147,7 +147,11 @@ pub fn context(doc: &Value, label: &dyn Fn(&str) -> Option<String>, config_dir: 
     }
     lines.push(if brain { "Second Brain collegato (`plutonio-brain`).".into() } else { "Second Brain non collegato.".to_string() });
     if let Some(n) = problems.filter(|n| *n > 0) {
-        lines.push(format!("Nella Panoramica di Plutonio ci sono {n} problemi aperti: se toccano il lavoro, dillo alla persona."));
+        lines.push(if n == 1 {
+            "Nella Panoramica di Plutonio c'è 1 problema aperto: se tocca il lavoro, dillo alla persona.".to_string()
+        } else {
+            format!("Nella Panoramica di Plutonio ci sono {n} problemi aperti: se toccano il lavoro, dillo alla persona.")
+        });
     }
     let sectors: Vec<Value> = doc["sectors"].as_array().into_iter().flatten().filter(|s| s["skills"].as_array().is_some_and(|a| !a.is_empty())).map(|s| {
         let mut usa: Vec<String> = s["specialists"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
@@ -213,7 +217,9 @@ pub fn generate(store: &Store, exe: &Path, config_dir: Option<&Path>) -> Result<
     let plutonio_ok = crate::bridge::installed(store)?.is_some();
     let brain = crate::bridge::brain_connected(store);
     let problems = crate::health::last(store).and_then(|r| r["problems"].as_u64());
-    let ctx = context(&doc, &*label, config_dir, plutonio_ok, brain, problems, plutonio_core::consent::PLUTONIO_VERSION);
+    let mut ctx = context(&doc, &*label, config_dir, plutonio_ok, brain, problems, plutonio_core::consent::PLUTONIO_VERSION);
+    // 1.8.3: i moduli accesi solo in un progetto; H1 li aggiunge quando la sessione parte in quella cartella.
+    ctx["project_modules"] = crate::modules::on_in_projects_only(&data);
     write_atomic(&data.join(CONTEXT_FILE), &serde_json::to_string_pretty(&ctx).unwrap_or_default())?;
     let protected = protected_paths(&data, config_dir);
     let probe = render(exe, &data, &protected, "0.0.0");

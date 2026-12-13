@@ -82,12 +82,28 @@ fn t88_contesto_da_routing() {
     let c = hooks::context(&doc, &label, Some(Path::new("/h/.claude")), true, false, Some(2), "1.5.0");
     let lines = c["start"]["lines"].as_array().unwrap();
     assert!(lines.iter().any(|l| l.as_str().unwrap().contains("plutonio:orchestratore")));
-    assert!(lines.iter().any(|l| l.as_str().unwrap().contains("2 problemi")));
+    assert!(lines.iter().any(|l| l.as_str().unwrap().contains("2 problemi aperti")));
+    // 1.8.3: un solo problema al singolare.
+    let one = hooks::context(&doc, &label, None, true, false, Some(1), "1.8.3");
+    let one: Vec<&str> = one["start"]["lines"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
+    assert!(one.iter().any(|l| l.contains("c'è 1 problema aperto")) && !one.iter().any(|l| l.contains("1 problemi")), "{one:?}");
     assert!(c["sectors"].as_array().unwrap().iter().all(|s| s["terms"].as_array().unwrap().len() >= 3 && s["use"].as_array().unwrap().len() <= 3));
     assert!(c["protected"][0].as_str().unwrap().ends_with("plutonio.md"));
     // Il programma degli hook legge proprio questo contesto.
     let hint = plutonio_hook::hint("Mi correggi l'errore nella funzione di login del programma?", &c).unwrap();
     assert!(hint.contains("plutonio:sviluppatore"), "{hint}");
+}
+
+#[test]
+fn moduli_solo_nei_progetti_1_8_3() {
+    let t = tempfile::tempdir().unwrap();
+    std::fs::write(t.path().join(plutonio_ecosystem::modules::STATE_FILE), json!({
+        "design-web": {"user": true, "projects": {"K:\\p": true}},
+        "marketing-seo": {"user": false, "projects": {"K:\\p": true, "K:\\q": false}},
+        "video-audio": {"user": false, "projects": {"K:\\p": true}}
+    }).to_string()).unwrap();
+    assert_eq!(plutonio_ecosystem::modules::on_in_projects_only(t.path()), json!([{"path": "K:\\p", "modules": ["marketing-seo", "video-audio"]}]));
+    assert_eq!(plutonio_ecosystem::modules::on_in_projects_only(&t.path().join("vuota")), json!([]));
 }
 
 #[test]

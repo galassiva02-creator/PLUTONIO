@@ -102,6 +102,21 @@ pub fn last(store: &Store) -> Option<Value> {
     read_json(&health_dir(store).join("last.json"))
 }
 
+/// Parole della prova di recupero (1.8.3): fino a quattro parole diverse di almeno 5 caratteri, le più lunghe
+/// prima (a parità, nell'ordine del testo). Pubblica per le prove.
+pub fn probe_words(text: &str) -> Vec<String> {
+    let mut seen: Vec<String> = vec![];
+    for w in text.split(|c: char| !c.is_alphanumeric()).filter(|w| w.chars().count() >= 5) {
+        let w = w.to_lowercase();
+        if !seen.contains(&w) {
+            seen.push(w);
+        }
+    }
+    seen.sort_by_key(|w| std::cmp::Reverse(w.chars().count()));
+    seen.truncate(4);
+    seen
+}
+
 /// Giorni tra due istanti ISO (UTC, «2026-12-08T12:00:00Z»); `None` se non si leggono.
 fn days_between(a: &str, b: &str, store: &Store) -> Option<i64> {
     store.conn().query_row("SELECT CAST(julianday(?2) - julianday(?1) AS INTEGER)", [a, b], |r| r.get::<_, Option<i64>>(0)).ok().flatten()
@@ -529,29 +544,32 @@ impl Check {
         let semantic = st["semantic_active"] == true;
         let brain_conn = self.connectors.iter().find(|c| c["name"] == "plutonio-brain").map(|c| c["status"] == "connected");
         // Prova di recupero: l'ultimo pezzo salvato deve tornare cercando alcune sue parole.
-        let sample: Option<(String, String, String)> = ops
+        // 1.8.3: solo pezzi che la ricerca può davvero restituire (ultima versione, voce non archiviata), e le parole
+        // più distintive (le più lunghe) invece delle prime quattro: con tante voci quasi uguali («Approvato — update
+        // di plutonio») le prime parole davano decine di risultati alla pari e la voce cercata usciva dai primi 10.
+        let sample: Option<(String, String, String, String)> = ops
             .store()
             .conn()
             .query_row(
-                "SELECT c.project_id, v.item_id, c.text FROM chunk c JOIN knowledge_version v ON v.id = c.version_id JOIN project p ON p.id = c.project_id
-                 WHERE p.archived_at IS NULL ORDER BY c.rowid DESC LIMIT 1",
+                "SELECT c.project_id, v.item_id, c.text, c.id FROM chunk c JOIN knowledge_version v ON v.id = c.version_id
+                 JOIN knowledge_item ki ON ki.id = v.item_id JOIN project p ON p.id = c.project_id
+                 WHERE p.archived_at IS NULL AND ki.state <> 'archived' AND ki.project_id = c.project_id
+                   AND v.version = (SELECT max(v2.version) FROM knowledge_version v2 WHERE v2.item_id = ki.id)
+                 ORDER BY c.rowid DESC LIMIT 1",
                 [],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
             )
             .ok();
-        let retrieval = sample.map(|(pid, item, text)| {
-            let words: Vec<String> = text
-                .split(|c: char| !c.is_alphanumeric())
-                .filter(|w| w.chars().count() >= 5)
-                .take(4)
-                .map(|w| w.to_lowercase())
-                .collect();
+        let retrieval = sample.map(|(pid, item, text, chunk)| {
+            let words = probe_words(&text);
             if words.is_empty() {
                 return None;
             }
             let r = ops.call("brain_search", json!({"project_id": pid, "query": words.join(" "), "limit": 10})).ok()?;
             let hits = r["hits"].as_array().or_else(|| r["results"].as_array()).cloned().unwrap_or_default();
-            Some(hits.iter().any(|h| h["item_id"] == item.as_str()))
+            // Vale anche un doppione esatto: un'altra voce con lo stesso testo prova che l'indice risponde.
+            let head: String = text.chars().take(300).collect();
+            Some(hits.iter().any(|h| h["item_id"] == item.as_str() || h["chunk_id"] == chunk.as_str() || h["snippet"].as_str().is_some_and(|s| s.trim_end_matches('…') == head)))
         });
         let model_ok = semantic || st["model"]["state"] == "ready";
         levels(&mut a, Some(true), Some(model_ok), brain_conn, retrieval.flatten());

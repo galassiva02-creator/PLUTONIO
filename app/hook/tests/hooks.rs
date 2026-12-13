@@ -251,6 +251,52 @@ fn t85_custode_s01() {
 }
 
 #[test]
+fn custode_cancellazione_solo_sui_dati_1_8_3() {
+    let prot = vec![norm_path("C:\\Users\\a\\AppData\\Local\\dev.plutonio.app\\data"), norm_path("C:\\Users\\a\\.claude\\rules\\plutonio.md")];
+    let kind = |c: &str| check_command(c, &prot).map(|(k, _, _)| k);
+    // Caso della prova del 2026-12-13: la cartella dati è solo letta, si cancella un file di prova.
+    let prova = r#"H="C:/Users/a/AppData/Local/dev.plutonio.app/data/claude-marketplace/plugins/x/skills"; O="K:/Claude AI/plutonio/.tmp/p"; python -I "$H/a.py" "$O/b.txt"; rm "$O/c.txt""#;
+    assert_ne!(kind(prova), Some("deny"), "falso blocco sulla cancellazione di un file di prova");
+    assert_eq!(kind("rm .tmp/plutonio/prova.txt"), None);
+    // Restano negati: percorso diretto, variabile, cartella corrente, catena con `|`.
+    for c in [
+        r#"H="C:/Users/a/AppData/Local/dev.plutonio.app/data"; rm -rf "$H/brain""#,
+        "export D=~/AppData/Local/dev.plutonio.app && rm -rf ${D}",
+        "$d = \"$env:LOCALAPPDATA\\dev.plutonio.app\\data\"; Remove-Item -Recurse $d",
+        "cd C:\\Users\\a\\AppData\\Local\\dev.plutonio.app\\data && rm plutonio.db",
+        "Get-ChildItem $env:LOCALAPPDATA\\dev.plutonio.app\\data | Remove-Item -Recurse -Force",
+        "echo ok; del C:\\Users\\a\\AppData\\Local\\dev.plutonio.app\\data\\plutonio.db",
+    ] {
+        assert_eq!(kind(c), Some("deny"), "doveva essere negato: {c}");
+    }
+    // Dopo un `cd` fuori dalla cartella dati la cancellazione non è più sui dati.
+    assert_ne!(kind("cd C:\\Users\\a\\AppData\\Local\\dev.plutonio.app\\data; cd K:\\lavoro; rm a.txt"), Some("deny"));
+}
+
+#[test]
+fn h1_moduli_solo_del_progetto_1_8_3() {
+    let ctx = json!({"project_modules": [
+        {"path": "K:\\Claude AI\\plutonio", "modules": ["marketing-seo"]},
+        {"path": "K:\\Claude AI", "modules": ["video-audio"]}
+    ]});
+    assert_eq!(plutonio_hook::project_modules_line(&ctx, "K:\\Claude AI\\plutonio\\app").as_deref(), Some("Accesi solo in questo progetto: marketing-seo."));
+    assert_eq!(plutonio_hook::project_modules_line(&ctx, "K:\\Claude AI\\altro").as_deref(), Some("Accesi solo in questo progetto: video-audio."));
+    assert_eq!(plutonio_hook::project_modules_line(&ctx, "K:\\Claude AI plutonio"), None);
+    assert_eq!(plutonio_hook::project_modules_line(&ctx, "D:\\lavoro"), None);
+    assert_eq!(plutonio_hook::project_modules_line(&json!({}), "K:\\Claude AI\\plutonio"), None);
+    // Nella risposta di H1 la riga sta subito dopo «Moduli accesi».
+    let d = tempfile::tempdir().unwrap();
+    let c = json!({"start": {"lines": ["Plutonio è attivo.", "Porta d'ingresso.", "Moduli accesi: standard.", "Second Brain collegato."]},
+        "project_modules": [{"path": "K:/Claude AI/plutonio", "modules": ["marketing-seo"]}]});
+    std::fs::write(d.path().join("hooks-context.json"), c.to_string()).unwrap();
+    let ev = json!({"hook_event_name": "SessionStart", "session_id": "s", "source": "startup", "cwd": "K:\\Claude AI\\plutonio"});
+    let out = run("H1", &ev.to_string(), d.path(), NOW);
+    let text: Value = serde_json::from_str(out.stdout.as_deref().unwrap()).unwrap();
+    let t = text["hookSpecificOutput"]["additionalContext"].as_str().unwrap();
+    assert!(t.contains("Moduli accesi: standard.\nAccesi solo in questo progetto: marketing-seo.\nSecond Brain"), "{t}");
+}
+
+#[test]
 fn t85_mai_allow_su_1000_ingressi() {
     let d = setup(true);
     let tools = ["Bash", "PowerShell", "Edit", "Write", "NotebookEdit", "Read", "Skill", "mcp__x__y", "Agent"];

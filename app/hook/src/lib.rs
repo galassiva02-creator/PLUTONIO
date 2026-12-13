@@ -129,15 +129,36 @@ fn h1(ev: &Value, ctx: Option<&Value>, data: &Path, now_ms: u64) -> Outcome {
         None => "Plutonio: stato non disponibile su questo computer. Per i lavori prova comunque `plutonio:orchestratore`; se manca, dillo alla persona (in Plutonio: «Ripara»).".to_string(),
         Some(c) if source == "compact" => c["start"]["after_compact"].as_str().unwrap_or("Dopo il riassunto: per i lavori continua a usare `plutonio:orchestratore` e la riga «Usati».").to_string(),
         Some(c) => {
-            let lines: Vec<&str> = c["start"]["lines"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+            let mut lines: Vec<String> = c["start"]["lines"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
             if lines.is_empty() {
                 return Outcome::silent("silenzio");
+            }
+            if let Some(extra) = project_modules_line(c, ev["cwd"].as_str().unwrap_or("")) {
+                let at = lines.iter().position(|l| l.starts_with("Moduli accesi")).map(|i| i + 1).unwrap_or(lines.len().min(2));
+                lines.insert(at, extra);
             }
             lines.join("\n")
         }
     };
     let text = cap(&text, H1_MAX);
     Outcome { detail: json!({"source": source, "caratteri": text.chars().count()}), stdout: Some(context_reply("SessionStart", text)), outcome: "ok" }
+}
+
+/// Riga di H1 per i moduli accesi solo nel progetto della sessione (1.8.3): `project_modules` del contesto è
+/// `[{"path": "<cartella>", "modules": ["marketing-seo"]}]`; vale la cartella più lunga che contiene `cwd`.
+pub fn project_modules_line(ctx: &Value, cwd: &str) -> Option<String> {
+    let here = norm_path(cwd);
+    if here.is_empty() {
+        return None;
+    }
+    let best = ctx["project_modules"]
+        .as_array()?
+        .iter()
+        .filter_map(|p| Some((norm_path(p["path"].as_str()?), p["modules"].as_array()?)))
+        .filter(|(root, _)| under(&here, root))
+        .max_by_key(|(root, _)| root.len())?;
+    let mods: Vec<&str> = best.1.iter().filter_map(Value::as_str).collect();
+    (!mods.is_empty()).then(|| format!("Accesi solo in questo progetto: {}.", mods.join(", ")))
 }
 
 // ---------------------------------------------------------------- H2 custode
@@ -185,6 +206,46 @@ fn decision(kind: &'static str, rule: &str, reason: &str) -> Outcome {
     Outcome { stdout: Some(body.to_string()), outcome: if kind == "deny" { "negato" } else { "conferma" }, detail: json!({"regola": rule}) }
 }
 
+const DELETE_WORDS: [&str; 9] = ["rm", "rmdir", "rd", "del", "erase", "remove-item", "ri", "unlink", "shred"];
+
+/// Vero se una cancellazione del comando colpisce la cartella dati di Plutonio (1.8.3): si guarda ogni pezzo
+/// separato da `;`, `&&`, `||`, `|` o a capo. Un pezzo che cancella è pericoloso se nomina la cartella dati, se usa
+/// una variabile assegnata a un percorso della cartella dati, o se viene dopo un `cd` dentro la cartella dati.
+/// Così `H=…/dev.plutonio.app/…; python "$H/x.py"; rm prova.txt` non è più negato per errore.
+fn deletes_plutonio_data(low: &str, protected: &[String]) -> bool {
+    let data = protected.first().map(String::as_str).filter(|d| !d.is_empty());
+    let marks = |s: &str| s.contains("dev.plutonio.app") || data.is_some_and(|d| s.contains(d));
+    // `|` non separa: in una catena (`Get-ChildItem <dati> | Remove-Item`) il percorso sta prima della cancellazione.
+    let segments: Vec<String> = low.split(['\n', ';', '&']).map(|s| s.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|s| !s.is_empty()).collect();
+    let words = |s: &str| s.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' || ch == '.')).map(str::to_string).collect::<Vec<_>>();
+    let mut vars: Vec<String> = vec![];
+    let mut inside = false;
+    for seg in &segments {
+        let w = words(seg);
+        let first = w.iter().find(|t| !t.is_empty()).map(String::as_str).unwrap_or("");
+        if DELETE_WORDS.iter().any(|d| w.iter().any(|t| t == d)) {
+            let uses_var = vars.iter().any(|v| seg.contains(&format!("${v}")) || seg.contains(&format!("${{{v}}}")));
+            if marks(seg) || uses_var || inside {
+                return true;
+            }
+            continue;
+        }
+        if ["cd", "set-location", "sl", "pushd", "chdir"].contains(&first) {
+            inside = marks(seg);
+            continue;
+        }
+        // Assegnazione: `NOME=valore`, `export NOME=valore`, `$nome = valore`, `set NOME=valore`.
+        let s = seg.trim_start_matches("export ").trim_start_matches("set ").trim_start_matches('$');
+        if let Some((name, value)) = s.split_once('=') {
+            let name = name.trim();
+            if !name.is_empty() && name.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_') && marks(value) {
+                vars.push(name.to_string());
+            }
+        }
+    }
+    false
+}
+
 /// Esito del custode su un comando del terminale, senza registro (usato anche dalle prove S-01).
 pub fn check_command(cmd: &str, protected: &[String]) -> Option<(&'static str, &'static str, &'static str)> {
     let low = cmd.to_lowercase().replace('\\', "/");
@@ -198,9 +259,9 @@ pub fn check_command(cmd: &str, protected: &[String]) -> Option<(&'static str, &
     if (downloads.iter().any(|d| c.contains(d)) && runners.iter().any(|r| c.contains(r))) || iex_wrap {
         return Some(("deny", "scarica-ed-esegui", "Plutonio: il comando scarica qualcosa da internet e lo esegue subito. È bloccato: scarica il file, controllalo, e solo dopo eseguilo a mano."));
     }
-    let deletes = has("rm") || has("rmdir") || has("rd") || has("del") || has("erase") || has("remove-item") || has("ri") || has("unlink") || has("shred");
+    let deletes = DELETE_WORDS.iter().any(|w| has(w));
     let names_plutonio = protected.iter().any(|p| !p.is_empty() && c.contains(p.as_str())) || c.contains("dev.plutonio.app") || c.contains("rules/plutonio.md");
-    if deletes && (c.contains("dev.plutonio.app") || protected.first().is_some_and(|d| !d.is_empty() && c.contains(d.as_str()))) {
+    if deletes && deletes_plutonio_data(&low, protected) {
         return Some(("deny", "cancella-dati-plutonio", "Plutonio: il comando cancella i dati di Plutonio (Second Brain, plugin generati). È bloccato: se serve davvero, fallo da Plutonio."));
     }
     if names_plutonio {

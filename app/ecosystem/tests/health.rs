@@ -92,6 +92,24 @@ fn fake(dir: &std::path::Path) -> Fake {
     Fake { app, replies, calls: vec![] }
 }
 
+/// 1.8.3: con tante voci quasi uguali (le decisioni «Approvato — update di plutonio») la prova di recupero non deve
+/// dare «Recupero non riuscito» quando l'indice funziona (caso visto su NZXT il 2026-12-13: 17 voci alla pari).
+#[test]
+fn recupero_con_voci_quasi_uguali_1_8_3() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut f = fake(dir.path());
+    let p = f.app.handle(&json!({"command": "project_create", "args": {"name": "Lavoro"}})).unwrap();
+    let pid = p["id"].as_str().unwrap().to_string();
+    for i in 0..20 {
+        let text = format!("# Decisione: Approvato — update di plutonio\n\nDecisa da: Valerio\nData: 2026-12-13T19:{i:02}:53.840Z\nOggetto: install_plan 01M9RDHS569249K245JJZ6TH{i:02}\n");
+        plutonio_brain::docs::add_document(f.app.store_mut(), &pid, &format!("decisione-{i}.md"), text.as_bytes()).unwrap();
+    }
+    let r = run(&mut f, &Probe(ClaudeState::Ok), false);
+    let b = row(&r, "second_brain");
+    assert_eq!(b["status"], "working", "{b}");
+    assert_eq!(plutonio_ecosystem::health::probe_words("Oggetto: install_plan 01M9RDHS569249K245JJZ6THAR, decisione approvata"), ["01m9rdhs569249k245jjz6thar", "decisione", "approvata", "oggetto"]);
+}
+
 #[test]
 fn t46_four_states_and_presence_is_not_enough() {
     let dir = tempfile::tempdir().unwrap();
