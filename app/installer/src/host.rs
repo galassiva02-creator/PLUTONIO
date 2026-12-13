@@ -194,7 +194,9 @@ impl InstallHost {
             // Plugin generato degli hook (1.5.0, D-61): la cartella la scrive Plutonio nei propri dati.
             "install_hooks_status" => {
                 let installed = crate::hooks_plugin::installed(&env)?;
-                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled": installed.as_ref().map(|(_, e)| *e), "hook_exe": self.hook_exe.as_ref().map(|p| p.display().to_string())}))
+                // 1.7.2: Claude Code può elencarlo anche se la cartella nell'elenco plutonio-local manca («failed to load»).
+                let in_marketplace = crate::marketplace_dir(self.inner.app().store()).join("plugins").join(crate::hooks_plugin::PLUGIN).join(".claude-plugin/plugin.json").is_file();
+                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled": installed.as_ref().map(|(_, e)| *e), "in_marketplace": in_marketplace, "hook_exe": self.hook_exe.as_ref().map(|p| p.display().to_string())}))
             }
             "install_hooks_deploy" => {
                 let Some(exe) = self.hook_exe.clone() else {
@@ -211,8 +213,10 @@ impl InstallHost {
                 crate::modules_plugin::deploy(self.inner.app().store(), &env, &source, plugin)
             }
             "install_module_status" => {
-                let installed = crate::modules_plugin::installed(&env, arg(args, "plugin"))?;
-                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled_user": installed.as_ref().map(|(_, e)| *e)}))
+                let plugin = arg(args, "plugin");
+                let installed = crate::modules_plugin::installed(&env, plugin)?;
+                let in_marketplace = !plugin.is_empty() && !plugin.contains(['/', '\\', '.']) && crate::marketplace_dir(self.inner.app().store()).join("plugins").join(plugin).join(".claude-plugin/plugin.json").is_file();
+                Ok(json!({"installed": installed.as_ref().map(|(v, _)| v), "enabled_user": installed.as_ref().map(|(_, e)| *e), "in_marketplace": in_marketplace}))
             }
             "install_module_toggle" => {
                 let project = args["project_root"].as_str().filter(|s| !s.is_empty()).map(std::path::PathBuf::from);

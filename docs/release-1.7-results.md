@@ -106,3 +106,13 @@ Blueprint `specs/release-1.7-blueprint.md` (approvato il 2026-12-13 15:22 UTC, D
 **Correzione.** I gruppi E e F saltano sempre i plugin generati da Plutonio (`plutonio`, `plutonio-hooks`, `plutonio-mod-*`) e quelli che `claude plugin list` elenca ancora. Prova aggiunta a T-58 (`prepare_all.rs`, `t49_t58_t59…`): rossa senza la correzione, verde con. `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421 (Linux, 2026-12-13).
 
 **Su NZXT:** `git pull`, `build_windows.ps1`, `r17_windows.ps1 -Step update`; poi in Plutonio, Pulizia → rapporto del 13 dicembre 17:12 → «Rimetti com'era»; controllo con `claude plugin list` (`plutonio-hooks` acceso).
+
+## 1.7.3 — «Ripara» rimette hook e moduli tolti dall'elenco (2026-12-13)
+
+**Dopo la 1.7.2 su NZXT** (17:48 UTC): «Rimetti com'era» ha ripristinato il database (primo tentativo `backup_unverified`, secondo riuscito) ma **nessuna cartella**: la quarantena del rapporto `20261213T171205576Z` non esiste più, e nemmeno quelle degli altri 7 rapporti di Pulizia (12 e 13 dicembre). Nel codice nessuna funzione cancella `quarantena-*`; la causa è **unknown** (ipotesi da verificare: virtualizzazione dei pacchetti Windows, H2 dell'incidente del 12 dicembre). I file d'origine restano: `data\bridge\plutonio-hooks`, `data\modules\plutonio-mod-*`.
+
+**Perché «Ripara» non bastava:** la versione generata (1.5.1) era uguale a quella che Claude Code risulta avere installata, quindi il passo degli hook diceva «già aggiornati» anche con la cartella mancante nell'elenco `plutonio-local`.
+
+**Correzione.** `install_hooks_status` e `install_module_status` dicono anche `in_marketplace`; «Ripara» rimette `plutonio-hooks` quando manca dall'elenco anche a parità di versione, e rimette i `plutonio-mod-*` che Claude Code ha installati ma che mancano dall'elenco (senza cambiare dove sono accesi). T-84 con Claude Code 2.1.346 vero: cartella tolta dall'elenco → nuovo deploy alla stessa versione → cartella rimessa e `plugin details` con gli hook. `cargo test --workspace --exclude plutonio-desktop --no-fail-fast` 421/421.
+
+**Su NZXT:** `git pull`, `build_windows.ps1`, `r17_windows.ps1 -Step update`, «Ripara»; controllo con `claude plugin list` (`plutonio-hooks` senza «failed to load»).

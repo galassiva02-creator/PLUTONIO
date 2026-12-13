@@ -132,6 +132,17 @@ fn t84_con_claude_code_vero() {
         let day = std::fs::read_dir(app.store().data_dir().join("hooks-log")).unwrap().count();
         assert!(day >= 1, "H1 scrive nel registro");
     }
+    // 1.7.2: la cartella sparisce dall'elenco plutonio-local (Pulizia del 13 dicembre) ma Claude Code lo ha ancora
+    // installato; un nuovo deploy alla stessa versione la rimette e il plugin si carica di nuovo.
+    let mk = plutonio_installer::marketplace_dir(app.store());
+    std::fs::remove_dir_all(mk.join("plugins/plutonio-hooks")).unwrap();
+    plutonio_installer::write_marketplace_index(&mk).unwrap();
+    assert!(hooks_plugin::installed(&env).unwrap().is_some(), "Claude Code lo elenca ancora");
+    let r = hooks_plugin::deploy(app.store(), &env, &src, &exe).unwrap();
+    assert_eq!(r["state"], "installed", "{r}");
+    assert!(mk.join("plugins/plutonio-hooks/hooks/hooks.json").is_file(), "cartella rimessa");
+    let details = cc.plugin_at(&PluginCommand::Details { plugin: "plutonio-hooks".into(), marketplace: "plutonio-local".into() }, &target, Duration::from_secs(60)).unwrap().stdout;
+    assert!(details.contains("SessionStart") && !details.to_lowercase().contains("not found in marketplace"), "{details}");
     // Aggiornamento: cambia il contesto dei percorsi → nuova versione, `update`.
     let other = t.path().join("profilo2");
     std::fs::create_dir_all(&other).unwrap();
