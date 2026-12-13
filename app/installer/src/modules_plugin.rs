@@ -267,6 +267,15 @@ pub const FOREIGN_INSTALLABLE: [(&str, &str, &str); 1] = [("jakeschincariol/inst
 /// Connettori che un modulo può collegare in un progetto, con la versione fissata (blueprint 1.6.1 §3.3, V-2).
 pub const MODULE_CONNECTORS: [(&str, &[&str]); 1] = [("playwright", &["npx", "-y", "@playwright/mcp@0.0.87", "--isolated"])];
 
+/// Connettori **remoti** che un modulo può collegare in un progetto: indirizzo fisso, senza chiave né intestazioni
+/// (blueprint 1.6.4 §3.1, V-1, D-66).
+pub const MODULE_REMOTE_CONNECTORS: [(&str, &str); 2] = [("exa", "https://mcp.exa.ai/mcp"), ("firecrawl", "https://mcp.firecrawl.dev/v2/mcp")];
+
+/// L'indirizzo fisso di un connettore remoto dei moduli.
+pub fn connector_url(name: &str) -> Option<&'static str> {
+    MODULE_REMOTE_CONNECTORS.iter().find(|(n, _)| *n == name).map(|(_, u)| *u)
+}
+
 /// Il comando del connettore come lo lancia Claude Code: su Windows `npx` passa da `cmd /c`.
 pub fn connector_command(name: &str) -> Option<Vec<String>> {
     let (_, cmd) = MODULE_CONNECTORS.iter().find(|(n, _)| *n == name)?;
@@ -373,10 +382,11 @@ pub fn claude_json_path(env: &Env) -> Option<PathBuf> {
 /// Collega o scollega un connettore **solo in un progetto**, con `claude mcp add|remove
 /// --scope local` dalla sua cartella. Prima copia `.claude.json` intero, senza leggerlo.
 pub fn set_connector_local(store: &Store, env: &Env, name: &str, enable: bool, project: &Path) -> Result<Value> {
-    let Some(full) = connector_command(name) else {
+    let full = connector_command(name);
+    let url = connector_url(name);
+    if full.is_none() && url.is_none() {
         return Err(AppError::new(ErrorCode::ValidationFailed, "Questo connettore non fa parte dei moduli."));
-    };
-    let command = enable.then_some(full);
+    }
     let settings_backup = project_checked(store, project)?;
     let backup = match claude_json_path(env).filter(|p| p.is_file()) {
         Some(p) => {
@@ -389,15 +399,16 @@ pub fn set_connector_local(store: &Store, env: &Env, name: &str, enable: bool, p
         None => None,
     };
     let target = CliTarget { config_dir: env.target.config_dir.clone(), cwd: Some(project.to_path_buf()) };
-    let cmd = match command {
-        Some(c) => PluginCommand::McpAddLocal { name: name.into(), command: c },
-        None => PluginCommand::McpRemoveLocal { name: name.into() },
+    let cmd = match (enable, full, url) {
+        (true, Some(c), _) => PluginCommand::McpAddLocal { name: name.into(), command: c },
+        (true, None, Some(u)) => PluginCommand::McpAddHttpLocal { name: name.into(), url: u.into() },
+        _ => PluginCommand::McpRemoveLocal { name: name.into() },
     };
     let out = run(env, &cmd, &target)?;
     let text = format!("{}{}", out.stdout, out.stderr);
     // Già collegato o già tolto in quel progetto non è un errore.
     let ok = out.code == Some(0) || (enable && text.contains("already exists")) || (!enable && text.contains("No ") && text.contains("found"));
-    audit(store, Actor::User, if enable { "module.connector_added" } else { "module.connector_removed" }, name, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"scope": "project", "backup": backup.as_ref().map(|p| p.display().to_string()), "settings_backup": settings_backup.as_ref().map(|p| p.display().to_string()), "code": out.code, "rule": "D-63"}))?;
+    audit(store, Actor::User, if enable { "module.connector_added" } else { "module.connector_removed" }, name, if ok { AuditOutcome::Ok } else { AuditOutcome::Failed }, json!({"scope": "project", "backup": backup.as_ref().map(|p| p.display().to_string()), "settings_backup": settings_backup.as_ref().map(|p| p.display().to_string()), "code": out.code, "url": url, "rule": if url.is_some() { "D-66" } else { "D-63" }}))?;
     if !ok {
         return Err(AppError::new(ErrorCode::ModelFailed, format!("Claude Code non ha {} il connettore «{name}»: {}", if enable { "collegato" } else { "scollegato" }, tail(&text))));
     }

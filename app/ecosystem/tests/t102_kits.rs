@@ -135,7 +135,9 @@ fn t103_seed_uguale_all_installatore() {
     let mut fixed: Vec<String> = modules_plugin::FOREIGN_PER_PROJECT.iter().map(|s| s.to_string()).collect();
     fixed.sort();
     assert_eq!(plugins, fixed);
-    assert_eq!(connectors, modules_plugin::MODULE_CONNECTORS.iter().map(|(n, _)| n.to_string()).collect::<Vec<_>>());
+    let mut named: Vec<String> = modules_plugin::MODULE_CONNECTORS.iter().map(|(n, _)| n.to_string()).chain(modules_plugin::MODULE_REMOTE_CONNECTORS.iter().map(|(n, _)| n.to_string())).collect();
+    named.sort();
+    assert_eq!(connectors, named);
     let cmd = modules_plugin::connector_command("playwright").unwrap();
     assert!(cmd.iter().any(|a| a == "@playwright/mcp@0.0.87") && cmd.iter().any(|a| a == "--isolated"), "versione fissata e profilo temporaneo");
     assert!(modules_plugin::connector_command("altro").is_none());

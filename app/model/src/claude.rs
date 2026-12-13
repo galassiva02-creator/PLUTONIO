@@ -338,6 +338,9 @@ pub enum PluginCommand {
     McpAddLocal { name: String, command: Vec<String> },
     /// `claude mcp remove --scope local <nome>`
     McpRemoveLocal { name: String },
+    // ---- 1.6.4 (D-66): connettore remoto di un modulo solo in un progetto, dalla sua cartella. ----
+    /// `claude mcp add --transport http --scope local <nome> <indirizzo>` (solo https, nessuna intestazione).
+    McpAddHttpLocal { name: String, url: String },
 }
 
 /// Indirizzo di un connettore remoto: solo https, senza credenziali, spazi o caratteri di controllo.
@@ -435,6 +438,12 @@ impl PluginCommand {
                 a.extend(command.iter().map(OsString::from));
                 return Ok(a);
             }
+            PluginCommand::McpAddHttpLocal { name, url } => {
+                if !is_kebab(name) || !is_safe_mcp_url(url) {
+                    return Err(bad_mcp(name));
+                }
+                return Ok(["mcp", "add", "--transport", "http", "--scope", "local", name, url].iter().map(OsString::from).collect());
+            }
             PluginCommand::McpRemoveLocal { name } => {
                 if !is_kebab(name) {
                     return Err(bad_mcp(name));
@@ -458,7 +467,7 @@ impl PluginCommand {
         }
         let mut a: Vec<OsString> = vec!["plugin".into()];
         match self {
-            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } | PluginCommand::McpList | PluginCommand::McpAddJson { .. } | PluginCommand::McpAddLocal { .. } | PluginCommand::McpRemoveLocal { .. } => unreachable!(),
+            PluginCommand::McpAddHttp { .. } | PluginCommand::McpRemove { .. } | PluginCommand::McpGet { .. } | PluginCommand::McpAddStdio { .. } | PluginCommand::McpList | PluginCommand::McpAddJson { .. } | PluginCommand::McpAddLocal { .. } | PluginCommand::McpRemoveLocal { .. } | PluginCommand::McpAddHttpLocal { .. } => unreachable!(),
             PluginCommand::Validate(dir) => {
                 a.extend(["validate".into(), "--strict".into(), dir.as_os_str().to_owned()]);
             }

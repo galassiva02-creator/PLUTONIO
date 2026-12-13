@@ -92,7 +92,7 @@ fn t61_every_entry_has_level_and_new_entries_have_rollout() {
             let installable = !matches!(e["install_mode"].as_str(), Some("reference_only"));
             if installable {
                 let r = e["rollout"].as_str().unwrap_or_default();
-                assert!(r == "1.4.0" || r == "1.6.0" || r == "1.6.1" || r == "1.6.2" || r == "1.6.3", "{id}: voce nuova senza rollout ({r})");
+                assert!(r == "1.4.0" || r == "1.6.0" || r == "1.6.1" || r == "1.6.2" || r == "1.6.3" || r == "1.6.4", "{id}: voce nuova senza rollout ({r})");
             }
             assert_ne!(e["readiness"], "da_installare", "{id}: voce nuova già da installare");
         }

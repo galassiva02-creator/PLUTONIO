@@ -96,7 +96,7 @@ fn t94_generazione_dal_catalogo() {
     let dir = modules::plugin_dir(app.store().data_dir(), "design-web");
     assert!(dir.join("agents/designer.md").is_file() && dir.join("skills/kit-design-web/SKILL.md").is_file());
     // Moduli delle 1.6.x successive: nessun plugin ancora.
-    assert!(modules::generate(app.store(), "ricerca-dati").is_err());
+    assert!(modules::generate(app.store(), "automazioni").is_err());
     assert!(modules::generate(app.store(), "inesistente").is_err());
 }
 

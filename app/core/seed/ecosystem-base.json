@@ -4526,8 +4526,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/exa-labs/exa-mcp-server",
-        "commit": "54b04a646d08d8b4d9ec7a480ff5333621ff9958",
-        "checked_at": "2026-12-12"
+        "commit": "bbe98d3bafe9f6ed08e76d549e6947c34775296b",
+        "checked_at": "2026-12-13"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4540,7 +4540,7 @@
       "install_mode": "claude_mcp",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "readiness_reason": "Arriva con Plutonio 1.6.4: connettore remoto https://mcp.exa.ai/mcp, senza chiave, solo nei progetti dove lo accendi dalla scheda Moduli.",
       "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (ricerca); scheda D §3.23",
       "notes": "Peso e rischi dal catalogo: Funziona anche anonimo con limiti; le ricerche vanno a un terzo; MIT",
       "origin_catalog": true,
@@ -4549,7 +4549,7 @@
       "level": "AVANZATO",
       "module": "ricerca-dati",
       "level_note": "AVANZATO · Ricerca e Dati (facoltativo, senza chiave)",
-      "rollout": "1.6.0",
+      "rollout": "1.6.4",
       "executes": {
         "hooks": "unknown",
         "mcp": "yes",
@@ -4564,7 +4564,7 @@
         "measured": false
       },
       "license_use": "commercial",
-      "telemetry": "unknown",
+      "telemetry": "none",
       "trust_tier": "ufficiale"
     },
     {
@@ -4900,8 +4900,8 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/firecrawl/firecrawl-mcp-server",
-        "commit": "8e9582e9775c57836c38f0d30b7cc1782385b84a",
-        "checked_at": "2026-12-12"
+        "commit": "f3442096ab770153fec865faec1034dfd6f413bc",
+        "checked_at": "2026-12-13"
       },
       "technical_type": "mcp",
       "functional_role": "domain",
@@ -4914,7 +4914,7 @@
       "install_mode": "claude_mcp",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "readiness_reason": "Arriva con Plutonio 1.6.4: connettore remoto https://mcp.firecrawl.dev/v2/mcp, senza chiave (3 strumenti), solo nei progetti dove lo accendi dalla scheda Moduli.",
       "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda D §3.4",
       "notes": "Peso e rischi dal catalogo: Livello gratuito senza chiave limitato; poi crediti; l'opzione --web del README è da verificare; MIT",
       "origin_catalog": true,
@@ -4923,7 +4923,7 @@
       "level": "AVANZATO",
       "module": "ricerca-dati",
       "level_note": "AVANZATO · Ricerca e Dati (facoltativo, senza chiave)",
-      "rollout": "1.6.0",
+      "rollout": "1.6.4",
       "executes": {
         "hooks": "unknown",
         "mcp": "yes",
@@ -4938,7 +4938,7 @@
         "measured": false
       },
       "license_use": "commercial",
-      "telemetry": "unknown",
+      "telemetry": "none",
       "trust_tier": "ufficiale"
     },
     {
@@ -4962,7 +4962,7 @@
       "install_mode": "claude_mcp",
       "license": "Apache-2.0",
       "readiness": "da_verificare",
-      "readiness_reason": "Arriva con Plutonio 1.6.0: fino ad allora resta una scheda.",
+      "readiness_reason": "Solo scheda (1.6.4, D-66): vuole Python e un suo browser, mai provato su Windows.",
       "manual_ref": "nuova-architettura/02-catalogo-completo.md §3 (browser-dati); scheda D §2.2",
       "notes": "Peso e rischi dal catalogo: Python e browser da installare; Apache-2.0 con clausola di attribuzione; Windows non verificato",
       "origin_catalog": true,

@@ -188,6 +188,11 @@ export function ModulesCard({ shell }: { shell: Shell }) {
                     {" "}Insieme al modulo, a richiesta: {[...m.whole, ...m.per_project].map((x) => x.id.split("/").pop()).join(", ")}.
                   </span>
                 )}
+                {m.connectors.length > 0 && (
+                  <span className="muted small" data-testid="module-connectors">
+                    {" "}Connettori solo nel progetto: {m.connectors.map((c) => c.label).join(", ")}.
+                  </span>
+                )}
               </div>
             )}
           </li>

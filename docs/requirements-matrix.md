@@ -104,6 +104,9 @@ Le fasi seguono la roadmap rivista del §30 (Fase 0–8), che prevale su quella 
 | FR-070 | P2 | Modulo `Video e Audio`: specialista `video` senza comandi, modulo anche senza guide riconfezionate | Ecosistema | 1.6 | Progettato (D-65) | T-112, T-116 |
 | FR-071 | P2 | Un plugin altrui del modulo acceso per tutto Claude Code si spegne per tutti prima di accenderlo nel progetto; HyperFrames e FFmpeg Skill per progetto, con `HYPERFRAMES_NO_TELEMETRY` nel progetto | Ecosistema, Installatore | 1.6 | Progettato (D-65) | T-113, T-114, T-116 |
 | FR-072 | P3 | Whisper installabile a richiesta dalla scheda del modulo, con l'installatore dei programmi e versione fissata | Ecosistema, Interfaccia | 1.6 | Progettato (D-65) | T-115 |
+| FR-073 | P2 | Modulo `Ricerca e Dati`: specialista `ricerca` senza comandi né kit | Ecosistema | 1.6 | Progettato (D-66) | T-117, T-121 |
+| FR-074 | P2 | Connettori remoti per progetto da un elenco fisso (Exa `https://mcp.exa.ai/mcp`, Firecrawl `https://mcp.firecrawl.dev/v2/mcp`), senza chiave, accesi e tolti dalla scheda Moduli | Ecosistema, Installatore, Interfaccia | 1.6 | Progettato (D-66) | T-118, T-119, T-121 |
+| FR-075 | P3 | Crawl4AI solo scheda: nessun pulsante, mai installato da «Ripara» | Ecosistema | 1.6 | Progettato (D-66) | T-120 |
 | FR-066 | P2 | Le voci che si accendono solo dai Moduli non contano come interventi della Panoramica né di «Ripara» | Ecosistema, Interfaccia | 1.6 | Progettato (D-63) | T-105, T-106 |
 | FR-054 | P2 | Spegnere e togliere plugin di Plutonio senza riga d'installazione e plugin di altri marketplace; tabella «Installati» stabile | Installatore / UI | 1.4 | Progettato (D-60) | T-80 |
 
@@ -137,6 +140,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 | NFR-22 | Accendere o spegnere un modulo non cambia lo Standard; il kit non contiene script; nessuna prova della 1.6.0 usa l'abbonamento; H6–H11 non avviano programmi | `specs/release-1.6-blueprint.md` §3, §5 | Ecosistema, Hook | 1.6 | T-93, T-95, T-97 |
 | NFR-24 | Plutonio non esegue i programmi di Instagram Agent né li copia nei kit; nessun programma entra in un kit; nessuna prova della 1.6.2 usa l'abbonamento | `specs/release-1.6.2-blueprint.md` §3, §7 | Ecosistema, Installatore | 1.6 | T-108, T-109 |
 | NFR-25 | Plutonio non esegue `hyperframes`, FFmpeg Skill né Whisper durante le prove; `settings.local.json` del progetto cambia solo in `enabledPlugins` e `env.HYPERFRAMES_NO_TELEMETRY`, dopo copia; nessuna prova della 1.6.3 usa l'abbonamento | `specs/release-1.6.3-blueprint.md` §3, §7 | Ecosistema, Installatore | 1.6 | T-113, T-114 |
+| NFR-26 | Nessun indirizzo di connettore oltre ai due fissati; nessuna chiave né account; Plutonio non chiama Exa né Firecrawl; copia di `~/.claude.json` prima di ogni modifica, senza leggerne i valori; nessuna prova della 1.6.4 usa l'abbonamento | `specs/release-1.6.4-blueprint.md` §5, §6 | Ecosistema, Installatore | 1.6 | T-118, T-120 |
 | NFR-23 | Plutonio non installa né rimuove plugin altrui o connettori fuori da quelli nominati nel modulo; `~/.claude.json` cambia solo con `claude mcp add|remove`; nessuna prova della 1.6.1 usa l'abbonamento | `specs/release-1.6.1-blueprint.md` §4, §6 | Installatore | 1.6 | T-103, T-104 |
 
 ## 4. Copertura
@@ -157,6 +161,7 @@ Derivati dai principi guida (§1.3), sicurezza (§8, §22, §23), Second Brain (
 - Aggiunti il 2026-12-12 (Plutonio 1.6.0, blueprint `specs/release-1.6-blueprint.md`, D-62): FR-059…FR-062, NFR-22, con i casi T-93…T-101.
 - Aggiunti il 2026-12-13 (Plutonio 1.6.2, blueprint `specs/release-1.6.2-blueprint.md`, D-64): FR-067…FR-069, NFR-24, con i casi T-107…T-111.
 - Aggiunti il 2026-12-13 (Plutonio 1.6.3, blueprint `specs/release-1.6.3-blueprint.md`, D-65): FR-070…FR-072, NFR-25, con i casi T-112…T-116.
+- Aggiunti il 2026-12-13 (Plutonio 1.6.4, blueprint `specs/release-1.6.4-blueprint.md`, D-66): FR-073…FR-075, NFR-26, con i casi T-117…T-121.
 - Aggiunti il 2026-12-13 (Plutonio 1.6.1, blueprint `specs/release-1.6.1-blueprint.md`, D-63): FR-063…FR-066, NFR-23, con i casi T-102…T-106.
 - Aggiunti il 2026-12-12 (Plutonio 1.5.0, blueprint `specs/release-1.5-blueprint.md`, D-61): FR-055…FR-058, NFR-21, con i casi T-83…T-92.
 - Aggiunti il 2026-12-12 (Plutonio 1.4.0, blueprint `specs/release-1.4-blueprint.md`, D-60): FR-051…FR-054, NFR-20, con i casi T-76…T-82.
