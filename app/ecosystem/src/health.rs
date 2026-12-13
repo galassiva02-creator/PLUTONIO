@@ -271,7 +271,10 @@ impl Check {
         };
         let items = plan["items"].as_array().cloned().unwrap_or_default();
         // Le voci dei moduli (1.6.1, D-63) non sono dello Standard: si accendono dalla scheda Moduli, non contano qui.
-        let counted: Vec<&Value> = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module").collect();
+        // Anche quando sono già installate (spente per tutti e accese in un progetto, 1.6.3): il blocco `module`
+        // nel piano non c'è per le voci installate, ma restano voci dei moduli.
+        let module_entry = |i: &Value| i["level"] == "AVANZATO" && i["rollout"].as_str().is_some_and(|r| !plutonio_core::consent::version_lt(r, "1.6.0"));
+        let counted: Vec<&Value> = items.iter().filter(|i| !matches!(i["readiness"].as_str(), Some("escluso") | Some("solo_riferimento")) && i["gate"] != "module" && !module_entry(i)).collect();
         if counted.is_empty() {
             set(&mut a, "unchecked", "Non ci sono componenti standard previsti.");
             return a;
