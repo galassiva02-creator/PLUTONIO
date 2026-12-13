@@ -11,10 +11,17 @@ export function ModulesCard({ shell }: { shell: Shell }) {
   const [p, setP] = useState<ModulesPanel | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pick, setPick] = useState<Record<string, string>>({});
+  const [progs, setProgs] = useState<Record<string, string>>({});
 
   const load = () => call<ModulesPanel>("setup_modules_status", {}).then(setP).catch(() => setP(null));
+  // 1.6.3 (D-65 V-4): programmi del modulo installati solo a richiesta (Whisper), con l'installatore dei programmi.
+  const loadProgs = () =>
+    call<{ programs: { expected_id: string; state: string }[] }>("install_program_list")
+      .then((r) => setProgs(Object.fromEntries(r.programs.map((x) => [x.expected_id, x.state]))))
+      .catch(() => setProgs({}));
   useEffect(() => {
     void load();
+    void loadProgs();
   }, []);
   if (!p) return null;
 
@@ -43,6 +50,28 @@ export function ModulesCard({ shell }: { shell: Shell }) {
       shell.say(done);
     } catch (e) {
       await load();
+      shell.fail(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const installProgram = async (module: string, id: string, label: string) => {
+    setBusy(module);
+    try {
+      for (let i = 0; i < 400; i++) {
+        const r = await call<{ state: string; message?: string; reason?: string; requires?: string }>("install_program_install", { expected_id: id });
+        if (r.state === "running" || r.state === "busy") {
+          await new Promise((ok) => setTimeout(ok, 3000));
+          continue;
+        }
+        await loadProgs();
+        if (r.state === "installed" || r.state === "present") shell.say(`${label} è pronto sul computer.`);
+        else if (r.state === "waiting" && r.requires) shell.say(`${label} aspetta prima ${r.requires}: premi «Ripara» nella Panoramica, poi riprova.`);
+        else shell.say(r.message ?? `${label} non installato (${r.state}).`);
+        return;
+      }
+    } catch (e) {
       shell.fail(e);
     } finally {
       setBusy(null);
@@ -101,7 +130,7 @@ export function ModulesCard({ shell }: { shell: Shell }) {
                             const on = x.plugins.includes(f.plugin);
                             return (
                               <button key={f.plugin} className="btn" disabled={busy !== null} data-testid={`module-extra-${f.plugin}`}
-                                title={f.install ? "La prima volta Plutonio lo installa spento per tutto Claude Code (ha piccoli programmi Python, senza rete) e lo accende solo qui." : undefined}
+                                title={f.install ? "La prima volta Plutonio lo installa spento per tutto Claude Code (ha piccoli programmi Python, senza rete) e lo accende solo qui." : "Se è acceso per tutto Claude Code, Plutonio prima lo spegne per tutti, poi lo accende solo qui."}
                                 onClick={() => void extra(m.id, "plugin", f.plugin, !on, pid, on ? `${f.plugin} spento in «${x.name}».` : `${f.plugin} acceso solo in «${x.name}»: vale dalla prossima sessione aperta in quella cartella.`)}>
                                 {on ? `Spegni ${f.plugin} qui` : `Accendi ${f.plugin} qui`}
                               </button>
@@ -142,6 +171,18 @@ export function ModulesCard({ shell }: { shell: Shell }) {
                 ) : (
                   <span className="muted small"> Per accenderlo in un solo progetto, aggiungi prima il progetto con la sua cartella.</span>
                 )}
+                {(m.programs ?? []).map((g) => {
+                  const st = progs[g.id];
+                  const ready = st === "installed" || st === "present";
+                  return (
+                    <span key={g.id} className="small" data-testid={`module-program-${g.id.split("/").pop()}`}>
+                      {" "}{ready ? `${g.label} è sul computer.` : `${g.label} non è ancora sul computer (scarica alcuni GB).`}{" "}
+                      {!ready && (
+                        <button className="btn" disabled={busy !== null} onClick={() => void installProgram(m.id, g.id, g.label)}>Installa {g.label}</button>
+                      )}
+                    </span>
+                  );
+                })}
                 {(m.per_project.length > 0 || m.whole.length > 0) && (
                   <span className="muted small">
                     {" "}Insieme al modulo, a richiesta: {[...m.whole, ...m.per_project].map((x) => x.id.split("/").pop()).join(", ")}.

@@ -1386,13 +1386,13 @@ try {
     // Il controllo del computer usa il «claude» di prova: i passi compaiono con il loro stato.
     await page.getByTestId("setup-check").click();
     await page.getByTestId("setup-steps").getByText("2. Claude Code").waitFor();
-    const row = page.getByTestId("setup-item-heygen-com/hyperframes");
+    const row = page.getByTestId("setup-item-pbakaus/impeccable");
     await row.getByRole("cell", { name: "Da prendere da GitHub", exact: true }).waitFor();
     // 1.2.0 (blueprint §6): livello, modulo, versione fissata (7 cifre, intera al passaggio del mouse) e licenza.
-    const facts = page.getByTestId("facts-heygen-com/hyperframes");
-    await facts.getByText("Avanzato · video-audio").waitFor();
+    const facts = page.getByTestId("facts-pbakaus/impeccable");
+    await facts.getByText("Avanzato · design-web").waitFor();
     await facts.getByText(/Licenza: Apache-2\.0/).waitFor();
-    if ((await facts.locator("code").getAttribute("title")) !== "76014856b9ffd466f5daf7b3c40a652eddf29df2") throw new Error("commit intero non mostrato");
+    if ((await facts.locator("code").getAttribute("title")) !== "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8") throw new Error("commit intero non mostrato");
     // Una voce nuova del catalogo arriva con la sua versione e non si installa prima (rollout, T-63).
     await page.getByTestId("facts-shadcn-ui/ui").getByText("Fa parte dei moduli Avanzati", { exact: false }).waitFor();
     await row.getByRole("button", { name: "Non installarlo" }).click();
@@ -1595,11 +1595,13 @@ try {
     await card.waitFor({ timeout: 30000 });
     const dw = card.getByTestId("module-design-web");
     await dw.getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
-    await card.getByTestId("module-video-audio").getByText("Arriva con la versione 1.6.3", { exact: false }).waitFor();
+    await card.getByTestId("module-ricerca-dati").getByText("Arriva con la versione 1.6.4", { exact: false }).waitFor();
     // 1.6.1 (T-102): Sviluppo e Sicurezza disponibili, con il loro peso.
-    for (const id of ["sviluppo", "sicurezza", "marketing-seo"]) {
+    for (const id of ["sviluppo", "sicurezza", "marketing-seo", "video-audio"]) {
       await card.getByTestId(`module-${id}`).getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
     }
+    // 1.6.3 (T-115): Whisper a richiesta nella scheda di Video e Audio.
+    await card.getByTestId("module-video-audio").getByTestId("module-program-whisper").waitFor();
     await shot("65-moduli");
     await dw.getByTestId("module-user").check();
     await page.getByText("acceso per tutto Claude Code: vale dalla prossima sessione", { exact: false }).first().waitFor({ timeout: 60000 });

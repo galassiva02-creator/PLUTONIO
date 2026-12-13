@@ -2211,7 +2211,8 @@
       },
       "license_use": "commercial",
       "telemetry": "unknown",
-      "trust_tier": "ufficiale"
+      "trust_tier": "ufficiale",
+      "rollout": "1.6.3"
     },
     {
       "id": "remotion-dev/remotion",
@@ -2495,8 +2496,9 @@
         "measured": true
       },
       "license_use": "commercial",
-      "telemetry": "unknown",
-      "trust_tier": "comunità"
+      "telemetry": "none",
+      "trust_tier": "comunità",
+      "rollout": "1.6.3"
     },
     {
       "id": "kar2phi/video-lens",
@@ -3245,8 +3247,9 @@
         "measured": true
       },
       "license_use": "commercial",
-      "telemetry": "on",
-      "trust_tier": "ufficiale"
+      "telemetry": "opt_out",
+      "trust_tier": "ufficiale",
+      "rollout": "1.6.3"
     },
     {
       "id": "megatroll222/vox-collage-broll",
@@ -3374,7 +3377,8 @@
       },
       "license_use": "commercial",
       "telemetry": "unknown",
-      "trust_tier": "comunità"
+      "trust_tier": "comunità",
+      "rollout": "1.6.3"
     },
     {
       "id": "feitangyuan/onetake",

@@ -176,13 +176,17 @@ pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rend
             files.push((format!("skills/{kit_name}/references/{}/LICENSE.txt", c.skill), t.clone()));
         }
     }
+    // 1.6.3 (D-65): un modulo può non avere kit (le skill utili hanno programmi e arrivano col plugin dell'autore).
+    let has_kit = kit.is_object();
     let skill_md = format!(
         "---\nname: {kit_name}\ndescription: {}\n---\n\nKit del modulo «{}» di Plutonio. Ogni file in `references/` è una guida completa: apri **solo** quella che serve al passo che stai facendo, poi seguila.\n\n{}\n\nI testi sono degli autori indicati in testa a ogni file; licenze in `LICENSES.md`.\n",
         yaml_line(&kit_desc),
         m["label"].as_str().unwrap_or(""),
         if index.is_empty() { "Nessun riferimento disponibile su questo computer.".to_string() } else { index.join("\n") }
     );
-    files.push((format!("skills/{kit_name}/SKILL.md"), skill_md));
+    if has_kit {
+        files.push((format!("skills/{kit_name}/SKILL.md"), skill_md));
+    }
     let mut lic = String::from("# Licenze dei testi del kit\n\nPlutonio ha copiato questi testi senza modificarli, dal commit indicato, perché la loro licenza lo permette.\n");
     for ((repo, commit, license), skills) in &licenses {
         lic.push_str(&format!("\n## {repo}\n- Commit: {commit}\n- Licenza: {license}\n- Testi: {}\n", skills.join(", ")));
@@ -190,10 +194,13 @@ pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rend
     if licenses.keys().any(|(_, _, l)| l.to_ascii_uppercase().contains("CC-BY-SA")) {
         lic.push_str("\n## Condividi allo stesso modo\nI testi con licenza CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) restano sotto la stessa licenza, con l'indicazione degli autori qui sopra e in testa a ogni file; Plutonio non li ha modificati.\n");
     }
-    files.push((format!("skills/{kit_name}/LICENSES.md"), lic));
+    if has_kit {
+        files.push((format!("skills/{kit_name}/LICENSES.md"), lic));
+    }
     let tools: Vec<&str> = spec["tools"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let skills_line = if has_kit { format!("skills: {plugin}:{kit_name}\n") } else { String::new() };
     let agent = format!(
-        "---\nname: {agent_name}\ndescription: {}\ntools: {}\nskills: {plugin}:{kit_name}\n---\n\n{}",
+        "---\nname: {agent_name}\ndescription: {}\ntools: {}\n{skills_line}---\n\n{}",
         yaml_line(&agent_desc),
         tools.join(", "),
         spec["body"].as_str().unwrap_or("")
@@ -201,12 +208,16 @@ pub fn render(m: &Value, candidates: &[Candidate], version: &str) -> Result<Rend
     files.push((format!("agents/{agent_name}.md"), agent));
     let manifest = json!({
         "name": plugin, "version": version,
-        "description": format!("Modulo «{}» generato da Plutonio: lo specialista e il kit di testi scelti, solo testo.", m["label"].as_str().unwrap_or("")),
+        "description": if has_kit {
+            format!("Modulo «{}» generato da Plutonio: lo specialista e il kit di testi scelti, solo testo.", m["label"].as_str().unwrap_or(""))
+        } else {
+            format!("Modulo «{}» generato da Plutonio: lo specialista del settore, solo testo.", m["label"].as_str().unwrap_or(""))
+        },
         "author": {"name": "Plutonio"}
     });
     files.push((".claude-plugin/plugin.json".into(), serde_json::to_string_pretty(&manifest).unwrap_or_default() + "\n"));
     files.sort();
-    Ok(Rendered { listing_chars: kit_desc.chars().count() + agent_desc.chars().count(), files, refused })
+    Ok(Rendered { listing_chars: if has_kit { kit_desc.chars().count() } else { 0 } + agent_desc.chars().count(), files, refused })
 }
 
 /// Percorsi ammessi nel plugin di modulo: manifesto, un agente, un kit con `SKILL.md`, `LICENSES.md` e
@@ -410,6 +421,7 @@ pub fn status(store: &Store, space_chars: Option<u64>, claude_ai_on: &[String]) 
             let b = p["base_id"].as_str().unwrap_or("");
             json!({"id": b, "plugin": p["plugin"], "chars": base_weight(b), "install": p["install"] == true})
         }).collect();
+        let programs: Vec<Value> = m["programs"].as_array().into_iter().flatten().map(|p| json!({"id": p["base_id"], "label": p["label"]})).collect();
         let connectors: Vec<Value> = m["connectors"].as_array().into_iter().flatten().map(|c| json!({"id": c["base_id"], "name": c["name"], "label": c["label"]})).collect();
         let on_projects: Vec<Value> = st[id]["projects"].as_object().into_iter().flatten().filter(|(_, v)| **v == true).map(|(root, _)| {
             let name = projects.iter().find(|p| p["root"] == root.as_str()).and_then(|p| p["name"].as_str()).unwrap_or(root);
@@ -420,7 +432,7 @@ pub fn status(store: &Store, space_chars: Option<u64>, claude_ai_on: &[String]) 
         out.push(json!({
             "id": id, "label": m["label"], "summary": m["summary"], "release": m["release"], "doubles_on": doubles_on,
             "available": m["plugin"].is_string(), "plugin": m["plugin"],
-            "listing_chars": listing, "whole": whole, "per_project": per_project, "connectors": connectors,
+            "listing_chars": listing, "whole": whole, "per_project": per_project, "connectors": connectors, "programs": programs,
             "on_user": st[id]["user"] == true, "on_projects": on_projects,
             "generated": gen["n"].as_u64().map(|n| format!("1.6.{n}")),
             "refused": gen["refused"], "missing": gen["missing"],
@@ -522,9 +534,9 @@ pub fn set_extra(ops: &mut dyn crate::prepare::Ops, id: &str, kind: &str, name: 
         let st = ops.call("install_module_foreign_status", json!({"plugin": name}))?;
         if st["installed"] != true && entry["install"] == true {
             installed_now = install_foreign(ops, entry["base_id"].as_str().unwrap_or(""), name)?;
-        } else if st["enabled_user"] == true && entry["install"] == true {
+        } else if st["enabled_user"] == true {
             // Già installato e acceso per tutto Claude Code (da una versione precedente): il modulo lo vuole solo
-            // nel progetto, quindi si spegne in ambito utente (scostamento della 1.6.2 sul PC, D-64 V-1).
+            // nel progetto, quindi prima si spegne in ambito utente (1.6.2 sul PC; regola generale dalla 1.6.3, D-65 V-1).
             ops.call("install_module_foreign_toggle", json!({"plugin": name, "enable": false}))?;
             installed_now = json!({"plugin": name, "state": "already_installed", "enabled_user": false});
         }
