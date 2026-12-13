@@ -159,6 +159,11 @@ Stato di tutti: **non eseguito** (progettati il 2026-12-07).
 | T-103 | FR-064, NFR-23 | plugin altrui per progetto, Claude Code vero in profilo separato | voce nominata e non nominata, cartella registrata e no | acceso solo dentro, spento fuori, copia di `settings.local.json`; voce non nominata o non installata rifiutata | cloud |
 | T-104 | FR-065, NFR-23 | connettore per progetto, profilo separato | `playwright` dentro un progetto | c'è nel progetto e non fuori; copia di `~/.claude.json`; rimozione lo toglie; nome non nominato rifiutato | cloud |
 | T-105 | FR-066 | Panoramica dopo «Ripara» | voce bloccata da `module` | nessun «Ripara (1)», la voce si legge «Nei moduli» | cloud, e2e |
+| T-107 | FR-067, FR-068 | generazione di `plutonio-mod-marketing-seo` | sei guide al commit fissato | kit solo testo, `evals` e programma nominato non copiati, nota al posto del programma, `validate --strict`, peso dichiarato = misurato | cloud, Claude Code vero |
+| T-108 | FR-068, NFR-24 | guida con un programma non nominato in `drop` | programma `.mjs` qualsiasi | guida rifiutata | cloud |
+| T-109 | FR-069, NFR-24 | Instagram Agent per progetto | progetto registrato e cartella fuori | installato spento, acceso solo nel progetto, programmi mai eseguiti da Plutonio | cloud, profilo separato |
+| T-110 | FR-069 | scheda Moduli | `marketing` di claude.ai acceso | avviso del doppione sotto `Marketing e SEO` | cloud, e2e |
+| T-111 | FR-067…FR-069 sul PC | aggiornamento, «Ripara», `r162 -Step after` | Marketing e Instagram Agent nel progetto di prova | accesi solo nel progetto; Standard invariato | PC, col sì |
 | T-106 | FR-063…FR-066 sul PC | aggiornamento, «Ripara», `r161 -Step after` | Sviluppo, Sicurezza, Impeccable, Playwright nel progetto di prova | accesi solo nel progetto; Standard invariato; nessun intervento falso | PC, col sì |
 
 ## F. Criteri di rilascio dell'MVP

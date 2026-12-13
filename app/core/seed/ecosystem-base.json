@@ -2055,7 +2055,8 @@
       },
       "license_use": "commercial",
       "telemetry": "unknown",
-      "trust_tier": "comunità"
+      "trust_tier": "comunità",
+      "rollout": "1.6.2"
     },
     {
       "id": "coreyhaines31/marketingskills/content-strategy",
@@ -2101,7 +2102,8 @@
       },
       "license_use": "commercial",
       "telemetry": "unknown",
-      "trust_tier": "comunità"
+      "trust_tier": "comunità",
+      "rollout": "1.6.2"
     },
     {
       "id": "mohitagw15856/pm-claude-skills/pricing-strategy",
@@ -3143,7 +3145,7 @@
       "components_checked_at": "2026-12-12",
       "license": "MIT",
       "readiness": "da_verificare",
-      "readiness_reason": "Contiene programmi (script): va verificato; poi si installa in automatico con la base (scelta di Valerio del 2026-12-08)",
+      "readiness_reason": "Plugin con programmi (Python, senza rete): si installa spento solo dalla scheda Moduli, nel modulo Marketing e SEO, col consenso nominato di Valerio (D-64).",
       "manual_ref": "richiesta di Valerio 2026-12-08 (social)",
       "notes": "Plugin Claude Code (.claude-plugin/plugin.json, versione 1.0.0) con marketplace proprio; skills/ig-reel/hooks.json è un elenco di formule, non un'azione automatica di Claude Code.",
       "catalog_name": "Instagram Agent",
@@ -3173,7 +3175,8 @@
       },
       "license_use": "commercial",
       "telemetry": "unknown",
-      "trust_tier": "comunità"
+      "trust_tier": "comunità",
+      "rollout": "1.6.2"
     },
     {
       "id": "heygen-com/hyperframes",

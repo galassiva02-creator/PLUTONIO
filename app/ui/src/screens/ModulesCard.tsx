@@ -68,6 +68,11 @@ export function ModulesCard({ shell }: { shell: Shell }) {
               <span className="muted small"> Arriva con la versione {m.release}.</span>
             ) : (
               <div className="module-body">
+                {m.doubles_on && m.doubles_on.length > 0 && (
+                  <span className="small" data-testid="module-doubles">
+                    Il plugin {m.doubles_on.map((d) => `«${d}»`).join(", ")} di claude.ai fa le stesse cose: spegnilo su claude.ai per non avere doppioni.{" "}
+                  </span>
+                )}
                 <span className="muted small" data-testid="module-weight">
                   Aggiunge circa {n(m.listing_chars)} caratteri all'elenco delle skill.
                   {m.missing && m.missing.length > 0 ? ` Testi non ancora nel catalogo: ${m.missing.length}.` : ""}
@@ -96,6 +101,7 @@ export function ModulesCard({ shell }: { shell: Shell }) {
                             const on = x.plugins.includes(f.plugin);
                             return (
                               <button key={f.plugin} className="btn" disabled={busy !== null} data-testid={`module-extra-${f.plugin}`}
+                                title={f.install ? "La prima volta Plutonio lo installa spento per tutto Claude Code (ha piccoli programmi Python, senza rete) e lo accende solo qui." : undefined}
                                 onClick={() => void extra(m.id, "plugin", f.plugin, !on, pid, on ? `${f.plugin} spento in «${x.name}».` : `${f.plugin} acceso solo in «${x.name}»: vale dalla prossima sessione aperta in quella cartella.`)}>
                                 {on ? `Spegni ${f.plugin} qui` : `Accendi ${f.plugin} qui`}
                               </button>

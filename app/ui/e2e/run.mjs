@@ -1595,9 +1595,9 @@ try {
     await card.waitFor({ timeout: 30000 });
     const dw = card.getByTestId("module-design-web");
     await dw.getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
-    await card.getByTestId("module-marketing-seo").getByText("Arriva con la versione 1.6.2", { exact: false }).waitFor();
+    await card.getByTestId("module-video-audio").getByText("Arriva con la versione 1.6.3", { exact: false }).waitFor();
     // 1.6.1 (T-102): Sviluppo e Sicurezza disponibili, con il loro peso.
-    for (const id of ["sviluppo", "sicurezza"]) {
+    for (const id of ["sviluppo", "sicurezza", "marketing-seo"]) {
       await card.getByTestId(`module-${id}`).getByTestId("module-weight").getByText("caratteri", { exact: false }).waitFor();
     }
     await shot("65-moduli");

@@ -48,3 +48,10 @@ Nessuna prova ha usato l'abbonamento; il connettore del browser non è stato avv
   1. **kit-sicurezza senza differential-review e sharp-edges.** Le cartelle di Trail of Bits hanno anche `agents/openai.yaml` (scheda per Codex) e `assets/*.svg` (logo): il riconfezionatore rifiutava l'intera skill. Il blueprint li dava per «solo testo»: era sbagliato. Correzione: quei due tipi di file di sola presentazione si saltano e non si copiano (`modules::display_only`); ogni altro file non di testo resta rifiutato (prova `t102_scheda_codex_e_logo_ignorati`).
   2. **security-guidance «non installato».** Su NZXT è `security-guidance@plutonio-local` (installato da Plutonio, D-44): sia `foreign_installed` sia lo script escludevano quel marketplace. Corretti (2468951 e script).
 - Prove in cloud dopo le correzioni: 402/402.
+
+## Sul PC, secondo giro (2026-12-13 01:32–01:42 UTC) — T-106 superata
+
+- PR 19 unita in main (a0344b4). `build_windows.ps1` tutto verde (prove comprese), `r161 -Step update` ok.
+- «Accendi security-guidance qui» ora funziona (security-guidance@plutonio-local). Valerio ha riacceso Sicurezza in «Prova moduli» per rigenerare il kit (plugin `plutonio-mod-sicurezza` 1.6.2: la versione del plugin sale a ogni rigenerazione).
+- `r161 -Step after` **29/29**: kit-sicurezza con differential-review, sharp-edges, security-review; Impeccable, security-guidance e browser accesi solo in `K:\Claude AI\prova-moduli`; nessuna voce dei moduli tra gli interventi; settings.json cambiato solo nelle chiavi ammesse; `--init-only` 2,5 s; dati integri (10.211 componenti, 4 progetti).
+- **1.6.1 conclusa su NZXT.**

@@ -80,7 +80,9 @@
                     "Edit",
                     "Write",
                     "Bash",
-                    "PowerShell"
+                    "PowerShell",
+                    "WebFetch",
+                    "WebSearch"
                   ]
                 },
                 "uniqueItems": true
@@ -132,6 +134,16 @@
                   "type": "string",
                   "description": "Licenza SPDX propria del testo, quando è diversa da quella del repository (per esempio materiale OWASP CC BY-SA 4.0 dentro un repository Apache-2.0).",
                   "minLength": 2
+                },
+                "drop": {
+                  "type": "array",
+                  "description": "Programmi della guida tolti per nome (percorso relativo alla cartella della skill): non si copiano e al loro posto c'è una nota (1.6.2, D-64). Ogni altro programma fa rifiutare la guida.",
+                  "maxItems": 5,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+                  }
                 }
               }
             }
@@ -154,6 +166,10 @@
                 "plugin": {
                   "type": "string",
                   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "install": {
+                  "type": "boolean",
+                  "description": "Il plugin ha programmi e Plutonio lo installa spento la prima volta che lo accendi in un progetto, solo se nominato anche nell'installatore (1.6.2, D-64 V-1)."
                 }
               }
             }
@@ -197,6 +213,13 @@
             "description": "Che cosa affidare allo specialista, nella tabella del settore (1.6.1).",
             "minLength": 1,
             "maxLength": 160
+          },
+          "doubles": {
+            "type": "array",
+            "description": "Plugin di claude.ai che fanno le stesse cose del modulo: se risultano accesi, la scheda Moduli propone di spegnerli su claude.ai (1.6.2, D-64 V-2). Plutonio non li spegne.",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
           }
         },
         "dependentRequired": {

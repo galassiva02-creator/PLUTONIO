@@ -13,7 +13,7 @@ fn cand(skill: &str, license: &str, extra: Vec<(&str, &str, Option<&str>)>) -> C
     for (p, r, t) in extra {
         files.push((p.to_string(), r.to_string(), t.map(str::to_string)));
     }
-    Candidate { skill: skill.into(), repo_url: "https://github.com/autore/skills".into(), commit: "8191efe0000000000000000000000000000000aa".into(), license: license.into(), description: format!("Guida per {skill}."), files }
+    Candidate { skill: skill.into(), repo_url: "https://github.com/autore/skills".into(), commit: "8191efe0000000000000000000000000000000aa".into(), license: license.into(), description: format!("Guida per {skill}."), files, drop: vec![] }
 }
 
 fn design_candidates() -> Vec<Candidate> {
@@ -96,7 +96,7 @@ fn t94_generazione_dal_catalogo() {
     let dir = modules::plugin_dir(app.store().data_dir(), "design-web");
     assert!(dir.join("agents/designer.md").is_file() && dir.join("skills/kit-design-web/SKILL.md").is_file());
     // Moduli delle 1.6.x successive: nessun plugin ancora.
-    assert!(modules::generate(app.store(), "marketing-seo").is_err());
+    assert!(modules::generate(app.store(), "video-audio").is_err());
     assert!(modules::generate(app.store(), "inesistente").is_err());
 }
 

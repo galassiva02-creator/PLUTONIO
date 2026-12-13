@@ -52,18 +52,18 @@ fn t103_t104_solo_nel_progetto() {
     assert_eq!(modules_plugin::foreign_installed(&env, "security-guidance").unwrap(), Some(("altro-autore".into(), false)));
 
     // T-103: cartella non registrata, nome non nominato, plugin non installato: rifiutati.
-    assert!(modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", true, &project).is_err());
+    assert!(modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", true, Some(&project)).is_err());
     app.store().conn().execute("INSERT INTO project (id, name, root_path, created_at) VALUES ('p1', 'Prova', ?1, '2026-12-13T00:00:00Z')", [project.to_string_lossy()]).unwrap();
-    assert!(modules_plugin::set_foreign_enabled(app.store(), &env, "superpowers", true, &project).is_err());
-    assert!(modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", true, &project).is_err(), "non installato: Plutonio non lo installa");
+    assert!(modules_plugin::set_foreign_enabled(app.store(), &env, "superpowers", true, Some(&project)).is_err());
+    assert!(modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", true, Some(&project)).is_err(), "non installato: Plutonio non lo installa");
     std::fs::create_dir_all(project.join(".claude")).unwrap();
     std::fs::write(project.join(".claude/settings.local.json"), "{\"permissions\":{\"allow\":[]}}").unwrap();
-    modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", true, &project).unwrap();
+    modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", true, Some(&project)).unwrap();
     assert_eq!(enabled_in(&claude, &profile, &project), Some(true), "acceso nel progetto");
     assert_eq!(enabled_in(&claude, &profile, &outside), Some(false), "spento fuori");
     assert_eq!(modules_plugin::foreign_installed(&env, "security-guidance").unwrap(), Some(("altro-autore".into(), false)), "ambito utente invariato");
     assert_eq!(std::fs::read_dir(app.store().data_dir().join("install-backups/modules-projects")).unwrap().count(), 1, "copia prima di cambiare");
-    modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", false, &project).unwrap();
+    modules_plugin::set_foreign_enabled(app.store(), &env, "security-guidance", false, Some(&project)).unwrap();
     assert_eq!(enabled_in(&claude, &profile, &project), Some(false));
     // Un plugin nominato installato da Plutonio stesso (elenco plutonio-local, come security-guidance sul PC): ammesso.
     let pl = t.path().join("plutonio-local");
@@ -76,8 +76,8 @@ fn t103_t104_solo_nel_progetto() {
     sh(&claude, &profile, &["plugin", "marketplace", "add", pl.to_str().unwrap(), "--scope", "user"]);
     sh(&claude, &profile, &["plugin", "install", "impeccable@plutonio-local", "--scope", "user"]);
     sh(&claude, &profile, &["plugin", "disable", "impeccable@plutonio-local", "--scope", "user"]);
-    modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", true, &project).unwrap();
-    modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", false, &project).unwrap();
+    modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", true, Some(&project)).unwrap();
+    modules_plugin::set_foreign_enabled(app.store(), &env, "impeccable", false, Some(&project)).unwrap();
 
     // T-104: il connettore del modulo c'è nel progetto e non fuori; poi si toglie.
     let cj = |p: &Path| -> Value {
