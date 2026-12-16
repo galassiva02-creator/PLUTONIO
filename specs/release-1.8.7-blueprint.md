@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.8.7 — «Ripristina»: Claude Code di nuovo pulito, con ritorno indietro
 
-**Versione:** 0.1 · **Data:** 2026-12-16 · **Stato:** BOZZA, aspetta il sì di Valerio (sarà D-69).
+**Versione:** 0.2 · **Data:** 2026-12-16 · **Stato:** BOZZA, V-1 decisa; aspetta il sì di Valerio sul blueprint (sarà D-69).
 **Origine:** richiesta di Valerio del 16 dicembre 2026, 15:03 UTC: «voglio creare una funzione per fare un "ripristina" su claude code, che possa disinstallare tutto, sia le cose installate da plutonio che non». Base di partenza: `main` = 1.8.6 (`49cf44f`). Ramo: `claude/project-thread-27fiyx`.
 Valgono D-39 (rimozione voce per voce, reversibile), D-40 caso B (ogni rimozione da Claude Code chiede il consenso, dicendo quale, perché e con quali conseguenze), D-54, D-59, D-68 (operazioni con blocco `cc_lock`). Invarianti 4 e 10 del `CLAUDE.md`: operazione distruttiva solo con consenso esplicito e **mai senza copia verificata prima**.
 
@@ -38,7 +38,7 @@ Una nuova pagina **Claude Code › Ripristina** con quattro passi, sempre in que
 
 ## 2. Che cosa tocca e che cosa no
 
-La riga «Livello» dipende dalla scelta V-1 (§7). Proposta: **solo i componenti**.
+Livello scelto da Valerio (V-1, 16 dic): **solo i componenti**.
 
 | Cosa | Dove sta | Come si toglie | Livello «solo componenti» |
 |---|---|---|---|
@@ -46,7 +46,7 @@ La riga «Livello» dipende dalla scelta V-1 (§7). Proposta: **solo i component
 | Plugin accesi in un progetto | `projectPath` + `.claude/settings.local.json` del progetto | `claude plugin uninstall <id> --scope local` dalla cartella del progetto | sì |
 | Elenchi di plugin (marketplace) | `plugins/known_marketplaces.json`, `extraKnownMarketplaces` | `claude plugin marketplace remove`; se fallisce, voce tolta da `settings.json` | sì |
 | Resti dei plugin | `plugins/cache`, `plugins/marketplaces`, `plugins/data` | spostati nella copia | sì |
-| Connettori (MCP) dell'utente e dei progetti | `mcpServers` di `.claude.json` (radice e `projects[cartella]`) | `claude mcp remove <nome> --scope user/local` | sì (no con l'opzione «tieni i connettori») |
+| Connettori (MCP) dell'utente e dei progetti | `mcpServers` di `.claude.json` (radice e `projects[cartella]`) | `claude mcp remove <nome> --scope user/local` | sì |
 | Skill, agenti, comandi, stili, regole personali | `~/.claude/skills`, `agents`, `commands`, `output-styles`, `rules` | spostati nella copia | sì |
 | Hook scritti a mano o da programmi (es. RTK) | chiave `hooks` di `settings.json` | chiave tolta dal file, dopo la copia | sì |
 | Istruzioni personali | `~/.claude/CLAUDE.md` | spostato nella copia | sì [Proposta: è «istruzione» come le regole] |
@@ -63,7 +63,7 @@ La riga «Livello» dipende dalla scelta V-1 (§7). Proposta: **solo i component
 1. Blocco `cc_lock` «reset» (nessun'altra operazione su Claude Code nel frattempo; anche «Prepara tutto» rimasto a metà viene fermato e non riprende da solo).
 2. Inventario: `claude plugin list --json`, `claude plugin marketplace list --json`, `claude mcp list`, lettura in sola lettura di `settings.json`, `.claude.json` e delle cartelle personali.
 3. Copia in `ripristino\<ora>\`: `settings.json`, `.claude.json`, la cartella `plugins\` intera, `skills\`, `agents\`, `commands\`, `output-styles\`, `rules\`, `CLAUDE.md`, ogni `settings.local.json` dei progetti toccati; copia del database con `backup::create_labeled("reset")`. File `manifest.json` con percorso, dimensione e SHA-256 di ogni file; la copia si rilegge e si confronta prima di andare avanti.
-4. Plugin nei progetti (`--scope local`, dalla loro cartella; se la cartella non esiste più, la voce si toglie con `--scope user`? no: si segnala e si toglie col passo 7), poi plugin per tutti, poi elenchi di plugin, poi connettori.
+4. Plugin nei progetti (`--scope local`, lanciato dalla loro cartella; se la cartella non esiste più, la voce si segnala nel rapporto), poi plugin per tutti, poi elenchi di plugin, poi connettori dei progetti e dell'utente.
 5. Spostamento delle cartelle personali e dei resti `plugins\cache|marketplaces|data` nella copia (nella stessa unità: è uno spostamento, non una cancellazione).
 6. Pulizia mirata di `settings.json`: si tolgono solo `enabledPlugins` rimasti, `extraKnownMarketplaces` e `hooks`; tutto il resto del file resta uguale byte per byte nelle altre chiavi.
 7. Controllo finale e rapporto `ripristino\<ora>\report.json` (ogni passo, comando, esito, prima/dopo). Nel database di Plutonio le installazioni vive diventano `removed` con motivo `reset`, così la Panoramica mostra «Plutonio non è in Claude Code» e propone «Ripara».
@@ -111,7 +111,7 @@ Se un passo fallisce: ci si ferma, si scrive il rapporto e si propone «Rimetti 
 
 ## 7. Scelte per Valerio
 
-- **V-1 Fin dove arriva** (scheda inviata il 16 dic): **solo i componenti** [Proposta] · tutto come appena installato (anche login e cronologia) · componenti ma i connettori restano.
+- **V-1 Fin dove arriva: deciso da Valerio il 2026-12-16 15:07 UTC, «Solo i componenti»** (scartate: «tutto come appena installato», «componenti ma tieni i connettori»).
 - V-2 `CLAUDE.md` personale nella copia insieme alle regole [Proposta: sì]. Se preferisci che resti, è una riga.
 
 ## 8. Passi sul PC (dopo l'unione)
