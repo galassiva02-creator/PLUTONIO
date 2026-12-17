@@ -50,7 +50,7 @@ Check 'Claude Code risponde' ([bool]$ver) $ver
 
 # Plugin (claude plugin list --json), divisi in «restano» (@synced, @builtin) e «da togliere».
 $plugins = @()
-try { $plugins = @((& $exe plugin list --json 2>$null | Out-String) | ConvertFrom-Json) } catch { }
+try { $plugins = @((& $exe plugin list --json 2>$null | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }) } catch { }
 $keep = @($plugins | Where-Object { $_.id -match '@(synced|builtin)$' })
 $other = @($plugins | Where-Object { $_.id -notmatch '@(synced|builtin)$' })
 $markets = @()
