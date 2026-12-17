@@ -1,6 +1,6 @@
 # Blueprint di Plutonio 1.8.7 — «Ripristina»: Claude Code di nuovo pulito, con ritorno indietro
 
-**Versione:** 0.2 · **Data:** 2026-12-16 · **Stato:** BOZZA, V-1 decisa; aspetta il sì di Valerio sul blueprint (sarà D-69).
+**Versione:** 1.0 · **Data:** 2026-12-17 · **Stato:** APPROVATO da Valerio il 2026-12-17 08:15 UTC (D-69). Codice e prove: `docs/release-1.8.7-results.md`.
 **Origine:** richiesta di Valerio del 16 dicembre 2026, 15:03 UTC: «voglio creare una funzione per fare un "ripristina" su claude code, che possa disinstallare tutto, sia le cose installate da plutonio che non». Base di partenza: `main` = 1.8.6 (`49cf44f`). Ramo: `claude/project-thread-27fiyx`.
 Valgono D-39 (rimozione voce per voce, reversibile), D-40 caso B (ogni rimozione da Claude Code chiede il consenso, dicendo quale, perché e con quali conseguenze), D-54, D-59, D-68 (operazioni con blocco `cc_lock`). Invarianti 4 e 10 del `CLAUDE.md`: operazione distruttiva solo con consenso esplicito e **mai senza copia verificata prima**.
 

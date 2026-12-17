@@ -306,3 +306,10 @@ Il master usa gli stessi ID per decisioni diverse nei §13 e §31. Questo regist
 - **Approvatore:** Valerio, 2026-12-13 19:23 UTC, nel thread «Avviare la prossima fase di Plutonio» («si approvo»).
 - **Contenuto:** `specs/release-1.8-blueprint.md`: nuovo aspetto ispirato alle immagini di riferimento, Panoramica con otto indicatori reali, sezioni riordinate (Claude Code, Libreria, Orchestratore), ricerca e filtri, gestore delle operazioni con gruppi e blocco nel core del gruppo Claude Code, notifiche a quattro stati e Diagnostica, risposte vecchie scartate e limiti di tempo, viste a quattro larghezze, campagna di test T-132…T-139.
 - **Base di partenza:** main 1.7.6 (correzioni delle PR 26–30 conservate); la versione 1.8.0 prevale. Non cambia che cosa Plutonio installa o toglie.
+
+## D-69 — Blueprint della 1.8.7 «Ripristina» approvato (2026-12-17)
+- **Approvatore:** Valerio, scheda nel thread «Aggiungere «Ripristina» per Claude Code»: V-1 «Solo i componenti» il 2026-12-16 15:07 UTC, blueprint «Approvo, scrivi il codice» il 2026-12-17 08:15 UTC.
+- **Contenuto:** `specs/release-1.8.7-blueprint.md`: nuova scheda Claude Code › Ripristina che toglie tutti i componenti di Claude Code (plugin per tutti e nei progetti, elenchi, connettori, skill, agenti, comandi, stili, regole, `CLAUDE.md` personale, hook in `settings.json`), di Plutonio e non; restano accesso, cronologia, preferenze e permessi, `@synced`, `@builtin`, managed e i file dei progetti.
+- **Regole:** anteprima in sola lettura; parola `RIPRISTINA` e impronta dell'elenco visto; copia controllata (SHA-256) dei file e del database prima di toccare qualcosa; si toglie con i comandi ufficiali e si sposta (mai cancella) ciò che nessun comando toglie; «Rimetti com'era» rimette i file della copia (eccezione approvata al limite «solo comandi ufficiali» della Fase 5) dopo aver copiato lo stato del momento; blocco `cc_lock`.
+- **Allargamento approvato insieme:** per **togliere** (`plugin uninstall`, `marketplace remove`, `mcp remove --scope local`) valgono anche nomi con maiuscole, `_` e `.`; per installare o accendere resta il controllo di prima.
+

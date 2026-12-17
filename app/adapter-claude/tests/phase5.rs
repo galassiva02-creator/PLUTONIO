@@ -345,10 +345,16 @@ fn closed_command_list_phase5() {
     assert_eq!(args(PluginCommand::MarketplaceAddUser("/m".into())).unwrap(), ["plugin", "marketplace", "add", "/m", "--scope", "user", "--json"]);
     assert_eq!(args(PluginCommand::MarketplaceRemove(mk.clone())).unwrap(), ["plugin", "marketplace", "remove", "plutonio-local", "--scope", "user", "--json"]);
     assert_eq!(args(PluginCommand::MarketplaceList).unwrap(), ["plugin", "marketplace", "list", "--json"]);
-    for bad in ["x --scope project", "a@b", "X", ""] {
+    for bad in ["x --scope project", "a@b", "-x", ""] {
         assert!(args(PluginCommand::Uninstall { plugin: bad.into(), marketplace: mk.clone(), scope: Scope::User }).is_err(), "{bad}");
         assert!(args(PluginCommand::MarketplaceRemove(bad.into())).is_err(), "{bad}");
     }
+    // 1.8.7 (D-69): per togliere valgono anche nomi messi da altri programmi (maiuscole, `_`, `.`); per installare o
+    // accendere no.
+    assert!(args(PluginCommand::Uninstall { plugin: "Old_Plugin.v2".into(), marketplace: "Vecchio".into(), scope: Scope::User }).is_ok());
+    assert!(args(PluginCommand::MarketplaceRemove("Vecchio_Elenco".into())).is_ok());
+    assert!(args(PluginCommand::InstallScoped { plugin: "X".into(), marketplace: mk.clone(), scope: Scope::User }).is_err());
+    assert!(args(PluginCommand::Enable { plugin: "X".into(), marketplace: mk.clone(), scope: Scope::User }).is_err());
 }
 
 /// Con Claude Code vero (se nel PATH), in un profilo separato: marketplace locale, installazione
