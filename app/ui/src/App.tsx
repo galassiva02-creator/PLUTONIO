@@ -34,7 +34,7 @@ const ClaudeTabs = lazy(() => import("./screens/ClaudeTabs").then((m) => ({ defa
 export type Screen =
   | "home" | "setup" | "builder" | "import" | "sources" | "catalog" | "installed" | "programs" | "collections" | "checks"
   | "projects" | "tasks" | "automations" | "brain" | "data" | "audit" | "computers"
-  | "modules" | "hooks" | "space" | "cleanup" | "base" | "diagnostics";
+  | "modules" | "hooks" | "space" | "cleanup" | "reset" | "base" | "diagnostics";
 export type Notice = { kind: "ok" | "error"; text: string } | null;
 
 export interface Shell {
@@ -60,7 +60,7 @@ const TABS: Record<Section, { id: Screen; label: string }[]> = {
   home: [],
   claude: [
     { id: "setup", label: "Configurazione" }, { id: "installed", label: "Installati" }, { id: "modules", label: "Moduli" },
-    { id: "hooks", label: "Hook" }, { id: "space", label: "Spazio" }, { id: "cleanup", label: "Pulizia" }, { id: "base", label: "Base e inventario" },
+    { id: "hooks", label: "Hook" }, { id: "space", label: "Spazio" }, { id: "cleanup", label: "Pulizia" }, { id: "reset", label: "Ripristina" }, { id: "base", label: "Base e inventario" },
   ],
   library: [
     { id: "catalog", label: "Catalogo" }, { id: "import", label: "Importa" }, { id: "sources", label: "Fonti" },
@@ -79,7 +79,7 @@ const TABS: Record<Section, { id: Screen; label: string }[]> = {
 export function sectionOf(s: Screen): Section {
   switch (s) {
     case "home": return "home";
-    case "setup": case "installed": case "modules": case "hooks": case "space": case "cleanup": case "base": return "claude";
+    case "setup": case "installed": case "modules": case "hooks": case "space": case "cleanup": case "reset": case "base": return "claude";
     case "builder": case "import": case "collections": case "catalog": case "sources": return "library";
     case "tasks": case "automations": case "programs": return "orchestrator";
     case "checks": return "checks";
@@ -173,7 +173,7 @@ export function App() {
     case "tasks": body = <Tasks shell={shell} />; break;
     case "automations": body = <Automations shell={shell} />; break;
     case "programs": body = <Programs shell={shell} />; break;
-    case "modules": case "hooks": case "space": case "cleanup": case "base": body = <ClaudeTabs shell={shell} tab={screen} />; break;
+    case "modules": case "hooks": case "space": case "cleanup": case "reset": case "base": body = <ClaudeTabs shell={shell} tab={screen} />; break;
   }
 
   return (

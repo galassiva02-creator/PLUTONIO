@@ -392,8 +392,22 @@ fn check_names(plugin: &str, marketplace: &str) -> Result<(), ModelError> {
     }
 }
 
+/// 1.8.7 (D-69): per **togliere** valgono anche i nomi messi da altri programmi (maiuscole, `_`, `.`), come per i
+/// connettori; per installare o accendere restano solo i nomi in minuscolo con trattini.
+fn check_names_for_removal(plugin: &str, marketplace: &str) -> Result<(), ModelError> {
+    if is_mcp_name(plugin) && is_mcp_name(marketplace) {
+        Ok(())
+    } else {
+        Err(ModelError::new(Outcome::ProcessError, "Nome del plugin non ammesso.", format!("{plugin}@{marketplace}")))
+    }
+}
+
 fn scoped(a: &mut Vec<OsString>, verb: &str, plugin: &str, marketplace: &str, scope: Scope) -> Result<(), ModelError> {
-    check_names(plugin, marketplace)?;
+    if verb == "uninstall" {
+        check_names_for_removal(plugin, marketplace)?;
+    } else {
+        check_names(plugin, marketplace)?;
+    }
     a.extend([verb.into(), format!("{plugin}@{marketplace}").into(), "--scope".into(), scope.as_str().into(), "--json".into()]);
     Ok(())
 }
@@ -445,7 +459,7 @@ impl PluginCommand {
                 return Ok(["mcp", "add", "--transport", "http", "--scope", "local", name, url].iter().map(OsString::from).collect());
             }
             PluginCommand::McpRemoveLocal { name } => {
-                if !is_kebab(name) {
+                if !is_mcp_name(name) {
                     return Err(bad_mcp(name));
                 }
                 return Ok(["mcp", "remove", "--scope", "local", name].iter().map(OsString::from).collect());
@@ -490,7 +504,7 @@ impl PluginCommand {
                 a.extend(["marketplace".into(), "add".into(), dir.as_os_str().to_owned(), "--scope".into(), "user".into(), "--json".into()]);
             }
             PluginCommand::MarketplaceRemove(name) => {
-                check_names(name, name)?;
+                check_names_for_removal(name, name)?;
                 a.extend(["marketplace".into(), "remove".into(), name.into(), "--scope".into(), "user".into(), "--json".into()]);
             }
             PluginCommand::MarketplaceList => {

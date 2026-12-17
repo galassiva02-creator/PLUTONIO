@@ -78,7 +78,7 @@ impl InstallHost {
         let (target, config, managed) = self.config();
         let cli_ref: Option<&dyn PluginCli> = cli.as_deref().map(|c| c as &dyn PluginCli);
         let env = Env { cli: cli_ref, target, config, managed, timeout: self.timeout, fail_at: None };
-        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove" | "install_existing_scan" | "install_existing_remove" | "install_existing_restore" | "install_hooks_deploy" | "install_hooks_remove") && self.inner.busy() {
+        if matches!(command, "install_prepare" | "install_run" | "install_check" | "install_connector_add" | "install_connector_brain" | "install_connector_remove" | "install_existing_scan" | "install_existing_remove" | "install_existing_restore" | "install_hooks_deploy" | "install_hooks_remove" | "install_reset_apply" | "install_reset_restore") && self.inner.busy() {
             return Err(AppError::new(ErrorCode::Conflict, "«Crea» sta lavorando con Claude Code: aspetta che finisca."));
         }
         match command {
@@ -262,6 +262,12 @@ impl InstallHost {
             "install_existing_restore" => crate::existing::restore(self.inner.app().store(), claude(&env)?, &env.target, env.config.as_ref(), arg(args, "id")),
             "install_connector_check" => crate::connector::check(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name")),
             "install_connector_remove" => crate::connector::remove(self.inner.app().store(), claude(&env)?, &env.target, arg(args, "name"), args["confirmed"] == true),
+            // ---- 1.8.7 (D-69): «Ripristina» ----
+            "install_reset_preview" => crate::reset::preview(self.inner.app().store(), &env),
+            "install_reset_apply" => crate::reset::apply(self.inner.app_mut().store_mut(), &env, arg(args, "confirmed_hash"), arg(args, "typed")),
+            "install_reset_restore" => crate::reset::restore(self.inner.app_mut().store_mut(), &env, arg(args, "id"), args["confirmed"] == true),
+            "install_reset_list" => Ok(json!({"backups": crate::reset::list(self.inner.app().store())})),
+            "install_reset_delete" => crate::reset::delete(self.inner.app().store(), arg(args, "id"), args["confirmed"] == true),
             _ => Err(AppError::new(ErrorCode::ValidationFailed, "Plutonio non conosce questo comando.")),
         }
     }

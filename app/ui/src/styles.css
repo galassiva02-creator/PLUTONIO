@@ -593,3 +593,9 @@ pre { white-space: pre-wrap; word-break: break-word; }
   .stage { padding: 4px 14px 40px; }
   .top-actions .round:not(.status-working):not(.status-warning):not(.status-broken):not(.status-unchecked) { display: none; }
 }
+
+/* 1.8.7 «Ripristina»: conteggi grandi per tipo. */
+.reset-counts { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-width: none; }
+.reset-counts li { padding: 10px 14px; border-radius: 16px; background: #f5f6f8; }
+.reset-counts .big { font-size: 30px; font-weight: 300; display: block; line-height: 1.1; }
+.reset-counts .unit { font-size: 13px; color: var(--slate); }

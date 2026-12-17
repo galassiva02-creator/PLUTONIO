@@ -7,14 +7,16 @@ import { ModulesCard } from "./ModulesCard";
 import { BulkCard } from "./BulkCard";
 import { BaseCard } from "./BaseCard";
 import { CleanupPanel } from "./Cleanup";
+import { ResetCard } from "./ResetCard";
 
-type Tab = "modules" | "hooks" | "space" | "cleanup" | "base";
+type Tab = "modules" | "hooks" | "space" | "cleanup" | "reset" | "base";
 
 const HEAD: Record<Tab, { title: string; lead: string }> = {
   modules: { title: "Moduli", lead: "Gruppi di strumenti per un tipo di lavoro (design, sviluppo, marketing…). Accendili per tutto Claude Code o solo in un progetto." },
   hooks: { title: "Hook", lead: "Le azioni automatiche che Claude Code esegue da solo: quelle di Plutonio e quelle dei plugin, con chi le ha accettate." },
   space: { title: "Spazio in Claude Code", lead: "Quanto spazio occupano skill, agenti e regole all'inizio di ogni conversazione, e che cosa conviene spegnere." },
   cleanup: { title: "Pulizia", lead: "Resti di versioni vecchie e componenti che non servono più. Prima vedi l'elenco; niente si cancella e si può rimettere tutto com'era." },
+  reset: { title: "Ripristina", lead: "Riporta Claude Code pulito, come appena installato, togliendo tutti i componenti. Prima fa una copia completa e si può rimettere tutto com'era." },
   base: { title: "Base e inventario", lead: "La base dei componenti standard che Plutonio usa e l'inventario di ciò che c'è in Claude Code, da confrontare fra computer." },
 };
 
@@ -38,6 +40,7 @@ export function ClaudeTab({ shell, tab }: { shell: Shell; tab: Tab }) {
           <BulkCard shell={shell} />
         </>
       )}
+      {tab === "reset" && <ResetCard shell={shell} />}
       {tab === "base" && <BaseCard shell={shell} />}
     </section>
   );

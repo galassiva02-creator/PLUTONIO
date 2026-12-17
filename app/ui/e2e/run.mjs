@@ -157,7 +157,7 @@ const json = a.includes("--json");
 const scope = a.includes("--scope") ? a[a.indexOf("--scope") + 1] : "user";
 const read = (p, d) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return d; } };
 const write = (p, v) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, JSON.stringify(v, null, 2)); };
-const statePath = join(cfg, "fake-state.json");
+const statePath = join(cfg, "plugins", "fake-state.json"); // come installed_plugins.json di Claude Code vero
 const st = read(statePath, { market: null, installed: {} });
 const out = (o, text, code = 0) => { console.log(json ? JSON.stringify(o) : text); write(statePath, st); process.exit(code); };
 const fail = (command, failureCode) => out({ command, outcome: "failed", failureCode, message: failureCode }, "failed: " + failureCode, 1);
@@ -329,7 +329,7 @@ try {
   const NAV = {
     "Inizio": [], "Prepara tutto": ["Claude Code", "Configurazione"], "Quick Setup": ["Claude Code", "Configurazione"],
     "Installati": ["Claude Code", "Installati"], "Moduli": ["Claude Code", "Moduli"], "Hook": ["Claude Code", "Hook"], "Spazio": ["Claude Code", "Spazio"],
-    "Pulizia": ["Claude Code", "Pulizia"], "Base e inventario": ["Claude Code", "Base e inventario"],
+    "Pulizia": ["Claude Code", "Pulizia"], "Ripristina": ["Claude Code", "Ripristina"], "Base e inventario": ["Claude Code", "Base e inventario"],
     "Crea": ["Libreria", "Crea con Claude"], "Importa": ["Libreria", "Importa"], "Raccolte": ["Libreria", "Raccolte"],
     "Catalogo": ["Libreria", "Catalogo"], "Fonti": ["Libreria", "Fonti"],
     "Verifiche": ["Verifiche"], "Second Brain": ["Second Brain"],
@@ -826,7 +826,7 @@ try {
     await flow().getByRole("button", { name: "Mostra l'anteprima" }).click();
     await flow().getByTestId("install-problem").getByText("Si installano solo componenti che hai approvato.").waitFor();
     await flow().getByRole("button", { name: "Annulla" }).click();
-    expect(!existsSync(join(installProfile, "fake-state.json")), "un comando è partito verso Claude Code");
+    expect(!existsSync(join(installProfile, "plugins", "fake-state.json")), "un comando è partito verso Claude Code");
   });
 
   await check("P5-14 Installa: anteprima, conferma della prima installazione, passi ed esito", async () => {
@@ -853,7 +853,7 @@ try {
     await preview.getByText(`enabledPlugins.${PLUGIN}@plutonio-local = true`).waitFor();
     await preview.getByTestId("install-confirmation").getByText("È la prima installazione").waitFor();
     await shot("28-installa-anteprima");
-    expect(!existsSync(join(installProfile, "fake-state.json")), "qualcosa è cambiato prima della conferma");
+    expect(!existsSync(join(installProfile, "plugins", "fake-state.json")), "qualcosa è cambiato prima della conferma");
     await flow().getByTestId("install-go").click();
     await flow().getByTestId("install-state").getByText("Attivo").waitFor({ timeout: 30000 });
     expect((await flow().getByTestId("install-steps").locator(".step-ok").count()) === 4, "passi non tutti riusciti");
@@ -1535,7 +1535,7 @@ try {
       mkdirSync(join(heavy, "skills", `s${i}`), { recursive: true });
       writeFileSync(join(heavy, "skills", `s${i}`, "SKILL.md"), `---\nname: s${i}\ndescription: ${"d".repeat(400)}\n---\ncorpo\n`);
     }
-    const sp = join(installProfile, "fake-state.json");
+    const sp = join(installProfile, "plugins", "fake-state.json");
     const st = JSON.parse(readFileSync(sp, "utf8"));
     st.installed["pesante@altro|user|"] = { id: "pesante@altro", version: "1.0.0", scope: "user", enabled: true, installPath: heavy };
     writeFileSync(sp, JSON.stringify(st));
@@ -1570,7 +1570,7 @@ try {
     mkdirSync(join(dir, "hooks"), { recursive: true });
     writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "conhook" }));
     writeFileSync(join(dir, "hooks", "hooks.json"), JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "node avvio.js" }] }] } }));
-    const sp = join(installProfile, "fake-state.json");
+    const sp = join(installProfile, "plugins", "fake-state.json");
     const st = JSON.parse(readFileSync(sp, "utf8"));
     st.installed["conhook@altro|user|"] = { id: "conhook@altro", version: "1.0.0", scope: "user", enabled: true, installPath: dir };
     writeFileSync(sp, JSON.stringify(st));
@@ -1619,7 +1619,7 @@ try {
     // Casella controllata: si spunta quando il core risponde, non al clic (check() fallirebbe a volte).
     await dw.getByTestId("module-user").click();
     await page.getByText("acceso per tutto Claude Code: vale dalla prossima sessione", { exact: false }).first().waitFor({ timeout: 60000 });
-    const st = JSON.parse(readFileSync(join(installProfile, "fake-state.json"), "utf8"));
+    const st = JSON.parse(readFileSync(join(installProfile, "plugins", "fake-state.json"), "utf8"));
     const row = Object.values(st.installed).find((x) => x.id === "plutonio-mod-design-web@plutonio-local");
     expect(row && row.enabled === true, "modulo non acceso: " + JSON.stringify(Object.keys(st.installed)));
     expect(JSON.parse(readFileSync(join(data, "modules-state.json"), "utf8"))["design-web"].user === true, "stato del modulo non salvato");
@@ -1891,6 +1891,39 @@ try {
     await page.reload();
     await page.getByTestId("health-progress").waitFor({ timeout: 15000 });
     await page.getByTestId("health-progress").waitFor({ state: "detached", timeout: 120000 });
+  });
+
+  await check("T-154 «Ripristina»: anteprima, parola da scrivere, svuota e rimetti com'era", async () => {
+    const before = JSON.parse(readFileSync(join(installProfile, "plugins", "fake-state.json"), "utf8"));
+    const ids = Object.keys(before.installed).sort();
+    expect(ids.length > 0, "nessun plugin nel profilo di prova");
+    await page.reload();
+    await nav("Ripristina");
+    const card = page.getByTestId("reset-card");
+    await card.getByTestId("reset-look").click();
+    await card.getByTestId("reset-counts").waitFor({ timeout: 60000 });
+    await card.screenshot({ path: join(shots, "73-ripristina-anteprima.png") });
+    // Senza la casella e senza la parola il pulsante resta spento; l'anteprima non ha cambiato nulla.
+    const apply = card.getByTestId("reset-apply");
+    expect(await apply.isDisabled(), "pulsante acceso senza conferma");
+    await card.getByTestId("reset-word").fill("ripristina");
+    await card.getByTestId("reset-closed").check();
+    expect(await apply.isDisabled(), "pulsante acceso con la parola sbagliata");
+    await card.getByTestId("reset-word").fill("RIPRISTINA");
+    expect(!(await apply.isDisabled()), "pulsante spento con la conferma giusta");
+    expect(Object.keys(JSON.parse(readFileSync(join(installProfile, "plugins", "fake-state.json"), "utf8")).installed).sort().join() === ids.join(), "l'anteprima ha cambiato Claude Code");
+    await apply.click();
+    await card.getByTestId("reset-done").getByText("Claude Code è pulito", { exact: false }).waitFor({ timeout: 120000 });
+    const after = JSON.parse(readFileSync(join(installProfile, "plugins", "fake-state.json"), "utf8"));
+    expect(Object.keys(after.installed).length === 0, `plugin rimasti: ${Object.keys(after.installed).join(", ")}`);
+    await card.screenshot({ path: join(shots, "74-ripristina-fatto.png") });
+    await card.getByTestId("reset-undo").click();
+    await card.getByTestId("reset-ask-yes").click();
+    await page.getByText("Claude Code è di nuovo com'era", { exact: false }).first().waitFor({ timeout: 120000 });
+    const back = JSON.parse(readFileSync(join(installProfile, "plugins", "fake-state.json"), "utf8"));
+    expect(Object.keys(back.installed).sort().join() === ids.join(), "plugin non rimessi com'erano");
+    await card.getByTestId("reset-backups").waitFor();
+    expect((await card.getByTestId("reset-backup").count()) === 2, "copie salvate attese: 2");
   });
 
   await check("Nessun errore in console e nessuna richiesta fuori dal computer", async () => {

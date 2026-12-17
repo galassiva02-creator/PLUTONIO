@@ -263,7 +263,7 @@ const CALL_LABEL: Record<string, string> = {
   install_connector_add: "Aggiunta di un connettore", install_connector_remove: "Rimozione di un connettore", install_program_install: "Installazione di un programma",
   install_program_uninstall: "Disinstallazione di un programma", install_hooks_deploy: "Hook di Plutonio", install_hooks_remove: "Hook di Plutonio",
   install_plugin_toggle: "Accensione di un plugin", install_module_deploy: "Modulo", install_module_toggle: "Modulo", install_module_connector: "Connettore di un modulo",
-  install_module_foreign_toggle: "Plugin di un modulo", setup_bulk_remove: "Pulizia in blocco", setup_bulk_restore: "Pulizia in blocco: rimessa",
+  install_module_foreign_toggle: "Plugin di un modulo", install_reset_apply: "Ripristino di Claude Code", install_reset_restore: "Ripristino: rimetti com'era", install_reset_delete: "Copia del ripristino eliminata", setup_bulk_remove: "Pulizia in blocco", setup_bulk_restore: "Pulizia in blocco: rimessa",
   setup_cleanup_apply: "Pulizia", setup_cleanup_restore: "Pulizia: rimessa", setup_space_disable: "Spegnimento di plugin", setup_space_enable: "Riaccensione di un plugin",
   setup_hooks_accept: "Accettazione degli hook", setup_hooks_toggle: "Hook di Plutonio", setup_permissions_apply: "Regole di permesso", setup_modules_set: "Modulo",
   setup_modules_extra: "Modulo", setup_base_apply: "Aggiornamento della base", setup_base_apply_ecosystem: "Aggiornamento della base", setup_base_restore: "Base di prima",
