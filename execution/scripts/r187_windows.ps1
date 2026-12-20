@@ -55,6 +55,8 @@ $keep = @($plugins | Where-Object { $_.id -match '@(synced|builtin)$' })
 $other = @($plugins | Where-Object { $_.id -notmatch '@(synced|builtin)$' })
 $markets = @()
 try { $markets = @((& $exe plugin marketplace list --json 2>$null | Out-String) | ConvertFrom-Json | ForEach-Object { $_.name }) } catch { }
+# L'elenco ufficiale di Anthropic lo rimette Claude Code a ogni avvio: resta, come @synced e @builtin.
+$markets = @($markets | Where-Object { $_ -ne 'claude-plugins-official' })
 $settings = ReadJson (Join-Path $cfgDir 'settings.json')
 $cj = ReadJson $claudeJson
 $mcpUser = Keys $cj.mcpServers
@@ -67,7 +69,7 @@ $report.facts = [ordered]@{
     plugins_other = @($other | ForEach-Object { "$($_.id) [$($_.scope)]" })
     plutonio_local = @($other | Where-Object { $_.id -like '*@plutonio-local' }).Count
     marketplaces = $markets
-    marketplaces_only_in_settings = @((Keys $settings.extraKnownMarketplaces) | Where-Object { $markets -notcontains $_ })
+    marketplaces_only_in_settings = @((Keys $settings.extraKnownMarketplaces) | Where-Object { $markets -notcontains $_ -and $_ -ne 'claude-plugins-official' })
     connectors_user = $mcpUser
     connectors_projects = $mcpLocal
     personal = $personal

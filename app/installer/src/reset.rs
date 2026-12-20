@@ -38,6 +38,8 @@ pub const PERSONAL: [&str; 5] = ["skills", "agents", "commands", "output-styles"
 const PLUGIN_LEFTOVERS: [&str; 3] = ["cache", "marketplaces", "data"];
 /// Elenchi che non si possono togliere dal PC.
 const KEEP_MARKETS: [&str; 2] = ["synced", "builtin"];
+/// Elenco ufficiale di Anthropic: Claude Code lo registra da solo a ogni avvio, quindi resta (i suoi plugin no).
+const OFFICIAL_MARKET: &str = "claude-plugins-official";
 const DIR: &str = "ripristino";
 const TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -227,6 +229,9 @@ fn inventory(env: &Env) -> Result<Inventory> {
     }
     for m in keys_of(&settings["extraKnownMarketplaces"]) {
         markets.entry(m.clone()).or_insert(Market { name: m, registered: false, in_settings: true }).in_settings = true;
+    }
+    if markets.remove(OFFICIAL_MARKET).is_some() {
+        inv.kept.push(json!({"name": OFFICIAL_MARKET, "why": "elenco ufficiale di Anthropic: Claude Code lo rimette da solo a ogni avvio"}));
     }
     inv.markets = markets.into_values().filter(|m| !KEEP_MARKETS.contains(&m.name.as_str())).collect();
     inv.hooks = keys_of(&settings["hooks"]);
@@ -454,7 +459,7 @@ fn clean_settings(path: &Path) -> std::result::Result<bool, String> {
     let mut changed = o.remove("hooks").is_some();
     if let Some(Value::Object(m)) = o.get_mut("extraKnownMarketplaces") {
         let before = m.len();
-        m.retain(|k, _| KEEP_MARKETS.contains(&k.as_str()));
+        m.retain(|k, _| KEEP_MARKETS.contains(&k.as_str()) || k == OFFICIAL_MARKET);
         changed |= m.len() != before;
     }
     if let Some(Value::Object(m)) = o.get_mut("enabledPlugins") {
@@ -723,13 +728,13 @@ mod tests {
     fn settings_keep_only_what_is_not_a_component() {
         let d = tempfile::tempdir().unwrap();
         let p = d.path().join("settings.json");
-        std::fs::write(&p, r#"{"model":"opus","permissions":{"deny":["Read(~/.ssh/**)"]},"hooks":{"PreToolUse":[]},"extraKnownMarketplaces":{"x":{},"synced":{}},"enabledPlugins":{"a@x":true,"b@synced":true}}"#).unwrap();
+        std::fs::write(&p, r#"{"model":"opus","permissions":{"deny":["Read(~/.ssh/**)"]},"hooks":{"PreToolUse":[]},"extraKnownMarketplaces":{"x":{},"synced":{},"claude-plugins-official":{}},"enabledPlugins":{"a@x":true,"b@synced":true}}"#).unwrap();
         assert!(clean_settings(&p).unwrap());
         let v: Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
         assert_eq!(v["model"], "opus");
         assert_eq!(v["permissions"]["deny"][0], "Read(~/.ssh/**)");
         assert!(v.get("hooks").is_none());
-        assert_eq!(keys_of(&v["extraKnownMarketplaces"]), vec!["synced"]);
+        assert_eq!(keys_of(&v["extraKnownMarketplaces"]), vec!["claude-plugins-official", "synced"]);
         assert_eq!(keys_of(&v["enabledPlugins"]), vec!["b@synced"]);
         assert!(!clean_settings(&p).unwrap(), "seconda volta: niente da cambiare");
     }
